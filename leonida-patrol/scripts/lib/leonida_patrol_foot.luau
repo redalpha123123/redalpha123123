@@ -422,6 +422,12 @@ return function(M: any)
                 finish_with_release(s)
             end },
         }
+        -- Expanded: K-9 and dirty cop rows
+        if V.stop_extra ~= nil then
+            for _, e in V.stop_extra(s) do
+                table.insert(actions, { e[1], e[2] })
+            end
+        end
         local rows: { any } = {}
         for _, a in actions do
             table.insert(rows, a[1])

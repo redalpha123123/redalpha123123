@@ -195,6 +195,12 @@ return function(M: any)
     function V.record_note(event: string, a: any, b: any)
         if event == "booked" then
             bump("booked")
+            if V.k9_case_bonus ~= nil then
+                V.k9_case_bonus(a)
+            end
+            if V.dirty_booked ~= nil then
+                V.dirty_booked(a)
+            end
             if case_has(a, "dui") or case_has(a, "driving under") or case_has(a, "alcohol") then
                 bump("dui_booked")
             end

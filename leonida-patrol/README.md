@@ -41,7 +41,17 @@ crime levels per neighborhood (arrests in high-crime areas pay extra, news repor
 fatigue after 90 minutes on duty. The new radio lines are made with `tools/make_voice.py` from
 `tools/voice_lines.json`.
 
-Not done yet: flying the helicopter yourself with a searchlight, spike strips, a K-9 partner, unit uniforms and
+**K-9.** From 400 XP, F4 → **Leonida Patrol: K-9** takes your dog along. You name it (20 names to cycle through,
+or any name under the `k9_name` key of the save file). At a stop it sniffs the car or the person and alerts on drugs
+and guns. For now the dog rides along in the menus only: there is no dog in the world yet.
+
+**Dirty cop.** Off until you turn it on in F4 → **Leonida Patrol: Dirty work**. Take bribes, shake down people on
+foot, pocket evidence and sell the stash, plant evidence, take a gang's money. Each act adds IA heat; some drivers are
+Internal Affairs stings. At 70 heat IA investigates, at 100 you are fired. Fired, you can appeal with a lawyer
+($1,500), start over at a sheriff's office as a Cadet, or (if you took gang money) make an informant deal and survive
+the gang's revenge.
+
+Not done yet: flying the helicopter yourself with a searchlight, spike strips unit uniforms and
 vehicles, station and car upgrades. They need game functions that are not verified for this build.
 
 ## A shift in Leonida

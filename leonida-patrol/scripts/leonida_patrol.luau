@@ -1704,6 +1704,11 @@ local function finish_with_citation(s: Stop, o: any)
     clear_stop(true)
 end
 
+-- Expanded: what the K-9 and dirty cop modules need from the stop
+V.clear_stop = clear_stop
+V.finish_arrest = finish_with_arrest
+V.finish_release = finish_with_release
+
 -- Jason clears the stop (10-98)
 function V.radio_clear()
     V.say({ "j_clear", V.voice_pick("copy") })
@@ -1793,11 +1798,20 @@ local function open_talk_menu()
         "Arrest",
         "Let them go",
     }
+    -- Expanded: K-9 and dirty cop rows (V.stop_extra) after the normal ones
+    local extra = if V.stop_extra ~= nil then V.stop_extra(s) else {}
+    for _, e in extra do
+        table.insert(rows, e[1])
+    end
     local ok, err = GameUI.menu(rows, {
         on_select = function(index: number)
             V.talk_open = false
             local cur = stop
             if cur == nil or cur ~= s then
+                return
+            end
+            if index > 10 and extra[index - 10] ~= nil then
+                extra[index - 10][2]()
                 return
             end
             if index == 1 then
@@ -1993,7 +2007,7 @@ function V.stop_rows(s: Stop, questions: any, tickets: any): { any }
     local function done(flag: boolean): { [string]: any }?
         return if flag then { badge = "Done" } else nil
     end
-    return {
+    local rows = {
         act("Ask for license and ID", function()
             r.checked = true
             V.result("DRIVER CHECK", V.id_text(r))
@@ -2033,6 +2047,23 @@ function V.stop_rows(s: Stop, questions: any, tickets: any): { any }
             end
         end),
     }
+    -- Expanded: K-9 and dirty cop rows (V.stop_extra): { label, fn, ends_stop }
+    if V.stop_extra ~= nil then
+        for _, e in V.stop_extra(s) do
+            local fn, ends = e[2], e[3]
+            if ends then
+                table.insert(rows, UI.action(e[1], function()
+                    V.close_stop_page()
+                    if stop == s then
+                        fn()
+                    end
+                end))
+            else
+                table.insert(rows, act(e[1], fn))
+            end
+        end
+    end
+    return rows
 end
 
 -- opens the stop page (kit); false when the kit is missing or failed
@@ -2194,6 +2225,12 @@ function V.kind_weight(k: any, night: boolean): number
 end
 
 function V.pick_kind(): any
+    if V.forced_kind ~= nil then -- Expanded: e.g. the gang's revenge after an informant deal
+        local fk = V.forced_kind()
+        if fk ~= nil then
+            return fk
+        end
+    end
     local ok_h, hour = call("CLOCK::GET_CLOCK_HOURS", "->i32")
     local night = ok_h and type(hour) == "number" and (hour >= 21 or hour < 5)
     -- Expanded: the unit you serve in decides which calls come in (lib/leonida_patrol_units.luau)
@@ -3071,6 +3108,10 @@ local function near_station(me: string): boolean
 end
 
 local function toggle_duty(me: string)
+    if not on_duty and V.fired then -- Expanded: fired (lib/leonida_patrol_dirty.luau)
+        hint("FIRED", "You no longer work for the department. F4 > Leonida Patrol: Career has the ways back.", 7)
+        return
+    end
     if not on_duty and clock_s < V.suspended_until then
         hint("INTERNAL AFFAIRS", string.format("You are suspended for another %d s.",
             math.ceil(V.suspended_until - clock_s)), 5)
@@ -3965,6 +4006,9 @@ require("leonida_patrol_units")({ C = C, V = V, log = log, hint = hint, call = c
     xp = function() return xp end, on_duty = function() return on_duty end, stop = function() return stop end })
 require("leonida_patrol_record")({ C = C, V = V, log = log, hint = hint, add_xp = add_xp, rand_int = rand_int, pick = pick,
     player_ped = player_ped, GameUI = GameUI, xp = function() return xp end })
+require("leonida_patrol_k9")({ C = C, V = V, log = log, hint = hint, add_xp = add_xp, xp = function() return xp end })
+require("leonida_patrol_dirty")({ C = C, V = V, log = log, hint = hint, add_xp = add_xp, rand = rand,
+    xp = function() return xp end, on_duty = function() return on_duty end })
 
 local function update_hud(me: string)
     V.pad = pad_in_use() -- cached for the drawing code
@@ -4428,6 +4472,16 @@ V.tick_body = function(dt: number)
     end
     if on_duty and V.update_record ~= nil then
         pcall(V.update_record, me, step)
+    end
+    if V.update_k9 ~= nil then
+        pcall(V.update_k9, me, step)
+    end
+    if V.update_dirty ~= nil then
+        local ok_d, err_d = pcall(V.update_dirty, me, step)
+        if not ok_d and not V.dirty_err then
+            V.dirty_err = true
+            log("dirty: " .. tostring(err_d))
+        end
     end
     if V.card_error ~= nil then
         log("document card failed: " .. V.card_error)
