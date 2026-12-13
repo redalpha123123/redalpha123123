@@ -14,8 +14,8 @@
 --   Alt+E  pull over / stop      LB + D-pad Up
 --   Alt+X  end current callout   LB + D-pad Left
 --   Alt+T  call prisoner transport   RB + D-pad Right
---   Alt+L  emergency lights          L3 once in a car (or RB + D-pad Up)
---   Alt+K  siren sound               L3 twice in a car: lights + siren (or RB + D-pad Down)
+--   Alt+L  lights + siren on / off   L3 once in a car (or RB + D-pad Up)
+--   Alt+K  siren, then quiet, then off   L3 twice in a car: siren sound off / on (or RB + D-pad Down)
 --   Alt+H  show / hide the HUD       (F4 menu; RB + D-pad Left opens it)
 -- At a stopped car or a suspect, walk up and use the game's interact button on
 -- the "TALK" prompt. Everything is also in F4 -> Extensions & Custom Menus.
@@ -2427,7 +2427,7 @@ local function try_pull_over(me: string)
         start_pursuit(s, me)
     elseif s.mood == "stall" and not V.siren_sound and s.stall_tries < 2 then
         s.stall_tries += 1
-        hint("TRAFFIC STOP", "The driver ignores you. Turn on the siren (L3 twice) and try again.", 5)
+        hint("TRAFFIC STOP", "The driver ignores you. Turn on the siren (L3 once, or Alt+K) and try again.", 5)
     else
         s.stage = "halting"
         s.timer = 0

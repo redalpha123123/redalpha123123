@@ -174,9 +174,9 @@ it a moment near parked ones.
 | – | Alt+B | Request backup |
 | LB + D-pad Left | Alt+X | End the current call |
 | RB + D-pad Right | Alt+T | Call prisoner transport |
-| RB + D-pad Down (press again for each stage) | Alt+K | Emergency stages in a police car: lights only, then siren, then off |
-| L3 in a police car (once / twice quickly) | – | The game's light bar button: lights only or off / lights and siren |
-| RB + D-pad Up | Alt+L | Light bar on / off |
+| RB + D-pad Down (press again for each stage) | Alt+K | Emergency stages in a police car: lights and siren, then lights only, then off |
+| L3 in a police car (once / twice quickly) | – | The game's light bar button: lights and siren, or off / siren sound off or on |
+| RB + D-pad Up | Alt+L | Lights and siren on / off |
 | X (while aiming a gun at someone) | Alt+G | Shout a command: hands up, step out, don't move |
 | RB + D-pad Left, then F4 menu | Alt+H | Show or hide the HUD |
 

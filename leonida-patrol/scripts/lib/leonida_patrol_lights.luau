@@ -275,8 +275,8 @@ return function(M: any)
         end
     end
 
-    -- L3 in a car: once = lights only (or all off), twice = lights + siren. The siren
-    -- key (V.press_stage) cycles lights only -> lights + siren -> off. On foot L3 stays the game's.
+    -- L3 in a car: once = lights + siren (or all off), twice = siren sound off / on. The siren
+    -- key (V.press_stage) cycles lights + siren -> lights only -> off. On foot L3 stays the game's.
     C.DOUBLE_TAP_S = 0.35
     V.l3_taps = 0
     V.l3_timer = 0.0
@@ -298,26 +298,25 @@ return function(M: any)
         local now_on = ok and on == true -- what the car shows right now
         -- L3 is the game's own light-bar button, so it cannot be staged: after the
         -- game flipped the bar off, a script switch-on does not take (seen 2026-12-11).
-        -- One tap = lights only (or all off when on); two quick taps = lights + siren
-        -- (or siren off when it is on). The 3-stage cycle is on the siren key.
+        -- Expanded edition: one tap works like the game itself, lights AND siren
+        -- (or all off when on). Two quick taps switch the siren sound off or on
+        -- with the lights kept (silent run). Traffic only yields to a sounding siren.
         if taps == 1 then
             if lights_on then
                 lights_on, V.siren_sound = false, false
             else
-                lights_on, V.siren_sound = true, false
+                lights_on, V.siren_sound = true, true
             end
         elseif taps ~= nil and taps >= 2 then
-            if lights_on and V.siren_sound then
-                V.siren_sound = false -- siren off, lights stay
+            if lights_on then
+                V.siren_sound = not V.siren_sound
             else
-                lights_on, V.siren_sound = true, true
+                lights_on, V.siren_sound = true, false
             end
         end
         if lights_key then
             lights_on = not lights_on
-            if not lights_on then
-                V.siren_sound = false
-            end
+            V.siren_sound = lights_on -- on = lights and siren, like the game
         end
         -- vise-menu's toggle (only SET_VEHICLE_SIREN, unmuted) works in game; muting
         -- first left the car dark. So: unmute, switch, and mute only afterwards.
@@ -363,7 +362,7 @@ return function(M: any)
     M.toggle_emergency = toggle_emergency
 
     -- ---------------------------------------------------------------------------
-    -- One button, three stages: off -> lights only -> lights + siren -> off.
+    -- One button, three stages: off -> lights + siren -> lights only -> off.
     -- Reading the car right after L3 is unreliable (the game flips the bar by itself,
     -- sometimes late, and IS_VEHICLE_SIREN_ON lags a frame or more). So the stage is
     -- ours: a press only moves V.em_stage; V.update_emergency then steers the car to
@@ -404,7 +403,8 @@ return function(M: any)
             V.em_veh = veh
             V.em_stage = derive_stage(veh) or 0
         end
-        V.em_stage = (V.em_stage + 1) % 3
+        -- off -> lights + siren -> lights only -> off (the siren comes first)
+        V.em_stage = if V.em_stage == 0 then 2 elseif V.em_stage == 2 then 1 else 0
         if V.em_stage > 0 then
             V.engine_start(veh)
         end
