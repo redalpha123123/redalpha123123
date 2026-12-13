@@ -54,6 +54,14 @@ return function(M: any)
         V.pay = math.max(0, (V.pay or 0) + n)
         vise.storage.set("duty_pay", V.pay)
     end
+    -- income from dirty work: kept apart as dirty money once the underworld module is loaded
+    local function dirty_cash(n: number)
+        if V.add_dirty ~= nil then
+            V.add_dirty(n)
+        else
+            cash(n)
+        end
+    end
 
     local function fire(why: string)
         if V.fired then
@@ -126,7 +134,7 @@ return function(M: any)
 
     local function bribe(s: any)
         local r = s.record
-        local sting = rand() < 0.06 + V.heat / 400
+        local sting = rand() < (0.06 + V.heat / 400) * (if V.U ~= nil and V.U.scanner then 0.5 else 1)
         if sting then
             hint(string.upper(r.name), "\"Thanks, officer.\" They flash an Internal Affairs badge. That was a sting.", 9)
             add_xp(-200, "caught taking a bribe from Internal Affairs")
@@ -135,9 +143,9 @@ return function(M: any)
             return
         end
         local amount = math.floor((dirt_of(r) + 100) * (0.8 + rand() * 0.6) / 10) * 10
-        cash(amount)
+        dirty_cash(amount)
         V.add_heat(8 + math.floor(amount / 100), "bribe")
-        hint("BRIBE", string.format("%s slips you $%d. You never saw them. Duty pay now $%d.", r.name, amount, V.pay), 8)
+        hint("BRIBE", string.format("%s slips you $%d in dirty cash. You never saw them.", r.name, amount), 8)
         if V.record_note ~= nil then
             V.record_note("dirty", "bribe")
         end
@@ -202,7 +210,7 @@ return function(M: any)
             return
         end
         V.planted[case.name] = nil
-        if rand() < 0.35 then
+        if rand() < (if V.U ~= nil and V.U.judge then 0.05 else 0.35) then
             hint("COURT", "The defense lawyer shows the bag was never logged. The case collapses and IA wants a word.", 9)
             add_xp(-120, "planted evidence exposed")
             V.add_heat(30, "planted evidence exposed")
@@ -278,8 +286,8 @@ return function(M: any)
                 hint("STASH", "You have nothing to sell.", 4)
                 return
             end
-            cash(V.stash)
-            hint("STASH", string.format("A fence pays $%d for your stash. Duty pay now $%d.", V.stash, V.pay), 7)
+            dirty_cash(V.stash)
+            hint("STASH", string.format("A fence pays $%d dirty cash for your stash.", V.stash), 7)
             V.add_heat(5, "sold the stash")
             V.stash = 0
             vise.storage.set("stash_value", 0)
@@ -307,7 +315,8 @@ return function(M: any)
                 return
             end
             cash(-C.LAWYER)
-            local chance = math.clamp(0.8 - V.heat / 150 - (V.misconduct or 0) * 0.05 + medals() * 0.03, 0.1, 0.9)
+            local judge = if V.U ~= nil and V.U.judge then 0.25 else 0
+            local chance = math.clamp(0.8 - V.heat / 150 - (V.misconduct or 0) * 0.05 + medals() * 0.03 + judge, 0.1, 0.95)
             if rand() < chance then
                 rehire("The board overturns your firing. You are back on probation; IA keeps an eye on you.", 35)
                 add_xp(-math.floor(M.xp() * 0.15), "probation after the appeal")
@@ -360,7 +369,7 @@ return function(M: any)
             gang_t += dt
             if gang_t >= C.GANG_EVERY_S then
                 gang_t = 0
-                cash(C.GANG_PAY)
+                dirty_cash(C.GANG_PAY)
                 hint("GANG", string.format("An envelope from %s: $%d.", C.GANG_NAME, C.GANG_PAY), 6)
                 V.add_heat(4, "gang money")
             end

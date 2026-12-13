@@ -4009,6 +4009,9 @@ require("leonida_patrol_record")({ C = C, V = V, log = log, hint = hint, add_xp 
 require("leonida_patrol_k9")({ C = C, V = V, log = log, hint = hint, add_xp = add_xp, xp = function() return xp end })
 require("leonida_patrol_dirty")({ C = C, V = V, log = log, hint = hint, add_xp = add_xp, rand = rand,
     xp = function() return xp end, on_duty = function() return on_duty end })
+V.near_station = near_station
+require("leonida_patrol_underworld")({ C = C, V = V, log = log, hint = hint, call = call, pos = pos, rand = rand, pick = pick,
+    GameUI = GameUI, vehicle_of = vehicle_of, on_duty = function() return on_duty end })
 
 local function update_hud(me: string)
     V.pad = pad_in_use() -- cached for the drawing code
@@ -4475,6 +4478,13 @@ V.tick_body = function(dt: number)
     end
     if V.update_k9 ~= nil then
         pcall(V.update_k9, me, step)
+    end
+    if V.update_underworld ~= nil then
+        local ok_w, err_w = pcall(V.update_underworld, me, step)
+        if not ok_w and not V.uw_err then
+            V.uw_err = true
+            log("underworld: " .. tostring(err_w))
+        end
     end
     if V.update_dirty ~= nil then
         local ok_d, err_d = pcall(V.update_dirty, me, step)

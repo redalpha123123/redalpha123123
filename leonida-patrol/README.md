@@ -51,6 +51,14 @@ Internal Affairs stings. At 70 heat IA investigates, at 100 you are fired. Fired
 ($1,500), start over at a sheriff's office as a Cadet, or (if you took gang money) make an informant deal and survive
 the gang's revenge.
 
+**Underworld.** With dirty cop actions on, F4 → **Leonida Patrol: Underworld** opens the criminal side: work for
+the Saints or Los Lobos (loyalty raises the pay, the rival gang puts a price on your head), take gang jobs from a secret
+radio channel (drug runs, escorts, raid tip-offs, making evidence disappear), buy drugs and hide them in up to five
+stash spots on the map (IA raids them when you are hot), hire up to five dealers who sell from your stashes, and keep
+dirty money apart from clean pay: spend it (adds heat) or launder it through a car wash, beach bar or nightclub. A
+police scanner and a judge on the payroll lower the risk. F4 → **Leonida Patrol: Garage** buys the car, bike, boat or
+helicopter you sit in and delivers it wherever you are later. No houses: a script cannot add buildings to the game.
+
 Not done yet: flying the helicopter yourself with a searchlight, spike strips unit uniforms and
 vehicles, station and car upgrades. They need game functions that are not verified for this build.
 
