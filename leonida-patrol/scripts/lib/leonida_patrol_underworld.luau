@@ -280,7 +280,10 @@ return function(M: any)
             reward(def.pay * r.pay, why)
             add_rep(def.rep)
             if V.add_heat ~= nil and def.heat > 0 then
-                V.add_heat(def.heat, def.id)
+                V.add_heat(math.ceil(def.heat * (if V.disguise_heat ~= nil then V.disguise_heat() else 1)), def.id)
+            end
+            if def.heist and V.disguise_seen ~= nil then
+                V.disguise_seen()
             end
             if def.rival then
                 U.loyalty[rival()] = math.max(-50, (U.loyalty[rival()] or 0) - def.rival)
@@ -432,6 +435,7 @@ return function(M: any)
                         save()
                     end
                     local risk = (V.heat or 0) / 200 * (if on_duty() then 0.5 else 1) * (if U.scanner then 0.5 else 1)
+                        * (if V.disguise_risk ~= nil then V.disguise_risk() else 1)
                     if rand() < risk then
                         if V.add_heat ~= nil then
                             V.add_heat(25, "busted at the drop")

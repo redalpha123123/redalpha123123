@@ -42,6 +42,7 @@
     "scripts/lib/leonida_patrol_record.luau",
     "scripts/lib/leonida_patrol_k9.luau",
     "scripts/lib/leonida_patrol_dirty.luau",
+    "scripts/lib/leonida_patrol_disguise.luau",
     "scripts/lib/leonida_patrol_underworld.luau",
     "scripts/lib/leonida_patrol_voice_extra.luau",
     "scripts/leonida_patrol/police_station.png",

@@ -65,7 +65,12 @@ move bigger packages; enforcers collect debts, silence witnesses, hit rival deal
 on there are heists (store, armored truck, then jewelry store and bank as Lieutenant): be on scene, then drive the crew
 to the drop (a patrol car pays extra). On duty, a heist comes in as a dispatch call: let them go, or **arrest your own
 crew** for the badge. Drug deal ride-alongs can be setups: side with the gang or with the badge. A Kingpin takes $2,000
-every 10 minutes; every rank from Runner up adds IA heat. No houses: a script cannot add buildings to the game.
+every 10 minutes; every rank from Runner up adds IA heat.
+
+**Disguises.** Buy clothes, masks, hats and glasses in the game's stores, then save what you wear in one of three
+slots (F4 → **Leonida Patrol: Disguises**) and swap in a second. Off duty in a disguise, gang jobs are half as risky
+and bring less heat; a covered face (mask, or hat and glasses) cuts the risk further. After a heist witnesses describe
+your clothes: change before IA puts it together, or pay $500 for a quick change into the nearest person's clothes. No houses: a script cannot add buildings to the game.
 
 Not done yet: flying the helicopter yourself with a searchlight, spike strips unit uniforms and
 vehicles, station and car upgrades. They need game functions that are not verified for this build.

@@ -4010,6 +4010,8 @@ require("leonida_patrol_k9")({ C = C, V = V, log = log, hint = hint, add_xp = ad
 require("leonida_patrol_dirty")({ C = C, V = V, log = log, hint = hint, add_xp = add_xp, rand = rand,
     xp = function() return xp end, on_duty = function() return on_duty end })
 V.near_station = near_station
+require("leonida_patrol_disguise")({ C = C, V = V, log = log, hint = hint, call = call, valid = valid,
+    dist_between = dist_between, player_ped = player_ped, on_duty = function() return on_duty end })
 require("leonida_patrol_underworld")({ C = C, V = V, log = log, hint = hint, call = call, pos = pos, rand = rand, pick = pick, add_xp = add_xp,
     GameUI = GameUI, vehicle_of = vehicle_of, on_duty = function() return on_duty end })
 
@@ -4478,6 +4480,9 @@ V.tick_body = function(dt: number)
     end
     if V.update_k9 ~= nil then
         pcall(V.update_k9, me, step)
+    end
+    if V.update_disguise ~= nil then
+        pcall(V.update_disguise, me, step)
     end
     if V.update_underworld ~= nil then
         local ok_w, err_w = pcall(V.update_underworld, me, step)
