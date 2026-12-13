@@ -25,6 +25,11 @@
 --   drunk         the person has been drinking (like dui, without the car)
 --   carry_item    { text, arrest, theft, chance }: what a frisk finds
 --   arrest_chance chance the crime alone justifies an arrest (e.g. threats)
+-- Expanded edition:
+--   unit          only comes in while the player serves in this unit (lib/leonida_patrol_units.luau):
+--                 "patrol" | "highway" | "air" | "detective" | "swat" | "guard". Without it the call is general
+--                 patrol work that every unit gets, less often outside Patrol.
+--   record.sniper SWAT sniper overwatch: hold your position and fire only on the green light.
 return {
     {
         id = "traffic", title = "Traffic violation", weight = 3,
@@ -171,5 +176,216 @@ return {
         brief = "The owner reports a person on private property near you.",
         places = { "auto", "shop", "bank" }, crime = "disturbance", arrest_chance = 0.25,
         moods = { stall = 0.4 }, warrant = 0.1, contraband = 0.1,
+    },
+
+    -- =========================================================================
+    -- Expanded edition: the jobs of every unit
+    -- =========================================================================
+
+    -- Level 1, Patrol -----------------------------------------------------------
+    {
+        id = "welfare", title = "Welfare check", weight = 1, unit = "patrol", on_foot = true, day = 1.3,
+        brief = "A neighbor asks for a check on someone who seems confused near you.",
+        places = { "shop", "gas", "bank" }, crime = "suspicious",
+        moods = { stall = 0.2 }, warrant = 0.05, contraband = 0.05,
+    },
+    {
+        id = "noise", title = "Noise complaint", weight = 1, unit = "patrol", on_foot = true, night = 2.5, day = 0.3,
+        brief = "Neighbors complain about a loud party near you.",
+        places = { "bar" }, crime = "disturbance", drunk = true, arrest_chance = 0.15,
+        moods = { stall = 0.5 }, warrant = 0.05, contraband = 0.2,
+    },
+    {
+        id = "vandal", title = "Vandalism", weight = 1, unit = "patrol", on_foot = true, night = 1.8,
+        brief = "Someone is spray painting walls near you.",
+        places = { "shop", "auto", "gas" }, crime = "disturbance", arrest_chance = 0.5,
+        moods = { flee_early = 0.3, stall = 0.2 }, warrant = 0.05, contraband = 0.1,
+        carry_item = { text = "three cans of spray paint", arrest = false, chance = 0.9 },
+    },
+    {
+        id = "breakin", title = "Car break-in", weight = 1, unit = "patrol", on_foot = true, night = 1.6,
+        brief = "A caller sees someone breaking into a parked car near you.",
+        places = { "auto", "shop", "bar" }, crime = "theft",
+        moods = { flee_early = 0.35, stall = 0.1 }, warrant = 0.2, contraband = 0.2,
+        carry_item = { text = "a car stereo and a window punch", arrest = true, theft = true, chance = 0.8 },
+    },
+
+    -- Level 2, Traffic & Highway ---------------------------------------------------
+    {
+        id = "speeder", title = "Speeder clocked", weight = 2.5, unit = "highway",
+        brief = "Radar clocked a car at 110 in a 65 near you.",
+        moods = { flee_early = 0.12, flee_late = 0.05, stall = 0.2 },
+        warrant = 0.05, contraband = 0.15, violation = true,
+    },
+    {
+        id = "wrongway", title = "Wrong-way driver", weight = 1.2, unit = "highway", night = 2.5, day = 0.5,
+        brief = "A car is driving against traffic near you. Stop it before someone dies.",
+        moods = { flee_early = 0.15, flee_late = 0.05, stall = 0.45 },
+        warrant = 0.05, contraband = 0.15, dui = true, violation = true,
+    },
+    {
+        id = "checkpoint", title = "DUI checkpoint runner", weight = 1.5, unit = "highway", night = 3, day = 0.3,
+        brief = "A driver just blew through the DUI checkpoint near you.",
+        moods = { flee_early = 0.6, flee_late = 0.15, stall = 0.1 },
+        warrant = 0.15, contraband = 0.25, dui = true,
+    },
+    {
+        id = "plates", title = "Plate reader hit", weight = 1.5, unit = "highway",
+        brief = "The plate reader flagged a car with no insurance near you.",
+        moods = { flee_early = 0.1, flee_late = 0.1, stall = 0.15 },
+        warrant = 0.1, contraband = 0.1, record = { insurance = "None" },
+    },
+    {
+        id = "pileup", title = "Highway crash", weight = 1.4, unit = "highway", scene = "accident",
+        brief = "A crash is blocking lanes near you. Secure the scene and call it in.",
+        warrant = 0.05, contraband = 0.05,
+    },
+    {
+        id = "motorace", title = "Motorcycle street race", weight = 1, unit = "highway", night = 3, day = 0.3,
+        brief = "Bikes and cars are racing on the causeway near you.",
+        flee = 0.8, warrant = 0.15, contraband = 0.2, violation = true, start_pursuit = true,
+    },
+
+    -- Level 3, Air Unit ---------------------------------------------------------------
+    {
+        id = "air_chase", title = "Air support: pursuit", weight = 2.5, unit = "air",
+        brief = "Ground units lost a fleeing car. Air One, find it and stay on it.",
+        flee = 1.0, warrant = 0.6, contraband = 0.5, start_pursuit = true,
+    },
+    {
+        id = "air_getaway", title = "Air support: getaway car", weight = 1.5, unit = "air", night = 1.5,
+        brief = "A getaway car left a robbery. Track it from the air and guide units in.",
+        moods = { flee_early = 0.8, flee_late = 0.15 },
+        warrant = 1.0, contraband = 0.6, stolen = true,
+        record = { warrant = true, warrant_for = "Robbery" },
+    },
+    {
+        id = "air_hiding", title = "Air support: suspect hiding", weight = 1.5, unit = "air", on_foot = true, night = 2.5,
+        brief = "A suspect ran from a stop and is hiding nearby. Light them up with the searchlight.",
+        places = { "auto", "gas", "shop" }, crime = "suspicious",
+        moods = { flee_early = 0.6, stall = 0.2 }, warrant = 1.0, contraband = 0.3,
+        record = { warrant = true, warrant_for = "Fleeing and eluding" },
+    },
+    {
+        id = "air_stolen", title = "Air support: stolen car spotted", weight = 1.2, unit = "air",
+        brief = "A tracker shows a stolen car moving across the county. Find it.",
+        flee = 0.7, warrant = 0.2, contraband = 0.3, stolen = true,
+    },
+
+    -- Level 4, Detective ---------------------------------------------------------------
+    {
+        id = "det_warrant", title = "Serve a warrant", weight = 2, unit = "detective", on_foot = true,
+        brief = "You have a warrant. The suspect was seen near this place.",
+        places = { "bar", "gym", "shop", "gas" }, crime = "suspicious",
+        moods = { flee_early = 0.35, stall = 0.25 }, warrant = 1.0, contraband = 0.3,
+        record = { warrant = true, warrant_for = "Failure to appear" },
+    },
+    {
+        id = "det_stakeout", title = "Stakeout: drug deal", weight = 1.5, unit = "detective", on_foot = true, night = 2,
+        brief = "Stake out this spot. When the deal goes down, move in.",
+        places = { "bar", "gas", "shop" }, crime = "suspicious",
+        moods = { flee_early = 0.3, stall = 0.3 }, warrant = 0.4, contraband = 0.5,
+        carry_item = { text = "bags of cocaine packed to sell", arrest = true, chance = 0.85 },
+    },
+    {
+        id = "det_sting", title = "Car-theft sting", weight = 1.3, unit = "detective", night = 1.5,
+        brief = "The bait car was just taken. Follow it and stop the thief.",
+        moods = { flee_early = 0.3, flee_late = 0.2, stall = 0.1 },
+        warrant = 0.3, contraband = 0.3, stolen = true,
+    },
+    {
+        id = "det_fraud", title = "Identity fraud", weight = 1, unit = "detective", on_foot = true, day = 1.5,
+        brief = "The bank reports a customer using a stolen identity near you.",
+        places = { "bank", "shop" }, crime = "theft",
+        moods = { flee_early = 0.25, stall = 0.2 }, warrant = 0.3, contraband = 0.2,
+        carry_item = { text = "a stack of fake IDs and cloned cards", arrest = true, theft = true, chance = 0.85 },
+    },
+    {
+        id = "det_followup", title = "Follow-up: hit and run", weight = 1, unit = "detective",
+        brief = "Paint and a plate partial lead to a car seen near you. It matches last week's hit and run.",
+        moods = { flee_early = 0.2, flee_late = 0.2, stall = 0.1 },
+        warrant = 1.0, contraband = 0.2, record = { warrant = true, warrant_for = "Hit and run" },
+    },
+
+    -- Level 5, SWAT ---------------------------------------------------------------------
+    {
+        id = "swat_bank", title = "Bank robbery in progress", weight = 1.5, unit = "swat", places = { "bank" },
+        brief = "Armed suspects are leaving a bank. Block the exits and stop the getaway car.",
+        flee = 0.0, warrant = 1.0, contraband = 0.0,
+        record = { warrant = true, warrant_for = "Armed bank robbery", armed = true, shoots = true,
+            carry = { text = "a loaded handgun and a bag of cash", arrest = true } },
+    },
+    {
+        id = "swat_hostage", title = "Hostage situation", weight = 1.2, unit = "swat", on_foot = true,
+        brief = "An armed man is holding a clerk. Negotiate or take him down.",
+        places = { "shop", "gas", "bank" }, crime = "disturbance", arrest_chance = 1.0,
+        moods = { stall = 0.6 }, warrant = 1.0, contraband = 0.2,
+        record = { warrant = true, warrant_for = "Kidnapping" },
+        carry_item = { text = "a loaded handgun", arrest = true, chance = 1.0 },
+    },
+    {
+        id = "swat_sniper", title = "Sniper overwatch", weight = 1.5, unit = "swat", on_foot = true,
+        brief = "An armed suspect is threatening people. Get to a rooftop, hold, and wait for the green light.",
+        places = { "bank", "shop", "gas", "bar" }, crime = "disturbance", arrest_chance = 1.0,
+        moods = { stall = 0.8 }, warrant = 1.0, contraband = 0.1,
+        record = { warrant = true, warrant_for = "Aggravated assault", sniper = true },
+        carry_item = { text = "a rifle with the serial number filed off", arrest = true, chance = 1.0 },
+    },
+    {
+        id = "swat_raid", title = "Drug house raid", weight = 1.2, unit = "swat", on_foot = true, night = 2,
+        brief = "Breach team is go. Hit the stash house and take the dealer.",
+        places = { "auto", "bar", "shop" }, crime = "suspicious", arrest_chance = 1.0,
+        moods = { flee_early = 0.4, stall = 0.2 }, warrant = 1.0, contraband = 0.8,
+        record = { warrant = true, warrant_for = "Drug trafficking" },
+        carry_item = { text = "kilos of cocaine and a pistol", arrest = true, chance = 1.0 },
+    },
+    {
+        id = "swat_armored", title = "Armored truck heist", weight = 1, unit = "swat", day = 1.5,
+        brief = "An armored truck was hit. The crew is driving off armed.",
+        flee = 0.0, warrant = 1.0, contraband = 0.0, stolen = true,
+        record = { warrant = true, warrant_for = "Armed robbery", armed = true, shoots = true,
+            carry = { text = "a rifle and a bag of cash", arrest = true } },
+    },
+    {
+        id = "swat_gang", title = "Gang hideout", weight = 1, unit = "swat", night = 2,
+        brief = "A gang leader is on the move. Stop the car. Expect gunfire.",
+        flee = 0.0, warrant = 1.0, contraband = 0.6,
+        record = { warrant = true, warrant_for = "Racketeering", armed = true, shoots = true,
+            carry = { text = "a loaded handgun", arrest = true } },
+    },
+
+    -- Level 6, National Guard -------------------------------------------------------------
+    {
+        id = "guard_looting", title = "Looting after the storm", weight = 2, unit = "guard", on_foot = true,
+        brief = "The hurricane knocked the power out. Looters are hitting stores near you.",
+        places = { "shop", "gas", "auto" }, crime = "theft",
+        moods = { flee_early = 0.4, stall = 0.2 }, warrant = 0.2, contraband = 0.3,
+        carry_item = { text = "armfuls of looted electronics", arrest = true, theft = true, chance = 0.9 },
+    },
+    {
+        id = "guard_riot", title = "Riot", weight = 1.5, unit = "guard", on_foot = true, night = 1.8,
+        brief = "A crowd turned violent. Hold the line and arrest the ringleader.",
+        places = { "bar", "shop", "bank" }, crime = "disturbance", arrest_chance = 0.8,
+        moods = { flee_early = 0.3, stall = 0.4 }, warrant = 0.3, contraband = 0.3,
+    },
+    {
+        id = "guard_escapee", title = "Escaped prisoner", weight = 1.5, unit = "guard", on_foot = true,
+        brief = "An inmate escaped during the storm and was seen near you.",
+        places = { "gas", "auto", "shop" }, crime = "suspicious",
+        moods = { flee_early = 0.6, stall = 0.1 }, warrant = 1.0, contraband = 0.2,
+        record = { warrant = true, warrant_for = "Escape from custody" },
+    },
+    {
+        id = "guard_checkpoint", title = "Checkpoint breach", weight = 1.2, unit = "guard",
+        brief = "A car broke through the port checkpoint carrying weapons.",
+        moods = { flee_early = 0.7, flee_late = 0.2 }, warrant = 0.7, contraband = 1.0,
+        record = { contraband = { text = "crates of rifles", arrest = true } },
+    },
+    {
+        id = "guard_gangwar", title = "Gang war", weight = 1.2, unit = "guard", night = 2,
+        brief = "Two gangs are shooting it out. Stop the shooters' car.",
+        flee = 0.0, warrant = 1.0, contraband = 0.5,
+        record = { warrant = true, warrant_for = "Attempted murder", armed = true, shoots = true,
+            carry = { text = "an automatic rifle", arrest = true } },
     },
 }

@@ -501,7 +501,7 @@ return function(M: any)
                     table.insert(got, id .. "=" .. tostring(V.native_has(me, id)))
                 end
                 log("weapon store: on the player now: " .. table.concat(got, " "))
-                V.native_arm(me, "pistol")
+                if V.native_arm ~= nil then V.native_arm(me, "pistol") end -- not defined anywhere yet: guard (Expanded)
                 hint("WEAPON STORE", string.format("%s handed out. $%d left.", l.text, V.pay), 5)
                 return
             end

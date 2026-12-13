@@ -238,6 +238,15 @@ return function(M: any)
         { "waning_sands", -293.0, 3651.2 }, { "vice_city", -1253.7, -1382.9 },
         { "vice_dale", -743.0, 719.2 }, { "leonard", 146.1, 4096.9 },
     }
+    -- Expanded: clip lengths of the new voice lines (made by tools/make_voice.py)
+    do
+        local ok_x, extra = pcall(require, "leonida_patrol_voice_extra")
+        if ok_x and type(extra) == "table" then
+            for id, len in extra do
+                C.VOICE_LEN[id] = len
+            end
+        end
+    end
     V.voice_enabled = vise.storage.get("dispatch_voice") ~= false
     V.voice_queue = {} :: { string }
     V.voice_wait = 0.0

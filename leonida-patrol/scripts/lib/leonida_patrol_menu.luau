@@ -314,6 +314,13 @@ return function(M: any)
             for _, f in { build_duty, build_radio, build_help, build_settings, build_uniform, build_places, build_cheats } do
                 table.insert(stages, f)
             end
+            -- Expanded: pages other modules add (V.menu_extra, functions of the bridge), e.g. the Career page
+            for _, extra in V.menu_extra or {} do
+                local f = extra
+                table.insert(stages, function()
+                    f(bridge)
+                end)
+            end
         end
         if #stages == 0 then
             if not V.menu_ready then

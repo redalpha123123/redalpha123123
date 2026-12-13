@@ -501,6 +501,9 @@ local function rank_of(points: number): (string, number?)
 end
 
 local function add_xp(amount: number, why: string)
+    if V.unit_xp_scale ~= nil then -- Expanded: unit bonus and fatigue
+        amount = V.unit_xp_scale(amount)
+    end
     local before = rank_of(xp)
     xp = math.max(0, xp + amount)
     vise.storage.set("xp", xp)
@@ -2193,14 +2196,22 @@ end
 function V.pick_kind(): any
     local ok_h, hour = call("CLOCK::GET_CLOCK_HOURS", "->i32")
     local night = ok_h and type(hour) == "number" and (hour >= 21 or hour < 5)
+    -- Expanded: the unit you serve in decides which calls come in (lib/leonida_patrol_units.luau)
+    local function w(k: any): number
+        local u = if V.unit_weight ~= nil then V.unit_weight(k) else (if k.unit == nil then 1 else 0)
+        return V.kind_weight(k, night) * V.rep_weight(k) * u
+    end
     local total = 0
     for _, k in C.CALLOUTS do
-        total += V.kind_weight(k, night) * V.rep_weight(k)
+        total += w(k)
+    end
+    if total <= 0 then
+        return C.CALLOUTS[1]
     end
     local r = rand() * total
     for _, k in C.CALLOUTS do
-        r -= V.kind_weight(k, night) * V.rep_weight(k)
-        if r <= 0 then
+        r -= w(k)
+        if r <= 0 and w(k) > 0 then
             return k
         end
     end
@@ -2283,6 +2294,9 @@ function V.shot_by_player(me: string, victim: string): boolean
         and dist_between(me, victim) <= C.SHOT_RANGE_M
 end
 function V.use_of_force(me: string, stage_in: string, r: any)
+    if V.sniper_review ~= nil and V.sniper_review(me, r) then
+        return -- Expanded: SWAT sniper overwatch judges its own shots
+    end
     if stage_in == "armed_fight" or stage_in == "armed_run" then
         -- an armed suspect who attacked or ran: the shooting is reviewed, but it is no misconduct
         log("use of force: armed suspect, reviewed")
@@ -3945,6 +3959,13 @@ require("leonida_patrol_radar")({ C = C, V = V, log = log, hint = hint, call = c
     on_duty = function() return on_duty end, stop = function() return stop end,
     search = function() return search end, offer = function() return offer end })
 
+-- Expanded edition: units of the force and the service record
+require("leonida_patrol_units")({ C = C, V = V, log = log, hint = hint, call = call, valid = valid, is_dead = is_dead,
+    dist_between = dist_between, vehicle_of = vehicle_of, player_ped = player_ped, add_xp = add_xp,
+    xp = function() return xp end, on_duty = function() return on_duty end, stop = function() return stop end })
+require("leonida_patrol_record")({ C = C, V = V, log = log, hint = hint, add_xp = add_xp, rand_int = rand_int, pick = pick,
+    player_ped = player_ped, GameUI = GameUI, xp = function() return xp end })
+
 local function update_hud(me: string)
     V.pad = pad_in_use() -- cached for the drawing code
     -- the dispatch message goes as soon as the call is taken or gone
@@ -4397,6 +4418,17 @@ V.tick_body = function(dt: number)
     end
     V.update_screens(me, step)
     V.update_intro(me, step)
+    -- Expanded: career ladder, sniper overwatch, service record (lib/leonida_patrol_units.luau, _record.luau)
+    if V.update_units ~= nil then
+        local ok_u, err_u = pcall(V.update_units, me, step)
+        if not ok_u and not V.units_err then
+            V.units_err = true
+            log("units: " .. tostring(err_u))
+        end
+    end
+    if on_duty and V.update_record ~= nil then
+        pcall(V.update_record, me, step)
+    end
     if V.card_error ~= nil then
         log("document card failed: " .. V.card_error)
         V.card_error = nil
