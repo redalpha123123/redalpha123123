@@ -3897,7 +3897,7 @@ require("leonida_patrol_scene")({ C = C, V = V, GameUI = GameUI, log = log, hint
 require("leonida_patrol_showroom")({ C = C, V = V, log = log, hint = hint, call = call, pos = pos, valid = valid,
     vehicle_of = vehicle_of, is_dead = is_dead, handle_buf = handle_buf, driver_of = driver_of,
     nearby_vehicles = nearby_vehicles, xp = function() return xp end, GameUI = GameUI,
-    on_duty = function() return on_duty end })
+    on_duty = function() return on_duty end, player = player_ped })
 -- Police parts and paint of a bought patrol car: lib/leonida_patrol_shop.luau
 require("leonida_patrol_shop")({ C = C, V = V, log = log, hint = hint, call = call, valid = valid, driver_of = driver_of,
     nearby_vehicles = nearby_vehicles })

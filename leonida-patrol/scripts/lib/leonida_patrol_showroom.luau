@@ -116,8 +116,19 @@ return function(M: any)
             hint("PATROL CAR SHOP", "The shop has no place yet: F4, Leonida Patrol: Places, \"Put the patrol car shop here\".", 7)
             return
         end
+        -- Expanded edition: close enough to the shop, the row opens it right away
+        -- (before, the locker row only ever set a route, even at the shop itself)
+        local me = M.player()
+        local x, y = if me ~= nil then pos(me) else nil, nil
+        local sp = spot_of()
+        if x ~= nil and sp ~= nil and V.show == nil and (x - sp.x) ^ 2 + ((y :: number) - sp.y) ^ 2 < 60 ^ 2 then
+            V.want_showroom = true
+            return
+        end
         V.set_route(d.x, d.y, d.z)
-        hint("PATROL CAR SHOP", "The way to the shop is on your map.", 5)
+        local miles = if x ~= nil then math.sqrt((x - d.x) ^ 2 + ((y :: number) - d.y) ^ 2) / 1609.34 else nil
+        local far = if miles ~= nil then string.format(" (%.1f mi)", miles) else ""
+        hint("PATROL CAR SHOP", "The shop is the white marker on your map" .. far .. ". Drive there on duty, get out and use the PATROL CAR SHOP prompt.", 8)
     end
 
     -- every tick, on and off duty
