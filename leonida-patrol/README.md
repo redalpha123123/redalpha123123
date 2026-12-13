@@ -15,6 +15,35 @@ ticket, arrest or let them go. Get it wrong and it costs you.
 | **State** | 1.0.0. Some parts are still untested, see [Not played through yet](#not-played-through-yet) |
 | **License** | Code GPL-3.0, officer voice CC BY-NC-SA 4.0 ([details](#credits)) |
 
+## Expanded edition
+
+This copy adds a career through the units of the force on top of Leonida Patrol 1.0.0.
+
+**Six levels.** Open **F4 → Leonida Patrol: Career** and transfer once a level is open:
+
+| Level | Unit | Opens at | Its work |
+| :--- | :--- | :--- | :--- |
+| 1 | Patrol | start | traffic stops, welfare checks, noise complaints, vandalism, car break-ins |
+| 2 | Traffic & Highway | 400 XP, rep 45 | speeders, wrong-way drivers, DUI checkpoint runners, plate reader hits, highway crashes, bike races |
+| 3 | Air Unit | 1000 XP, rep 50 | pursuits across the map, getaway cars, suspects hiding at night; a pursuit won from a helicopter pays extra |
+| 4 | Detective | 2000 XP, rep 55 | warrants, stakeouts, car-theft stings, identity fraud, follow-ups; airtight cases pay extra |
+| 5 | SWAT | 3500 XP, rep 60 | bank robberies, hostage takers, drug house raids, armored truck heists, gang hideouts, **sniper overwatch** |
+| 6 | National Guard | 6000 XP, rep 65 | looting after a hurricane, riots, escaped prisoners, checkpoint breaches, gang wars |
+
+Each unit gets mostly its own calls, pays more XP the higher it is, and hands out its own duty kit when you go on
+duty (needs the plugin). You can transfer back down any time.
+
+**Sniper overwatch (SWAT).** Get 40 to 115 m from the suspect and hold. After 12 seconds in position the team lead
+gives the green light. A shot on the green light is a clean shot; a shot before it gets you written up.
+
+**Also new:** a badge number and callsign, a service record, 21 medals and achievements, three goals every shift,
+crime levels per neighborhood (arrests in high-crime areas pay extra, news reports when an area is cleaned up) and
+fatigue after 90 minutes on duty. The new radio lines are made with `tools/make_voice.py` from
+`tools/voice_lines.json`.
+
+Not done yet: flying the helicopter yourself with a searchlight, spike strips, a K-9 partner, unit uniforms and
+vehicles, station and car upgrades. They need game functions that are not verified for this build.
+
 ## A shift in Leonida
 
 1. **Clock in.** Drive to one of your stations and use the **GO ON DUTY** prompt.
