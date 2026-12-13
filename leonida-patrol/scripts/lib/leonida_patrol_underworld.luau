@@ -174,35 +174,94 @@ return function(M: any)
     end
 
     -- -----------------------------------------------------------------
-    -- Gang jobs
+    -- Gang ranks: street rep from jobs, separate from police XP
     -- -----------------------------------------------------------------
-    local JOBS = { "run", "run", "escort", "tipoff", "evidence" }
+    C.GANG_RANKS = {
+        { name = "Informant", rep = 0, dealers = 1, pay = 1.0 },
+        { name = "Lookout", rep = 30, dealers = 2, pay = 1.2 },
+        { name = "Runner", rep = 80, dealers = 3, pay = 1.4 },
+        { name = "Enforcer", rep = 160, dealers = 5, pay = 1.7 },
+        { name = "Lieutenant", rep = 300, dealers = 8, pay = 2.0 },
+        { name = "Kingpin", rep = 500, dealers = 12, pay = 2.5 },
+    }
+    U.rep = U.rep or 0
+    function V.gang_rank(): (number, any)
+        local idx = 1
+        for i, r in C.GANG_RANKS do
+            if U.rep >= r.rep then
+                idx = i
+            end
+        end
+        return idx, C.GANG_RANKS[idx]
+    end
+    C.MAX_DEALERS = C.GANG_RANKS[#C.GANG_RANKS].dealers
+    local function max_dealers(): number
+        local _, r = V.gang_rank()
+        return r.dealers
+    end
+    local function add_rep(n: number)
+        local before = V.gang_rank()
+        U.rep = math.max(0, U.rep + n)
+        save()
+        local after, r = V.gang_rank()
+        if after > before then
+            hint(string.upper(gang().short), string.format("You are a %s now. Better jobs, bigger cuts, room for %d dealers.", r.name, r.dealers), 9)
+        elseif after < before then
+            hint(string.upper(gang().short), "You lost standing. You are a " .. r.name .. " again.", 7)
+        end
+    end
+
+    -- -----------------------------------------------------------------
+    -- Gang jobs: a list of steps. goto = reach a place; hold = stay near it; choice = wait for F4 "badge or gang".
+    -- -----------------------------------------------------------------
+    -- min = lowest gang rank that gets the job
+    C.GANG_JOBS = {
+        { id = "tipoff", min = 1, pay = 800, rep = 4, heat = 6, text = "SWAT is planning a raid. Tell us where and when." },
+        { id = "evidence", min = 1, pay = 1200, rep = 6, heat = 10, text = "One of ours got booked. Make the evidence disappear at the station.", station = true },
+        { id = "escort", min = 2, pay = 1000, rep = 6, heat = 4, text = "Our car makes a drop at %s. Be there and keep the cops away for a minute.", steps = { { "goto", 1 }, { "hold", 1, 60 } } },
+        { id = "lookout", min = 2, pay = 900, rep = 5, heat = 3, text = "Watch the corner at %s for 90 seconds. Radio us if police show.", steps = { { "goto", 1 }, { "hold", 1, 90 } } },
+        { id = "run", min = 2, pay = 1500, rep = 8, heat = 0, units = 5, text = "Pick up a package at %s and drop it at %s.", steps = { { "goto", 1, "pickup" }, { "goto", 2, "drop" } } },
+        { id = "deal", min = 3, pay = 2000, rep = 10, heat = 5, text = "Ride along to a sale at %s. Make sure nobody bothers the buyer.", steps = { { "goto", 1 }, { "hold", 1, 30 }, { "setup" } } },
+        { id = "bigrun", min = 3, pay = 3500, rep = 14, heat = 0, units = 15, text = "Big package. Pick up at %s, drop at %s.", steps = { { "goto", 1, "pickup" }, { "goto", 2, "drop" } } },
+        { id = "collect", min = 4, pay = 2500, rep = 12, heat = 6, text = "Someone at %s owes us. Go collect.", steps = { { "goto", 1 }, { "hold", 1, 20 } } },
+        { id = "witness", min = 4, pay = 2500, rep = 12, heat = 10, text = "A witness at %s is talking to the DA. Make them forget.", steps = { { "goto", 1 }, { "hold", 1, 25 } } },
+        { id = "hit", min = 4, pay = 3000, rep = 15, heat = 12, rival = 5, text = "A rival dealer works the corner at %s. Shut him down.", steps = { { "goto", 1 }, { "hold", 1, 30 } } },
+        { id = "turf", min = 4, pay = 4000, rep = 20, heat = 10, rival = 8, text = "Push the other gang off the corner at %s. Hold it for two minutes.", steps = { { "goto", 1 }, { "hold", 1, 120 } } },
+        { id = "h_store", min = 4, pay = 5000, rep = 20, heat = 12, heist = "Store robbery", kinds = { "shop", "gas" }, text = "Heist: our crew hits %s. Be on scene, then get them out to %s.", steps = { { "goto", 1 }, { "hold", 1, 45, "heist" }, { "goto", 2, "getaway" } } },
+        { id = "h_armored", min = 4, pay = 9000, rep = 28, heat = 15, heist = "Armored truck heist", text = "Heist: an armored truck stops at %s. Cover the crew, then escort them to %s.", steps = { { "goto", 1 }, { "hold", 1, 45, "heist" }, { "goto", 2, "getaway" } } },
+        { id = "h_jewel", min = 5, pay = 14000, rep = 35, heat = 18, heist = "Jewelry store heist", kinds = { "shop" }, text = "Heist: the crew cleans out a jeweler near %s. Steer the cops, then drive them to %s.", steps = { { "goto", 1 }, { "hold", 1, 60, "heist" }, { "goto", 2, "getaway" } } },
+        { id = "h_bank", min = 5, pay = 25000, rep = 50, heat = 25, heist = "Bank heist", kinds = { "bank" }, text = "Heist: the big one. The crew hits %s. Keep the police off them and drive them to %s.", steps = { { "goto", 1 }, { "hold", 1, 90, "heist" }, { "goto", 2, "getaway" } } },
+    }
+    local function job_def(id: string): any
+        for _, j in C.GANG_JOBS do
+            if j.id == id then
+                return j
+            end
+        end
+        return nil
+    end
 
     local function make_offer(me: string)
-        local kind = pick(JOBS)
-        local o: any = { kind = kind, t = C.JOB_ACCEPT_S }
-        if kind == "run" then
-            o.from = V.pick_call_place(me, nil)
-            o.to = V.pick_call_place(me, nil)
-            if o.from == nil or o.to == nil then
-                return
+        local rank = V.gang_rank()
+        local fits = {}
+        for _, j in C.GANG_JOBS do
+            if j.min <= rank then
+                table.insert(fits, j)
+                if j.min >= rank - 1 then
+                    table.insert(fits, j) -- jobs of your own rank come up more often
+                end
             end
-            o.text = string.format("Pick up a package at %s and drop it at %s. 6 minutes.", o.from.name, o.to.name)
-            o.pay = 1500
-        elseif kind == "escort" then
-            o.to = V.pick_call_place(me, nil)
-            if o.to == nil then
-                return
-            end
-            o.text = string.format("Our car makes a drop at %s. Be there and keep the cops away for a minute.", o.to.name)
-            o.pay = 1000
-        elseif kind == "tipoff" then
-            o.text = "We hear SWAT is planning a raid. Tell us where and when."
-            o.pay = 800
-        else
-            o.text = "One of ours got booked. Make the evidence disappear at the station. 5 minutes."
-            o.pay = 1200
         end
+        local def = pick(fits)
+        local o: any = { id = def.id, t = C.JOB_ACCEPT_S, places = {} }
+        if def.steps ~= nil then
+            o.places[1] = V.pick_call_place(me, def.kinds)
+            o.places[2] = V.pick_call_place(me, nil)
+            if o.places[1] == nil or o.places[2] == nil then
+                return
+            end
+        end
+        o.text = string.format(def.text, if o.places[1] then o.places[1].name else "", if o.places[2] then o.places[2].name else "")
         offer = o
         hint("SECRET CHANNEL", string.format("%s: %s Take it in F4 > Underworld (%d s).", gang().short, o.text, C.JOB_ACCEPT_S), 12)
     end
@@ -215,12 +274,34 @@ return function(M: any)
         if j == nil then
             return
         end
-        if ok then
-            reward(j.pay, why)
+        local def = job_def(j.id)
+        if ok and def ~= nil then
+            local _, r = V.gang_rank()
+            reward(def.pay * r.pay, why)
+            add_rep(def.rep)
+            if V.add_heat ~= nil and def.heat > 0 then
+                V.add_heat(def.heat, def.id)
+            end
+            if def.rival then
+                U.loyalty[rival()] = math.max(-50, (U.loyalty[rival()] or 0) - def.rival)
+                save()
+            end
         else
             U.loyalty[U.gang] = (U.loyalty[U.gang] or 0) - 3
-            save()
+            add_rep(-5)
             hint(string.upper(gang().short), why .. " They are not happy with you.", 7)
+        end
+    end
+
+    local function mark_step(j: any)
+        unmark(job_blip)
+        job_blip = nil
+        local st = j.steps[j.step]
+        if st ~= nil and (st[1] == "goto" or st[1] == "hold") then
+            local pl = j.places[st[2]]
+            if pl ~= nil then
+                job_blip = mark(pl.x, pl.y, pl.z)
+            end
         end
     end
 
@@ -233,25 +314,66 @@ return function(M: any)
             hint("SECRET CHANNEL", "Finish the job you have first.", 4)
             return
         end
+        local def = job_def(offer.id)
         job = offer
         offer = nil
-        if job.kind == "tipoff" then
-            if V.add_heat ~= nil then
-                V.add_heat(6, "tipped off a gang")
-            end
+        if def.steps == nil and not def.station then
             end_job(true, "Raid tip")
             return
         end
-        if job.kind == "run" then
-            job.stage, job.t = "pickup", 360
-            job_blip = mark(job.from.x, job.from.y, job.from.z)
-        elseif job.kind == "escort" then
-            job.stage, job.t, job.hold = "go", 300, 0
-            job_blip = mark(job.to.x, job.to.y, job.to.z)
-        else
-            job.stage, job.t = "station", 300
-        end
+        job.t = if def.heist then 600 else 360
+        job.steps = def.steps or {}
+        job.step = 1
+        job.hold = 0
+        mark_step(job)
         hint("SECRET CHANNEL", "Job taken. " .. job.text, 8)
+    end
+
+    -- a heist broadcast as a dispatch call while you are on duty: let them go or arrest your own crew
+    local function heist_alarm(def: any)
+        if not on_duty() then
+            return
+        end
+        job.alarm = true
+        hint("DISPATCH", string.format("All units: %s in progress at %s. You are closest.", string.lower(def.heist), job.places[1].name), 9)
+        hint("YOUR CHOICE", "F4 > Underworld: \"Arrest my own crew\" for the badge, or do nothing and let them go.", 9)
+        if V.say ~= nil then
+            pcall(V.say, { "kind_swat_bank" })
+        end
+    end
+
+    local function betray()
+        local j = job
+        if j == nil or not (j.alarm or j.setup) then
+            hint("UNDERWORLD", "Nothing to arrest right now.", 4)
+            return
+        end
+        unmark(job_blip)
+        job_blip = nil
+        job = nil
+        M.add_xp(if j.alarm then 200 else 120, if j.alarm then "you stopped a heist" else "you busted a drug deal")
+        U.loyalty[U.gang] = (U.loyalty[U.gang] or 0) - 15
+        add_rep(-30)
+        if V.add_heat ~= nil then
+            V.add_heat(-15, "arrested your own crew")
+        end
+        V.revenge = (V.revenge or 0) + 1
+        vise.storage.set("gang_revenge", V.revenge)
+        hint(string.upper(gang().short), "You cuffed your own crew. The badge is happy. " .. gang().name .. " are not.", 9)
+    end
+
+    local function side_with_gang()
+        local j = job
+        if j == nil or not j.setup then
+            hint("UNDERWORLD", "Nobody is asking you to choose right now.", 4)
+            return
+        end
+        j.setup = nil
+        j.step += 1
+        if V.add_heat ~= nil then
+            V.add_heat(8, "covered a deal")
+        end
+        hint(string.upper(gang().short), "You flash your badge and the buyer backs off. The deal goes through.", 7)
     end
 
     local function update_job(me: string, dt: number)
@@ -261,50 +383,107 @@ return function(M: any)
         end
         j.t -= dt
         if j.t <= 0 then
-            end_job(false, "Too slow: the job is off.")
+            if j.setup then
+                end_job(false, "You stood there and the deal fell apart.")
+            else
+                end_job(false, "Too slow: the job is off.")
+            end
             return
         end
-        if j.kind == "run" then
-            if j.stage == "pickup" and dist_to(me, j.from.x, j.from.y) < C.ARRIVE_M then
-                j.stage = "drop"
-                U.carried += 5
-                save()
-                unmark(job_blip)
-                job_blip = mark(j.to.x, j.to.y, j.to.z)
-                hint(string.upper(gang().short), "Package in your trunk (5 units). Now to " .. j.to.name .. ".", 7)
-            elseif j.stage == "drop" and dist_to(me, j.to.x, j.to.y) < C.ARRIVE_M then
-                local risk = (V.heat or 0) / 200 * (if on_duty() then 0.5 else 1) * (if U.scanner then 0.5 else 1)
-                U.carried = math.max(0, U.carried - 5)
-                save()
-                if rand() < risk then
-                    if V.add_heat ~= nil then
-                        V.add_heat(25, "drug run busted")
-                    end
-                    end_job(false, "IA was waiting at the drop. The package is gone.")
-                else
-                    end_job(true, "Drug run")
-                end
-            end
-        elseif j.kind == "escort" then
-            if dist_to(me, j.to.x, j.to.y) < C.ARRIVE_M * 2 then
-                j.hold += dt
-                if j.hold >= 60 then
-                    if V.add_heat ~= nil then
-                        V.add_heat(4, "escorted a gang drop")
-                    end
-                    end_job(true, "Escort")
-                end
-            end
-        elseif j.kind == "evidence" then
+        local def = job_def(j.id)
+        if def.station and #j.steps == 0 then
             if V.near_station ~= nil and V.near_station(me) then
-                if V.add_heat ~= nil then
-                    V.add_heat(if U.judge then 5 else 10, "evidence disappeared")
-                end
                 end_job(true, "Evidence gone")
+            end
+            return
+        end
+        local st = j.steps[j.step]
+        if st == nil then
+            end_job(true, def.heist or "Job done")
+            return
+        end
+        local kind = st[1]
+        if kind == "setup" then
+            if not j.setup_rolled then
+                j.setup_rolled = true
+                if rand() < 0.25 then
+                    j.setup = true
+                    j.t = 30
+                    hint("SETUP", "The buyer is an undercover cop. F4 > Underworld: \"Side with the gang\" or \"Arrest my own crew\". 30 s.", 10)
+                    return
+                end
+            end
+            if not j.setup then
+                j.step += 1
+            end
+            return
+        end
+        local pl = j.places[st[2]]
+        local near = dist_to(me, pl.x, pl.y) < (if kind == "hold" then C.ARRIVE_M * 2 else C.ARRIVE_M)
+        if kind == "goto" then
+            if near then
+                if st[3] == "pickup" then
+                    U.carried += def.units or 5
+                    save()
+                    hint(string.upper(gang().short), string.format("Package in your trunk (%d units).", def.units or 5), 5)
+                elseif st[3] == "drop" or st[3] == "getaway" then
+                    if st[3] == "drop" then
+                        U.carried = math.max(0, U.carried - (def.units or 5))
+                        save()
+                    end
+                    local risk = (V.heat or 0) / 200 * (if on_duty() then 0.5 else 1) * (if U.scanner then 0.5 else 1)
+                    if rand() < risk then
+                        if V.add_heat ~= nil then
+                            V.add_heat(25, "busted at the drop")
+                        end
+                        end_job(false, "IA was waiting at the drop.")
+                        return
+                    end
+                    if st[3] == "getaway" and on_duty() then
+                        reward(500, "Getaway in a patrol car")
+                    end
+                end
+                j.step += 1
+                j.hold = 0
+                mark_step(j)
+            end
+        elseif kind == "hold" then
+            if near then
+                if st[4] == "heist" and not j.alarm_done then
+                    j.alarm_done = true
+                    heist_alarm(def)
+                end
+                j.hold += dt
+                if j.hold >= st[3] then
+                    j.step += 1
+                    j.hold = 0
+                    mark_step(j)
+                    if st[4] == "heist" then
+                        j.alarm = false
+                        hint(string.upper(gang().short), "They're out with the loot. Get them to the drop.", 6)
+                    end
+                end
             end
         end
     end
 
+    -- Kingpin cut, and the heat of a high gang rank
+    local cut_t = 0.0
+    local function update_rank(dt: number)
+        cut_t += dt
+        if cut_t < 600 then
+            return
+        end
+        cut_t = 0
+        local rank = V.gang_rank()
+        if rank >= 6 then
+            V.add_dirty(2000)
+            hint(string.upper(gang().short), "Your cut from every corner: $2000 dirty.", 6)
+        end
+        if rank >= 3 and V.add_heat ~= nil then
+            V.add_heat(rank - 2, "gang rank")
+        end
+    end
     -- -----------------------------------------------------------------
     -- Garage: buy the vehicle you sit in, have it delivered later
     -- -----------------------------------------------------------------
@@ -430,8 +609,8 @@ return function(M: any)
             end
         end
         hint("UNDERWORLD", string.format(
-            "Working for %s (loyalty %d, %s %d). Dirty $%d, clean $%d. Drugs: %d on you, %d in %d stashes. Dealers %d. Fronts: %s. Scanner %s, judge %s.",
-            gang().name, U.loyalty[U.gang] or 0, C.GANGS[rival()].short, U.loyalty[rival()] or 0, U.dirty, V.pay or 0,
+            "%s of %s, street rep %d (loyalty %d, %s %d). Dirty $%d, clean $%d. Drugs: %d on you, %d in %d stashes. Dealers %d. Fronts: %s. Scanner %s, judge %s.",
+            select(2, V.gang_rank()).name, gang().name, U.rep, U.loyalty[U.gang] or 0, C.GANGS[rival()].short, U.loyalty[rival()] or 0, U.dirty, V.pay or 0,
             U.carried, stash_units(), #U.stashes, U.dealers, if #fronts > 0 then table.concat(fronts, ", ") else "none",
             if U.scanner then "yes" else "no", if U.judge then "yes" else "no"), 14)
     end
@@ -447,11 +626,16 @@ return function(M: any)
         end
         if w == "take" then
             take_offer()
+        elseif w == "betray" then
+            betray()
+        elseif w == "gangside" then
+            side_with_gang()
         elseif w == "switch" then
             U.gang = rival()
             C.GANG_NAME = gang().name
             save()
-            hint("UNDERWORLD", "You now work for " .. gang().name .. ". The others will remember.", 6)
+            U.rep = math.floor(U.rep / 2)
+            hint("UNDERWORLD", "You now work for " .. gang().name .. ". You start lower in their ranks, and the others will remember.", 7)
         elseif w == "buy10" then
             if pay(10 * C.UNIT_BUY, "10 units") then
                 U.carried += 10
@@ -499,8 +683,8 @@ return function(M: any)
             refresh_stash_blips()
             hint("STASH", "Stash spot given up. What was in it is on you now.", 5)
         elseif w == "hire" then
-            if U.dealers >= C.MAX_DEALERS then
-                hint("CREW", "Your crew is full.", 4)
+            if U.dealers >= max_dealers() then
+                hint("CREW", string.format("A %s can run %d dealers. Rank up for more.", select(2, V.gang_rank()).name, max_dealers()), 5)
             elseif pay(C.DEALER_COST, "A dealer") then
                 U.dealers += 1
                 save()
@@ -572,13 +756,15 @@ return function(M: any)
         end
         act("uw_status", "Status", "Gang, loyalty, money, drugs, crew.", "status")
         act("uw_take", "Take the job on the secret channel", "Gang jobs come in every 6 to 10 minutes.", "take")
+        act("uw_gangside", "Side with the gang", "When a deal turns out to be a setup.", "gangside")
+        act("uw_betray", "Arrest my own crew", "During a heist or a setup: the badge wins, the gang hates you.", "betray")
         act("uw_switch", "Switch gangs (Saints / Lobos)", "Loyalty to the other gang drops.", "switch")
         act("uw_buy10", "Buy 10 units from your gang ($1,500)", "They go in your trunk.", "buy10")
         act("uw_stash_here", "Mark a stash spot here", "Up to 5. White marks on the map.", "stash_here")
         act("uw_stash_in", "Hide my drugs in this stash", "Stand at a stash spot.", "stash_in")
         act("uw_stash_out", "Take the drugs from this stash", "Stand at a stash spot.", "stash_out")
         act("uw_stash_drop", "Give up this stash spot", "", "stash_drop")
-        act("uw_hire", "Hire a dealer ($2,000)", "Sells 2 units from your stashes every 10 minutes.", "hire")
+        act("uw_hire", "Hire a dealer ($2,000)", "Sells 2 units every 10 minutes. Your gang rank sets how many you can run.", "hire")
         act("uw_spend", "Spend dirty cash as clean", "Moves it all to your duty pay. Adds IA heat.", "spend")
         for i, f in C.FRONTS do
             act("uw_front_" .. f.id, string.format("Buy a front: %s ($%d)", string.lower(f.name), f.price),
@@ -639,6 +825,7 @@ return function(M: any)
             end
         end
         update_job(me, dt)
+        update_rank(dt)
 
         -- the crew sells from the stashes
         crew_t += dt

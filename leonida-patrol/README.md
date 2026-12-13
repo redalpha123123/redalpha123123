@@ -57,7 +57,15 @@ radio channel (drug runs, escorts, raid tip-offs, making evidence disappear), bu
 stash spots on the map (IA raids them when you are hot), hire up to five dealers who sell from your stashes, and keep
 dirty money apart from clean pay: spend it (adds heat) or launder it through a car wash, beach bar or nightclub. A
 police scanner and a judge on the payroll lower the risk. F4 → **Leonida Patrol: Garage** buys the car, bike, boat or
-helicopter you sit in and delivers it wherever you are later. No houses: a script cannot add buildings to the game.
+helicopter you sit in and delivers it wherever you are later.
+
+**Gang ranks.** Jobs earn street rep, separate from police XP: Informant, Lookout, Runner, Enforcer, Lieutenant,
+Kingpin. Each rank pays more, opens new jobs and lets you run more dealers (1 to 12). Lookouts watch corners; runners
+move bigger packages; enforcers collect debts, silence witnesses, hit rival dealers and take over turf; from Enforcer
+on there are heists (store, armored truck, then jewelry store and bank as Lieutenant): be on scene, then drive the crew
+to the drop (a patrol car pays extra). On duty, a heist comes in as a dispatch call: let them go, or **arrest your own
+crew** for the badge. Drug deal ride-alongs can be setups: side with the gang or with the badge. A Kingpin takes $2,000
+every 10 minutes; every rank from Runner up adds IA heat. No houses: a script cannot add buildings to the game.
 
 Not done yet: flying the helicopter yourself with a searchlight, spike strips unit uniforms and
 vehicles, station and car upgrades. They need game functions that are not verified for this build.
