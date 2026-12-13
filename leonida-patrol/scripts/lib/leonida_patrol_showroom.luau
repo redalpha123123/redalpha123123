@@ -119,7 +119,10 @@ return function(M: any)
         -- Expanded edition: close enough to the shop, the row opens it right away
         -- (before, the locker row only ever set a route, even at the shop itself)
         local me = M.player()
-        local x, y = if me ~= nil then pos(me) else nil, nil
+        local x, y = nil, nil
+        if me ~= nil then
+            x, y = pos(me)
+        end
         local sp = spot_of()
         if x ~= nil and sp ~= nil and V.show == nil and (x - sp.x) ^ 2 + ((y :: number) - sp.y) ^ 2 < 60 ^ 2 then
             V.want_showroom = true
