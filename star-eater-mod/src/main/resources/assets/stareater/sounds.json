@@ -1,0 +1,34 @@
+{
+  "entity.star_eater.ambient": {
+    "subtitle": "subtitles.stareater.ambient",
+    "sounds": [{ "name": "minecraft:entity.warden.ambient", "type": "event", "pitch": 0.6 }]
+  },
+  "entity.star_eater.hurt": {
+    "subtitle": "subtitles.stareater.hurt",
+    "sounds": [{ "name": "minecraft:entity.warden.hurt", "type": "event", "pitch": 0.6 }]
+  },
+  "entity.star_eater.death": {
+    "subtitle": "subtitles.stareater.death",
+    "sounds": [{ "name": "minecraft:entity.ender_dragon.death", "type": "event", "pitch": 0.6 }]
+  },
+  "entity.star_eater.roar": {
+    "subtitle": "subtitles.stareater.roar",
+    "sounds": [{ "name": "minecraft:entity.warden.roar", "type": "event", "pitch": 0.55 }]
+  },
+  "entity.star_eater.consume": {
+    "subtitle": "subtitles.stareater.consume",
+    "sounds": [{ "name": "minecraft:entity.ravager.attack", "type": "event", "pitch": 0.6, "volume": 0.6 }]
+  },
+  "entity.star_eater.beam_charge": {
+    "subtitle": "subtitles.stareater.beam_charge",
+    "sounds": [{ "name": "minecraft:entity.warden.sonic_charge", "type": "event", "pitch": 0.7 }]
+  },
+  "entity.star_eater.beam_fire": {
+    "subtitle": "subtitles.stareater.beam_fire",
+    "sounds": [{ "name": "minecraft:entity.warden.sonic_boom", "type": "event", "pitch": 0.6 }]
+  },
+  "entity.star_eater.stagger": {
+    "subtitle": "subtitles.stareater.stagger",
+    "sounds": [{ "name": "minecraft:entity.ravager.stunned", "type": "event", "pitch": 0.6 }]
+  }
+}
