@@ -56,7 +56,7 @@ public final class StarEaterSpawner {
             return;
         }
         long cooldown = StarEaterConfig.RESPAWN_COOLDOWN_DAYS.get() * TICKS_PER_DAY;
-        if (StarEaterTracker.get(level).canSpawnAnother(level.getGameTime(), cooldown)) {
+        if (StarEaterTracker.get(level).canSpawnAnother(level.getServer(), cooldown)) {
             trySpawn(level);
         }
     }
@@ -73,10 +73,10 @@ public final class StarEaterSpawner {
             double distance = Mth.lerp(random.nextDouble(), MIN_DISTANCE, MAX_DISTANCE);
             int x = Mth.floor(player.getX() + Math.cos(angle) * distance);
             int z = Mth.floor(player.getZ() + Math.sin(angle) * distance);
-            if (!level.hasChunk(x >> 4, z >> 4) || !level.isPositionEntityTicking(new BlockPos(x, 0, z))) {
+            if (!LoadedChunks.isLoadedAt(level, x, z) || !level.isPositionEntityTicking(new BlockPos(x, 0, z))) {
                 continue;
             }
-            BlockPos ground = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+            BlockPos ground = new BlockPos(x, LoadedChunks.height(level, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
             StarEaterEntity boss = ModEntities.STAR_EATER.get().spawn(level, ground, MobSpawnType.EVENT);
             if (boss != null) {
                 announce(level, ground);

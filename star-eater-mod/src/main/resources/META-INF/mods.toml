@@ -13,7 +13,7 @@ An eldritch alien that falls into the Overworld, eats the terrain, and grows fro
 [[dependencies.${mod_id}]]
 modId="forge"
 mandatory=true
-versionRange="[47,)"
+versionRange="[47.4,)"
 ordering="NONE"
 side="BOTH"
 

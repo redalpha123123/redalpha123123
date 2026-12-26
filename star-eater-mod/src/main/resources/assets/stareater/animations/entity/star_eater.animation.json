@@ -1,6 +1,15 @@
 {
 	"format_version": "1.8.0",
 	"animations": {
+		"animation.star_eater.disk": {
+			"loop": true,
+			"animation_length": 8.0,
+			"bones": {
+				"disk_inner": {"rotation": {"0": {"vector": [0, 0, 0]}, "8": {"vector": [0, 1080, 0]}}},
+				"disk_outer": {"rotation": {"0": {"vector": [0, 0, 0]}, "8": {"vector": [0, 720, 0]}}},
+				"shards": {"rotation": {"0": {"vector": [0, 0, 0]}, "8": {"vector": [0, 720, 0]}}}
+			}
+		},
 		"animation.star_eater.idle": {
 			"loop": true,
 			"animation_length": 8.0,
@@ -2010,10 +2019,7 @@
 						"7.667": {"vector": [0.0, 3.754, 0.0]},
 						"8": {"vector": [0.0, 3.942, 0.0]}
 					}
-				},
-				"disk_inner": {"rotation": {"0": {"vector": [0, 0, 0]}, "8": {"vector": [0, 720, 0]}}},
-				"disk_outer": {"rotation": {"0": {"vector": [0, 0, 0]}, "8": {"vector": [0, 360, 0]}}},
-				"shards": {"rotation": {"0": {"vector": [0, 0, 0]}, "8": {"vector": [0, 360, 0]}}}
+				}
 			}
 		},
 		"animation.star_eater.drift": {
@@ -3054,10 +3060,7 @@
 						"3.667": {"vector": [0.0, 0.072, 0.108]},
 						"4": {"vector": [0.0, 2.062, 3.093]}
 					}
-				},
-				"disk_inner": {"rotation": {"0": {"vector": [0, 0, 0]}, "4": {"vector": [0, 720, 0]}}},
-				"disk_outer": {"rotation": {"0": {"vector": [0, 0, 0]}, "4": {"vector": [0, 360, 0]}}},
-				"shards": {"rotation": {"0": {"vector": [0, 0, 0]}, "4": {"vector": [0, 360, 0]}}}
+				}
 			}
 		},
 		"animation.star_eater.slam": {
@@ -3877,10 +3880,7 @@
 						"3.8": {"vector": [0, -40, 0], "easing": "easeInQuad"},
 						"4": {"vector": [0, 0, 0], "easing": "easeInOutSine"}
 					}
-				},
-				"disk_inner": {"rotation": {"0": {"vector": [0, 0, 0]}, "4": {"vector": [0, 2160, 0]}}},
-				"disk_outer": {"rotation": {"0": {"vector": [0, 0, 0]}, "4": {"vector": [0, 1440, 0]}}},
-				"shards": {"rotation": {"0": {"vector": [0, 0, 0]}, "4": {"vector": [0, 1440, 0]}}}
+				}
 			}
 		},
 		"animation.star_eater.evolve": {
@@ -4693,10 +4693,7 @@
 						"4.2": {"vector": [-8, 0, 0], "easing": "easeOutQuad"},
 						"5": {"vector": [0, 0, 0], "easing": "easeInOutSine"}
 					}
-				},
-				"disk_inner": {"rotation": {"0": {"vector": [0, 0, 0]}, "5": {"vector": [0, 2520, 0]}}},
-				"disk_outer": {"rotation": {"0": {"vector": [0, 0, 0]}, "5": {"vector": [0, 1800, 0]}}},
-				"shards": {"rotation": {"0": {"vector": [0, 0, 0]}, "5": {"vector": [0, 1800, 0]}}}
+				}
 			}
 		},
 		"animation.star_eater.stagger": {
@@ -6279,10 +6276,7 @@
 						"1.833": {"vector": [9.5, 0.0, 5.5]},
 						"2": {"vector": [12.0, 0.0, 8.0]}
 					}
-				},
-				"disk_inner": {"rotation": {"0": {"vector": [0, 0, 0]}, "2": {"vector": [0, 0, 0]}}},
-				"disk_outer": {"rotation": {"0": {"vector": [0, 0, 0]}, "2": {"vector": [0, 0, 0]}}},
-				"shards": {"rotation": {"0": {"vector": [0, 0, 0]}, "2": {"vector": [0, 0, 0]}}}
+				}
 			}
 		},
 		"animation.star_eater.beam_charge": {
@@ -6725,10 +6719,7 @@
 						"1.4": {"vector": [0, 34, 10], "easing": "easeInOutSine"},
 						"2": {"vector": [0, 36, 12], "easing": "easeInOutSine"}
 					}
-				},
-				"disk_inner": {"rotation": {"0": {"vector": [0, 0, 0]}, "2": {"vector": [0, 1080, 0]}}},
-				"disk_outer": {"rotation": {"0": {"vector": [0, 0, 0]}, "2": {"vector": [0, 720, 0]}}},
-				"shards": {"rotation": {"0": {"vector": [0, 0, 0]}, "2": {"vector": [0, 720, 0]}}}
+				}
 			}
 		},
 		"animation.star_eater.beam_fire": {
@@ -7961,10 +7952,7 @@
 						"0.9583": {"vector": [0.0, 36.0, 13.493]},
 						"1": {"vector": [0.0, 36.0, 13.364]}
 					}
-				},
-				"disk_inner": {"rotation": {"0": {"vector": [0, 0, 0]}, "1": {"vector": [0, 720, 0]}}},
-				"disk_outer": {"rotation": {"0": {"vector": [0, 0, 0]}, "1": {"vector": [0, 360, 0]}}},
-				"shards": {"rotation": {"0": {"vector": [0, 0, 0]}, "1": {"vector": [0, 360, 0]}}}
+				}
 			}
 		},
 		"animation.star_eater.death": {
@@ -8660,10 +8648,7 @@
 						"4.6": {"vector": [0, -56, -30], "easing": "easeInOutSine"},
 						"5.1": {"vector": [0, 30, 30], "easing": "easeOutQuad"}
 					}
-				},
-				"disk_inner": {"rotation": {"0": {"vector": [0, 0, 0]}, "6": {"vector": [0, 5040, 0]}}},
-				"disk_outer": {"rotation": {"0": {"vector": [0, 0, 0]}, "6": {"vector": [0, 3600, 0]}}},
-				"shards": {"rotation": {"0": {"vector": [0, 0, 0]}, "6": {"vector": [0, 3600, 0]}}}
+				}
 			}
 		}
 	},

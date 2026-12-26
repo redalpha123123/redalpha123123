@@ -9,7 +9,6 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -20,8 +19,8 @@ public final class StarEaterMod {
 
     public static final String MOD_ID = "stareater";
 
-    public StarEaterMod() {
-        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+    public StarEaterMod(FMLJavaModLoadingContext context) {
+        IEventBus modBus = context.getModEventBus();
 
         ModEntities.ENTITY_TYPES.register(modBus);
         ModItems.ITEMS.register(modBus);
@@ -30,12 +29,12 @@ public final class StarEaterMod {
         modBus.addListener(StarEaterMod::registerAttributes);
         modBus.addListener(StarEaterMod::fillCreativeTabs);
 
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, StarEaterConfig.SPEC);
+        context.registerConfig(ModConfig.Type.COMMON, StarEaterConfig.SPEC);
         GeckoLib.initialize();
     }
 
     public static ResourceLocation id(String path) {
-        return new ResourceLocation(MOD_ID, path);
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 
     private static void registerAttributes(EntityAttributeCreationEvent event) {

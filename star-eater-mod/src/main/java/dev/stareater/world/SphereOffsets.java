@@ -1,14 +1,11 @@
 package dev.stareater.world;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.util.RandomSource;
 
-/**
- * Every block offset inside a sphere, nearest first, packed into ints and built once per radius.
- *
- * <p>The order is roughened by a few blocks so that the crater gets a ragged edge and not a perfect ball.
- */
+/** Every block offset inside a sphere in random order, packed into ints and built once per radius. */
 final class SphereOffsets {
 
     private static final int BIAS = 128;
@@ -17,6 +14,13 @@ final class SphereOffsets {
     /** Server thread only. */
     static int[] of(int radius) {
         return CACHE.computeIfAbsent(radius, SphereOffsets::build);
+    }
+
+    static int distanceSqr(int packed) {
+        int x = x(packed);
+        int y = y(packed);
+        int z = z(packed);
+        return x * x + y * y + z * z;
     }
 
     static int x(int packed) {
@@ -37,26 +41,24 @@ final class SphereOffsets {
         }
         int radiusSqr = radius * radius;
         int side = radius * 2 + 1;
-        // Sort key in the high half and offset in the low half, so that one primitive sort does everything.
-        long[] keyed = new long[side * side * side];
+        int[] all = new int[side * side * side];
         int count = 0;
-        RandomSource random = RandomSource.create(radius);
         for (int x = -radius; x <= radius; x++) {
             for (int y = -radius; y <= radius; y++) {
                 for (int z = -radius; z <= radius; z++) {
-                    int distanceSqr = x * x + y * y + z * z;
-                    if (distanceSqr <= radiusSqr) {
-                        long key = (long) ((Math.sqrt(distanceSqr) + random.nextDouble() * 2.5D) * 1024.0D);
-                        int packed = (x + BIAS) << 16 | (y + BIAS) << 8 | (z + BIAS);
-                        keyed[count++] = key << 32 | packed;
+                    if (x * x + y * y + z * z <= radiusSqr) {
+                        all[count++] = (x + BIAS) << 16 | (y + BIAS) << 8 | (z + BIAS);
                     }
                 }
             }
         }
-        java.util.Arrays.sort(keyed, 0, count);
-        int[] offsets = new int[count];
-        for (int i = 0; i < count; i++) {
-            offsets[i] = (int) keyed[i];
+        int[] offsets = Arrays.copyOf(all, count);
+        RandomSource random = RandomSource.create(radius);
+        for (int i = count - 1; i > 0; i--) {
+            int j = random.nextInt(i + 1);
+            int swap = offsets[i];
+            offsets[i] = offsets[j];
+            offsets[j] = swap;
         }
         return offsets;
     }

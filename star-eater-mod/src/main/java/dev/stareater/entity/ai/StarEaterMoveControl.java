@@ -1,10 +1,11 @@
 package dev.stareater.entity.ai;
 
 import dev.stareater.entity.StarEaterEntity;
+import dev.stareater.world.LoadedChunks;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -81,7 +82,7 @@ public class StarEaterMoveControl extends MoveControl {
      * that it has just eaten, all the way to bedrock.
      */
     private double findHoverHeight() {
-        Level level = this.boss.level();
+        ServerLevel level = (ServerLevel) this.boss.level(); // move controls only tick on the server
         double radius = this.boss.getStage().auraRadius() * 1.3D;
         double sum = 0.0D;
         int count = 0;
@@ -89,8 +90,8 @@ public class StarEaterMoveControl extends MoveControl {
             double angle = Math.PI * 2.0D * i / GROUND_SAMPLES;
             int x = Mth.floor(this.boss.getX() + Math.cos(angle) * radius);
             int z = Mth.floor(this.boss.getZ() + Math.sin(angle) * radius);
-            if (level.hasChunk(x >> 4, z >> 4)) {
-                sum += level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            if (LoadedChunks.isLoadedAt(level, x, z)) {
+                sum += LoadedChunks.height(level, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 count++;
             }
         }

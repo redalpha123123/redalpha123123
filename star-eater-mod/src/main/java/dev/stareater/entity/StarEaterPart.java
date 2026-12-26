@@ -72,6 +72,12 @@ public class StarEaterPart extends PartEntity<StarEaterEntity> {
         return this == entity || getParent() == entity;
     }
 
+    /** See {@link StarEaterEntity#ignoreExplosion()}. */
+    @Override
+    public boolean ignoreExplosion() {
+        return true;
+    }
+
     @Override
     public boolean isPickable() {
         return true;

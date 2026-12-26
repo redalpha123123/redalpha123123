@@ -17,8 +17,9 @@ import net.minecraft.world.phys.Vec3;
 /** All stages: raises the tentacles, then smashes the spot where the target stood when the swing began. */
 public class TentacleSlamGoal extends Goal {
 
-    private static final int IMPACT_TICK = 16;
-    private static final int LENGTH = 30;
+    /** The arms land 0.8 seconds into the clip, and GeckoLib starts a triggered clip about 5 ticks late. */
+    private static final int IMPACT_TICK = 21;
+    private static final int LENGTH = 35;
     private static final int COOLDOWN = 50;
 
     private final StarEaterEntity boss;
@@ -41,6 +42,7 @@ public class TentacleSlamGoal extends Goal {
         double dx = target.getX() - this.boss.getX();
         double dz = target.getZ() - this.boss.getZ();
         return dx * dx + dz * dz < reach * reach
+                && target.getY() > this.boss.getY() - this.boss.getStage().auraRadius() // out of reach deep underground
                 && target.getY() < this.boss.getY() + this.boss.getBbHeight() * 0.6D;
     }
 
@@ -75,7 +77,7 @@ public class TentacleSlamGoal extends Goal {
         TargetingConditions conditions = TargetingConditions.forCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
         for (LivingEntity victim : level.getNearbyEntities(LivingEntity.class, conditions, this.boss, area)) {
             if (victim.hurt(level.damageSources().mobAttack(this.boss), damage)) {
-                victim.push(0.0D, 0.35D + stage * 0.15D, 0.0D);
+                victim.push(0.0D, 0.3D + stage * 0.08D, 0.0D);
                 victim.hurtMarked = true;
             }
         }

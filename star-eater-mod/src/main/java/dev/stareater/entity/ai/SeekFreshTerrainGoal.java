@@ -1,6 +1,7 @@
 package dev.stareater.entity.ai;
 
 import dev.stareater.entity.StarEaterEntity;
+import dev.stareater.world.LoadedChunks;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -44,9 +45,15 @@ public class SeekFreshTerrainGoal extends Goal {
                 && this.boss.position().multiply(1.0D, 0.0D, 1.0D).distanceToSqr(this.destination) > 9.0D;
     }
 
+    /** The move control forgets its destination after each tick, so a goal that runs every other tick halves the speed. */
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
     @Override
     public void start() {
-        this.ticksLeft = adjustedTickDelay(GIVE_UP_TICKS);
+        this.ticksLeft = GIVE_UP_TICKS;
     }
 
     @Override
@@ -60,7 +67,7 @@ public class SeekFreshTerrainGoal extends Goal {
     @Override
     public void stop() {
         this.destination = null;
-        this.boss.getAura().resetScan();
+        this.boss.getAura().forgetHunger();
     }
 
     /** The highest ground nearby holds the most food. Eaten ground scores low, so the boss does not go back to it. */
@@ -76,10 +83,10 @@ public class SeekFreshTerrainGoal extends Goal {
             int x = Mth.floor(this.boss.getX() + Math.cos(angle) * distance);
             int z = Mth.floor(this.boss.getZ() + Math.sin(angle) * distance);
             // Stay where entities tick. Past that border the boss would freeze in place.
-            if (!level.hasChunk(x >> 4, z >> 4) || !level.isPositionEntityTicking(new BlockPos(x, 0, z))) {
+            if (!LoadedChunks.isLoadedAt(level, x, z) || !level.isPositionEntityTicking(new BlockPos(x, 0, z))) {
                 continue;
             }
-            double height = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+            double height = LoadedChunks.height(level, Heightmap.Types.OCEAN_FLOOR, x, z);
             if (height > bestHeight) {
                 bestHeight = height;
                 best = new Vec3(x + 0.5D, 0.0D, z + 0.5D);

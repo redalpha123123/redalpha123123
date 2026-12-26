@@ -5,6 +5,7 @@ import dev.stareater.entity.GrowthStage;
 import dev.stareater.entity.StarEaterEntity;
 import dev.stareater.registry.ModDamage;
 import dev.stareater.registry.ModSounds;
+import dev.stareater.world.LoadedChunks;
 import dev.stareater.world.TerrainBatcher;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import java.util.EnumSet;
@@ -154,9 +155,9 @@ public class VaporizeBeamGoal extends Goal {
     /** A ray cast into an unloaded chunk would load it on the main thread and freeze the server. */
     private static Vec3 clampToLoadedChunks(ServerLevel level, Vec3 origin, Vec3 direction) {
         Vec3 last = origin;
-        for (double d = 8.0D; d <= RANGE; d += 8.0D) {
+        for (double d = 1.0D; d <= RANGE; d++) {
             Vec3 next = origin.add(direction.scale(d));
-            if (!level.hasChunk(Mth.floor(next.x) >> 4, Mth.floor(next.z) >> 4)) {
+            if (!LoadedChunks.isLoadedAt(level, Mth.floor(next.x), Mth.floor(next.z))) {
                 break;
             }
             last = next;
@@ -181,7 +182,7 @@ public class VaporizeBeamGoal extends Goal {
         }
         ChunkPos chunk = new ChunkPos(BlockPos.containing(end));
         // Only ground can be heated. A beam that ends in mid-air has not touched the chunk below it.
-        if (end.y > level.getHeight(Heightmap.Types.WORLD_SURFACE, Mth.floor(end.x), Mth.floor(end.z)) + CRATER_RADIUS) {
+        if (end.y > LoadedChunks.height(level, Heightmap.Types.WORLD_SURFACE, Mth.floor(end.x), Mth.floor(end.z)) + CRATER_RADIUS) {
             return;
         }
         if (this.chunkHeat.addTo(chunk.toLong(), 1) + 1 == CHUNK_HEAT_LIMIT

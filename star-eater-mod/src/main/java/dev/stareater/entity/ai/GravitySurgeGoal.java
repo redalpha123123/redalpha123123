@@ -79,14 +79,16 @@ public class GravitySurgeGoal extends Goal {
         float damage = (float) this.boss.getAttributeValue(Attributes.ATTACK_DAMAGE);
 
         TargetingConditions conditions = TargetingConditions.forCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
-        AABB area = AABB.ofSize(core, radius * 2.0D, radius * 2.0D, radius * 2.0D);
+        // A column and not a ball: the core is higher above the ground than the pulse is wide.
+        double depth = this.boss.getStage().auraRadius();
+        AABB area = new AABB(core.x - radius, this.boss.getY() - depth, core.z - radius, core.x + radius, core.y + radius, core.z + radius);
         for (LivingEntity victim : level.getNearbyEntities(LivingEntity.class, conditions, this.boss, area)) {
-            Vec3 away = victim.position().subtract(core);
+            Vec3 away = victim.position().subtract(core).multiply(1.0D, 0.0D, 1.0D);
             if (away.lengthSqr() > radius * radius) {
                 continue;
             }
             victim.hurt(ModDamage.source(ModDamage.DEVOURED, this.boss), damage);
-            Vec3 throwOut = away.multiply(1.0D, 0.0D, 1.0D).normalize().scale(1.6D);
+            Vec3 throwOut = away.normalize().scale(1.6D);
             victim.setDeltaMovement(throwOut.x, 0.5D, throwOut.z);
             victim.hurtMarked = true;
         }

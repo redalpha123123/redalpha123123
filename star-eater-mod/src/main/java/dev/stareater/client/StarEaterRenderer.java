@@ -3,13 +3,10 @@ package dev.stareater.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.stareater.StarEaterMod;
 import dev.stareater.entity.StarEaterEntity;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
-import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 /**
  * Draws the GeckoLib model, scaled to the boss's current height. The files are found by name:
@@ -23,16 +20,8 @@ public class StarEaterRenderer extends GeoEntityRenderer<StarEaterEntity> {
 
     public StarEaterRenderer(EntityRendererProvider.Context context) {
         super(context, new DefaultedEntityGeoModel<>(StarEaterMod.id("star_eater")));
-        addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        addRenderLayer(new StarEaterGlowLayer(this));
         this.shadowRadius = 0.0F; // a 30-block shadow costs more than the model does
-    }
-
-    @Override
-    public void render(StarEaterEntity boss, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
-        super.render(boss, yaw, partialTick, pose, buffers, light);
-        if (boss.getBeamPhase() != StarEaterEntity.BEAM_OFF) {
-            StarBeamRenderer.render(boss, partialTick, pose, buffers);
-        }
     }
 
     @Override
@@ -46,11 +35,5 @@ public class StarEaterRenderer extends GeoEntityRenderer<StarEaterEntity> {
     @Override
     protected float getDeathMaxRotation(StarEaterEntity boss) {
         return 0.0F;
-    }
-
-    /** The beam reaches far outside the hit box, and must stay visible when the body is off screen. */
-    @Override
-    public boolean shouldRender(StarEaterEntity boss, Frustum frustum, double x, double y, double z) {
-        return boss.getBeamPhase() != StarEaterEntity.BEAM_OFF || super.shouldRender(boss, frustum, x, y, z);
     }
 }

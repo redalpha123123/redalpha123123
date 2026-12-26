@@ -3,19 +3,47 @@ package dev.stareater.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import dev.stareater.StarEaterMod;
 import dev.stareater.entity.StarEaterEntity;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 
-/** Draws the star beam as nested glowing tubes from the maw to the point of impact. */
-final class StarBeamRenderer {
+/**
+ * Draws the star beam as nested glowing tubes from the maw to the point of impact.
+ *
+ * <p>The light is added to the finished picture, after water and particles. Drawn together with the boss, it would be
+ * painted over by every block and mob that comes later in the frame, and nearly vanish in front of the sea.
+ */
+@Mod.EventBusSubscriber(modid = StarEaterMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
+public final class StarBeamRenderer {
 
     private static final int SIDES = 10;
 
-    static void render(StarEaterEntity boss, float partialTick, PoseStack pose, MultiBufferSource buffers) {
+    @SubscribeEvent
+    public static void onRenderLevel(RenderLevelStageEvent event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || minecraft.level == null) {
+            return;
+        }
+        MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
+        Vec3 camera = event.getCamera().getPosition();
+        for (Entity entity : minecraft.level.entitiesForRendering()) {
+            if (entity instanceof StarEaterEntity boss && boss.getBeamPhase() != StarEaterEntity.BEAM_OFF) {
+                draw(boss, event.getPartialTick(), camera, event.getPoseStack(), buffers);
+            }
+        }
+        buffers.endBatch(StarEaterRenderTypes.BEAM);
+    }
+
+    private static void draw(StarEaterEntity boss, float partialTick, Vec3 camera, PoseStack pose, MultiBufferSource buffers) {
         Vec3 start = boss.getMawPosition(partialTick);
         Vec3 beam = boss.getBeamEnd(partialTick).subtract(start);
         float length = (float) beam.length();
@@ -28,14 +56,13 @@ final class StarBeamRenderer {
         float flicker = 1.0F + Mth.sin(time * 1.7F) * 0.08F;
 
         pose.pushPose();
-        // The dispatcher has already moved the origin to the boss's feet.
-        Vec3 offset = start.subtract(boss.getPosition(partialTick));
+        Vec3 offset = start.subtract(camera);
         pose.translate(offset.x, offset.y, offset.z);
         // Turn the Y axis to point along the beam.
         pose.mulPose(Axis.YP.rotation((float) Mth.atan2(beam.x, beam.z)));
         pose.mulPose(Axis.XP.rotation((float) Math.acos(Mth.clamp(beam.y / length, -1.0D, 1.0D))));
 
-        VertexConsumer consumer = buffers.getBuffer(RenderType.lightning());
+        VertexConsumer consumer = buffers.getBuffer(StarEaterRenderTypes.BEAM);
         Matrix4f matrix = pose.last().pose();
         if (firing) {
             tube(consumer, matrix, length, 0.7F * flicker, 0.9F, 1.0F, 1.0F, 0.95F);

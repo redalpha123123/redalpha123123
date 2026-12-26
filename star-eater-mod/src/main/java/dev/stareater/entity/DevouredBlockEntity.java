@@ -74,7 +74,7 @@ public class DevouredBlockEntity extends FallingBlockEntity {
         Vec3 toCore = eater.getCorePosition(1.0F).subtract(position());
         double distance = toCore.length();
         double topSpeed = 0.9D + eater.getStage().ordinal() * 0.4D;
-        double speed = Math.min(topSpeed, 0.1D + this.flightTicks * 0.05D);
+        double speed = Math.min(topSpeed, 0.1D + this.flightTicks * 0.035D);
 
         // On contact: delete the block and feed the boss.
         if (distance <= eater.getConsumeRadius() + speed || this.flightTicks > MAX_FLIGHT_TICKS) {
@@ -97,6 +97,12 @@ public class DevouredBlockEntity extends FallingBlockEntity {
     public StarEaterEntity getEater() {
         return level().getEntity(this.entityData.get(DATA_EATER)) instanceof StarEaterEntity eater
                 && eater.isAlive() && !eater.isStaggered() ? eater : null;
+    }
+
+    /** A block in flight must not soak up arrows and sword swings that are meant for the boss. */
+    @Override
+    public boolean isPickable() {
+        return getEater() == null && super.isPickable();
     }
 
     public int getFlightTicks() {

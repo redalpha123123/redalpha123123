@@ -3,6 +3,7 @@ package dev.stareater.world;
 import dev.stareater.StarEaterConfig;
 import dev.stareater.StarEaterMod;
 import dev.stareater.entity.StarEaterEntity;
+import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayDeque;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.level.LevelEvent;
@@ -52,14 +54,16 @@ public final class TerrainBatcher {
             Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
     private static final int MAX_QUEUED_JOBS = 128;
     private static final int SCANS_PER_REMOVAL = 16;
-    private static final int MAX_FLUID_WAKE_UPS_PER_TICK = 64;
+    private static final int FLUID_WAKE_UPS_PER_TICK = 64;
+    private static final int MAX_PENDING_FLUIDS = 16_384;
 
     private final ServerLevel level;
     private final Deque<Job> jobs = new ArrayDeque<>();
     private final LongOpenHashSet queuedChunks = new LongOpenHashSet();
+    /** Water and lava next to erased blocks, waiting to be told to flow. */
+    private final LongLinkedOpenHashSet pendingFluids = new LongLinkedOpenHashSet();
     private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
     private final BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
-    private int fluidWakeUps;
 
     @Nullable
     private LevelChunk cachedChunk;
@@ -106,6 +110,7 @@ public final class TerrainBatcher {
             if (!state.isAir() && erase(chunk, pos, state)) {
                 BlockPos removed = pos.immutable();
                 onRemoved.accept(removed, state);
+                rememberFluids(removed, null);
                 eraseUnsupportedAbove(removed, onRemoved);
             }
         }
@@ -143,7 +148,7 @@ public final class TerrainBatcher {
         int z = pos.getZ() >> 4;
         long key = ChunkPos.asLong(x, z);
         if (key != this.cachedChunkPos) {
-            this.cachedChunk = this.level.getChunkSource().getChunkNow(x, z);
+            this.cachedChunk = LoadedChunks.get(this.level, x, z);
             this.cachedChunkPos = key;
         }
         return this.cachedChunk;
@@ -153,10 +158,16 @@ public final class TerrainBatcher {
 
     private void tick() {
         forgetCachedChunk();
-        this.fluidWakeUps = 0;
-        if (this.jobs.isEmpty()) {
-            return;
+        if (!this.jobs.isEmpty()) {
+            workOffJobs();
         }
+        if (!this.pendingFluids.isEmpty()) {
+            wakeFluids();
+        }
+        forgetCachedChunk();
+    }
+
+    private void workOffJobs() {
         int removals = scaleToServerLoad(StarEaterConfig.MAX_REMOVALS_PER_TICK.get());
         int scans = removals * SCANS_PER_REMOVAL;
         long deadline = System.nanoTime() + StarEaterConfig.MAX_MILLIS_PER_TICK.get() * 1_000_000L;
@@ -178,9 +189,9 @@ public final class TerrainBatcher {
             BlockState state = chunk.getBlockState(this.cursor);
             if (DevourRules.canDevour(this.level, this.cursor, state, job.maxHardness()) && erase(chunk, this.cursor, state)) {
                 removals--;
+                rememberFluids(this.cursor, job);
             }
         }
-        forgetCachedChunk();
     }
 
     /** Chunks can unload between ticks, so a cached one must not outlive the tick. */
@@ -205,25 +216,34 @@ public final class TerrainBatcher {
         }
         this.level.getChunkSource().blockChanged(pos);
         this.level.onBlockStateChange(pos, state, AIR); // keeps villager beds and job sites correct
-        wakeFluids(pos);
         return true;
     }
 
-    /** Neighbour updates are off, so water and lava beside a new hole need one nudge to start flowing. */
-    private void wakeFluids(BlockPos pos) {
+    /**
+     * Neighbour updates are off, so water and lava beside a new hole need one nudge to start flowing. A job skips the
+     * fluid that it is about to erase itself.
+     */
+    private void rememberFluids(BlockPos pos, @Nullable Job job) {
         for (Direction direction : FLUID_SOURCES) {
-            if (this.fluidWakeUps >= MAX_FLUID_WAKE_UPS_PER_TICK) {
-                return;
-            }
             this.neighbor.setWithOffset(pos, direction);
-            LevelChunk chunk = this.level.isOutsideBuildHeight(this.neighbor) ? null : loadedChunk(this.neighbor);
-            if (chunk == null) {
+            if (this.pendingFluids.size() >= MAX_PENDING_FLUIDS || job != null && job.willErase(this.neighbor)) {
                 continue;
             }
-            FluidState fluid = chunk.getFluidState(this.neighbor);
+            LevelChunk chunk = this.level.isOutsideBuildHeight(this.neighbor) ? null : loadedChunk(this.neighbor);
+            if (chunk != null && !chunk.getFluidState(this.neighbor).isEmpty()) {
+                this.pendingFluids.add(this.neighbor.asLong());
+            }
+        }
+    }
+
+    /** A flood is the expensive part of a hole in the sea, so only a few fluid blocks start to flow each tick. */
+    private void wakeFluids() {
+        for (int i = 0; i < FLUID_WAKE_UPS_PER_TICK && !this.pendingFluids.isEmpty(); i++) {
+            BlockPos pos = BlockPos.of(this.pendingFluids.removeFirstLong());
+            LevelChunk chunk = loadedChunk(pos);
+            FluidState fluid = chunk == null ? Fluids.EMPTY.defaultFluidState() : chunk.getFluidState(pos);
             if (!fluid.isEmpty()) {
-                this.level.scheduleTick(this.neighbor.immutable(), fluid.getType(), fluid.getType().getTickDelay(this.level));
-                this.fluidWakeUps++;
+                this.level.scheduleTick(pos, fluid.getType(), fluid.getType().getTickDelay(this.level));
             }
         }
     }
@@ -255,6 +275,11 @@ public final class TerrainBatcher {
 
         /** Writes the next position to look at, or returns false when there are none left. */
         abstract boolean next(BlockPos.MutableBlockPos out);
+
+        /** True for a position that this job has not reached yet and will clear. */
+        boolean willErase(BlockPos pos) {
+            return false;
+        }
 
         void finished() {
         }
@@ -295,7 +320,7 @@ public final class TerrainBatcher {
         ChunkJob(ChunkPos chunk, float maxHardness) {
             super(maxHardness);
             this.chunk = chunk;
-            LevelChunk loaded = TerrainBatcher.this.level.getChunkSource().getChunkNow(chunk.x, chunk.z);
+            LevelChunk loaded = LoadedChunks.get(TerrainBatcher.this.level, chunk.x, chunk.z);
             int top = TerrainBatcher.this.level.getMinBuildHeight() - 1;
             if (loaded != null) {
                 for (int x = 0; x < 16; x++) {
@@ -318,6 +343,11 @@ public final class TerrainBatcher {
                 this.y--;
             }
             return true;
+        }
+
+        @Override
+        boolean willErase(BlockPos pos) {
+            return pos.getX() >> 4 == this.chunk.x && pos.getZ() >> 4 == this.chunk.z;
         }
 
         @Override

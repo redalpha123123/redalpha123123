@@ -5,6 +5,7 @@ import dev.stareater.StarEaterMod;
 import dev.stareater.entity.ai.GravitySurgeGoal;
 import dev.stareater.entity.ai.HuntTargetGoal;
 import dev.stareater.entity.ai.SeekFreshTerrainGoal;
+import dev.stareater.entity.ai.SenseMassGoal;
 import dev.stareater.entity.ai.StarEaterMoveControl;
 import dev.stareater.entity.ai.TentacleSlamGoal;
 import dev.stareater.entity.ai.VaporizeBeamGoal;
@@ -12,7 +13,6 @@ import dev.stareater.registry.ModDamage;
 import dev.stareater.registry.ModSounds;
 import dev.stareater.world.StarEaterTracker;
 import dev.stareater.world.WorldEatingAura;
-import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -32,6 +32,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySelector;
@@ -44,7 +45,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -96,10 +96,14 @@ public class StarEaterEntity extends Monster implements GeoEntity {
     private static final int STAGGER_COOLDOWN_TICKS = 160;
     private static final float STAGGER_DAMAGE_SHARE = 0.08F;
     private static final float STAGGER_DAMAGE_BONUS = 1.5F;
-    private static final int DEATH_TICKS = 120;
+    /** The death clip runs for 120 ticks and blends in over 10. */
+    private static final int DEATH_TICKS = 130;
     private static final int MAX_PULLED_ENTITIES = 128;
-    /** Vanilla gravity is 0.08 per tick. Staying under it means that nobody floats forever or gets kicked for flying. */
-    private static final double MAX_UPWARD_PULL = 0.065D;
+    /** Mobs and items are pulled harder than players, hard enough to leave the ground and fly into the core. */
+    private static final float LOOSE_ENTITY_PULL = 2.5F;
+    /** Upward pull on a player per tick. Vanilla gravity is 0.08. */
+    private static final double MAX_PLAYER_LIFT = 0.065D;
+    private static final int MAX_PLAYER_LIFT_TICKS = 15;
 
     private static final EntityDataAccessor<Integer> DATA_STAGE =
             SynchedEntityData.defineId(StarEaterEntity.class, EntityDataSerializers.INT);
@@ -119,6 +123,7 @@ public class StarEaterEntity extends Monster implements GeoEntity {
     private static final RawAnimation BEAM_CHARGE = RawAnimation.begin().thenPlayAndHold("animation.star_eater.beam_charge");
     private static final RawAnimation BEAM_FIRE = RawAnimation.begin().thenLoop("animation.star_eater.beam_fire");
     private static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("animation.star_eater.death");
+    private static final RawAnimation DISK = RawAnimation.begin().thenLoop("animation.star_eater.disk");
     private static final RawAnimation SLAM = RawAnimation.begin().thenPlay("animation.star_eater.slam");
     private static final RawAnimation SURGE = RawAnimation.begin().thenPlay("animation.star_eater.surge");
 
@@ -142,6 +147,8 @@ public class StarEaterEntity extends Monster implements GeoEntity {
     /** Set above 1 by {@link GravitySurgeGoal} for as long as it runs. */
     private float gravityMultiplier = 1.0F;
 
+    /** Client-side: how long the local player has been off the ground inside the gravity well. */
+    private int playerAirTicks;
     // Client-side: the beam end last tick, so that the renderer can smooth it.
     private Vec3 beamEndOld = Vec3.ZERO;
     private Vec3 beamEndNow = Vec3.ZERO;
@@ -150,6 +157,7 @@ public class StarEaterEntity extends Monster implements GeoEntity {
         super(type, level);
         this.noPhysics = true;
         this.setNoGravity(true);
+        this.blocksBuilding = false; // or nobody could place a block inside the mostly empty outer box
         this.xpReward = 500;
         this.moveControl = new StarEaterMoveControl(this);
         this.parts = new StarEaterPart[] {
@@ -184,8 +192,7 @@ public class StarEaterEntity extends Monster implements GeoEntity {
         this.goalSelector.addGoal(5, new SeekFreshTerrainGoal(this));
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        // Terrain never hides a player from something that senses mass, so line of sight is not required.
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 20, false, false, null));
+        this.targetSelector.addGoal(2, new SenseMassGoal(this));
     }
 
     @Override
@@ -222,6 +229,8 @@ public class StarEaterEntity extends Monster implements GeoEntity {
         this.entityData.set(DATA_GRAVITY, gravity);
 
         this.aura.tick(canAct);
+        // Every tick, because nothing calls remove() when a chunk unloads. The stored place must match the saved entity.
+        StarEaterTracker.get((ServerLevel) level()).track(this);
         // Growth waits for a stagger to end, so breaking its feeding always buys the full window.
         if (canAct) {
             GrowthStage earned = GrowthStage.forBlocksEaten(this.blocksEaten);
@@ -367,33 +376,36 @@ public class StarEaterEntity extends Monster implements GeoEntity {
         if (strength <= 0.0F || !isAlive()) {
             return;
         }
-        double radius = getStage().gravityRadius();
-        Vec3 core = getCorePosition(1.0F);
-
         if (level().isClientSide) {
             for (Player player : level().players()) {
-                if (player.isLocalPlayer() && isPullable(player)) {
-                    pull(player, core, radius, strength);
+                if (player.isLocalPlayer()) {
+                    pullLocalPlayer(player, strength);
                 }
             }
-            return;
+        } else if (this.tickCount % 2 == 0) {
+            // Every second tick at double strength halves the entity lookups with no visible difference.
+            pullEntities(strength * 2.0F);
         }
+    }
 
-        // Every second tick at double strength halves the entity lookups with no visible difference.
-        if (this.tickCount % 2 != 0) {
+    private void pullLocalPlayer(Player player, float strength) {
+        Entity body = player.getRootVehicle(); // a boat or a horse is no anchor
+        if (!isPullable(player) || !body.isControlledByLocalInstance()) {
             return;
         }
-        List<Entity> nearby = level().getEntities(this, AABB.ofSize(core, radius * 2, radius * 2, radius * 2), this::isPullable);
+        this.playerAirTicks = body.onGround() || body.isInWater() ? 0 : this.playerAirTicks + 1;
+        // Players get low gravity for a moment and never weightlessness, or they would hang in the air for the whole fight.
+        boolean lift = this.playerAirTicks < MAX_PLAYER_LIFT_TICKS && !player.hasEffect(MobEffects.SLOW_FALLING);
+        pull(body, strength, lift ? MAX_PLAYER_LIFT : 0.0D);
+    }
+
+    private void pullEntities(float strength) {
+        double radius = getStage().gravityRadius();
+        Vec3 core = getCorePosition(1.0F);
+        double contact = getConsumeRadius();
         int pulled = 0;
-        double maw = getConsumeRadius();
-        for (Entity entity : nearby) {
-            boolean touching = entity.position().distanceToSqr(core) < maw * maw;
-            if (entity instanceof Player player) {
-                if (touching) {
-                    player.hurt(ModDamage.source(ModDamage.DEVOURED, this), (float) getStage().attackDamage() * 0.5F);
-                }
-                continue;
-            }
+        for (Entity entity : level().getEntities(this, AABB.ofSize(core, radius * 2, radius * 2, radius * 2), this::isPullable)) {
+            boolean touching = entity.getBoundingBox().distanceToSqr(core) < contact * contact;
             if (touching && entity instanceof ItemEntity) {
                 entity.discard();
                 continue;
@@ -401,8 +413,13 @@ public class StarEaterEntity extends Monster implements GeoEntity {
             if (touching && entity instanceof LivingEntity living) {
                 living.hurt(ModDamage.source(ModDamage.DEVOURED, this), (float) getStage().attackDamage() * 0.5F);
             }
-            if (pulled++ < MAX_PULLED_ENTITIES) {
-                pull(entity, core, radius, strength * 2.0F);
+            if (entity instanceof ServerPlayer player && player.distanceToSqr(core) < radius * radius) {
+                // Falling slowly near the boss looks like a fly hack to a dedicated server, which kicks after 80 ticks.
+                player.connection.aboveGroundTickCount = 0;
+                player.connection.aboveGroundVehicleTickCount = 0;
+            }
+            if (!(entity instanceof Player) && !entity.isPassenger() && !entity.isVehicle() && pulled++ < MAX_PULLED_ENTITIES) {
+                pull(entity, strength * LOOSE_ENTITY_PULL, Double.MAX_VALUE);
             }
         }
     }
@@ -410,7 +427,6 @@ public class StarEaterEntity extends Monster implements GeoEntity {
     private boolean isPullable(Entity entity) {
         return entity.isAlive()
                 && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity)
-                && !entity.isPassenger()
                 && !entity.noPhysics
                 && !entity.isNoGravity()
                 && !(entity instanceof PartEntity<?>)
@@ -419,8 +435,9 @@ public class StarEaterEntity extends Monster implements GeoEntity {
                 && !(entity instanceof Projectile);
     }
 
-    private static void pull(Entity entity, Vec3 core, double radius, float strength) {
-        Vec3 toCore = core.subtract(entity.getBoundingBox().getCenter());
+    private void pull(Entity entity, float strength, double maxLift) {
+        double radius = getStage().gravityRadius();
+        Vec3 toCore = getCorePosition(1.0F).subtract(entity.getBoundingBox().getCenter());
         double distance = toCore.length();
         if (distance > radius || distance < 0.5D) {
             return;
@@ -430,7 +447,7 @@ public class StarEaterEntity extends Monster implements GeoEntity {
             acceleration *= 0.4D; // sneaking digs your heels in
         }
         Vec3 push = toCore.scale(acceleration / distance);
-        entity.setDeltaMovement(entity.getDeltaMovement().add(push.x, Math.min(push.y, MAX_UPWARD_PULL), push.z));
+        entity.setDeltaMovement(entity.getDeltaMovement().add(push.x, Math.min(push.y, maxLift), push.z));
     }
 
     // ------------------------------------------------------------------------------------------------ damage, stagger, death
@@ -454,6 +471,27 @@ public class StarEaterEntity extends Monster implements GeoEntity {
             }
         }
         return hurt;
+    }
+
+    /**
+     * Vanilla casts one ray per half block of the hit box for every explosion, which is about 460,000 rays at stage 3 and
+     * would freeze the server for each TNT. {@link ExplosionDamage} hurts the boss once, with a distance check instead.
+     */
+    @Override
+    public boolean ignoreExplosion() {
+        return true;
+    }
+
+    void hurtByExplosion(DamageSource source, Vec3 center, float radius) {
+        double distance = Double.MAX_VALUE;
+        for (StarEaterPart part : this.parts) {
+            distance = Math.min(distance, Math.sqrt(part.getBoundingBox().distanceToSqr(center)));
+        }
+        double impact = 1.0D - distance / (radius * 2.0D);
+        if (impact > 0.0D) {
+            // The vanilla formula, for a target with nothing in the way.
+            hurt(source, (float) (int) ((impact * impact + impact) / 2.0D * 7.0D * radius * 2.0D + 1.0D));
+        }
     }
 
     /**
@@ -679,10 +717,14 @@ public class StarEaterEntity extends Monster implements GeoEntity {
         this.blocksEaten = tag.getInt("BlocksEaten");
         if (tag.contains("Stage")) {
             GrowthStage stage = GrowthStage.byIndex(tag.getInt("Stage") - 1);
-            this.blocksEaten = Math.max(this.blocksEaten, stage.blocksRequired());
+            boolean changedByCommand = this.tickCount > 0 && stage != getStage();
+            // Resetting the meal count lets "/data merge ... {Stage:1}" really shrink a living boss.
+            if (changedByCommand || this.blocksEaten < stage.blocksRequired()) {
+                this.blocksEaten = stage.blocksRequired();
+            }
             this.entityData.set(DATA_STAGE, stage.ordinal());
             applyStageAttributes(stage);
-            setHealth(tag.contains("Health") ? tag.getFloat("Health") : getMaxHealth());
+            setHealth(tag.contains("Health") && !changedByCommand ? tag.getFloat("Health") : getMaxHealth());
         }
     }
 
@@ -690,7 +732,7 @@ public class StarEaterEntity extends Monster implements GeoEntity {
     public void onAddedToWorld() {
         super.onAddedToWorld();
         if (level() instanceof ServerLevel serverLevel) {
-            StarEaterTracker.get(serverLevel).add(getUUID());
+            StarEaterTracker.get(serverLevel).track(this);
         }
     }
 
@@ -759,9 +801,23 @@ public class StarEaterEntity extends Monster implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "body", 10, StarEaterEntity::chooseBodyAnimation));
-        controllers.add(new AnimationController<>(this, ACTION_CONTROLLER, 4, state -> PlayState.STOP)
+        // An attack that is cut short must also stop on screen, or it hides the stagger that players are waiting for.
+        controllers.add(new AnimationController<>(this, ACTION_CONTROLLER, 4, state ->
+                !state.getAnimatable().isAttackCutShort() && state.getController().isPlayingTriggeredAnimation()
+                        ? PlayState.CONTINUE : PlayState.STOP)
+                .receiveTriggeredAnimations()
                 .triggerableAnim(ANIM_SLAM, SLAM)
                 .triggerableAnim(ANIM_SURGE, SURGE));
+        // The disk has its own controller, so it never rewinds when the body changes clips.
+        controllers.add(new AnimationController<>(this, "disk", 0, state -> state.setAndContinue(DISK)));
+    }
+
+    /**
+     * Client side. Not simply !canAct(): the client's growth timer ends up to a tick after the server's, and the first
+     * attack after growing would lose its animation.
+     */
+    private boolean isAttackCutShort() {
+        return !isAlive() || isStaggered() || this.growTicks > EVOLVE_TICKS / 2;
     }
 
     private static PlayState chooseBodyAnimation(AnimationState<StarEaterEntity> state) {

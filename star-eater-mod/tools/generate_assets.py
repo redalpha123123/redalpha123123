@@ -179,7 +179,8 @@ def build_textures():
 
     base = np.dstack([rgb, alpha * 255]).round().astype(np.uint8)
     # GeckoLib takes the shape of the glow from the mask and its colour from the base texture.
-    mask = np.dstack([rgb, glow * 255]).round().astype(np.uint8)
+    # Every mask pixel that is not fully zero counts as glowing, so the rest must have no colour at all.
+    mask = np.dstack([rgb * glow[..., None], glow * 255]).round().astype(np.uint8)
     folder = ASSETS / "textures/entity"
     Image.fromarray(base, "RGBA").save(folder / "star_eater.png", optimize=True)
     Image.fromarray(mask, "RGBA").save(folder / "star_eater_glowmask.png", optimize=True)
@@ -439,13 +440,13 @@ def petals(maker):
     return out
 
 
-def spin(length, inner, outer, shards=None):
+def spin(length, inner, outer):
     """Turns over the whole clip. Whole numbers keep a loop seamless."""
     turn = lambda n: {"0": key((0, 0, 0)), f"{length:.4g}": key((0, 360 * n, 0))}
     return {
         "disk_inner": {"rotation": turn(inner)},
         "disk_outer": {"rotation": turn(outer)},
-        "shards": {"rotation": turn(shards if shards is not None else outer)},
+        "shards": {"rotation": turn(outer)},
     }
 
 
@@ -494,6 +495,9 @@ def build_animations():
         entry["bones"] = merged
         clips[f"animation.star_eater.{name}"] = entry
 
+    # Played by its own controller for as long as the boss exists.
+    clip("disk", 8.0, True, spin(8.0, 3, 2))
+
     t = 8.0
     clip("idle", t, True,
          {"body": {"position": wave(t, (0, 3.5, 0)), "rotation": wave(t, (1.5, 0, 1.5), phase=1.2)},
@@ -503,8 +507,7 @@ def build_animations():
          petals(lambda i, p: wave(t, (5 + p * 4, 0, 0), 2, phase=i * 0.5 - p * 0.6)),
          arms(lambda p, side: wave(t, (0, side * 3, side * (4 + p * 2)), 1, phase=-p * 0.8)),
          horns(lambda i, p: wave(t, (1.2 + p * 1.6, 0, 0.8 * p), 1, phase=i * 0.6 - p * 0.7)),
-         ribs(lambda i, side: wave(t, (0, side * 4, 0), 2, phase=-i * 0.7)),
-         spin(t, 2, 1))
+         ribs(lambda i, side: wave(t, (0, side * 4, 0), 2, phase=-i * 0.7)))
 
     t = 4.0
     clip("drift", t, True,
@@ -513,10 +516,9 @@ def build_animations():
          tentacles(lambda i, s: wave(t, (6 + s * 2.5, 0, 4 + s), 1, phase=i * 0.9 - s * 0.8,
                                      offset=(9 * math.cos(math.radians(i * 45 + 22.5)), 0, 9 * -math.sin(math.radians(i * 45 + 22.5))))),
          petals(lambda i, p: wave(t, (6, 0, 0), 1, phase=i * 0.5 - p, offset=(8, 0, 0))),
-         arms(lambda p, side: wave(t, (0, side * 4, side * 6), 1, phase=-p * 0.8 + side, offset=(0, side * -16 if p == 0 else 0, 0))),
-         spin(t, 2, 1))
+         arms(lambda p, side: wave(t, (0, side * 4, side * 6), 1, phase=-p * 0.8 + side, offset=(0, side * -16 if p == 0 else 0, 0))))
 
-    # 1.5 s. The arms land at 0.8 s, which is tick 16 in TentacleSlamGoal.
+    # 1.5 s. The arms land at 0.8 s, see IMPACT_TICK in TentacleSlamGoal.
     t = 1.5
     clip("slam", t, False,
          {"body": {"position": pose((0, 0, 0, 0), (0.5, 0, 10, 4), (0.8, 0, -14, -6, "easeInQuad"), (1.0, 0, -11, -5), (t, 0, 0, 0)),
@@ -538,8 +540,7 @@ def build_animations():
                                      (3.6, -44 if s == 0 else -16, 0, 0), (3.8, 22 if s == 0 else 14, 0, 0, "easeInQuad"), (t, 0, 0, 0))),
          petals(lambda i, p: pose((0, 0, 0, 0), (1.0, 44 - p * 14, 0, 0), (3.6, 50 - p * 14, 0, 0), (3.8, -18, 0, 0, "easeInQuad"), (t, 0, 0, 0))),
          arms(lambda p, side: pose((0, 0, 0, 0), (1.0, 0, side * -18, side * (30 if p == 0 else -34)), (3.6, 0, side * -22, side * (36 if p == 0 else -40)),
-                                   (3.8, 0, side * 40, 0, "easeInQuad"), (t, 0, 0, 0))),
-         spin(t, 6, 4))
+                                   (3.8, 0, side * 40, 0, "easeInQuad"), (t, 0, 0, 0))))
 
     # 5 s, the same length as EVOLVE_TICKS. The renderer swells the whole model at the same time.
     t = 5.0
@@ -554,8 +555,7 @@ def build_animations():
          petals(lambda i, p: pose((0, 0, 0, 0), (1.6, -26, 0, 0), (3.9, -30, 0, 0), (4.2, 52 - p * 12, 0, 0, "easeOutQuad"), (t, 0, 0, 0))),
          arms(lambda p, side: pose((0, 0, 0, 0), (1.6, 0, side * 44, side * (-14 if p == 0 else 20)), (3.9, 0, side * 50, side * (-16 if p == 0 else 24)),
                                    (4.25, 0, side * -26, side * (46 if p == 0 else -40), "easeOutQuad"), (t, 0, 0, 0))),
-         horns(lambda i, p: pose((0, 0, 0, 0), (1.6, 10, 0, 0), (3.9, 14, 0, 0), (4.2, -8, 0, 0, "easeOutQuad"), (t, 0, 0, 0))),
-         spin(t, 7, 5))
+         horns(lambda i, p: pose((0, 0, 0, 0), (1.6, 10, 0, 0), (3.9, 14, 0, 0), (4.2, -8, 0, 0, "easeOutQuad"), (t, 0, 0, 0))))
 
     t = 2.0
     droop = lambda i, s: wave(t, (3 + s, 0, 2 + s), 1, phase=i * 1.3 - s * 0.6, offset=(12 if s == 0 else 5, 0, 0))
@@ -566,8 +566,7 @@ def build_animations():
          petals(lambda i, p: wave(t, (7, 0, 0), 2, phase=i * 1.1, offset=(-16, 0, 0))),
          arms(lambda p, side: wave(t, (0, 0, side * 3), 1, phase=side, offset=(0, side * 16, side * (34 if p == 0 else -18)))),
          horns(lambda i, p: wave(t, (1, 0, 0), 1, offset=(-6, 0, 0))),
-         {"disk_tilt": {"rotation": wave(t, (5, 0, 5), 1, offset=(12, 0, 8))}},
-         spin(t, 0, 0, 0))
+         {"disk_tilt": {"rotation": wave(t, (5, 0, 5), 1, offset=(12, 0, 8))}})
 
     t = 2.0
     clip("beam_charge", t, "hold_on_last_frame",
@@ -575,8 +574,7 @@ def build_animations():
           "eye": {"scale": pose((0, 1, 1, 1), (0.8, 0.6, 0.6, 1), (t, 1.35, 1.35, 1.2, "easeInQuad"))}},
          petals(lambda i, p: pose((0, 0, 0, 0), (0.8, -30, 0, 0), (1.7, 54 - p * 10, 0, 0, "easeInQuad"), (t, 58 - p * 10, 0, 0))),
          tentacles(lambda i, s: pose((0, 0, 0, 0), (1.4, -16 if s == 0 else -6, 0, 0), (t, -18 if s == 0 else -7, 0, 0))),
-         arms(lambda p, side: pose((0, 0, 0, 0), (1.4, 0, side * -34, side * (16 if p == 0 else -10)), (t, 0, side * -36, side * (18 if p == 0 else -12)))),
-         spin(t, 3, 2))
+         arms(lambda p, side: pose((0, 0, 0, 0), (1.4, 0, side * -34, side * (16 if p == 0 else -10)), (t, 0, side * -36, side * (18 if p == 0 else -12)))))
 
     t = 1.0
     clip("beam_fire", t, True,
@@ -584,10 +582,9 @@ def build_animations():
           "eye": {"scale": wave(t, (0.1, 0.1, 0), 4, offset=(1.35, 1.35, 1.2), samples=6)}},
          petals(lambda i, p: wave(t, (2.5, 0, 0), 3, phase=i, offset=(58 - p * 10, 0, 0), samples=6)),
          tentacles(lambda i, s: wave(t, (2 + s, 0, 1.5), 1, phase=i * 0.9 - s * 0.6, offset=(-18 if s == 0 else -7, 0, 0))),
-         arms(lambda p, side: wave(t, (0, 0, 1.5), 2, phase=p, offset=(0, side * -36, side * (18 if p == 0 else -12)))),
-         spin(t, 2, 1))
+         arms(lambda p, side: wave(t, (0, 0, 1.5), 2, phase=p, offset=(0, side * -36, side * (18 if p == 0 else -12)))))
 
-    # 6 s, the same length as DEATH_TICKS: spasms, folds up, then falls into itself.
+    # 6 s, see DEATH_TICKS: spasms, folds up, then falls into itself.
     t = 6.0
     clip("death", t, "hold_on_last_frame",
          {"body": {"rotation": shake(0.0, 4.4, 4.5, seed=17),
@@ -598,8 +595,7 @@ def build_animations():
                                      (4.6, 40 if s == 0 else 38, 0, 0), (5.1, -52 if s == 0 else -12, 0, 0, "easeOutQuad"), (5.85, 40, 0, 0, "easeInQuad"))),
          petals(lambda i, p: pose((0, 0, 0, 0), (0.8, 40, 0, 0), (1.8, -10, 0, 0), (2.8, 34, 0, 0), (4.6, -30, 0, 0), (5.1, 58, 0, 0, "easeOutQuad"))),
          arms(lambda p, side: pose((0, 0, 0, 0), (0.9, 0, side * -30, side * (50 if p == 0 else -30)), (2.4, 0, side * 30, side * -10),
-                                   (4.6, 0, side * 56, side * (-20 if p == 0 else 30)), (5.1, 0, side * -30, side * (40 if p == 0 else -30), "easeOutQuad"))),
-         spin(t, 14, 10))
+                                   (4.6, 0, side * 56, side * (-20 if p == 0 else 30)), (5.1, 0, side * -30, side * (40 if p == 0 else -30), "easeOutQuad"))))
 
     data = {"format_version": "1.8.0", "animations": clips, "geckolib_format_version": 2}
     (ASSETS / "animations/entity/star_eater.animation.json").write_text(pretty(data) + "\n")
