@@ -19,7 +19,7 @@ const ARMING := {"SOV": 0.42, "USA": 0.17}      # ... in peace, once an event ha
 const MASS_GOALS := 8           # stretches of front an offensive gathers at
 const MASS_FULL := 1.15         # ... until the roads there feed no more
 ## Share of its strength a country never ships away from the land its capital stands on.
-const HOME := {"GBR": 0.42, "USA": 0.25, "JPN": 0.2, "AUS": 0.45, "NZL": 0.4, "CAN": 0.35, "IND": 0.5, "ZAF": 0.4, "ITA": 0.5}
+const HOME := {"GBR": 0.42, "USA": 0.25, "JPN": 0.05, "AUS": 0.45, "NZL": 0.4, "CAN": 0.35, "IND": 0.5, "ZAF": 0.4, "ITA": 0.5}
 const HOME_ANY := 0.4
 const EXPEDITION := 34.0         # troops the Western Allies ship together to a partner's land before the second front (NOT_BEFORE)
 const EXPEDITIONS := {"FRA": 110.0, "BEL": 40.0, "NOR": 24.0, "NLD": 10.0, "POL": 0.0, "FIN": 0.0, "SOV": 0.0, "CHI": 8.0, "MMR": 90.0, "MYS": 40.0, "IDN": 45.0, "PHL": 70.0}
@@ -28,7 +28,9 @@ const WAR_UPKEEP := 0.62
 const RAISE_MAX := 4            # new armies a week
 const RAISE := {"USA": 2, "GBR": 2, "FRA": 2}
 const CROWD := 25.0
-const LANDING_EVERY := 6
+const LANDINGS := {"JPN": [4, 1], "USA": [2, 3], "GBR": [1, 4]}      # how many landings are prepared at a time, and every how many weeks a new one is planned
+const LANDINGS_ANY := [1, 6]
+const SHIPS_PER_ARMY := {"JPN": 9.0, "USA": 13.0}      # points of fleet for each army at sea; these two had transports to spare
 const LANDING_PATIENCE := 12
 ## Coasts and partners' lands the Western Allies leave alone until that week: they do not have the ships and the men yet. By the homeland.
 const NOT_BEFORE := {"FRA": 228, "BEL": 228, "NLD": 228, "LUX": 228, "DEU": 246, "DNK": 260, "NOR": 260, "ITA": 185, "GRC": 246, "YUG": 246, "ROU": 246, "BGR": 246, "HUN": 246,
@@ -509,7 +511,7 @@ func _step(from: String, to: String, f: String, ways: Dictionary) -> String:
 
 func lift(f: String) -> int:
 	## Armies a country can have at sea in one week.
-	return 1 + int(sim.sea.fleet(f) / 18.0)
+	return 1 + int(sim.sea.fleet(f) / float(SHIPS_PER_ARMY.get(f, 18.0)))
 
 func _overseas(f: String, spare: Array, fronts: Dictionary, out: Array) -> void:
 	var fd: Dictionary = w.factions[f]
@@ -642,26 +644,32 @@ func _shore_defence(f: String, t: String) -> float:
 	return p
 
 func _landing(f: String, spare: Array, fronts: Dictionary, room: int, out: Array) -> int:
-	## A landing is one plan at a time: a target, a port to gather in, and enough troops there before the fleet leaves.
+	## Landings are plans: a target, a port to gather in, and enough troops there before the fleet leaves. The sea powers work on several at once.
 	var fd: Dictionary = w.factions[f]
-	var plan: Dictionary = fd.get("landing", {})
-	if not plan.is_empty():
-		if w.turn > int(plan["until"]) or not w.at_war(f, w.regions[plan["to"]]["owner"]) or not w.allied(f, w.regions[plan["from"]]["owner"]):
-			fd.erase("landing")
-			plan = {}
-	if plan.is_empty():
-		if w.turn % LANDING_EVERY != abs(hash(f)) % LANDING_EVERY or spare.size() < 2:
-			return room
-		plan = _pick_landing(f, spare)
-		if plan.is_empty():
-			return room
-		fd["landing"] = plan
+	var plans: Array = fd.get("landings", []).filter(func(p): return w.turn <= int(p["until"]) and w.at_war(f, w.regions[p["to"]]["owner"]) and w.allied(f, w.regions[p["from"]]["owner"]))
+	var pace: Array = LANDINGS.get(f, LANDINGS_ANY)
+	if plans.size() < int(pace[0]) and w.turn % int(pace[1]) == abs(hash(f)) % int(pace[1]) and spare.size() >= 2:
+		var plan := _pick_landing(f, spare, plans)
+		if not plan.is_empty():
+			plans.append(plan)
+	for plan in plans.duplicate():
+		var left := _land(f, plan, spare, room, out)
+		if left[1]:
+			plans.erase(plan)
+		room = left[0]
+	if plans.is_empty():
+		fd.erase("landings")
+	else:
+		fd["landings"] = plans
+	return room
+
+func _land(f: String, plan: Dictionary, spare: Array, room: int, out: Array) -> Array:
+	## One step of a plan: [the room that is left on the ships, is the plan over?]
 	var from: String = plan["from"]
 	var to: String = plan["to"]
 	var y: Dictionary = sim.sea.way(f, from, to)
 	if not y["ok"] or float(y["danger"]) > 0.55 or y["zones"].size() > sim.sea.LANDING_ZONES:
-		fd.erase("landing")
-		return room
+		return [room, true]
 	var need: float = _shore_defence(f, to) * 1.35 / (1.0 - sim.sea.losses(y["danger"], true))
 	var ready := []
 	var have := 0.0
@@ -679,8 +687,7 @@ func _landing(f: String, spare: Array, fronts: Dictionary, room: int, out: Array
 			spare.erase(a)
 			sent += _power[a["id"]]
 			room -= 1
-		fd.erase("landing")
-		return room
+		return [room, true]
 	# Not enough yet: more troops to the port.
 	var ways: Dictionary = w.roads(from, f, 10.0)
 	var keep := _home_guard(f)
@@ -700,9 +707,9 @@ func _landing(f: String, spare: Array, fronts: Dictionary, room: int, out: Array
 			room -= 1
 		spare.erase(a)
 		have += _power[a["id"]]
-	return room
+	return [room, false]
 
-func _pick_landing(f: String, spare: Array) -> Dictionary:
+func _pick_landing(f: String, spare: Array, plans: Array) -> Dictionary:
 	## The best coast for what we have: valuable, weakly held, within a week's sail of a port of ours.
 	var total := 0.0
 	var bases := {}                  # landmass -> a port of ours there with troops to spare near it
@@ -726,7 +733,7 @@ func _pick_landing(f: String, spare: Array) -> Dictionary:
 			if int(r[z][1]) > sim.sea.LANDING_ZONES or float(r[z][3]) > 0.5:
 				continue
 			for t in sim.sea.zones[z]["coast"]:
-				if not w.at_war(f, w.regions[t]["owner"]) or not _may_land(f, t):
+				if not w.at_war(f, w.regions[t]["owner"]) or not _may_land(f, t) or plans.any(func(x): return x["to"] == t):
 					continue
 				var need: float = _shore_defence(f, t) * 1.35 / (1.0 - sim.sea.losses(r[z][3], true))
 				if need > total * 0.9:
