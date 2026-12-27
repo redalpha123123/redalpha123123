@@ -23,6 +23,8 @@ namespace GreatFlood
             public float Cost;
         }
 
+        public static bool Running => Waves.Count > 0;
+
         private readonly WorldTile _start;
         private readonly List<WaveReach.Hit> _hits;
         private readonly List<Land> _covered = new List<Land>();

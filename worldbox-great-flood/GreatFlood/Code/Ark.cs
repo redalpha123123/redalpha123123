@@ -15,7 +15,14 @@ namespace GreatFlood
         public const string TaskBoard = "great_flood_board";
         public const string TaskFlee = "great_flood_flee";
         private const string TaskInside = "sit_inside_boat";
+        private const string PlacedKey = "great_flood_placed";
         private const int MaxPassengers = 120;
+
+        /// <summary>Tiles per second, close enough to plan a voyage with.</summary>
+        public const float SailSpeed = 4.4f;
+
+        /// <summary>A child born at sea would fall into the water, so births wait until the mother is ashore.</summary>
+        private static readonly string[] Births = { "pregnant", "pregnant_parthenogenesis", "budding", "taking_roots" };
 
         private static long _id = -1L;
         private static readonly List<long> Invited = new List<long>();
@@ -27,7 +34,7 @@ namespace GreatFlood
         public static int InvitedCount => Invited.Count;
 
         /// <summary>True when the player put the Ark somewhere on purpose, so the flood should not move it.</summary>
-        public static bool PlacedByPlayer { get; set; }
+        public static bool PlacedByPlayer { get; private set; }
 
         public static long Id => Actor == null ? -1L : _id;
 
@@ -130,16 +137,48 @@ namespace GreatFlood
         public static void Find(long wantedId)
         {
             _id = wantedId;
-            if (Actor != null)
+            Actor found = Actor;
+            if (found == null)
             {
-                return;
-            }
-            foreach (Actor actor in World.world.units.getSimpleList())
-            {
-                if (actor.asset.id == AssetId && actor.isAlive())
+                foreach (Actor actor in World.world.units.getSimpleList())
                 {
-                    _id = actor.getID();
-                    return;
+                    if (actor.asset.id == AssetId && actor.isAlive())
+                    {
+                        found = actor;
+                        _id = actor.getID();
+                        break;
+                    }
+                }
+            }
+            bool placed = false;
+            if (found != null)
+            {
+                found.data.get(PlacedKey, out placed);
+            }
+            PlacedByPlayer = placed;
+        }
+
+        /// <summary>The note is kept on the Ark itself, so that it is saved with it.</summary>
+        private static void SetPlacedByPlayer(Actor ark, bool placed)
+        {
+            PlacedByPlayer = placed;
+            ark.data.set(PlacedKey, placed);
+        }
+
+        /// <summary>The guest list as text, for the save file.</summary>
+        public static string InvitedText()
+        {
+            return string.Join(",", Invited);
+        }
+
+        public static void SetInvited(string text)
+        {
+            Invited.Clear();
+            foreach (string part in text.Split(','))
+            {
+                if (long.TryParse(part, out long id))
+                {
+                    Invited.Add(id);
                 }
             }
         }
@@ -163,8 +202,8 @@ namespace GreatFlood
                 actor.cancelAllBeh();
                 actor.spawnOn(tile);
             }
-            PlacedByPlayer = byPlayer;
-            EffectsLibrary.spawnAt("fx_spawn_big", tile.posV3, 0.5f);
+            SetPlacedByPlayer(actor, byPlayer);
+            EffectsLibrary.spawnAt("fx_teleport_blue", tile.posV3, 0.5f);
             MusicBox.playSound("event:/SFX/UNIQUE/SpawnWhoosh", tile);
             return actor;
         }
@@ -377,6 +416,8 @@ namespace GreatFlood
                 Enter(actor, boat);
             }
             Invited.Clear();
+            // From here on the sea decides where the Ark goes, so the next flood may build it in a better place.
+            SetPlacedByPlayer(boat.actor, false);
             MusicBox.playSound("event:/SFX/POWERS/Blessing", boat.actor.current_tile);
         }
 
@@ -415,6 +456,13 @@ namespace GreatFlood
                 if (actor.getHealth() < actor.getMaxHealth())
                 {
                     actor.restoreHealth(Mathf.Max(1, actor.getMaxHealth() / 10));
+                }
+                foreach (string birth in Births)
+                {
+                    if (actor.hasStatus(birth))
+                    {
+                        actor.addStatusEffect(birth, 10f, false);
+                    }
                 }
                 if (!actor.isTask(TaskInside))
                 {

@@ -11,10 +11,12 @@ namespace GreatFlood
         {
             Hook(harmony, AccessTools.Method(typeof(MapBox), "updateSimulation"), null, nameof(AfterSimulation));
             Hook(harmony, AccessTools.Method(typeof(MapBox), "clearWorld"), nameof(BeforeClearWorld), null);
+            Hook(harmony, AccessTools.Method(typeof(SaveManager), "saveMapData"), nameof(BeforeSaveFile), null);
             Hook(harmony, AccessTools.Method(typeof(SavedMap), "create"), nameof(BeforeSave), null);
             Hook(harmony, AccessTools.Method(typeof(Actor), "checkDieOnGroundBoat"), nameof(BeforeBoatOnGround), null);
             Hook(harmony, AccessTools.Method(typeof(Actor), "getHit"), nameof(BeforeHit), null);
             Hook(harmony, AccessTools.Method(typeof(WorldBehaviourActionErosion), "updateErosion"), nameof(BeforeErosion), null);
+            Hook(harmony, AccessTools.Method(typeof(WorldBehaviourOcean), "updateOcean"), nameof(BeforeOcean), null);
         }
 
         private static void Hook(Harmony harmony, MethodInfo target, string before, string after)
@@ -46,6 +48,19 @@ namespace GreatFlood
             FloodDirector.Forget();
         }
 
+        /// <summary>A file is about to be written: land under a wave must not be stored as sea.</summary>
+        private static void BeforeSaveFile()
+        {
+            try
+            {
+                Tsunami.RestoreNow();
+            }
+            catch (Exception e)
+            {
+                GreatFloodMod.LogError("The wave could not be taken back before saving: " + e);
+            }
+        }
+
         private static void BeforeSave()
         {
             try
@@ -69,13 +84,20 @@ namespace GreatFlood
         {
             if (__instance.asset.id != Ark.AssetId)
             {
-                return true;
+                return !(__instance.is_inside_boat && FloodDirector.ArkIsSafe && __instance.inside_boat != null
+                    && __instance.inside_boat.actor != null && __instance.inside_boat.actor.asset.id == Ark.AssetId);
             }
             if (FloodDirector.ArkIsSafe)
             {
                 return false;
             }
             return pAttacker != null || (pAttackType != AttackType.Other && pAttackType != AttackType.Gravity);
+        }
+
+        /// <summary>A short wave must not fill dry holes for good, so the sea does not spread while one runs.</summary>
+        private static bool BeforeOcean()
+        {
+            return !Tsunami.Running;
         }
 
         /// <summary>The coast must not crumble while the flood keeps moving it.</summary>

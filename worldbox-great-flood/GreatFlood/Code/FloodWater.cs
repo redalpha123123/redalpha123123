@@ -14,10 +14,12 @@ namespace GreatFlood
         {
             public int Tile;
             public float Due;
+            public int Tries;
         }
 
         private const float SoilDelay = 5f;
         private const float PlantDelay = 7f;
+        private const int PlantTries = 6;
 
         private static TerraformOptions _drown;
         private static TerraformOptions _grow;
@@ -144,19 +146,35 @@ namespace GreatFlood
             return AssetManager.tiles.get(_record.Names[_record.Main[tile]]);
         }
 
-        private int ShoreStep => Math.Max(1200, _tiles.Length / 25);
-
-        /// <summary>True when the shore line has more to do than it can manage in one step.</summary>
-        public bool Behind => Math.Abs(_model.CountUpTo(_model.Level) - _model.P1) > ShoreStep;
-
         public void MoveShore()
         {
-            _model.AdvanceShore(ShoreStep, _apply);
+            _model.AdvanceShore(_model.ShoreBudget, _apply);
         }
 
-        public void MoveDepth()
+        public void MoveDepth(float seconds)
         {
-            _model.AdvanceDepth(Math.Max(120, _tiles.Length / 400), _apply);
+            _model.AdvanceDepth(_model.DepthBudget(seconds), _apply);
+        }
+
+        /// <summary>
+        /// Empties the holes that were dry before the flood. This has to wait until the sea has left all land:
+        /// the game fills every hole that lies next to water, so they would run full again one from the other.
+        /// </summary>
+        public void DryPits()
+        {
+            for (int i = 0; i < _tiles.Length; i++)
+            {
+                WorldTile tile = _tiles[i];
+                if (_model.BaseState(i) != 0 || !tile.main_type.ocean)
+                {
+                    continue;
+                }
+                TileType ground = GroundBefore(i);
+                if (ground != null && ground.can_be_filled_with_ocean)
+                {
+                    MapAction.terraformTile(tile, ground, null, _drown);
+                }
+            }
         }
 
         /// <summary>Lets grass, and later trees and minerals, come back on land that has dried.</summary>
@@ -171,7 +189,7 @@ namespace GreatFlood
             int plants = Math.Max(3, _tiles.Length / 20000);
             while (plants-- > 0 && _plants.Count > 0 && _plants.Peek().Due <= _clock)
             {
-                RegrowPlant(_plants.Dequeue().Tile);
+                RegrowPlant(_plants.Dequeue());
             }
         }
 
@@ -189,7 +207,7 @@ namespace GreatFlood
                         MapAction.terraformTile(tile, water, null, _drown);
                     }
                 }
-                else if (state == 1)
+                else if (state == 1 && !_model.Falling)
                 {
                     Remember(index, tile);
                     MapAction.terraformTile(tile, water, null, _drown);
@@ -202,7 +220,7 @@ namespace GreatFlood
                 return;
             }
             TileType ground = GroundBefore(index);
-            if (ground == null || ground == tile.main_type)
+            if (ground == null || ground == tile.main_type || (state == 0 && ground.can_be_filled_with_ocean))
             {
                 return;
             }
@@ -247,11 +265,16 @@ namespace GreatFlood
             _record.Flags[index] = (byte)(_record.Flags[index] & ~LandRecord.FlagSoilWaits);
             WorldTile tile = _tiles[index];
             TopTileType top = AssetManager.top_tiles.get(_record.Names[_record.Top[index]]);
-            if (top == null || tile.top_type != null || tile.main_type != GroundBefore(index))
+            TopTileType now = tile.top_type;
+            if (top == null || tile.main_type != GroundBefore(index) || (now != null && (!now.is_biome || now.creep)))
             {
                 return;
             }
-            MapAction.terraformTile(tile, tile.main_type, top, _grow);
+            // Grass from next door may have been faster. The old kind of ground wins, and its trees come back too.
+            if (now != top)
+            {
+                MapAction.terraformTile(tile, tile.main_type, top, _grow);
+            }
             WaitForPlant(index);
         }
 
@@ -264,8 +287,9 @@ namespace GreatFlood
             }
         }
 
-        private void RegrowPlant(int index)
+        private void RegrowPlant(Waiting waiting)
         {
+            int index = waiting.Tile;
             if ((_record.Flags[index] & LandRecord.FlagPlantWaits) == 0)
             {
                 return;
@@ -277,11 +301,16 @@ namespace GreatFlood
             {
                 return;
             }
-            if (plant.building_type != BuildingType.Building_Mineral && !Randy.randomChance(0.6f))
+            if (waiting.Tries == 0 && plant.building_type != BuildingType.Building_Mineral && !Randy.randomChance(0.6f))
             {
                 return;
             }
-            World.world.buildings.addBuilding(plant, tile, true);
+            if (World.world.buildings.addBuilding(plant, tile, true) == null && waiting.Tries < PlantTries)
+            {
+                // A tree stands on several tiles, and the last of them may still be wet or bare.
+                _record.Flags[index] |= LandRecord.FlagPlantWaits;
+                _plants.Enqueue(new Waiting { Tile = index, Due = _clock + PlantDelay, Tries = waiting.Tries + 1 });
+            }
         }
 
         private static void RecordGround(LandRecord record, int index, WorldTile tile)

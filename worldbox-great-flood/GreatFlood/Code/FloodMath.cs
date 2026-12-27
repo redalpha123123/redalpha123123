@@ -70,6 +70,12 @@ namespace GreatFlood
 
         public int LandCount { get; private set; }
 
+        /// <summary>True while a tile is being handed out because the water gets lower there, not higher.</summary>
+        public bool Falling { get; private set; }
+
+        /// <summary>Set while the sea is being emptied in a hurry: tiles then dry at once instead of getting shallower first.</summary>
+        public bool Hurry { get; set; }
+
         public FloodModel(int width, int height, byte[] bands, int seed)
         {
             if (bands.Length != width * height)
@@ -195,11 +201,34 @@ namespace GreatFlood
             return Math.Max(0.02f, Math.Min(level, cap));
         }
 
+        /// <summary>How many tiles the shore line may move in one step.</summary>
+        public int ShoreBudget => Math.Max(1200, Bands.Length / (Hurry ? 18 : 25));
+
+        /// <summary>True when the shore line has more to do than it can manage in one step.</summary>
+        public bool Behind => Math.Abs(CountUpTo(Level) - P1) > ShoreBudget;
+
+        /// <summary>How many tiles may change their depth in the given game time.</summary>
+        public int DepthBudget(float seconds)
+        {
+            return Math.Max(120, (int)(Bands.Length * seconds * (Hurry ? 0.12f : 0.04f)));
+        }
+
         /// <summary>Moves the shore line towards the current level. Returns how many tiles were handled.</summary>
         public int AdvanceShore(int budget, Action<int, int> apply)
         {
             int target = CountUpTo(Level);
             int done = 0;
+            if (Hurry)
+            {
+                while (P1 > target && done < budget)
+                {
+                    P1--;
+                    P2 = Math.Min(P2, P1);
+                    P3 = Math.Min(P3, P1);
+                    Leave(Order[P1], 0, apply);
+                    done++;
+                }
+            }
             while (P1 < target && done < budget)
             {
                 Enter(Order[P1], 1, apply);
@@ -264,6 +293,7 @@ namespace GreatFlood
         {
             if (state > BaseState(tile))
             {
+                Falling = false;
                 apply(tile, state);
             }
         }
@@ -273,6 +303,7 @@ namespace GreatFlood
             int start = BaseState(tile);
             if (state >= start)
             {
+                Falling = true;
                 apply(tile, state);
             }
         }

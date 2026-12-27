@@ -38,7 +38,7 @@ namespace GreatFlood
         private static int _landing = -1;
         private static int _livingBefore;
         private static string _ageBefore;
-        private static bool _agesPausedBefore;
+        private static float _ageProgress;
         private static bool _agesTaken;
         private static int _errors;
 
@@ -106,7 +106,7 @@ namespace GreatFlood
             }
             if (Phase == FloodPhase.Manual || Phase == FloodPhase.Renewal)
             {
-                Texts.Tip("great_flood_tip_wait_water");
+                Texts.Tip(Phase == FloodPhase.Manual ? "great_flood_tip_wait_water" : "great_flood_tip_renewal");
                 return false;
             }
             if (Active)
@@ -117,7 +117,7 @@ namespace GreatFlood
             Tsunami.RestoreNow();
             _length = Settings.LengthFactor;
             Water = FloodWater.Capture();
-            if (Water.Model.Order.Length == 0)
+            if (Water.Model.LandCount == 0)
             {
                 Water = null;
                 Texts.Tip("great_flood_tip_no_land");
@@ -127,7 +127,6 @@ namespace GreatFlood
             _livingBefore = CountLiving();
             _drainSpeed = 0f;
             _landing = -1;
-            TakeAge(StormAge);
             Vector3? place = null;
             if (Settings.UseArk)
             {
@@ -139,10 +138,11 @@ namespace GreatFlood
                     Ark.Invite(Settings.Pairs);
                 }
             }
+            TakeAge(StormAge);
             Go(FloodPhase.Omen);
             MusicBox.playSoundUI("event:/SFX/NATURE/EarthQuake");
             World.world.startShake(0.6f, 0.02f, 1f);
-            if (place.HasValue)
+            if (place.HasValue && Ark.InvitedCount > 0)
             {
                 Texts.News("great_flood_news_omen_ark", false, place, Ark.InvitedCount);
             }
@@ -180,7 +180,7 @@ namespace GreatFlood
             if (Phase == FloodPhase.Manual)
             {
                 _target = 0f;
-                _drainSpeed = quick ? Water.Model.Level / 8f : 0f;
+                _drainSpeed = quick ? Mathf.Max(_drainSpeed, Water.Model.Level / 8f) : 0f;
                 Texts.Tip(quick ? "great_flood_tip_drain" : "great_flood_tip_receding");
                 return;
             }
@@ -216,12 +216,12 @@ namespace GreatFlood
                 }
                 if (Phase == FloodPhase.Renewal)
                 {
-                    Texts.Tip("great_flood_tip_wait_water");
+                    Texts.Tip("great_flood_tip_renewal");
                     return;
                 }
                 Tsunami.RestoreNow();
                 Water = FloodWater.Capture();
-                if (Water.Model.Order.Length == 0)
+                if (Water.Model.LandCount == 0)
                 {
                     Water = null;
                     Texts.Tip("great_flood_tip_no_land");
@@ -253,7 +253,7 @@ namespace GreatFlood
             }
             MusicBox.playSoundUI(direction > 0 ? "event:/SFX/POWERS/Bucket" : "event:/SFX/POWERS/Sponge");
             Texts.Tip(direction > 0 ? "great_flood_tip_raise" : "great_flood_tip_lower",
-                Mathf.RoundToInt(Mathf.Min(1f, _target) * 100f));
+                Mathf.RoundToInt(_target / FloodModel.FullLevel * 100f));
         }
 
         public static void FindArk()
@@ -305,6 +305,7 @@ namespace GreatFlood
         private static void Step(float elapsed)
         {
             _phaseTime += elapsed;
+            HoldAge();
             Water.UpdateRegrowth(elapsed);
             MoveWater(elapsed);
             Ark.CareForPassengers(elapsed);
@@ -316,7 +317,7 @@ namespace GreatFlood
                     {
                         Ark.CloseDoor();
                         Go(FloodPhase.Rising);
-                        Texts.News("great_flood_news_rising", false, null);
+                        Texts.News(Ark.CountPassengers() > 0 ? "great_flood_news_rising" : "great_flood_news_rising_no_ark", false, null);
                         MusicBox.playSoundUI("event:/SFX/NATURE/RainCloudSpawn");
                     }
                     break;
@@ -330,7 +331,12 @@ namespace GreatFlood
                     }
                     break;
                 case FloodPhase.Prevail:
-                    if (_phaseTime >= 40f * _length && Settings.AutoRecede && Mathf.Approximately(Water.Model.Level, _target))
+                    if (!Mathf.Approximately(Water.Model.Level, _target))
+                    {
+                        // The player is moving the sea. The quiet time starts when it stands still again.
+                        _phaseTime = 0f;
+                    }
+                    else if (_phaseTime >= StillTime && Settings.AutoRecede)
                     {
                         StartReceding();
                     }
@@ -338,6 +344,7 @@ namespace GreatFlood
                 case FloodPhase.Receding:
                     if (Water.Model.Level <= 0f && Water.Model.Settled)
                     {
+                        Water.DryPits();
                         Go(FloodPhase.Renewal);
                         SwitchAge(null);
                         Actor ark = Ark.Actor;
@@ -359,6 +366,7 @@ namespace GreatFlood
                 case FloodPhase.Manual:
                     if (_target <= 0f && Water.Gone)
                     {
+                        Water.DryPits();
                         Texts.Tip("great_flood_tip_gone");
                         Finish();
                     }
@@ -369,6 +377,8 @@ namespace GreatFlood
                 WatchUnits(elapsed);
             }
         }
+
+        private static float StillTime => 40f * _length;
 
         private static float RiseSpeed => Mathf.Max(0.0015f, _target / (100f * _length));
 
@@ -399,15 +409,18 @@ namespace GreatFlood
                     break;
             }
             // Wait for the shore line when a big map cannot keep up, so that the sea level never runs ahead of it.
-            if (speed > 0f && !Water.Behind)
+            model.Hurry = _drainSpeed > 0f && (Phase == FloodPhase.Receding || Phase == FloodPhase.Manual);
+            if (speed > 0f && !model.Behind)
             {
                 model.Level = Mathf.MoveTowards(model.Level, goal, speed * elapsed);
             }
             _depthTimer -= elapsed;
             if (_depthTimer <= 0f)
             {
+                // At high game speed one step covers more time than the timer, and then more water has to move.
+                float passed = 0.1f - _depthTimer;
                 _depthTimer = 0.1f;
-                Water.MoveDepth();
+                Water.MoveDepth(passed);
             }
             // New shore lines make the game work out its islands again, so big maps get them in fewer, larger steps.
             _shoreTimer -= elapsed;
@@ -534,11 +547,65 @@ namespace GreatFlood
         /// <summary>The tile the Ark should steer for from here, or null while it may still drift.</summary>
         public static WorldTile LandingFor(WorldTile from)
         {
-            if (Phase != FloodPhase.Receding || _landing < 0 || _landing >= World.world.tiles_list.Length)
+            WorldTile[] tiles = World.world.tiles_list;
+            WorldTile landing = _landing >= 0 && _landing < tiles.Length ? tiles[_landing] : null;
+            if (Phase == FloodPhase.Prevail)
+            {
+                // The landing place is high up and falls dry first, so the Ark has to be there before the water sinks.
+                if (landing == null || !landing.main_type.ocean)
+                {
+                    return null;
+                }
+                float voyage = Toolbox.DistTile(from, landing) / Ark.SailSpeed * 1.5f + 10f;
+                return Settings.AutoRecede && StillTime - _phaseTime > voyage ? null : landing;
+            }
+            if (Phase != FloodPhase.Receding)
             {
                 return null;
             }
-            return World.world.tiles_list[_landing];
+            if (landing == null || !landing.main_type.ocean)
+            {
+                _landing = ChooseNearLanding(from);
+                landing = _landing >= 0 ? tiles[_landing] : null;
+            }
+            return landing;
+        }
+
+        /// <summary>When the first choice is out of reach: covered land that the Ark can still get to before it falls dry.</summary>
+        private static int ChooseNearLanding(WorldTile from)
+        {
+            FloodModel model = Water.Model;
+            float fall = Mathf.Max(RecedeSpeed, _drainSpeed);
+            int best = -1;
+            float bestScore = float.MinValue;
+            for (int i = 0; i < 300; i++)
+            {
+                int range = 6 + i / 3;
+                WorldTile tile = World.world.GetTile(from.x + Randy.randomInt(-range, range + 1), from.y + Randy.randomInt(-range, range + 1));
+                if (tile == null || !tile.main_type.ocean || tile.region == null || from.region == null || !tile.isSameIsland(from))
+                {
+                    continue;
+                }
+                int index = tile.data.tile_id;
+                int band = model.BandOf(index);
+                if (band < Band.SoilLow || band > Band.Hills)
+                {
+                    continue;
+                }
+                float voyage = Toolbox.DistTile(from, tile) / Ark.SailSpeed;
+                float left = (model.Level - model.Elevation[index]) / fall;
+                if (left < voyage * 1.4f + 2f)
+                {
+                    continue;
+                }
+                float score = model.Elevation[index] - voyage * 0.004f;
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = index;
+                }
+            }
+            return best;
         }
 
         /// <summary>The highest open ground the water will reach, on a piece of land big enough to start again.</summary>
@@ -589,10 +656,26 @@ namespace GreatFlood
             {
                 _agesTaken = true;
                 _ageBefore = now == null || IsOurs(now.id) ? "age_hope" : now.id;
-                _agesPausedBefore = World.world.map_stats.is_world_ages_paused;
+                _ageProgress = Mathf.Min(World.world.map_stats.current_age_progress, 0.99f);
             }
-            World.world.map_stats.is_world_ages_paused = true;
             SetAge(id);
+        }
+
+        /// <summary>
+        /// The flood's sky lasts as long as the flood. Holding the clock of the ages does that without touching the
+        /// player's own pause switch, so a save opened without the mod simply goes on.
+        /// </summary>
+        private static void HoldAge()
+        {
+            if (!_agesTaken)
+            {
+                return;
+            }
+            WorldAgeAsset now = World.world.era_manager.getCurrentAge();
+            if (now != null && IsOurs(now.id))
+            {
+                World.world.map_stats.current_age_progress = _ageProgress;
+            }
         }
 
         /// <summary>Changes the flood's sky, or with null gives the old age back. An age the player picked meanwhile stays.</summary>
@@ -613,7 +696,6 @@ namespace GreatFlood
                 return;
             }
             _agesTaken = false;
-            World.world.map_stats.is_world_ages_paused = _agesPausedBefore;
             if (ours)
             {
                 SetAge(_ageBefore);
@@ -655,7 +737,6 @@ namespace GreatFlood
         /// <summary>Writes a running flood into the save file, next to the game's own data.</summary>
         public static void Save()
         {
-            Tsunami.RestoreNow();
             MapStats stats = World.world.map_stats;
             if (stats.custom_data == null)
             {
@@ -672,8 +753,7 @@ namespace GreatFlood
             {
                 "1", ((int)Phase).ToString(), Text(_phaseTime), Text(_length), Text(_target), Text(_drainSpeed), Text(model.Level),
                 model.P1.ToString(), model.P2.ToString(), model.P3.ToString(), Ark.Id.ToString(), _landing.ToString(),
-                _livingBefore.ToString(), _agesTaken ? "1" : "0", _agesPausedBefore ? "1" : "0", _ageBefore ?? string.Empty,
-                Ark.PlacedByPlayer ? "1" : "0"
+                _livingBefore.ToString(), _agesTaken ? "1" : "0", _ageBefore ?? string.Empty, Ark.InvitedText()
             };
             stats.custom_data.set(StateKey, string.Join("|", parts));
             stats.custom_data.set(MapKey, Water.Encode());
@@ -713,7 +793,7 @@ namespace GreatFlood
 
         private static void Resume(string[] parts, string map)
         {
-            if (parts.Length < 17 || parts[0] != "1")
+            if (parts.Length < 16 || parts[0] != "1")
             {
                 GiveBackLostAge();
                 return;
@@ -735,13 +815,9 @@ namespace GreatFlood
             _landing = int.Parse(parts[11]);
             _livingBefore = int.Parse(parts[12]);
             _agesTaken = parts[13] == "1";
-            _agesPausedBefore = parts[14] == "1";
-            _ageBefore = parts[15];
-            Ark.PlacedByPlayer = parts[16] == "1";
-            if (Phase == FloodPhase.Omen && Settings.UseArk && Ark.Actor != null)
-            {
-                Ark.Invite(Settings.Pairs);
-            }
+            _ageBefore = parts[14];
+            _ageProgress = Mathf.Min(World.world.map_stats.current_age_progress, 0.99f);
+            Ark.SetInvited(parts[15]);
             GreatFloodMod.LogInfo("A running flood was loaded, phase " + Phase + ".");
         }
 
@@ -751,7 +827,6 @@ namespace GreatFlood
             WorldAgeAsset now = World.world.era_manager.getCurrentAge();
             if (now != null && IsOurs(now.id))
             {
-                World.world.map_stats.is_world_ages_paused = false;
                 SetAge("age_hope");
             }
         }

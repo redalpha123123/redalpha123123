@@ -32,11 +32,11 @@ A normal flood takes about five minutes at normal game speed. A running flood is
 | Button | What it does |
 | --- | --- |
 | The Great Flood | Starts the whole story |
-| Let the Water Fall | Ends the flood early, or calls it off before the rain |
+| Let the Water Fall | Ends the flood early, or calls it off before the water rises |
 | Place the Ark | Puts the Ark where you want it |
 | Find the Ark | Moves the view to the Ark and follows it |
 | Raise the Sea / Lower the Sea | Moves the sea level by hand, one step at a time |
-| Pull the Plug | All flood water is gone in a few seconds |
+| Pull the Plug | The flood water runs off in about ten seconds |
 | Tsunami | A giant wave runs out from the clicked spot, breaks over the coast and flows back |
 | Flood Settings | Height, length, Ark, number of pairs, merciless sea, regrowth |
 

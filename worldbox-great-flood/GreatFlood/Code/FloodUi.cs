@@ -119,7 +119,7 @@ namespace GreatFlood
         /// <summary>A thin gap between two groups of buttons, laid out by the game like its own.</summary>
         private static void Line(int number)
         {
-            var gap = new GameObject("_space_" + number, typeof(RectTransform));
+            var gap = new GameObject("_space_half_" + number, typeof(RectTransform));
             gap.transform.SetParent(_tab.transform, false);
             gap.transform.localScale = Vector3.one;
         }

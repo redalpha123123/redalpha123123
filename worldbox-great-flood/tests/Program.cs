@@ -35,6 +35,7 @@ internal static class Program
             }
         }
         AllWater();
+        Course();
         Codec();
         Wave();
         Console.WriteLine(_failed == 0 ? "All checks passed." : _failed + " checks failed.");
@@ -193,6 +194,89 @@ internal static class Program
                 }
             }
             Check(state.SequenceEqual(first), name + ": back to the first state after height " + height);
+        }
+    }
+
+    /// <summary>Runs the same loop as the director, at several game speeds, and measures how long the water takes.</summary>
+    private static void Course()
+    {
+        foreach (int size in new[] { 128, 256, 576, 640 })
+        {
+            byte[] bands = MakeMap(size, 3, "islands");
+            foreach (float tick in new[] { 0.02f, 0.1f, 0.4f })
+            {
+                foreach (int height in new[] { 2, 3 })
+                {
+                    var model = new FloodModel(size, size, bands, 9);
+                    var state = new int[bands.Length];
+                    for (int i = 0; i < state.Length; i++)
+                    {
+                        state[i] = model.BaseState(i);
+                    }
+                    int[] first = (int[])state.Clone();
+                    int most = 0;
+                    int now = 0;
+                    bool wrongWay = false;
+                    Action<int, int> apply = (tile, s) =>
+                    {
+                        now++;
+                        wrongWay |= model.Falling != (s < state[tile]);
+                        state[tile] = s;
+                    };
+                    float target = model.TargetFor(height);
+                    float[] seconds = new float[3];
+                    for (int part = 0; part < 3; part++)
+                    {
+                        // A normal rise, then the plug is pulled, then a rise at the quick setting.
+                        float goal = part == 1 ? 0f : target;
+                        float speed = part == 1 ? target / 8f : target / (part == 0 ? 100f : 50f);
+                        model.Hurry = part == 1;
+                        float shore = 0f;
+                        float depth = 0f;
+                        while (model.Level != goal || !model.Settled)
+                        {
+                            now = 0;
+                            if (!model.Behind)
+                            {
+                                model.Level = model.Level < goal ? Math.Min(goal, model.Level + speed * tick) : Math.Max(goal, model.Level - speed * tick);
+                            }
+                            depth -= tick;
+                            if (depth <= 0f)
+                            {
+                                float passed = 0.1f - depth;
+                                depth = 0.1f;
+                                model.AdvanceDepth(model.DepthBudget(passed), apply);
+                            }
+                            shore -= tick;
+                            if (shore <= 0f)
+                            {
+                                shore = 0.45f + 0.8f * Math.Min(1f, bands.Length / 409600f);
+                                model.AdvanceShore(model.ShoreBudget, apply);
+                            }
+                            most = Math.Max(most, now);
+                            seconds[part] += tick;
+                            if (seconds[part] > 1000f)
+                            {
+                                break;
+                            }
+                        }
+                        if (part == 1)
+                        {
+                            Check(state.SequenceEqual(first), "drain gives the land back, " + size + " tick " + tick);
+                        }
+                    }
+                    string name = size + " tick " + tick + " height " + height;
+                    if (tick != 0.1f)
+                    {
+                        Console.WriteLine("course " + name + ": rise " + seconds[0].ToString("0") + " s, plug " + seconds[1].ToString("0")
+                            + " s, quick rise " + seconds[2].ToString("0") + " s, most tiles in one step " + most);
+                    }
+                    Check(!wrongWay, name + ": falling flag");
+                    Check(seconds[0] < 106f, name + ": rise takes " + seconds[0]);
+                    Check(seconds[1] < 25f, name + ": plug takes " + seconds[1]);
+                    Check(seconds[2] < 60f, name + ": quick rise takes " + seconds[2]);
+                }
+            }
         }
     }
 
