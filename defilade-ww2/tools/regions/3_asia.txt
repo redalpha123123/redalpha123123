@@ -4,7 +4,7 @@
 Paoting and Shihkiachwang|114.80|38.40|p|2|6|1|0|3|=JPN
 Chengteh Gate|118.50|39.90|p|4|3|1|1|3|=JPN
 *Taiyuan|112.40|37.60|m|3|3|2|0|2|=JPN
-Linfen|111.70|36.20|m|1|3|1|1|2
+Linfen|111.70|36.20|m|1|3|1|1|2|=JPN
 Changzhi and Taihang|113.10|36.30|m|1|2|1|1|1|=CCP
 Hantan|114.70|36.70|p|1|5|1|0|2|=JPN
 *Tsinan|117.10|36.50|p|3|6|2|0|3|=JPN
@@ -14,12 +14,12 @@ Kaifeng|114.60|34.80|p|2|6|2|0|3|=JPN
 Loyang|112.30|34.50|h|1|5|2|1|2
 Chengchow|113.60|33.70|p|1|5|1|1|2
 Nanyang|112.30|32.80|p|1|4|1|0|2
-Sinyang|114.40|32.10|h|1|4|1|0|2
+Sinyang|114.40|32.10|h|1|4|1|0|2|=JPN
 *Suchow|117.40|34.10|p|2|6|2|0|3|=JPN
 Yencheng|119.90|33.50|p|1|5|1|0|2|=JPN
 Pengpu|116.80|32.80|p|1|5|1|0|3|=JPN
-Hofei|117.00|31.70|p|1|4|1|0|2
-Anking and Huizhou|117.80|30.20|h|1|4|1|0|2
+Hofei|117.00|31.70|p|1|4|1|0|2|=JPN
+Anking and Huizhou|117.80|30.20|h|1|4|1|0|2|=JPN
 *Nanking|119.00|32.00|p|4|5|8|0|3|=JPN
 *Shanghai|121.20|31.20|u|10|6|7|0|3|=JPN
 Hangchow|120.10|30.50|h|2|4|1|0|3|=JPN

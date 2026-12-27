@@ -1600,14 +1600,14 @@
   "shangjao": "CHI",
   "kinhwa": "CHI",
   "ningpo": "CHI",
-  "anking": "CHI",
+  "anking": "JPN",
   "hangchow": "JPN",
   "nanking": "JPN",
   "shanghai": "JPN",
   "yencheng": "JPN",
   "pengpu": "JPN",
   "suchow": "JPN",
-  "hofei": "CHI",
+  "hofei": "JPN",
   "yimeng_hills": "CCP",
   "tsinan": "JPN",
   "kaifeng": "JPN",
@@ -1629,7 +1629,7 @@
   "wuhan": "JPN",
   "nanchang": "JPN",
   "ichang": "CHI",
-  "linfen": "CHI",
+  "linfen": "JPN",
   "loyang": "CHI",
   "nanyang": "CHI",
   "siangyang": "CHI",
@@ -1638,7 +1638,7 @@
   "taklamakan": "SIK",
   "tatung": "MEN",
   "chengchow": "CHI",
-  "sinyang": "CHI",
+  "sinyang": "JPN",
   "harbin": "MAN",
   "tsitsihar": "MAN",
   "hsinking": "MAN",
@@ -6059,6 +6059,30 @@
   },
   {
    "faction": "JPN",
+   "region": "linfen",
+   "kind": "inf",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "hofei",
+   "kind": "inf",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
    "region": "wuhan",
    "kind": "arm",
    "units": {
@@ -6137,6 +6161,24 @@
     "at": 1,
     "mortar": 1,
     "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "anking",
+   "kind": "gar",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "sinyang",
+   "kind": "gar",
+   "units": {
+    "rifles": 3,
+    "mg": 1
    }
   },
   {
@@ -6679,7 +6721,7 @@
   },
   {
    "faction": "CHI",
-   "region": "sinyang",
+   "region": "nanyang",
    "kind": "mil",
    "units": {
     "rifles": 5,
@@ -6688,7 +6730,7 @@
   },
   {
    "faction": "CHI",
-   "region": "hofei",
+   "region": "siangyang",
    "kind": "mil",
    "units": {
     "rifles": 5,
@@ -6697,16 +6739,7 @@
   },
   {
    "faction": "CHI",
-   "region": "anking",
-   "kind": "mil",
-   "units": {
-    "rifles": 5,
-    "mg": 1
-   }
-  },
-  {
-   "faction": "CHI",
-   "region": "ichang",
+   "region": "shangjao",
    "kind": "mil",
    "units": {
     "rifles": 5,
@@ -6724,7 +6757,7 @@
   },
   {
    "faction": "CHI",
-   "region": "linfen",
+   "region": "ichang",
    "kind": "mil",
    "units": {
     "rifles": 5,
@@ -6733,7 +6766,16 @@
   },
   {
    "faction": "CHI",
-   "region": "linfen",
+   "region": "loyang",
+   "kind": "mil",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "yulin",
    "kind": "mil",
    "units": {
     "rifles": 5,

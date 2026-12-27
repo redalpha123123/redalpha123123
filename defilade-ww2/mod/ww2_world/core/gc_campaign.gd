@@ -64,6 +64,7 @@ func new_game(data_dir: String, scenario_file: String, world_seed: int, player_f
 	sim.outcome.begin(player)
 	sim.command.count(player)
 	sim.total.read_course()
+	sim.update_supply()
 
 static func read_scenario(data_dir: String, scenario_file: String) -> Dictionary:
 	## A scenario may build on another: {"base": "scenario.json", ...overrides}, base relative to its folder.

@@ -77,6 +77,8 @@ func differs(a, b, at := "", slack := 1e-12) -> String:
 
 func saved(what: String, player: String):
 	## Saves the campaign, loads it again and compares the two. Returns the loaded one.
+	S.update_supply()                # the checks before moved borders by hand; in a campaign the end of the week does these two
+	K.count(player)
 	var before = plain(w)
 	var x = reload(player)
 	var d: String = differs(before, plain(x.world)) if x != null else "the save was not read"
@@ -702,6 +704,7 @@ func _halfway() -> void:
 	## Saves in the middle of things. The loaded campaign must also go on exactly like the one that was not interrupted.
 	begin("CHE")
 	w.factions["GBR"]["tides"] = [{"mult": 0.5, "until": w.turn + 4, "water": "ATL", "why": "A test"}]
+	S.sea.refresh()                  # as the event does it
 	w.set_truce("SWE", "FIN")
 	var from: String = "taihoku" if w.regions.has("taihoku") else ""
 	var to := ""

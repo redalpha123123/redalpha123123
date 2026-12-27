@@ -60,17 +60,17 @@ ITA: gar sardinia zara rhodes misrata messina florence taranto
 ITA: inf addis_ababa asmara gondar
 ITA: gar harar mogadishu jimma kismayu assab dessie ogaden
 JPN: big wuhan nanking hangchow canton taiyuan
-JPN: inf wuhan peking tsinan suchow nanchang kaifeng taiyuan canton tientsin
+JPN: inf wuhan peking tsinan suchow nanchang kaifeng taiyuan canton tientsin linfen hofei
 JPN: arm wuhan hailar=MAN
 JPN: inf mukden=MAN hsinking=MAN harbin=MAN mutankiang=MAN hailar=MAN
-JPN: gar shanghai amoy swatow hainan tsingtao yencheng pengpu paoting hantan
+JPN: gar anking sinyang shanghai amoy swatow hainan tsingtao yencheng pengpu paoting hantan
 JPN: inf tokyo osaka fukuoka sendai
 JPN: gar seoul chongjin taihoku sapporo karafuto nagoya hiroshima
 JPN: min okinawa truk saipan peleliu kwajalein iwo_jima paramushir ponape
 MAN: gar mukden harbin tsitsihar chengteh hsinking kiamusze
 MEN: gar kalgan kweisui tatung
 CHI: big changsha loyang sian chungking
-CHI: mil changsha changsha yoyang siangyang nanyang chengchow hengyang kanchow shangjao shangjao kinhwa ningpo shaokwan shaokwan chankiang nanning kweilin sinyang hofei anking ichang ichang linfen linfen hanchung foochow
+CHI: mil changsha changsha yoyang siangyang nanyang chengchow hengyang kanchow shangjao shangjao kinhwa ningpo shaokwan shaokwan chankiang nanning kweilin nanyang siangyang shangjao ichang ichang loyang yulin hanchung foochow
 CHI: gar kunming kweiyang chengtu lanchow ningsia ordos sining yulin wanhsien liuchow enshih
 CCP: mil yenan yimeng_hills changzhi changzhi
 SIK: gar tihwa kashgar
