@@ -463,7 +463,7 @@ func _windows() -> void:
 		win.start()
 		var t := _said(win)
 		ok("%s: the navy desk has its three columns" % f, "Pacific" in t and "The shipyards" in t and "The last battles at sea" in t)
-		if S.sea.fleet(f) > 0.0:
+		if S.sea.fleet(f) > 0.0 and w.factions[f]["alive"]:      # a government in exile cannot order its ships
 			for b in win.find_children("*", "Button", true, false):
 				if b.text == "The whole fleet" and not b.disabled:
 					b.pressed.emit()           # the first water on the desk: the Atlantic, unless everything is there

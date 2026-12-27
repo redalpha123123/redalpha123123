@@ -85,6 +85,10 @@ func _water(list: Control, x: Dictionary) -> void:
 	_text(v, ("Here is %d%% of our fleet, a strength of %s." % [roundi(100.0 * float(x["share"])), _n(float(x["ours"]))] if float(x["ours"]) > 0.0 else "We have no ships here.")
 		+ (" The way for our convoys is %s." % sea.danger_word(float(x["danger"])) if x["rule"] in ["both", "foe"] else ""), 14, PALE)
 	var w = campaign.world
+	for f in w.factions:             # a surprise at sea that still tells (gc_sea.tide)
+		for e in w.factions[f].get("tides", []):
+			if w.turn < int(e["until"]) and str(e["water"]) == str(x["id"]) and (f == player or float(x["by"].get(f, 0.0)) > 0.0):
+				_text(v, "%s. The ships of %s count %.1f times here until %s." % [str(e["why"]), _country(f), float(e["mult"]), campaign.sim.diplomacy.date_of(int(e["until"]))], 13, GOOD if w.allied(player, f) else (BAD if w.at_war(player, f) else DIM))
 	for group in [["Allies", func(g): return not w.at_war(player, g) and w.allied(player, g), GOOD], ["Enemies", func(g): return w.at_war(player, g), BAD], ["Neutral", func(g): return not w.at_war(player, g) and not w.allied(player, g), DIM]]:
 		var who: Array = x["by"].keys().filter(group[1])
 		if who.is_empty():

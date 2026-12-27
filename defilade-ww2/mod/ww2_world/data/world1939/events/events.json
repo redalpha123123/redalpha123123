@@ -4787,6 +4787,13 @@
        ]
       },
       {
+       "do": "tide",
+       "water": "PAC",
+       "mult": 4.0,
+       "turns": 24,
+       "why": "The American battle line lies on the bottom of Pearl Harbor"
+      },
+      {
        "do": "edge",
        "mult": 1.3,
        "turns": 26,

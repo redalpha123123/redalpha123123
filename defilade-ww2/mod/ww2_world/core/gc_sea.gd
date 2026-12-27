@@ -60,7 +60,16 @@ func fleet(f: String) -> float:
 	return float(w.factions.get(f, {}).get("fleet", 0.0))
 
 func station(f: String, water_id: String) -> float:
-	return fleet(f) * float(w.factions.get(f, {}).get("stations", {}).get(water_id, 0.0))
+	return fleet(f) * float(w.factions.get(f, {}).get("stations", {}).get(water_id, 0.0)) * tide(f, water_id)
+
+func tide(f: String, water_id: String) -> float:
+	## A surprise at sea: for some weeks the ships of a country count for more or less in one of the waters (the event effect "tide").
+	## factions[f].tides: [{"mult", "until" (week), "water", "why"}]
+	var m := 1.0
+	for e in w.factions.get(f, {}).get("tides", []):
+		if w.turn < int(e["until"]) and str(e["water"]) == water_id:
+			m *= float(e["mult"])
+	return m
 
 func force(zone: String) -> Dictionary:
 	## {country: strength} in the zone.
@@ -245,7 +254,7 @@ func _clash(wt: String) -> void:
 	if hits.is_empty():
 		return
 	for f in hits:
-		w.factions[f]["fleet"] = maxf(0.0, fleet(f) - there[f] * WEAR * hits[f][0] / (hits[f][0] + hits[f][1]) * 2.0 * w.rng.randf())
+		w.factions[f]["fleet"] = maxf(0.0, fleet(f) - there[f] / tide(f, wt) * WEAR * hits[f][0] / (hits[f][0] + hits[f][1]) * 2.0 * w.rng.randf())
 	if w.rng.randf() >= CLASH:
 		return
 	# A battle: the two strongest enemies meet in a zone where both are.

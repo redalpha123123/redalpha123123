@@ -31,12 +31,14 @@ const CROWD := 25.0
 const LANDINGS := {"JPN": [4, 1], "USA": [2, 3], "GBR": [1, 4]}      # how many landings are prepared at a time, and every how many weeks a new one is planned
 const LANDINGS_ANY := [1, 6]
 const SHIPS_PER_ARMY := {"JPN": 9.0, "USA": 13.0}      # points of fleet for each army at sea; these two had transports to spare
-const LANDING_PATIENCE := 12
+const LANDING_PATIENCE := 8
 ## Coasts and partners' lands the Western Allies leave alone until that week: they do not have the ships and the men yet. By the homeland.
 const NOT_BEFORE := {"FRA": 228, "BEL": 228, "NLD": 228, "LUX": 228, "DEU": 246, "DNK": 260, "NOR": 260, "ITA": 185, "GRC": 246, "YUG": 246, "ROU": 246, "BGR": 246, "HUN": 246,
 	"POL": 260, "CZE": 260, "SVK": 260, "EST": 260, "LVA": 260, "LTU": 260, "FIN": 260, "SOV": 260, "ALB": 246, "SWE": 260,
 	"SLB": 146, "PNG": 150, "KIR": 204, "MHL": 210, "MNP": 226, "GUM": 226, "PLW": 240, "PHL": 246, "FSM": 255, "MMR": 258, "IDN": 262, "BOR": 270, "TWN": 285, "CHI": 285,
 	"MYS": 286, "HKG": 286, "THA": 290, "IDC": 290, "JPN": 291, "KOR": 291, "MAN": 291, "MEN": 291}
+## What the generals of a country never planned to invade, whatever the map says. The player may.
+const OUT_OF_REACH := {"JPN": ["AUS", "NZL", "USA", "CAN", "IND", "SOV", "MEX", "CHL", "PER", "HAW", "ALA", "LKA", "MDV", "MDG", "FJI", "NCL", "VUT", "WSM", "TON", "PYF"], "DEU": ["USA", "CAN", "BRA", "IRL"], "ITA": ["USA", "CAN", "BRA", "GBR", "IRL"]}
 ## Countries whose armies go overseas at all; the others guard their homes.
 const SEAGOING := ["GBR", "USA", "JPN", "DEU", "ITA", "FRA", "CAN", "AUS", "NZL", "IND", "ZAF", "NLD"]
 const WESTERN := ["ALLIES", "AMERICA"]
@@ -269,8 +271,12 @@ func move_orders(f: String) -> Array:
 	_attacks(f, free, fronts, used, out)
 	free = free.filter(func(a): return not used.has(a["id"]))
 	var spare := _hold(f, free, fronts, out)
-	spare = _mass_up(f, spare, fronts, out)
-	_overseas(f, spare, fronts, out)
+	if LANDINGS.has(f):              # a sea power first looks across the water, then along its roads
+		_overseas(f, spare, fronts, out)
+		_mass_up(f, spare, fronts, out)
+	else:
+		spare = _mass_up(f, spare, fronts, out)
+		_overseas(f, spare, fronts, out)
 	return out
 
 func _ours(f: String, owner: String) -> bool:
@@ -632,6 +638,8 @@ func _may_land(f: String, t: String) -> bool:
 	var r: Dictionary = w.regions[t]
 	if sim.total.rests(f, t):
 		return false
+	if str(r.get("country", "")) in OUT_OF_REACH.get(f, []) and not w.flags.has("free_history"):
+		return false
 	if not w.alliance_of(f) in WESTERN or r["owner"] != "JPN" and sim.total.home_share(r["owner"]) < 0.4:
 		return true
 	var c := str(r.get("country", ""))
@@ -728,6 +736,11 @@ func _pick_landing(f: String, spare: Array, plans: Array) -> Dictionary:
 	var best := {}
 	var most := 3.0
 	for p in ports:
+		var ways: Dictionary = w.roads(p, f, 10.0)
+		var near := 0.0                 # what stands close enough to march to the ships
+		for a in spare:
+			if ways.has(a["region"]):
+				near += _power[a["id"]]
 		var r: Dictionary = sim.sea.reach(f, p)
 		for z in r:
 			if int(r[z][1]) > sim.sea.LANDING_ZONES or float(r[z][3]) > 0.5:
@@ -738,7 +751,7 @@ func _pick_landing(f: String, spare: Array, plans: Array) -> Dictionary:
 				var need: float = _shore_defence(f, t) * 1.35 / (1.0 - sim.sea.losses(r[z][3], true))
 				if need > total * 0.9:
 					continue
-				var s: float = target_value(t, f) * 1.5 - 0.35 * need - 1.0 * int(r[z][1])
+				var s: float = target_value(t, f) * 1.5 - 0.35 * need - 1.0 * int(r[z][1]) - (4.0 if near < need else 0.0)
 				if s > most:
 					most = s
 					best = {"from": p, "to": t, "until": w.turn + LANDING_PATIENCE}

@@ -643,7 +643,7 @@ func template(f: String, kind: String) -> Dictionary:
 # ------------------------------------------------------------------ what events can do in a world war (called by gc_events)
 
 const EFFECTS := ["enter", "leave", "cede", "annex", "return", "pact", "quiet", "wake", "truce", "fleet", "yard", "industry", "fall", "switch", "vichy", "torch",
-	"shock", "edge", "gather", "evacuate", "head", "armies", "ashore", "wars", "bring_back"]
+	"shock", "edge", "tide", "gather", "evacuate", "head", "armies", "ashore", "wars", "bring_back"]
 
 func _lands(ef: Dictionary) -> Array:
 	## The regions an effect speaks of: "regions", or all with the core / of the country named, held by one of "from" when given.
@@ -715,6 +715,12 @@ func effect(ef: Dictionary, this: String) -> void:
 				var list: Array = w.factions[of].get("edges", []).filter(func(e): return int(e["until"]) > w.turn)
 				list.append({"mult": float(ef["mult"]), "until": w.turn + int(ef["turns"]), "in": ef.get("in", []), "why": str(ef.get("why", ""))})
 				w.factions[of]["edges"] = list
+		"tide":                    # the ships count for more or less in one of the waters for some weeks
+			if w.factions.has(of):
+				var now: Array = w.factions[of].get("tides", []).filter(func(e): return int(e["until"]) > w.turn)
+				now.append({"mult": float(ef["mult"]), "until": w.turn + int(ef["turns"]), "water": str(ef["water"]), "why": str(ef.get("why", ""))})
+				w.factions[of]["tides"] = now
+				sim.sea.refresh()
 		"evacuate":                # by sea out of a lost land
 			var who_goes: Array = ef["who"] if ef["who"] is Array else [ef["who"]]
 			evacuate(who_goes, ef["lands"], {"men": float(ef.get("men", 0.15)), "arms": float(ef.get("arms", 0.6))})
@@ -837,6 +843,8 @@ func describe(ef: Dictionary, this: String) -> String:
 			var much := roundi(absf(float(ef["mult"]) - 1.0) * 100.0)
 			return "armies of %s fight %d%% %s%s%s" % [name, much, "better" if float(ef["mult"]) > 1.0 else "worse", " there" if ef.has("in") else "",
 				" for %d weeks" % int(ef["turns"]) if int(ef["turns"]) < 200 else " from now on"]
+		"tide":
+			return "the ships of %s count %s in %s for %d weeks" % [name, "%.1f times" % float(ef["mult"]), sim.sea.WATERS[str(ef["water"])], int(ef["turns"])]
 		"evacuate":
 			var lands: Array = ef["lands"].map(func(c): return w._fname(c))
 			return "the armies in %s go home by sea and leave %d%% of their heavy weapons" % [", ".join(lands), roundi(100.0 * float(ef.get("arms", 0.6)))]
