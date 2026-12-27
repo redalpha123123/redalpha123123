@@ -823,11 +823,15 @@ func dug(region: String) -> int:
 
 func entrench() -> void:
 	## Regions facing an enemy across the line dig in over the turns; quiet ones slowly fill their trenches.
+	var fights := {"": false}
+	for f in w.factions:
+		fights[f] = not w.enemies_of(f).is_empty()
 	for id in w.regions:
 		var r: Dictionary = w.regions[id]
 		var o: String = r["owner"]
+		var war: bool = fights.get(o, false)
 		var front := false
-		if o != "" and w.factions.has(o) and not w.enemies_of(o).is_empty():
+		if war:
 			for n in r["neighbors"]:
 				if w.regions.has(n) and w.at_war(o, w.regions[n]["owner"]):
 					front = true
@@ -835,9 +839,9 @@ func entrench() -> void:
 		var t := int(r.get("dug_t", 0))
 		if front:
 			r["dug_t"] = mini(t + 1, DUG_EVERY * DUG_MAX)
-		elif o != "" and w.factions.has(o) and not w.enemies_of(o).is_empty() and t < DUG_EVERY * DUG_DEPTH:
+		elif war and t < DUG_EVERY * DUG_DEPTH:
 			r["dug_t"] = t + 1
-		elif t > DUG_EVERY * DUG_DEPTH or (t > 0 and (o == "" or w.enemies_of(o).is_empty())):
+		elif t > DUG_EVERY * DUG_DEPTH or (t > 0 and not war):
 			r["dug_t"] = t - 1
 
 func militia_power(region: String) -> float:

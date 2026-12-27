@@ -420,19 +420,22 @@ func issue(f: String) -> void:
 	## From the depot to the armies: the front first, whoever has the least first.
 	var p := park(f)
 	var st: Dictionary = w.factions[f]["stock"]
+	if not KINDS.any(func(k): return int(p["depot"].get(k, 0)) > 0 and float(st["supply"]) - float(ISSUE[k]) >= KEEP):
+		return
 	var armies: Array = w.armies_of(f).filter(func(a): return sim.logistics.army_level(a) > 0.0)
 	var front := armies.filter(func(a): return w.regions[a["region"]]["neighbors"].any(func(n): return w.at_war(f, w.regions[n]["owner"])))
 	for k in KINDS:
 		for list in [front, armies]:
-			while int(p["depot"].get(k, 0)) > 0 and float(st["supply"]) - float(ISSUE[k]) >= KEEP:
-				var best := {}
-				for a in list:
-					var n := int(of(a).get(k, 0))
-					if n < int(FULL[k]) and (best.is_empty() or n < int(of(best).get(k, 0))):
-						best = a
-				if best.is_empty():
+			if int(p["depot"].get(k, 0)) <= 0:
+				break
+			var has: Array = list.map(func(a): return int(of(a).get(k, 0)))
+			while int(p["depot"].get(k, 0)) > 0 and float(st["supply"]) - float(ISSUE[k]) >= KEEP and not has.is_empty():
+				var least: int = has.min()
+				if least >= int(FULL[k]):
 					break
-				add(best, k, 1)
+				var i := has.find(least)
+				add(list[i], k, 1)
+				has[i] = least + 1
 				p["depot"][k] = int(p["depot"][k]) - 1
 				st["supply"] = float(st["supply"]) - float(ISSUE[k])
 				enter(f, k + "_issued", 1)

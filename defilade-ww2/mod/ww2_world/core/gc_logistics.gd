@@ -450,11 +450,13 @@ func strike_worth(f: String, id: String, gates_of := {}) -> float:
 	var worth := 0.06 * float(traffic.get(id, 0.0))
 	var o: String = w.regions[id]["owner"]
 	var aid := float(w.factions.get(o, {}).get("aid_last", 0.0))
-	if aid > 0.0 and (str(w.regions[id].get("port", "")) != "" or w.regions[id]["neighbors"].any(func(n): return w.regions[n]["owner"] != o)):
+	if aid > 0.0:
 		if not gates_of.has(o):
-			gates_of[o] = gateways(o)
-		var gates: Array = gates_of[o]
-		if id in gates:
+			gates_of[o] = {}
+			for x in gateways(o):
+				gates_of[o][x] = true
+		var gates: Dictionary = gates_of[o]
+		if gates.has(id):
 			worth += 0.15 * aid / gates.size()
 	return worth * float(params(f)["interdict"]) * (1.0 - cut(id))
 

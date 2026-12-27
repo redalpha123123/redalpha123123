@@ -36,7 +36,7 @@ var sim = null
 var ai_enabled := true           # reports switch the AI's strikes off to compare
 var rng := RandomNumberGenerator.new()
 var _steps := {}                 # country -> [w.changes, _hops()]: the same until a region changes hands
-var _round := {}                 # region -> [[distance, region], ...] of everything in the longest range, nearest first; the map does not move
+var _round := {}                 # region -> [regions, their distances]: everything in the longest range, nearest first; the map does not move
 
 func _init(world, simulation) -> void:
 	w = world
@@ -100,7 +100,7 @@ func _in_range(f: String, region: String, reach: float) -> bool:
 	return _nearest(f, region) <= reach
 
 var _cells := {}                  # region -> the squares of the map within the longest range of it
-var _lands := {}                  # country -> [w.changes, the squares where it has land]
+var _lands := {}                  # country -> [w.changes, the squares where it has land, its regions]
 
 static func _cell(p: Array) -> int:
 	return floori(float(p[0]) / 8.0) * 1000 + floori(float(p[1]) / 5.0)
@@ -109,11 +109,13 @@ func _near(f: String, region: String) -> bool:
 	## A quick no for the many targets nobody of f could ever fly to.
 	if not _lands.has(f) or _lands[f][0] != w.changes:
 		var mine := {}
+		var ids := {}
 		for id in w.regions_of(f):
+			ids[id] = true
 			var p = w.regions[id].get("lonlat")
 			if p is Array:
 				mine[_cell(p)] = true
-		_lands[f] = [w.changes, mine]
+		_lands[f] = [w.changes, mine, ids]
 	var own: Dictionary = _lands[f][1]
 	for x in _cells[region]:
 		if own.has(x):
@@ -136,16 +138,19 @@ func _nearest(f: String, region: String) -> float:
 					if d <= far:
 						near.append([d, id])
 		near.sort()
-		_round[region] = near
 		var squares := {}
 		for x in near:
 			squares[_cell(w.regions[x[1]]["lonlat"])] = true
 		_cells[region] = squares.keys()
+		_round[region] = [near.map(func(x): return x[1]), near.map(func(x): return x[0])]
 	if not _near(f, region):
 		return INF
-	for x in _round[region]:
-		if w.regions[x[1]]["owner"] == f:
-			return x[0]
+	var own: Dictionary = _lands[f][2]
+	var i := 0
+	for id in _round[region][0]:
+		if own.has(id):
+			return _round[region][1][i]
+		i += 1
 	return INF
 
 func enemy_armies(f: String, region: String) -> Array:

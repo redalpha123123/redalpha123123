@@ -339,14 +339,16 @@ func _armies(c, f: String, wild: bool) -> void:
 		match dice.randi() % 8:
 			0: done("march", K.march(id, some(w.regions_of(f) if dice.randf() < 0.6 or not wild else every)))
 			1 when not near.is_empty(): done("march", K.march(id, some(near)))
-			2 when not near.is_empty(): done("attack", K.attack(hand, some(near)))
+			2 when not near.is_empty():
+				var theirs: Array = near.filter(func(n): return w.at_war(f, w.regions[n]["owner"]))
+				done("attack", K.attack(hand, some(theirs if not theirs.is_empty() else near)))
 			3:
 				var t = some(every.filter(func(r): return w.at_war(f, w.regions[r]["owner"]) and not c.sim.sea.coasts(r).is_empty()))
 				if t != null and wild:
 					done("landing", K.attack(hand, t))
 			4: done("halt", K.halt(id))
 			5: done("split", K.split(id, {"people": roundi(dice.randf_range(0.1, 0.9) * float(a.get("people", 0))), "tank": dice.randi_range(0, 100), "ifv": dice.randi_range(0, 100), "artillery": dice.randi_range(0, 100)}))
-			6: done("join", K.join(hand))
+			6: done("one army", K.join(hand))
 			7:
 				var front = some(K.fronts(f))
 				if front != null:
@@ -661,9 +663,29 @@ func check(c, f: String, at: String) -> void:
 		for a in op["armies"]:
 			if w.armies.has(a) and w.armies[a]["faction"] != op["faction"]:
 				fault("operation army", "%s: %s of %s in an operation of %s" % [at, a, w.armies[a]["faction"], op["faction"]])
+	var led := {}
+	for x in w.factions:
+		for g in w.factions[x].get("generals", []):
+			if led.has(g["id"]):
+				fault("general twice", "%s: two generals are called %s" % [at, g["id"]])
+			led[g["id"]] = true
+	for a in w.armies_of(f):
+		if a.has("goal") and not w.regions.has(str(a["goal"]["to"])):
+			fault("goal", "%s: %s goes to %s" % [at, a["id"], a["goal"]])
+		if not led.has(str(a.get("general", ""))):
+			fault("general", "%s: %s has the general %s" % [at, a["id"], a.get("general", "")])
+	for i in range(w.log.size() - 1, -1, -1):
+		var e: Dictionary = w.log[i]
+		if int(e["turn"]) < w.turn - 1:
+			break
+		var bad := _broken.search(str(e["text"]))
+		if bad != null or str(e["text"]).strip_edges() == "":
+			fault("words " + str(e["kind"]) + (bad.get_string() if bad != null else ""), "%s: the news say [%s] %s" % [at, e["kind"], e["text"]])
 	if not w.pending_battles.is_empty():
 		fault("pending", "%s: %d battles are left after the week" % [at, w.pending_battles.size()])
 	_errors(at + ", at the check")
+
+var _broken := RegEx.create_from_string("%[sd.]|<null>|\\{\\w|\\bnan\\b|\\binf\\b|\\d\\.0\\b|  |\\bA\\d+\\b|_|\\b0 (men|weeks)")      # what a sentence for the player never contains
 
 func _within(x, a: float, b: float) -> bool:
 	return not is_nan(float(x)) and float(x) >= a - 0.0001 and float(x) <= b + 0.0001
