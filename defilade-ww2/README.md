@@ -19,7 +19,8 @@ The campaign saves itself in `%APPDATA%\Godot\app_userdata\Defilade\ww2_world\`.
 - Choose a country, how hard the enemy is, and whether the war stays close to history or goes free. All 77 countries can be led ("Lead another country").
 - A turn is a week. Click an army, right-click the district it should go to, and press END TURN. Orders across the sea work the same way.
 - OPERATIONS prepares an attack; when it starts, you can fight the battle yourself in Defilade or leave it to the commander.
-- ADVISOR says what is urgent. The panel on the right names the aim of your country and how far away it is.
+- The panel on the right names the aim of your country and what is waiting on your desk. ADVISOR gives the orders of the week the way the computer would,
+  which helps when there is too much to do.
 
 ## Licence and credits
 
