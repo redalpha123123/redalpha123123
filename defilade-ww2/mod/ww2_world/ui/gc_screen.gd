@@ -24,6 +24,8 @@ const Saves := preload("../core/gc_saves.gd")
 const Guide := preload("gc_guide.gd")
 const ArmyBar := preload("gc_army_bar.gd")
 const CommandDesk := preload("gc_command_desk.gd")
+const NavyDesk := preload("gc_navy_desk.gd")
+const BlocsDesk := preload("gc_blocs_desk.gd")
 ## Inks of the side panel (bbcode).
 const RED := "#a01c14"
 const GREEN := "#1f5a24"
@@ -164,6 +166,7 @@ func _ready() -> void:
 	side.add_child(grid)
 	for spec in [["advisor", "AUTO ORDERS (AI ADVISOR)", advisor], ["diplomacy", "DIPLOMACY & AGENTS", open_diplomacy],
 			["armies", "ARMIES & FRONTS", open_fronts],
+			["navy", "NAVY", open_navy],
 			["offensive", "MILITARY OPERATIONS", open_offensives], ["strike", "BOMBARDMENT", open_strikes], ["supply", "SUPPLY", open_supply],
 			["targets", "TARGETS", open_targets],
 			["forces", "MEN & MACHINES", open_forces], ["politics", "POLITICS", open_politics], ["staff", "GENERAL STAFF", open_staff],
@@ -480,12 +483,12 @@ func _on_hover(id: String) -> void:
 	if hand.is_empty() or _supply != null or not campaign.world.armies.has(hand[0]) or campaign.world.armies[hand[0]]["region"] == id:
 		return
 	# Where the army in hand would go from here, and how long it would take.
-	var a: Dictionary = campaign.world.armies[hand[0]]
-	var way: Dictionary = campaign.sim.command.way_to(a, id)
-	_hover.text += "\n%s: %s" % [campaign.sim.command.title(a), way["text"]]
+	var way: Dictionary = campaign.sim.command.way_for(hand, id)
+	var a: Dictionary = campaign.world.armies[way.get("from", hand[0])]
+	_hover.text += "\n" + str(way["text"])
 	if way["kind"] != "":
 		_map.preview = {"to": id, "path": campaign.sim.command.route(a, id)["path"] if way["kind"] == "march" and int(way["weeks"]) > 0 and campaign.world.allied(player, r["owner"]) else [a["region"], id],
-			"attack": way["kind"] in ["attack", "land", "plan"], "text": way["text"]}
+			"zones": way["zones"], "attack": way["kind"] in ["attack", "land", "plan"], "text": way["tag"]}
 
 func _owner_name(f: String) -> String:
 	return Tx.t("neutral") if f == "" else str(campaign.world.factions.get(f, {}).get("name", f))
@@ -595,6 +598,8 @@ func refresh() -> void:
 			t += "\n  [b]%s[/b]%s%s\n  %s\n" % [whose, (", " + g_name(g)) if g != null else "",
 				Say.pick(", закалённые в боях", ", battle-hardened") if float(a["xp"]) >= 0.8 else (Say.pick(", обстрелянные", ", seasoned") if float(a["xp"]) >= 0.5 else ""), _units_text(a)]
 			t += "  " + Say.up("%s, %s" % [Say.force(float(a["strength"])), Say.order(float(a["org"]))]) + "\n"
+			if a["faction"] == player and a.has("voyage"):
+				t += "  [color=%s]%s[/color]\n" % [PEN, campaign.sim.command.duty(a)["text"]]
 			if a["faction"] == player and float(a.get("sup", 1.0)) < 0.95:
 				t += "  [color=%s]%s[/color]\n" % [RED if float(a["sup"]) < 0.6 else GREY, Say.pick("припасы: %s", "supplies: %s") % Say.stores(float(a["sup"]))]
 	var given: int = orders.size() + campaign.sim.command.ordered(player)
@@ -779,6 +784,12 @@ func _refresh_buttons(sel: String) -> void:
 	_buttons["armies"].visible = player != "" and campaign.sim.nation.active(player)
 	_buttons["armies"].disabled = waiting
 	_buttons["armies"].tooltip_text = Say.pick("Все ваши армии: где стоят, что делают, какому фронту принадлежат", "All your armies: where they stand, what they are doing, which front they belong to")
+	_buttons["navy"].visible = player != "" and campaign.sim.nation.active(player)
+	_buttons["navy"].disabled = waiting
+	if _buttons["navy"].visible:
+		var afloat: int = campaign.sim.sea.crossing(player).size()
+		_buttons["navy"].text = "NAVY" if afloat == 0 else "Navy: %d at sea" % afloat
+		_buttons["navy"].tooltip_text = "Our fleet and the others, the four waters, the shipyards, the armies at sea"
 	_buttons["forces"].visible = player != "" and campaign.sim.nation.active(player)
 	_buttons["forces"].disabled = waiting
 	_buttons["forces"].tooltip_text = Say.pick("Сколько людей и машин в каждой армии и на складе, что пришло и что потеряно", "How many men and machines each army and the depot have, what came and what was lost")
@@ -989,14 +1000,14 @@ func _next_card() -> void:
 			_staff_window().open_choice()
 		elif _aim_due() == "aim":
 			aim["told"] = true
-			_battle_window().open_aim()
+			_blocs_window().open_aim()
 		else:
 			var d: Dictionary = aim["card"]
 			aim["card"] = {}
 			if campaign.sim.staff.on(player):
 				_staff_window().open_verdict(d, choose_country)
 			else:
-				_battle_window().open_verdict(d, choose_country)
+				_blocs_window().open_verdict(d, choose_country)
 	elif _battle_due():
 		open_battle()
 	elif _staff_due():
@@ -1179,6 +1190,8 @@ func _aim_line() -> String:
 		return StaffDesk.line(campaign)
 	if campaign.sim.staff.choice_due(player):
 		return ""
+	if not campaign.sim.home.active(player):
+		return BlocsDesk.aim_line(campaign, player)
 	if str(a["verdict"]) != "":
 		return "[b][color=%s]%s[/color][/b]\n" % [BROWN, Tx.t("The campaign is over: %s") % Tx.t(BattleCard.VERDICTS[a["verdict"]][0])]
 	var t: String = "[b][color=%s]%s[/color][/b]\n%s\n" % [BROWN, Tx.t(BattleCard.AIMS[BattleCard.aim_key(a)][0]),
@@ -1246,9 +1259,34 @@ func _command_window():
 		select(region)
 		if army != "":
 			_on_army(army, false)
+			_map.look_at_army(army)
+			return
 		_map.look_at_region(region))
 	win.closed.connect(_card_closed)
 	return win
+
+func _blocs_window():
+	## The blocs, wars and truces, the card of the aim and the card of the end (gc_blocs_desk.gd).
+	return _sea_or_blocs(BlocsDesk.new())
+
+func open_navy() -> void:
+	if _event_dlg != null or campaign == null or campaign.phase != campaign.Phase.ORDERS or not campaign.sim.nation.active(player):
+		return
+	var desk = _sea_or_blocs(NavyDesk.new())
+	desk.show_asked.connect(func(_region, army):
+		_on_army(army, false)
+		_map.look_at_army(army))
+	desk.start()
+
+func _sea_or_blocs(desk):
+	_event_dlg = desk
+	add_child(desk)
+	desk.setup(campaign, player, _map._geo, func(path): return _texture(path))
+	desk.changed.connect(func():
+		changed.emit()
+		refresh())
+	desk.closed.connect(_card_closed)
+	return desk
 
 func open_fronts() -> void:
 	if _event_dlg != null or campaign == null or campaign.phase != campaign.Phase.ORDERS or not campaign.sim.nation.active(player):
@@ -1445,8 +1483,8 @@ func open_diplomacy() -> void:
 	if campaign == null or not campaign.sim.nation.active(player):
 		return
 	var target: String = campaign.world.regions[_map.selected]["owner"] if _map.selected != "" else ""
-	if _event_dlg == null:
-		_cabinet().open_embassy(target, diplomacy_actions)
+	if _event_dlg == null and campaign.phase == campaign.Phase.ORDERS:
+		_blocs_window().start(target)
 
 func cycle_aid() -> void:
 	## The player's aid to the countries at war it backs: 0 -> 6 -> 12 -> 20% of supply.

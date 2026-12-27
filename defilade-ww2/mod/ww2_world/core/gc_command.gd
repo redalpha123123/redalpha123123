@@ -4,6 +4,7 @@ extends RefCounted
 ##   army["no"]      the army's number, for its name
 ##   army["goal"]    {"to": region, "by": "march" | "sail"}: on the road, for as many weeks as it takes
 ##   army["front"]   key of the front it belongs to: without an order of its own the staff moves it to where the front is weakest
+##   army["voyage"]  {"to", "left", "danger"} (gc_sim): at sea. It takes no order until it lands; "weeks" and "zones" are what the map needs to show its way
 ## An attack is always an operation (gc_offensive): one prepared for weeks, or "hasty", straight off the march.
 ## An army has one job at a time: an order of march takes it out of its operation and its front, an operation ends its march.
 ## Only the player's armies are led from here; the AI gives its orders in gc_ai.gd.
@@ -48,13 +49,25 @@ func title_of(id: String) -> String:
 func _place(id: String) -> String:
 	return str(w.regions[id]["name"])
 
+func at_sea(a: Dictionary) -> bool:
+	return a.has("voyage")
+
+func _no_orders(a: Dictionary) -> Dictionary:
+	return {"ok": false, "text": "The %s is at sea and takes no orders. It lands in %s in %s." % [title(a), _place(a["voyage"]["to"]), Words.weeks(maxi(1, int(a["voyage"]["left"])))]}
+
 # ------------------------------------------------------------------ what an army is doing
 
 func duty(a: Dictionary) -> Dictionary:
-	## {kind: attack | operation | siege | march | front | idle, to, op, weeks, text}
+	## {kind: sea | attack | operation | siege | march | front | idle, to, op, weeks, text}
 	var op: Dictionary = sim.offensives.op_of_army(a["id"])
 	var here: String = a["region"]
 	var out := {"kind": "idle", "to": "", "op": "", "weeks": 0, "text": Words.pick("Ждёт приказа", "Awaiting orders")}
+	if at_sea(a):
+		out["kind"] = "sea"
+		out["to"] = a["voyage"]["to"]
+		out["weeks"] = maxi(1, int(a["voyage"]["left"]))
+		out["text"] = "At sea to %s, lands in %s" % [_place(out["to"]), Words.weeks(out["weeks"])]
+		return out
 	if not op.is_empty():
 		out["op"] = op["id"]
 		out["to"] = op["target"]
@@ -70,8 +83,8 @@ func duty(a: Dictionary) -> Dictionary:
 	if not goal.is_empty():
 		out["kind"] = "march"
 		out["to"] = goal["to"]
-		out["weeks"] = 1 if goal["by"] == "sail" else int(route(a, goal["to"])["weeks"])
-		out["text"] = (Words.pick("Плывёт: %s, %s", "Sailing to %s, %s") if goal["by"] == "sail" else Words.pick("Идёт: %s, %s", "Marching to %s, %s")) % [_place(goal["to"]), Words.weeks(maxi(1, int(out["weeks"])))]
+		out["weeks"] = int(sim.sea.way(a["faction"], here, goal["to"])["weeks"]) if goal["by"] == "sail" else int(route(a, goal["to"])["weeks"])
+		out["text"] = (Words.pick("Плывёт: %s, %s", "Embarks this week for %s, %s at sea") if goal["by"] == "sail" else Words.pick("Идёт: %s, %s", "Marching to %s, %s")) % [_place(goal["to"]), Words.weeks(maxi(1, int(out["weeks"])))]
 		return out
 	if w.at_war(a["faction"], w.regions[here]["owner"]):
 		out["kind"] = "siege"
@@ -115,32 +128,140 @@ func _route(from: String, to: String, f: String) -> Dictionary:
 		at = stop
 	return out
 
+const SEA_FASTER := 2            # a road is given up for ships when they save this many weeks on safe water
+
 func way_to(a: Dictionary, to: String) -> Dictionary:
 	## What an order to go there would mean: {kind, weeks, text}. kind: march, sail, attack (next door), land (from the sea),
 	## plan (enemy land that this army does not border: only a prepared operation), "" (no).
+	## By sea also: danger 0..1, cost in supplies, risk: men who may be lost on the way.
 	var f: String = a["faction"]
+	if at_sea(a):
+		return _no(_no_orders(a)["text"])
 	if not w.regions.has(to) or to == a["region"]:
-		return {"kind": "", "weeks": 0, "text": Words.pick("Армия уже здесь", "The army is already here")}
+		return _no(Words.pick("Армия уже здесь", "The army is already here"))
 	var o: String = w.regions[to]["owner"]
 	if w.allied(f, o):
 		var r := route(a, to)
-		if int(r["weeks"]) > 0:
-			return {"kind": "march", "weeks": r["weeks"], "text": Words.weeks(int(r["weeks"]))}
-		var sea: Dictionary = sim.can_sail(a["id"], to)
-		if sea["ok"]:
-			return {"kind": "sail", "weeks": 1, "text": Words.pick("морем, %s", "by sea, %s") % Words.weeks(1)}
-		return {"kind": "", "weeks": 0, "text": Words.pick("Туда нет дороги", "There is no road there")}
+		var weeks := int(r["weeks"])
+		if weeks == 1:
+			return {"kind": "march", "weeks": 1, "text": Words.weeks(1)}
+		var sea := _by_sea(a, to, false)
+		if weeks > 0 and not (sea["kind"] == "sail" and float(sea["danger"]) < sim.sea.SAFE and int(sea["weeks"]) + SEA_FASTER <= weeks):
+			return {"kind": "march", "weeks": weeks, "text": Words.weeks(weeks)}
+		return sea
 	if o == "":
-		return {"kind": "march", "weeks": 1, "text": Words.weeks(1)} if to in w.regions[a["region"]]["neighbors"] else {"kind": "", "weeks": 0, "text": Words.pick("Туда нет дороги", "There is no road there")}
+		return {"kind": "march", "weeks": 1, "text": Words.weeks(1)} if to in w.regions[a["region"]]["neighbors"] else _no(Words.pick("Туда нет дороги", "There is no road there"))
 	if not w.at_war(f, o):
-		return {"kind": "", "weeks": 0, "text": Words.pick("Мы не воюем с этой страной, а её границы для нас закрыты", "We are not at war with this country, and its borders are closed to us")}
+		return _no(Words.pick("Мы не воюем с этой страной, а её границы для нас закрыты", "We are not at war with this country, and its borders are closed to us"))
 	if to in w.regions[a["region"]]["neighbors"]:
 		return {"kind": "attack", "weeks": 1, "text": Words.pick("наступление", "an attack")}
-	if sim.can_land(a["id"], to)["ok"]:
-		return {"kind": "land", "weeks": 1, "text": Words.pick("высадка с моря", "a landing from the sea")}
+	var land := _by_sea(a, to, true)
+	if land["kind"] == "land":
+		return land
 	if not sim.offensives.stagings(f, to).is_empty():
 		return {"kind": "plan", "weeks": 0, "text": Words.pick("отсюда только операция с подготовкой", "from here only a prepared operation")}
-	return {"kind": "", "weeks": 0, "text": Words.pick("Этот район далеко за линией фронта", "This district is far behind the front line")}
+	return land if not sim.sea.coasts(to).is_empty() else _no(Words.pick("Этот район далеко за линией фронта", "This district is far behind the front line"))
+
+func _no(text: String) -> Dictionary:
+	return {"kind": "", "weeks": 0, "text": text, "danger": 0.0, "cost": 0.0, "risk": 0, "zones": []}
+
+func _by_sea(a: Dictionary, to: String, landing: bool) -> Dictionary:
+	## The crossing in one line: how long, how dangerous, what it costs and what may be lost; or the reason why there is none.
+	var f: String = a["faction"]
+	if sim.sea.coasts(to).is_empty():
+		return _no("%s cannot be reached: no road leads there, and it does not lie on the coast" % _place(to))
+	if sim.sea.coasts(a["region"]).is_empty():
+		var port := port_near(a)
+		return _no("The army stands inland. First send it to a coast" + (", the nearest is %s, %s" % [_place(port["to"]), Words.weeks(port["weeks"])] if not port.is_empty() else ""))
+	var c: Dictionary = sim.can_land(a["id"], to) if landing else sim.can_sail(a["id"], to)
+	if not c["ok"]:
+		var need: float = sim.SAIL_COST * (2.0 if landing else 1.0) * w.army_size(a)
+		if str(c["text"]) == sim.Tx.t("Needs %.0f supply") % need:
+			return _no("The crossing costs %d supplies, and the depots hold only %d" % [int(need), int(w.factions[f]["stock"]["supply"])])
+		return _no(str(c["text"]))
+	var free: float = float(w.factions[f]["stock"]["supply"]) - promised(f, a["id"])
+	if free < float(c["cost"]):
+		return _no("The crossing costs %d supplies, and the other crossings of this week leave us only %d" % [int(c["cost"]), maxi(0, int(free))])
+	var out := {"kind": "land" if landing else "sail", "weeks": 1 if landing else int(c["weeks"]), "danger": float(c["danger"]), "cost": float(c["cost"]),
+		"risk": roundi(Machines.men_of(a) * sim.sea.losses(float(c["danger"]), landing) / 10.0) * 10, "zones": sim.sea.way(f, a["region"], to)["zones"]}
+	out["text"] = ("a landing from the sea at the end of the week" if landing else "by sea, %s" % Words.weeks(int(out["weeks"]))) + sea_terms(out)
+	return out
+
+func sea_terms(x: Dictionary) -> String:
+	return ", %s, %d supplies" % [sim.sea.danger_word(float(x["danger"])), int(x["cost"])] + (", about %d men may be lost on the way" % int(x["risk"]) if int(x["risk"]) > 0 else "")
+
+func port_near(a: Dictionary) -> Dictionary:
+	## The nearest coast an army can march to: {to, weeks}, {} when there is none.
+	var state := "%d|%d|%s|%s" % [w.turn, w.changes, a["faction"], a["region"]]
+	if state != _port_key:
+		_port_key = state
+		_port = {}
+		var ways: Dictionary = w.roads(a["region"], a["faction"])
+		var best := ""
+		for id in ways:
+			if id != a["region"] and not sim.sea.coasts(id).is_empty() and (best == "" or float(ways[id][0]) < float(ways[best][0])):
+				best = id
+		if best != "":
+			_port = {"to": best, "weeks": maxi(1, ceili(float(ways[best][0]) / w.MARCH - 0.001))}
+	return _port
+
+var _port_key := ""
+var _port := {}
+
+func promised(f: String, but := "") -> float:
+	## Supplies that the crossings and landings ordered this week will take.
+	var n := 0.0
+	for a in w.armies_of(f):
+		if a["id"] == but or at_sea(a):
+			continue
+		if str(a.get("goal", {}).get("by", "")) == "sail":
+			n += sim.SAIL_COST * w.army_size(a)
+	for op in w.offensives:
+		if op["faction"] == f and bool(op.get("sea", false)):
+			for id in op["armies"]:
+				if id != but and w.armies.has(id) and w.armies[id]["region"] != op["target"]:
+					n += 2.0 * sim.SAIL_COST * w.army_size(w.armies[id])
+	return n
+
+func way_for(ids: Array, to: String) -> Dictionary:
+	## The same for all the armies in hand together, in one line: {kind, weeks, text, zones, from: the army whose way is drawn}.
+	var by := {}                    # kind -> [[army id, way]]
+	for id in ids:
+		if w.armies.has(id) and w.armies[id]["region"] != to:
+			var x := way_to(w.armies[id], to)
+			by.get_or_add(x["kind"], []).append([id, x])
+	if by.is_empty():
+		return _no("")
+	var said := []
+	var out := {}
+	for kind in ["march", "sail", "attack", "land", "plan", ""]:
+		if not by.has(kind):
+			continue
+		var row: Array = by[kind]
+		var first: Dictionary = row[0][1]
+		if out.is_empty() or out["kind"] == "":
+			out = {"kind": kind, "weeks": first["weeks"], "zones": first.get("zones", []), "from": row[0][0], "tag": first["text"]}
+		if row.size() == 1:
+			said.append(str(first["text"]) if title_of(row[0][0]) in str(first["text"]) else "%s: %s" % [title_of(row[0][0]), first["text"]])
+			continue
+		var sum := {"danger": 0.0, "cost": 0.0, "risk": 0, "weeks": 0}
+		for x in row:
+			sum["danger"] = maxf(sum["danger"], float(x[1].get("danger", 0.0)))
+			sum["cost"] += float(x[1].get("cost", 0.0))
+			sum["risk"] += int(x[1].get("risk", 0))
+			sum["weeks"] = maxi(sum["weeks"], int(x[1]["weeks"]))
+		var words: String = first["text"]
+		if kind == "march":
+			words = Words.weeks(sum["weeks"])
+		elif kind in ["sail", "land"]:
+			var free: float = float(w.factions[w.armies[ids[0]]["faction"]]["stock"]["supply"]) - promised(w.armies[ids[0]]["faction"])
+			words = ("by sea, %s" % Words.weeks(sum["weeks"]) if kind == "sail" else "a landing from the sea at the end of the week") + sea_terms(sum)
+			if free < sum["cost"]:
+				words += ". The depots hold only %d, so not all of them can go" % maxi(0, int(free))
+			out["tag"] = words
+		said.append("%d armies: %s" % [row.size(), words])
+	out["text"] = "; ".join(said)
+	return out
 
 # ------------------------------------------------------------------ orders
 
@@ -151,6 +272,11 @@ func release(id: String) -> void:
 	var a: Dictionary = w.armies[id]
 	a.erase("goal")
 	a["move_to"] = ""
+	_leave(id)
+
+func _leave(id: String) -> void:
+	## Out of its operation, which goes on with the others or ends.
+	var a: Dictionary = w.armies[id]
 	var op: Dictionary = sim.offensives.op_of_army(id)
 	if op.is_empty():
 		return
@@ -164,10 +290,12 @@ func release(id: String) -> void:
 		op["power0"] = maxf(0.1, float(op["power0"]) - w.army_power(a))
 
 func march(id: String, to: String) -> Dictionary:
-	## Goes there, however many weeks it takes.
+	## Goes there, however many weeks it takes. Over the sea it embarks at the end of the week.
 	if not w.armies.has(id):
 		return {"ok": false, "text": ""}
 	var a: Dictionary = w.armies[id]
+	if at_sea(a):
+		return _no_orders(a)
 	if to == a["region"]:
 		return halt(id)
 	var way := way_to(a, to)
@@ -176,11 +304,13 @@ func march(id: String, to: String) -> Dictionary:
 	release(id)
 	a.erase("front")
 	a["goal"] = {"to": to, "by": way["kind"]}
-	return {"ok": true, "text": "%s. %s" % [title(a), duty(a)["text"]]}
+	return {"ok": true, "text": "%s. %s" % [title(a), duty(a)["text"]] + (sea_terms(way) if way["kind"] == "sail" else "")}
 
 func halt(id: String) -> Dictionary:
 	if not w.armies.has(id):
 		return {"ok": false, "text": ""}
+	if at_sea(w.armies[id]):
+		return _no_orders(w.armies[id])
 	release(id)
 	w.armies[id].erase("front")
 	return {"ok": true, "text": Words.pick("%s остаётся на месте", "The %s stays where it is") % title(w.armies[id])}
@@ -202,11 +332,15 @@ func can_attack(id: String, target: String) -> Dictionary:
 		return {"ok": false, "text": ""}
 	var a: Dictionary = w.armies[id]
 	var way := way_to(a, target)
+	if at_sea(a):
+		return _no_orders(a)
+	if way["kind"] == "" and not sim.sea.coasts(target).is_empty() and w.at_war(a["faction"], w.regions[target]["owner"]):
+		return {"ok": false, "text": "%s: %s" % [title(a), way["text"]]}        # why there is no landing
 	if not way["kind"] in ["attack", "land"]:
 		return {"ok": false, "text": Words.pick("%s: слишком далеко для удара с ходу", "%s: too far for an attack off the march") % title(a)}
 	if float(a["org"]) < sim.MIN_ATTACK_ORG:
 		return {"ok": false, "text": Words.pick("%s: войска слишком измотаны, им нужен отдых", "%s: the troops are too exhausted and need rest") % title(a)}
-	return {"ok": true, "text": "", "sea": way["kind"] == "land"}
+	return {"ok": true, "text": "", "sea": way["kind"] == "land", "way": way}
 
 func attack(ids: Array, target: String) -> Dictionary:
 	## Off the march, at the end of this week. When an operation against the district is under way the armies join it.
@@ -227,7 +361,17 @@ func attack(ids: Array, target: String) -> Dictionary:
 	var sea: bool = able.all(func(id): return can_attack(id, target)["sea"])
 	if not sea:
 		able = able.filter(func(id): return not can_attack(id, target)["sea"])
+	else:                                      # as many as the depots can bring over
+		var free: float = float(w.factions[f]["stock"]["supply"]) - promised(f)
+		var go := []
+		for id in able:
+			free -= 2.0 * sim.SAIL_COST * w.army_size(w.armies[id])
+			if free >= 0.0:
+				go.append(id)
+		able = go if not go.is_empty() else able.slice(0, 1)
 	var r: Dictionary = sim.offensives.plan({"faction": f, "target": target, "armies": able, "plan": "hasty", "turns": 1, "sea": sea})
+	if r["ok"] and sea:
+		return {"ok": true, "text": "%s will land in %s at the end of the week" % [title_of(able[0]) if able.size() == 1 else "%d armies" % able.size(), _place(target)]}
 	return {"ok": r["ok"], "text": Words.pick("Войска атакуют в конце недели: %s", "The troops will attack at the end of the week: %s") % _place(target) if r["ok"] else r["text"]}
 
 func advise(orders: Array) -> Array:
@@ -244,6 +388,12 @@ func advise(orders: Array) -> Array:
 					blows.get_or_add(o["to"], []).append(o["army"])
 				else:
 					march(o["army"], o["to"])
+			"sail":
+				if w.armies.has(o["army"]) and idle(w.armies[o["army"]]):
+					march(o["army"], o["to"])
+			"land":
+				if w.armies.has(o["army"]) and idle(w.armies[o["army"]]):
+					blows.get_or_add(o["to"], []).append(o["army"])
 			"offensive":
 				o["armies"] = o["armies"].filter(func(id): return w.armies.has(id) and idle(w.armies[id]))
 				if not o["armies"].is_empty():
@@ -294,6 +444,8 @@ func split_plan(a: Dictionary, share: Dictionary) -> Dictionary:
 	return out
 
 func can_split(a: Dictionary) -> Dictionary:
+	if at_sea(a):
+		return _no_orders(a)
 	var men: int = Machines.men_of(a)
 	if men < 2 * PART_MEN or not split_plan(a, {"people": men / 2})["ok"]:
 		return {"ok": false, "text": Words.pick("В армии слишком мало людей, чтобы её разделить", "The army has too few men to be divided")}
@@ -304,6 +456,8 @@ func split(id: String, share: Dictionary) -> Dictionary:
 	if not w.armies.has(id):
 		return {"ok": false, "text": "", "id": ""}
 	var a: Dictionary = w.armies[id]
+	if at_sea(a):
+		return {"ok": false, "text": _no_orders(a)["text"], "id": ""}
 	var p := split_plan(a, share)
 	if not p["ok"]:
 		return {"ok": false, "text": p["text"], "id": ""}
@@ -333,6 +487,9 @@ func split(id: String, share: Dictionary) -> Dictionary:
 func can_join(ids: Array) -> Dictionary:
 	if ids.size() < 2 or not ids.all(func(id): return w.armies.has(id)):
 		return {"ok": false, "text": Words.pick("Выберите две армии или больше", "Choose two armies or more")}
+	for id in ids:
+		if at_sea(w.armies[id]):
+			return _no_orders(w.armies[id])
 	var first: Dictionary = w.armies[ids[0]]
 	if not ids.all(func(id): return w.armies[id]["region"] == first["region"] and w.armies[id]["faction"] == first["faction"]):
 		return {"ok": false, "text": Words.pick("Объединить можно только армии, которые стоят в одном районе", "Only armies in the same district can be joined")}
@@ -409,6 +566,10 @@ func assign(ids: Array, key: String) -> Dictionary:
 		if key == "":
 			a.erase("front")
 			continue
+		if at_sea(a):
+			if ids.size() == 1:
+				return _no_orders(a)
+			continue
 		if duty(a)["kind"] == "march":
 			release(id)
 		a["front"] = key
@@ -472,7 +633,10 @@ func before_moves() -> void:
 		var mine: Array = w.armies_of(f)
 		mine.sort_custom(func(a, b): return str(a["id"]) < str(b["id"]))
 		for a in mine:
-			if a.has("goal"):
+			if at_sea(a):                 # no plan of the headquarters can count on it
+				a.erase("goal")
+				_leave(a["id"])
+			elif a.has("goal"):
 				_go(a)
 		_spread(f)
 
@@ -485,8 +649,12 @@ func _go(a: Dictionary) -> void:
 		return
 	if goal["by"] == "sail":
 		a.erase("goal")
-		if not sim.order_sail(a["id"], to):
-			_say(a, Words.pick("%s осталась в порту: переправа невозможна", "The %s has stayed in port: the crossing is impossible") % title(a))
+		var x: Dictionary = sim.sea.way(a["faction"], here, to)
+		if sim.order_sail(a["id"], to):
+			a["voyage"]["weeks"] = int(x["weeks"])
+			a["voyage"]["zones"] = x["zones"].duplicate()
+		else:
+			_say(a, "The %s has stayed in port in %s: %s" % [title(a), _place(here), str(sim.can_sail(a["id"], to)["text"])])
 		return
 	var step: String = to
 	if w.allied(a["faction"], w.regions[to]["owner"]):

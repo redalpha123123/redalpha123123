@@ -121,7 +121,12 @@ func _region_card(list: Control) -> void:
 	_text(v, str(r["name"]), 18, GOLD)
 	var way: Array = L.route(region)
 	if way.size() > 1:
-		_text(v, Tx.t("The way: %s") % " → ".join(way.map(func(x): return _name(x) + (" ✕" if L.cut(x) >= 0.1 else ""))), 13, PALE)
+		_text(v, Tx.t("The way: %s") % _way_words(way), 13, PALE)
+		for i in range(1, way.size()):
+			if not way[i - 1] in w.regions[way[i]]["neighbors"]:
+				var bad: float = campaign.sim.sea.way(player, way[i - 1], way[i])["danger"]
+				_text(v, "From %s to %s it goes by ship: %s.%s" % [_name(way[i - 1]), _name(way[i]), campaign.sim.sea.danger_word(bad),
+					" More of our warships there would bring more supplies through." if bad >= campaign.sim.sea.SAFE else ""], 13, BLUE if bad < campaign.sim.sea.SAFE else BAD)
 	var lv: float = L.level.get(region, 0.0)
 	_bar(v, Tx.t("Arrives, of what the troops need"), L.share(lv), Say.stores(L.share(lv)), _ink(L.share(lv)))
 	if r["owner"] == player:
@@ -143,6 +148,15 @@ func _region_card(list: Control) -> void:
 		var a: Dictionary = L.ACTIONS[k].duplicate()
 		a["supply"] = L.cost(k, region)
 		_action(acts, a, L.can_act(player, k, region), func(): _do(L.act(player, k, region)))
+
+func _way_words(way: Array) -> String:
+	## From the source to the troops; a leg over the sea is named, a broken place is marked.
+	var out := ""
+	for i in way.size():
+		if i > 0:
+			out += " → " if way[i - 1] in campaign.world.regions[way[i]]["neighbors"] else ", by sea to "
+		out += _name(way[i]) + (" ✕" if _l().cut(way[i]) >= 0.1 else "")
+	return out
 
 # ------------------------------------------------------------------ the enemy's rear
 

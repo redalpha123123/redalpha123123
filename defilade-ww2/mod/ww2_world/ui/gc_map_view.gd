@@ -24,7 +24,7 @@ var campaign = null              # gc_campaign.gd
 var selected := ""
 var hovered := ""
 var picked := []                 # ids of the armies in hand
-var preview := {}                # where they would go: {from, to, path, attack}, while the mouse is over a region
+var preview := {}                # where they would go: {to, path, zones, attack, text}, while the mouse is over a region
 var front := []                  # districts of the front that is shown in blue
 var font: Font = null
 var show_links := false          # debug: draw the adjacency graph
@@ -67,6 +67,9 @@ func _centre() -> Vector2:
 
 var _places := {}                # region id -> Vector2 on the map
 
+var _spots_key := ""
+var _seen := {}                  # region -> its place in the window (_spots)
+
 func place_of(id: String) -> Vector2:
 	if not _places.has(id):
 		var ll: Array = campaign.world.regions[id].get("lonlat", [0, 50])
@@ -81,6 +84,25 @@ func _to_px(p: Vector2) -> Vector2:
 	var k := _scale()
 	var c := _centre()
 	return size * 0.5 + Vector2(wrapf(p.x - c.x, -180.0, 180.0) * k, (c.y - p.y) * k)
+
+func _spots() -> Dictionary:
+	## Where the regions in the window lie on it, with a margin for what is drawn around them. Counted once a frame for each view.
+	var key := "%d|%s|%s|%s" % [Engine.get_process_frames(), zoom, center, size]
+	if key == _spots_key:
+		return _seen
+	_spots_key = key
+	_seen = {}
+	var k := _scale()
+	var c := _centre()
+	var half := size * 0.5
+	var far := half + Vector2(160, 90)
+	for id in campaign.world.regions:
+		var p: Vector2 = place_of(id)
+		var x := wrapf(p.x - c.x, -180.0, 180.0) * k
+		var y := (c.y - p.y) * k
+		if absf(x) < far.x and absf(y) < far.y:
+			_seen[id] = half + Vector2(x, y)
+	return _seen
 
 func _ll_to_px(lon: float, lat: float) -> Vector2:
 	return _to_px(place(lon, lat))
@@ -154,6 +176,20 @@ func show_spots(spots: Array) -> void:
 func look_at_region(id: String) -> void:
 	zoom = maxf(zoom, 6.0)
 	center = place_of(id)
+	queue_redraw()
+
+func look_at_army(id: String) -> void:
+	## Where it stands, or its ships on their way.
+	var a: Dictionary = campaign.world.armies.get(id, {})
+	if a.is_empty():
+		return
+	if not a.has("voyage"):
+		look_at_region(a["region"])
+		return
+	var t: Dictionary = campaign.sim.sea.voyage_track(a)
+	var line := sea_line(a["region"], a["voyage"]["to"], t["zones"])
+	zoom = clampf(zoom, 2.0, 4.0)
+	center = line[roundi(float(t["done"]) * (line.size() - 1))]
 	queue_redraw()
 
 func reset_view() -> void:
@@ -255,8 +291,31 @@ func _load_geo() -> bool:
 	for id in d["lods"][0]["rings"]:
 		rings[id] = d["lods"][0]["rings"][id].map(func(at): return part.call(at))
 	_geo = {"lods": lods, "rings": rings}
+	_flat(V, I, d["lods"][0])
 	_infra = {"rail": part.call(d["rail"]), "ports": d["ports"]}
 	return true
+
+func _flat(V: PackedVector2Array, I: PackedInt32Array, lod: Dictionary) -> void:
+	## The outlines once more in plain degrees, as the staff sketches of the operations windows draw them: polys, meshes, boxes.
+	var degrees := func(at: Array) -> PackedVector2Array:
+		var pts := V.slice(int(at[0]), int(at[0]) + int(at[1]))
+		for i in pts.size():
+			pts[i].y = rad_to_deg(2.0 * atan(exp(deg_to_rad(pts[i].y)))) - 90.0
+		return pts
+	_geo.merge({"polys": {}, "meshes": {}, "boxes": {}})
+	for id in lod["regions"]:
+		var x: Array = lod["regions"][id]
+		var m := ArrayMesh.new()
+		if int(x[3]) > 0:
+			var arr := []
+			arr.resize(Mesh.ARRAY_MAX)
+			arr[Mesh.ARRAY_VERTEX] = degrees.call(x)
+			arr[Mesh.ARRAY_INDEX] = I.slice(int(x[2]), int(x[2]) + int(x[3]))
+			m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		_geo["meshes"][id] = m
+		_geo["polys"][id] = lod["rings"].get(id, []).map(degrees)
+		var low := rad_to_deg(2.0 * atan(exp(deg_to_rad(float(x[5]))))) - 90.0
+		_geo["boxes"][id] = Rect2(float(x[4]), low, float(x[6]), rad_to_deg(2.0 * atan(exp(deg_to_rad(float(x[5]) + float(x[7]))))) - 90.0 - low)
 
 func _lod() -> Dictionary:
 	return _geo["lods"][0 if _scale() >= FINE else 1]
@@ -364,7 +423,7 @@ func _reach() -> Array:
 	if picked.is_empty() or not campaign.world.armies.has(picked[0]):
 		return []
 	var at: String = campaign.world.armies[picked[0]]["region"]
-	var key := "%s|%d|%s" % [at, campaign.world.turn, campaign.player]
+	var key := "%s|%d|%d|%s|%s" % [at, campaign.world.turn, campaign.world.changes, campaign.world.alliance_of(campaign.player), campaign.player]
 	if key != _reach_key:
 		_reach_key = key
 		_reached = campaign.world.around(at, campaign.player)
@@ -421,8 +480,9 @@ func _counter_rects() -> Array:
 	var small: bool = not _geo.is_empty() and _scale() < 16.0
 	if not small:                    # zoomed out, pips are tiny: labels may cover them
 		out = _slots().map(func(s): return s["rect"])
-	for id in w.regions:
-		var p := pos_of(id)
+	var spots := _spots()
+	for id in spots:
+		var p: Vector2 = spots[id]
 		if w.factions.has(w.regions[id]["owner"]) and w.factions[w.regions[id]["owner"]]["capital"] == id:
 			out.append(Rect2(p + Vector2(-7, -21), Vector2(14, 14)))
 	return out
@@ -433,15 +493,16 @@ func _labels_geo() -> void:
 	var items := []
 	# Movement names first (once per name, at the capital), placed like the other labels so they never overlap.
 	var named := {}
-	for id in w.regions:
+	var spots := _spots()
+	for id in spots:
 		var o: String = w.regions[id]["owner"]
 		if _is_movement(o) and w.factions[o]["capital"] == id and not named.has(str(w.factions[o]["name"])):
 			named[str(w.factions[o]["name"])] = true
 			items.append([pos_of(id) + Vector2(0, -24), str(w.factions[o]["name"]), 1000.0 + w.regions_of(o).size(), colour_of(o).lightened(0.5)])
-	for id in w.regions:
+	for id in spots:
 		if named.has(str(w.regions[id]["name"])):
 			continue
-		items.append([pos_of(id) + Vector2(0, 22), str(w.regions[id]["name"]),
+		items.append([spots[id] + Vector2(0, 22), str(w.regions[id]["name"]),
 			float(w.regions[id].get("share", 0)) * float(w.regions[id].get("vp", 1)) + float(w.regions[id].get("city", false)) + (0.5 if w.hub(id) else 0.0)])
 	_place_labels(items, 11 if _scale() > 30.0 else 10)
 
@@ -510,9 +571,10 @@ func _draw_marks(geo: bool) -> void:
 					draw_line(pos_of(id), pos_of(n), Color(1, 1, 1, 0.35), 1.0)
 	_draw_routes()
 	# Names, cities, sieges
-	for id in w.regions:
+	var spots := _spots()
+	for id in spots:
 		var r: Dictionary = w.regions[id]
-		var p := pos_of(id)
+		var p: Vector2 = spots[id]
 		if r.get("city", false) or (r.has("area") and w.hub(id) and _scale() > 14.0):
 			draw_circle(p + Vector2(0, -14), 3.5, Color(0.95, 0.95, 0.9))
 		if w.factions.has(r["owner"]) and w.factions[r["owner"]]["capital"] == id:
@@ -687,6 +749,7 @@ func _legend_rows() -> Array:
 	rows.append(["star", Color(1, 0.85, 0.2), Tx.t("Capital")])
 	rows.append(["counter", Color(0.8, 0.8, 0.8), Say.pick("Армия и число её солдат", "An army and the number of its men")])
 	rows.append(["line", Color(1, 0.95, 0.3), Say.pick("Путь нашей армии", "The road of our army")])
+	rows.append(["ship", SEA_INK, "Our armies at sea"])
 	return rows
 
 func _legend_draw(rows: Array, p: Vector2) -> void:
@@ -702,6 +765,8 @@ func _legend_draw(rows: Array, p: Vector2) -> void:
 				draw_line(p + Vector2(0, 6), p + Vector2(22, 6), row[1], 3.0)
 			"star":
 				_star(p + Vector2(11, 6), 7.0, row[1])
+			"ship":
+				ship(self, p + Vector2(11, 6), 7.0, row[1])
 			"hotspot":
 				draw_colored_polygon(PackedVector2Array([p + Vector2(11, 0), p + Vector2(17, 12), p + Vector2(5, 12)]), row[1])
 			"counter":
@@ -718,10 +783,11 @@ func _slots() -> Array:
 	var w = campaign.world
 	var small: bool = not _geo.is_empty() and _scale() < 16.0
 	var M = campaign.sim.machines
+	var spots := _spots()            # only what lies in the window
 	var by := {}                     # region -> {who stands there -> slot}
 	for id in w.armies:
 		var a: Dictionary = w.armies[id]
-		if not w.regions.has(a["region"]):
+		if not spots.has(a["region"]) or a.has("voyage"):      # at sea: a ship on its way (_draw_ships), no counter in the port it has left
 			continue
 		var mine: bool = a["faction"] == campaign.player and not small
 		var here: Dictionary = by.get_or_add(a["region"], {})
@@ -737,7 +803,7 @@ func _slots() -> Array:
 		for i in here.size():        # three in a row, the next row above
 			var row := i / 3
 			var in_row := mini(wide, here.size() - row * 3)
-			here[i]["rect"] = Rect2(pos_of(r) + Vector2((i % 3 - in_row * 0.5) * (box.x + 2), 1 - box.y * 0.5 - row * (box.y + 2)), box)
+			here[i]["rect"] = Rect2(spots[r] + Vector2((i % 3 - in_row * 0.5) * (box.x + 2), 1 - box.y * 0.5 - row * (box.y + 2)), box)
 			out.append(here[i])
 	return out
 
@@ -767,6 +833,9 @@ func _counter(s: Dictionary) -> void:
 		draw_rect(rect.grow(2.0), Color(0.8, 0.08, 0.05), false, 3.0)
 
 func army_at(p: Vector2) -> String:
+	for x in _ships:
+		if x["at"].distance_to(p) < SHIP + 2.0:
+			return x["army"]
 	var all := _slots()
 	all.reverse()                    # the one drawn last lies on top
 	for s in all:
@@ -793,9 +862,21 @@ func _road(path: Array, col: Color, width: float, dashed: bool) -> void:
 var _tags := []                  # [place, words, colour] of the roads, written over everything else
 
 func _draw_tags() -> void:
+	var seen := Rect2(Vector2.ZERO, size)
+	var last := Vector2.INF              # the armies of one convoy share one ship
+	for x in _ships:
+		if x["at"] == last or not seen.grow(SHIP).has_point(x["at"]):
+			continue
+		last = x["at"]
+		ship(self, last, SHIP, x["colour"])
+		if x["mine"]:
+			draw_arc(last, SHIP + 3.0, 0, TAU, 28, Color(0.8, 0.08, 0.05), 2.5, true)
 	for x in _tags:
+		if not seen.has_point(x[0]):
+			continue
 		var wide := font.get_string_size(x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		var box := Rect2(x[0] + Vector2(-wide * 0.5 - 6, -44), Vector2(wide + 12, 20))
+		box.position = box.position.clamp(Vector2.ZERO, (size - box.size).max(Vector2.ZERO))
 		draw_rect(box, Color(0, 0, 0, 0.8))
 		draw_string(font, box.position + Vector2(6, 15), x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(x[2], 1.0))
 	_tags.clear()
@@ -803,22 +884,150 @@ func _draw_tags() -> void:
 func _draw_routes() -> void:
 	## Where the player's armies are going, and where those in hand would go.
 	var K = campaign.sim.command
+	var sea = campaign.sim.sea
+	var afloat := {}                 # "from|to|weeks left" -> the armies of one convoy
+	_ships = []
 	for a in campaign.world.armies_of(campaign.player):
+		if a.has("voyage"):
+			var v: Dictionary = a["voyage"]
+			if campaign.world.regions.has(v["to"]):
+				afloat.get_or_add("%s|%s|%d" % [a["region"], v["to"], int(v["left"])], []).append(a)
+			continue
 		var goal: Dictionary = a.get("goal", {})
 		if goal.is_empty() or not campaign.world.regions.has(goal["to"]):
 			continue
 		var mine: bool = a["id"] in picked
 		var col := Color(1, 0.95, 0.3, 1.0 if mine else 0.6)
-		var path: Array = [a["region"], goal["to"]] if goal["by"] == "sail" else K.route(a, goal["to"])["path"]
-		if path.size() < 2:
-			path = [a["region"], goal["to"]]
-		_road(path, col, 4.0 if mine else 3.0, goal["by"] == "sail")
+		if goal["by"] == "sail":
+			_sea_road(sea_line(a["region"], goal["to"], sea.way(a["faction"], a["region"], goal["to"])["zones"]), col, 4.0 if mine else 3.0, 0.0)
+		else:
+			var path: Array = K.route(a, goal["to"])["path"]
+			_road(path if path.size() > 1 else [a["region"], goal["to"]], col, 4.0 if mine else 3.0, false)
 		if mine or _scale() > 18.0:
 			_tags.append([pos_of(goal["to"]), Say.weeks(maxi(1, int(K.duty(a)["weeks"]))), col])
+	for key in afloat:
+		_convoy(afloat[key], K, sea)
 	if not preview.is_empty():
 		var col := Color(1.0, 0.45, 0.3) if preview["attack"] else Color(1, 1, 1, 0.9)
-		_road(preview["path"], col, 3.0, true)
+		if preview.get("zones", []).is_empty():
+			_road(preview["path"], col, 3.0, true)
+		else:
+			_sea_road(sea_line(preview["path"][0], preview["to"], preview["zones"]), col, 3.0, 0.0)
 		_tags.append([pos_of(preview["to"]), preview["text"], col])
+
+# ------------------------------------------------------------------ over the sea
+
+const SHIP := 10.0               # radius of the marker of a convoy
+const SEA_INK := Color(0.78, 0.95, 1.0)
+const BENDS := 6                 # pieces a leg between two zones is bent in
+var _ships := []                 # [{at: on the screen, army, mine, colour}] the markers, drawn over the counters
+var _sea_lines := {}             # "from|to|zones" -> the line on the map
+var _sea_turn := -1
+
+func sea_line(from: String, to: String, through: Array) -> PackedVector2Array:
+	## The way of a convoy on the map (longitude, Mercator), bent smoothly through the zones. Over the date line it simply runs on past 180.
+	if _sea_turn != campaign.world.turn:
+		_sea_turn = campaign.world.turn
+		_sea_lines = {}
+	var key := "%s|%s|%s" % [from, to, ",".join(through)]
+	if not _sea_lines.has(key):
+		var stops: Array = campaign.sim.sea.track(from, to, through).map(func(p): return Vector2(p.x, merc(p.y)))
+		var out := PackedVector2Array([stops[0]])
+		for i in stops.size() - 1:
+			var a: Vector2 = stops[maxi(0, i - 1)]
+			var b: Vector2 = stops[mini(stops.size() - 1, i + 2)]
+			for k in range(1, BENDS + 1):
+				out.append(stops[i].cubic_interpolate(stops[i + 1], a, b, k / float(BENDS)))
+		_sea_lines[key] = _even(out)
+	return _sea_lines[key]
+
+func _even(line: PackedVector2Array) -> PackedVector2Array:
+	## The same line with its points at equal distances, so that half of the points is half of the way.
+	var long := 0.0
+	for i in line.size() - 1:
+		long += line[i].distance_to(line[i + 1])
+	var step := long / line.size()
+	var out := PackedVector2Array([line[0]])
+	var next := step
+	var gone := 0.0
+	for i in line.size() - 1:
+		var piece := line[i].distance_to(line[i + 1])
+		while step > 0.0 and next <= gone + piece and out.size() < line.size():
+			out.append(line[i].lerp(line[i + 1], (next - gone) / piece))
+			next += step
+		gone += piece
+	out.append(line[-1])
+	return out
+
+func _copies(line: PackedVector2Array) -> Array:
+	## How many degrees to the side the copies of a line lie that reach into the window: it is drawn whole on both edges of the map.
+	var lo := INF
+	var hi := -INF
+	for p in line:
+		lo = minf(lo, p.x)
+		hi = maxf(hi, p.x)
+	var v := _view()
+	return range(ceili((v.position.x - hi) / TURN), floori((v.end.x - lo) / TURN) + 1).map(func(i): return i * TURN)
+
+func _sea_road(line: PackedVector2Array, col: Color, width: float, done: float) -> void:
+	## A way over the sea: dashed, with an arrow at its end; the part that is behind the ships (0..1) is faint.
+	var middle := size * 0.5         # only what lies in the window is drawn: close up a leg is many windows long
+	var reach := middle.length() + 20.0
+	for turn in _copies(line):
+		var pts: PackedVector2Array = _xform(turn) * line
+		var passed := int(done * (pts.size() - 1))
+		var left := 0.0                 # the dashes run on over the bends
+		for i in pts.size() - 1:
+			var c := col if i >= passed else Color(col, col.a * 0.35)
+			var a := pts[i]
+			var long := a.distance_to(pts[i + 1])
+			if long < 0.01:
+				continue
+			var d := (pts[i + 1] - a) / long
+			var lo := maxf(0.0, (middle - a).dot(d) - reach)
+			var hi := minf(long, (middle - a).dot(d) + reach)
+			var x := -left + 15.0 * floorf(maxf(0.0, lo + left) / 15.0)
+			while x < hi:
+				var from := maxf(x, 0.0)
+				var to := minf(x + 9.0, long)
+				if to > from:
+					draw_line(a + d * from, a + d * to, Color(0, 0, 0, 0.45 * c.a), width + 2.0, true)
+					draw_line(a + d * from, a + d * to, c, width, true)
+				x += 15.0
+			left = fposmod(long + left, 15.0)
+		var end := pts[-1]
+		var dir := (end - pts[maxi(0, pts.size() - 4)]).normalized()
+		var n := Vector2(-dir.y, dir.x)
+		draw_colored_polygon(PackedVector2Array([end, end - dir * 13 + n * 7, end - dir * 13 - n * 7]), col)
+
+func _convoy(list: Array, K, sea) -> void:
+	## Armies at sea: their way, a ship where they are now, and when they land.
+	var a: Dictionary = list[0]
+	var t: Dictionary = sea.voyage_track(a)
+	var line := sea_line(a["region"], a["voyage"]["to"], t["zones"])
+	var mine: bool = list.any(func(x): return x["id"] in picked)
+	_sea_road(line, Color(SEA_INK, 1.0 if mine else 0.85), 4.0 if mine else 3.0, float(t["done"]))
+	var p := line[clampi(roundi(float(t["done"]) * (line.size() - 1)), 0, line.size() - 1)]
+	var at := _to_px(p)
+	for x in list:
+		_ships.append({"at": at, "army": x["id"], "mine": mine, "colour": colour_of(a["faction"]).lightened(0.55)})
+	if mine or _scale() > 7.0:
+		var who: String = K.title(a) if list.size() == 1 else "%d armies" % list.size()
+		_tags.append([at + Vector2(0, 14), "%s, lands in %s" % [who, Say.weeks(int(K.duty(a)["weeks"]))] if mine or _scale() > 14.0 else Say.weeks(int(K.duty(a)["weeks"])), SEA_INK])
+
+static func ship(ci: CanvasItem, p: Vector2, r: float, col: Color) -> void:
+	## A steamer in a disc.
+	ci.draw_circle(p, r + 1.5, Color(0.02, 0.04, 0.08, 0.9))
+	ci.draw_circle(p, r, col)
+	var k := r / 10.0
+	var hull := PackedVector2Array([Vector2(-7, 1.5), Vector2(7, 1.5), Vector2(4.5, 5.5), Vector2(-5, 5.5)])
+	var deck := PackedVector2Array([Vector2(-3.5, -1.5), Vector2(3, -1.5), Vector2(3, 1.5), Vector2(-3.5, 1.5)])
+	var funnel := PackedVector2Array([Vector2(-1.2, -6), Vector2(1.2, -6), Vector2(1.2, -1.5), Vector2(-1.2, -1.5)])
+	for shape in [hull, deck, funnel]:
+		var out := PackedVector2Array()
+		for v in shape:
+			out.append(p + v * k)
+		ci.draw_colored_polygon(out, Color(0.05, 0.07, 0.1))
 
 func _star(c: Vector2, r: float, col: Color) -> void:
 	var pts := PackedVector2Array()
