@@ -194,7 +194,7 @@ func free_armies(f: String, target: String, reach := 3) -> Array:
 	var out := []
 	var near := stagings(f, target)
 	for a in w.armies_of(f):
-		if not op_of_army(a["id"]).is_empty():
+		if a.has("voyage") or not op_of_army(a["id"]).is_empty():
 			continue
 		var best := 99
 		var ways: Dictionary = w.roads(a["region"], f)
@@ -362,6 +362,8 @@ func check(o: Dictionary) -> Dictionary:
 	for id in armies:
 		if not w.armies.has(id) or w.armies[id]["faction"] != f:
 			return {"ok": false, "text": Tx.t("No such army or region")}
+		if w.armies[id].has("voyage"):
+			return {"ok": false, "text": sim.command.afloat(w.armies[id])}
 		if not op_of_army(id).is_empty():
 			return {"ok": false, "text": Tx.t("The %s is busy with another operation") % sim.command.title(w.armies[id])}
 	return {"ok": true, "text": ""}

@@ -94,6 +94,8 @@ func _look() -> void:
 	for a in w.armies.values():
 		var p: float = w.army_power(a)
 		_power[a["id"]] = p
+		if a.has("voyage"):
+			continue
 		var here: Dictionary = _there.get_or_add(a["region"], {})
 		here[a["faction"]] = float(here.get(a["faction"], 0.0)) + p
 	var foes := {}
@@ -553,6 +555,9 @@ func _overseas(f: String, spare: Array, fronts: Dictionary, out: Array) -> void:
 		if room <= 0 or spare.is_empty():
 			return
 		var ways: Dictionary = w.roads(x[1], f, 8.0)
+		for a in w.armies_of(f):        # those who are on their way there already
+			if a.has("voyage") and ways.has(a["voyage"]["to"]):
+				x[0] -= _power[a["id"]]
 		var ports := []
 		for id in ways:
 			if not sim.sea.coasts(id).is_empty() and _hostile(id, f) <= 0.0:
@@ -578,7 +583,7 @@ func _home_guard(f: String) -> Array:
 	var all := 0.0
 	for a in w.armies_of(f):
 		all += _power[a["id"]]
-		if _mass.get(a["region"], 0) == _mass.get(cap, -1):
+		if _mass.get(a["region"], 0) == _mass.get(cap, -1) and not a.has("voyage"):
 			here += _power[a["id"]]
 	return [here, all * float(HOME.get(f, HOME_ANY)), _mass.get(cap, -1)]
 
@@ -679,7 +684,7 @@ func _land(f: String, plan: Dictionary, spare: Array, room: int, out: Array) -> 
 	var from: String = plan["from"]
 	var to: String = plan["to"]
 	var y: Dictionary = sim.sea.way(f, from, to)
-	if not y["ok"] or float(y["danger"]) > 0.55 or y["zones"].size() > sim.sea.LANDING_ZONES:
+	if not y["ok"] or float(y["danger"]) > 0.55 or sim.sea.too_far(y["zones"].size(), y["miles"]):
 		return [room, true]
 	var need: float = _shore_defence(f, to) * 1.35 / (1.0 - sim.sea.losses(y["danger"], true))
 	var ready := []
@@ -746,7 +751,7 @@ func _pick_landing(f: String, spare: Array, plans: Array) -> Dictionary:
 				near += _power[a["id"]]
 		var r: Dictionary = sim.sea.reach(f, p)
 		for z in r:
-			if int(r[z][1]) > sim.sea.LANDING_ZONES or float(r[z][3]) > 0.5:
+			if sim.sea.too_far(int(r[z][1]), r[z][4]) or float(r[z][3]) > 0.5:
 				continue
 			for t in sim.sea.zones[z]["coast"]:
 				if not w.at_war(f, w.regions[t]["owner"]) or not _may_land(f, t) or plans.any(func(x): return x["to"] == t):

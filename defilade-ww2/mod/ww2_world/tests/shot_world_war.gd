@@ -3,6 +3,7 @@ extends "res://ui/gc_standalone.gd"
 ##   --navy          the navy desk;  --sure KEY  with the question of a step that waits for a second click
 ##   --blocs [ID]    blocs and diplomacy, with this country on the right side
 ##   --goal          the card with the aim of the campaign;  --final VERDICT  the card at its end
+##   --from PATH     a saved world (tests/war_report.gd --save) instead of a new campaign; --player says whose it is
 ##   --last          play the last week of the campaign: the card comes by itself
 ##   --voyage ID:TO,ID:TO      put these armies on ships now (ID may be a region: its first army), --weeks N weeks of it already gone
 ##   --hand ID,ID --over TO    take these armies in hand and hold the pointer over a region: the order that is being considered
@@ -19,6 +20,10 @@ func _army(x: String) -> String:
 	return here[0]["id"] if not here.is_empty() else ""
 
 func _setup() -> void:
+	if _opts.has("from"):
+		screen.campaign.load_game(str(_opts["from"]), screen.player, "res://data")
+		screen.campaign.sim.outcome.check(screen.player)
+		screen.campaign.sim.outcome.aim(screen.player)["told"] = true
 	super()
 	var c = screen.campaign
 	var sim = c.sim

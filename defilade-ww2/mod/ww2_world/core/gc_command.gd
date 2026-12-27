@@ -53,8 +53,18 @@ func _place(id: String) -> String:
 func at_sea(a: Dictionary) -> bool:
 	return a.has("voyage")
 
+func afloat(a: Dictionary) -> String:
+	return "The %s is at sea and takes no orders. It lands in %s in %s." % [title(a), _place(a["voyage"]["to"]), Words.weeks(maxi(1, int(a["voyage"]["left"])))]
+
 func _no_orders(a: Dictionary) -> Dictionary:
-	return {"ok": false, "text": "The %s is at sea and takes no orders. It lands in %s in %s." % [title(a), _place(a["voyage"]["to"]), Words.weeks(maxi(1, int(a["voyage"]["left"])))]}
+	return {"ok": false, "text": afloat(a)}
+
+func turned_back(a: Dictionary, lost: String) -> void:
+	## gc_sim: the port it was bound for is no longer ours. The player reads what becomes of the ships.
+	if a.has("voyage"):
+		_say(a, "The %s sails on to %s, %s away: the ports of %s and %s are no longer open to us" % [title(a), _place(a["voyage"]["to"]), Words.weeks(int(a["voyage"]["left"])), _place(lost), _place(a["region"])])
+	else:
+		_say(a, "The %s turns back to %s: the port of %s is no longer open to us" % [title(a), _place(a["region"]), _place(lost)])
 
 # ------------------------------------------------------------------ what an army is doing
 
@@ -93,7 +103,7 @@ func duty(a: Dictionary) -> Dictionary:
 		out["text"] = Words.pick("Ведёт бои за район: %s", "Fighting for %s") % _place(here)
 	elif str(a.get("front", "")) != "":
 		out["kind"] = "front"
-		out["text"] = Words.pick("Держит фронт: %s", "Holding the %s front") % front_name(str(a["front"]), a["faction"])
+		out["text"] = Words.pick("Держит фронт: %s", "Holding %s") % (front_name(str(a["front"]), a["faction"]) if Words.Tx.lang == "ru" else front_words(str(a["front"]), a["faction"]))
 	return out
 
 func idle(a: Dictionary) -> bool:
@@ -509,19 +519,44 @@ func join(ids: Array) -> Dictionary:
 # ------------------------------------------------------------------ fronts
 
 func front_at(region: String, f: String) -> String:
-	## Key of the front a district of ours lies on, "" away from the enemy: the old region it was cut from, or the enemy across the border.
-	if w.regions[region]["owner"] != f:
+	## Key of the front a district of our side lies on, "" away from the enemy: the old region it was cut from, or the enemy across the border,
+	## and on the land of an ally that country too ("vs:DEU@FRA").
+	var o: String = w.regions[region]["owner"]
+	if not w.allied(f, o):
 		return ""
-	var foes: Array = w.regions[region]["neighbors"].map(func(n): return str(w.regions[n]["owner"])).filter(func(o): return o != "" and w.at_war(f, o))
+	var foes: Array = w.regions[region]["neighbors"].map(func(n): return str(w.regions[n]["owner"])).filter(func(e): return e != "" and w.at_war(f, e))
 	if foes.is_empty():
 		return ""
 	foes.sort()
-	return str(w.regions[region]["area"]) if w.regions[region].has("area") else "vs:" + str(foes[0])
+	return str(w.regions[region]["area"]) if w.regions[region].has("area") else "vs:" + str(foes[0]) + ("" if o == f else "@" + o)
+
+const GUEST_ROAD := 4             # as many districts from the troops an ally's front may lie to be one of ours
+
+func _guest_land(f: String) -> Array:
+	## Districts of our allies that lie near troops of ours: British armies on French soil stand on a front there too.
+	var seen := {}
+	var row := []
+	for a in w.armies_of(f):
+		if not at_sea(a) and not seen.has(a["region"]):
+			seen[a["region"]] = true
+			row.append(a["region"])
+	for i in GUEST_ROAD:
+		var next := []
+		for id in row:
+			for n in w.regions[id]["neighbors"]:
+				if not seen.has(n) and w.allied(f, w.regions[n]["owner"]):
+					seen[n] = true
+					next.append(n)
+		row = next
+	var out: Array = seen.keys().filter(func(id): return w.regions[id]["owner"] != f)
+	out.sort()
+	return out
 
 func fronts(f: String) -> Array:
-	## [{key, name, districts, armies (ids), threat, power, bare: districts nobody holds}], the hardest pressed first.
+	## [{key, name, districts, armies (ids), threat, power, bare: districts nobody holds}], the hardest pressed first. Also on the land of allies, where
+	## troops of ours are near.
 	var by := {}
-	for id in w.regions_of(f):
+	for id in w.regions_of(f) + _guest_land(f):
 		var k := front_at(id, f)
 		if k != "":
 			by.get_or_add(k, []).append(id)
@@ -531,8 +566,8 @@ func fronts(f: String) -> Array:
 		var power := 0.0
 		var bare := []
 		for id in by[k]:
-			power += _holding(id, f)
-			if w.armies_in(id, f).all(at_sea):
+			power += power_of_side(id, f)
+			if power_of_side(id, f) <= 0.0:
 				bare.append(id)
 			for n in [id] + Array(w.regions[id]["neighbors"]):
 				for a in w.armies_in(n):
@@ -543,14 +578,15 @@ func fronts(f: String) -> Array:
 	out.sort_custom(func(a, b): return a["threat"] - a["power"] > b["threat"] - b["power"] if a["threat"] - a["power"] != b["threat"] - b["power"] else a["key"] < b["key"])
 	return out
 
-func _holding(id: String, f: String) -> float:
-	## What holds a district. An army that has put to sea is still counted in its port by gc_world.power_in, but it holds nothing there.
-	return w.armies_in(id, f).reduce(func(s, a): return s if at_sea(a) else s + w.army_power(a), 0.0)
+func power_of_side(id: String, f: String) -> float:
+	## What holds a district: our armies there and those of our allies.
+	return w.armies_in(id).reduce(func(s, a): return s + w.army_power(a) if w.allied(f, a["faction"]) else s, 0.0)
 
 func _name_front(key: String, districts: Array) -> String:
-	## A front is called after the biggest town that stands on it.
+	## A front is called after the enemy across the border, or after the biggest town that stands on it.
 	if key.begins_with("vs:"):
-		return w._fname(key.trim_prefix("vs:"))
+		var x: PackedStringArray = key.trim_prefix("vs:").split("@")
+		return w._fname(x[0]) + (", in %s" % sim.diplomacy.the(x[1]) if x.size() > 1 else "")
 	var best: String = districts[0]
 	for id in districts:
 		if [int(w.hub(id)), float(w.regions[id]["population"])] > [int(w.hub(best)), float(w.regions[best]["population"])]:
@@ -558,12 +594,27 @@ func _name_front(key: String, districts: Array) -> String:
 	return _place(best)
 
 func front_name(key: String, f: String) -> String:
+	if key.begins_with("vs:"):
+		return _name_front(key, [])
 	var own: Array = w.regions_of(f).filter(func(id): return front_at(id, f) == key)
-	return _name_front(key, own) if not own.is_empty() else (_name_front(key, w.area("area:" + key)) if not key.begins_with("vs:") else _name_front(key, []))
+	return _name_front(key, own if not own.is_empty() else w.area("area:" + key))
+
+func front_words(key: String, f: String) -> String:
+	## The front inside a sentence: "the front against Germany in France".
+	if not key.begins_with("vs:"):
+		return "the %s front" % front_name(key, f)
+	var x: PackedStringArray = key.trim_prefix("vs:").split("@")
+	return "the front against %s" % sim.diplomacy.the(x[0]) + (" in %s" % sim.diplomacy.the(x[1]) if x.size() > 1 else "")
 
 func assign(ids: Array, key: String) -> Dictionary:
-	## The armies go to this front and stay on it; "" takes them off it.
+	## The armies go to this front and stay on it; "" takes them off it. The staff moves them by road only: over the sea the player has to ship them.
 	var n := 0
+	var cut := []                   # armies from which no road leads there
+	var line := []
+	for id in ids:
+		if key != "" and w.armies.has(id):
+			line = fronts(w.armies[id]["faction"]).filter(func(x): return x["key"] == key)
+			break
 	for id in ids:
 		if not w.armies.has(id):
 			continue
@@ -575,13 +626,19 @@ func assign(ids: Array, key: String) -> Dictionary:
 			if ids.size() == 1:
 				return _no_orders(a)
 			continue
+		var ways: Dictionary = w.roads(a["region"], a["faction"])
+		if not line.is_empty() and not line[0]["districts"].any(func(x): return ways.has(x)):
+			cut.append(id)
+			continue
 		if duty(a)["kind"] == "march":
 			release(id)
 		a["front"] = key
 		n += 1
+	if n == 0 and not cut.is_empty():
+		return {"ok": false, "text": "No road leads from %s to %s. First ship the troops there." % [_place(w.armies[cut[0]]["region"]), front_words(key, w.armies[cut[0]]["faction"])]}
 	if key == "" or n == 0:
 		return {"ok": true, "text": Words.pick("Теперь этими войсками командуете вы сами", "You now command these troops yourself")}
-	return {"ok": true, "text": Words.pick("Войска переданы фронту: %s. Штаб сам распределит их по районам.", "The troops now belong to the %s front. The staff will spread them along the line.") % front_name(key, w.armies[ids[0]]["faction"])}
+	return {"ok": true, "text": Words.pick("Войска переданы фронту: %s. Штаб сам распределит их по районам.", "The troops now belong to %s. The staff will spread them along the line.") % (front_name(key, w.armies[ids[0]]["faction"]) if Words.Tx.lang == "ru" else front_words(key, w.armies[ids[0]]["faction"])) + (" No road leads there for %d of the armies: first ship them there." % cut.size() if not cut.is_empty() else "")}
 
 func _spread(f: String) -> void:
 	## The staff's work of the week: armies of a front go to the district where the line is thinnest, and stay when it is thin here.
@@ -590,7 +647,7 @@ func _spread(f: String) -> void:
 	var held := {}
 	for x in line:
 		for id in x["districts"]:
-			held[id] = _holding(id, f)
+			held[id] = power_of_side(id, f)
 	var mine: Array = w.armies_of(f).filter(func(a): return str(a.get("front", "")) != "" and duty(a)["kind"] == "front" and str(a.get("move_to", "")) == "")
 	mine.sort_custom(func(a, b): return w.army_power(a) > w.army_power(b) if w.army_power(a) != w.army_power(b) else str(a["id"]) < str(b["id"]))
 	for a in mine:
@@ -641,8 +698,6 @@ func before_moves() -> void:
 			if at_sea(a):                 # no plan of the headquarters can count on it
 				a.erase("goal")
 				_leave(a["id"])
-				if not w.allied(f, w.regions[a["voyage"]["to"]]["owner"]):         # gc_sim._voyages brings it home
-					_say(a, "The %s turns back to %s: the port of %s is no longer open to us" % [title(a), _place(a["region"]), _place(a["voyage"]["to"])])
 			elif a.has("goal"):
 				_go(a)
 		_landings(f)
