@@ -36,7 +36,7 @@
   "hell_news": "News from Hell",
   "hell_news Description": "Tells you when a king, a leader, one of your favourites or a great sinner goes to Hell.",
   "hell_pause": "Pause while you watch",
-  "hell_pause Description": "The world stands still while you look into Hell. Turn it off to see souls arrive live.",
+  "hell_pause Description": "The world stands still while you look into Hell. When this is off, you see new souls fall in live.",
   "hell_breakout": "Hell can break open",
   "hell_breakout Description": "When Hell gets very full, a gate may open by itself.",
 
@@ -48,6 +48,8 @@
   "hell_fate_years": "Hell, {0} years",
   "hell_fate_forever": "Hell, forever",
   "hell_no_sins": "none",
+  "hell_good_deeds": "Good deeds",
+  "hell_escaped_from": "Escaped from",
 
   "hell_news_title": "Hell",
   "hell_news_king": "King {0} went to Hell. {1}.",
@@ -57,6 +59,7 @@
   "hell_news_sinner": "The great sinner {0} went to Hell. {1}.",
   "hell_news_first": "{0} is the first soul in Hell. {1}.",
   "hell_news_demon": "{0} has burned so long that only a demon is left.",
+  "hell_news_released": "{0} has paid for every sin and leaves Hell in peace.",
   "hell_news_gate": "A gate to Hell has opened!",
   "hell_news_gate_self": "Hell is full. A gate has opened by itself!",
   "hell_news_gate_closed": "The Hell gate is closed. {0} were pulled back down.",
@@ -68,7 +71,7 @@
 
   "hell_tip_no_person": "Click on a person.",
   "hell_tip_not_judged": "Hell only judges humans. You can change that in the Hell settings.",
-  "hell_tip_not_judged_all": "Hell only judges civilised people.",
+  "hell_tip_child": "Children are innocent. Hell does not take them.",
   "hell_tip_weigh_clean": "{0} has a clean soul.",
   "hell_tip_weigh_safe": "{0}: {1} sin points. Would not go to Hell.",
   "hell_tip_weigh_damned": "{0}: {1} sin points. Would go to Hell for {2} years. {3}.",
@@ -112,6 +115,7 @@
   "hell_rank_queen": "Queen {0}",
   "hell_card_forever": "In Hell forever",
   "hell_card_ever": "forever",
+  "hell_years": "{0} years",
   "hell_card_left": "{0} years left",
   "hell_card_demon": "Turned into a demon",
   "hell_card_fugitive": "Escaped once",

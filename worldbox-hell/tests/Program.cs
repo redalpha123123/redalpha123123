@@ -11,6 +11,7 @@ using HellBelow;
 /// Checks the rules of sin and the book of souls, and paints pictures of the Hell screen. Run it from anywhere:
 ///   dotnet run --project tests                    all checks
 ///   dotnet run --project tests -- pictures out    also paints every circle, list and card into the folder "out"
+///   dotnet run --project tests -- icons Hell      also paints the icons of the mod
 /// </summary>
 internal static class Program
 {
@@ -29,6 +30,16 @@ internal static class Program
         if (args.Length > 1 && args[0] == "pictures")
         {
             Pictures(args[1]);
+        }
+        if (args.Length > 1 && args[0] == "icons")
+        {
+            string icons = Path.Combine(args[1], "GameResources", "ui", "Icons", "hell");
+            Directory.CreateDirectory(icons);
+            foreach (string name in Icons.Names)
+            {
+                Save(Icons.Paint(name), Path.Combine(icons, name + ".png"), 1, true);
+            }
+            Save(Icons.Cover(), Path.Combine(args[1], "icon.png"), 4, true);
         }
         Console.WriteLine(_failed == 0 ? $"All {_passed} checks passed." : $"{_failed} of {_failed + _passed} checks FAILED.");
         return _failed == 0 ? 0 : 1;
@@ -207,6 +218,20 @@ internal static class Program
         Check(same, "every field of every soul comes back");
         Check(back.Encode() == HellBook.Decode(back.Encode()).Encode(), "saving twice gives the same file");
 
+        string plain = "=" + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(Unpacked(text)));
+        Check(HellBook.Decode(plain) != null && HellBook.Decode(plain).Encode() == text, "a file that was not packed can be read too");
+        Soul one = book.Souls[7];
+        Soul worn = HellBook.Unpack(HellBook.Pack(one));
+        Check(worn != null && worn.Name == one.Name && worn.Deeds.SequenceEqual(one.Deeds) && worn.Traits == one.Traits, "a soul fits into a demon and comes out again");
+        Check(HellBook.Unpack(null) == null && HellBook.Unpack("x") == null, "a demon without a soul is fine");
+        var run = new HellBook();
+        var runaway = new Soul { Id = 5, SentenceYears = 40, DiedAt = 0 };
+        run.Add(runaway);
+        run.Remove(runaway);
+        run.TakeBack(runaway, 60 * 100);
+        run.Tick(60 * 100);
+        Check(run.Souls.Count == 1 && run.Damned == 1 && runaway.Fugitive && runaway.YearsLeft(60 * 100) == 25, "running away costs 25 years");
+
         var time = new HellBook();
         var released = new List<Soul>();
         time.OnReleased = released.Add;
@@ -218,6 +243,14 @@ internal static class Program
         Check(released.Count == 1 && released[0].Id == 1 && time.Released == 1, "a sentence ends");
         time.Tick(600 + 100000 * 60.0);
         Check(time.Souls.Count == 1 && time.Souls[0].Demon, "nobody leaves the Pit, but they change");
+    }
+
+    private static string Unpacked(string text)
+    {
+        using var packed = new MemoryStream(Convert.FromBase64String(text));
+        using var deflate = new DeflateStream(packed, CompressionMode.Decompress);
+        using var reader = new StreamReader(deflate);
+        return reader.ReadToEnd();
     }
 
     private static void Damaged()
@@ -440,6 +473,23 @@ internal static class Program
         scene.GoTo(8);
         Run(150);
         Save(scene.Screen, Path.Combine(folder, "wide8.png"));
+        var strip = new Pic(8 * 70, 4 * 78);
+        strip.Fill(0, 0, strip.W, strip.H, Pic.Rgb(92, 140, 62));
+        for (int i = 0; i < MapPics.DragFrames; i++)
+        {
+            strip.Draw(MapPics.Drag(i), i % 16 * 34, i / 16 * 40);
+        }
+        for (int i = 0; i < 8; i++)
+        {
+            strip.Draw(MapPics.Gate(i, 1f), i * 70, 80);
+            strip.Draw(MapPics.Gate(i, i / 7f), i * 70, 156);
+        }
+        for (int i = 0; i < Icons.Names.Length; i++)
+        {
+            strip.Draw(Icons.Paint(Icons.Names[i]), i * 40 + 4, 240);
+        }
+        strip.Draw(Icons.Cover(), 470, 236);
+        Save(strip, Path.Combine(folder, "map.png"), 3);
         HellScene empty = Make(new HellBook(), 480, 270, 0);
         empty.Render();
         while (!empty.Ready)
@@ -464,9 +514,8 @@ internal static class Program
         scene.Mouse(x, 6, false, 0f, 0.03f);
     }
 
-    private static void Save(Pic pic, string path)
+    private static void Save(Pic pic, string path, int scale = 2, bool clear = false)
     {
-        const int scale = 2;
         using var raw = new MemoryStream();
         for (int y = 0; y < pic.H * scale; y++)
         {
@@ -477,6 +526,10 @@ internal static class Program
                 raw.WriteByte((byte)c);
                 raw.WriteByte((byte)(c >> 8));
                 raw.WriteByte((byte)(c >> 16));
+                if (clear)
+                {
+                    raw.WriteByte((byte)(c >> 24));
+                }
             }
         }
         using var packed = new MemoryStream();
@@ -490,7 +543,7 @@ internal static class Program
         var head = new List<byte>();
         head.AddRange(Four(pic.W * scale));
         head.AddRange(Four(pic.H * scale));
-        head.AddRange(new byte[] { 8, 2, 0, 0, 0 });
+        head.AddRange(new byte[] { 8, (byte)(clear ? 6 : 2), 0, 0, 0 });
         Chunk(file, "IHDR", head.ToArray());
         Chunk(file, "IDAT", packed.ToArray());
         Chunk(file, "IEND", new byte[0]);

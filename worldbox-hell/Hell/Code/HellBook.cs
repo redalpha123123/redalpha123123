@@ -164,6 +164,35 @@ namespace HellBelow
             }
         }
 
+        /// <summary>A runaway is back. Nobody counts twice, but running away costs another 25 years.</summary>
+        public void TakeBack(Soul soul, double now)
+        {
+            if (!soul.Eternal)
+            {
+                soul.SentenceYears = Math.Max(soul.SentenceYears, (int)soul.YearsServed(now)) + 25;
+            }
+            soul.Fugitive = true;
+            Souls.Add(soul);
+            if (Souls.Count > MostSouls)
+            {
+                ForgetSome();
+            }
+        }
+
+        /// <summary>One soul as a line of text, for the body it wears while it walks the earth again.</summary>
+        public static string Pack(Soul soul)
+        {
+            var text = new StringBuilder();
+            Write(text, soul);
+            return text.ToString();
+        }
+
+        /// <summary>The other way round. Null when the text is damaged.</summary>
+        public static Soul Unpack(string text)
+        {
+            return string.IsNullOrEmpty(text) ? null : Read(text.Split(Field));
+        }
+
         /// <summary>Drops the least known tenth of the names. They stay in Hell as nameless souls.</summary>
         private void ForgetSome()
         {
@@ -276,7 +305,24 @@ namespace HellBelow
                 text.Append(Line);
                 Write(text, soul);
             }
-            byte[] raw = Encoding.UTF8.GetBytes(text.ToString());
+            return Squeeze(Encoding.UTF8.GetBytes(text.ToString()));
+        }
+
+        /// <summary>Packs the text small. Where the system cannot do that, it stays big and starts with an equals sign.</summary>
+        private static string Squeeze(byte[] raw)
+        {
+            try
+            {
+                return Deflate(raw);
+            }
+            catch (Exception)
+            {
+                return "=" + Convert.ToBase64String(raw);
+            }
+        }
+
+        private static string Deflate(byte[] raw)
+        {
             using (var packed = new MemoryStream())
             {
                 using (var deflate = new DeflateStream(packed, CompressionMode.Compress, true))
@@ -297,11 +343,13 @@ namespace HellBelow
             string plain;
             try
             {
-                using (var packed = new MemoryStream(Convert.FromBase64String(text)))
-                using (var deflate = new DeflateStream(packed, CompressionMode.Decompress))
-                using (var reader = new StreamReader(deflate, Encoding.UTF8))
+                if (text[0] == '=')
                 {
-                    plain = reader.ReadToEnd();
+                    plain = Encoding.UTF8.GetString(Convert.FromBase64String(text.Substring(1)));
+                }
+                else
+                {
+                    plain = Inflate(text);
                 }
             }
             catch (Exception)
@@ -323,6 +371,16 @@ namespace HellBelow
                 }
             }
             return book;
+        }
+
+        private static string Inflate(string text)
+        {
+            using (var packed = new MemoryStream(Convert.FromBase64String(text)))
+            using (var deflate = new DeflateStream(packed, CompressionMode.Decompress))
+            using (var reader = new StreamReader(deflate, Encoding.UTF8))
+            {
+                return reader.ReadToEnd();
+            }
         }
 
         private static HellBook ReadHead(string[] head)

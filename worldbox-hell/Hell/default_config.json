@@ -1,0 +1,11 @@
+{
+  "hell_settings": [
+    { "Id": "hell_who", "Type": "SELECT", "IconPath": "ui/Icons/hell/weigh", "IntVal": 0, "MaxIntVal": 2 },
+    { "Id": "hell_strict", "Type": "SELECT", "IconPath": "ui/Icons/hell/judgement", "IntVal": 1, "MaxIntVal": 4 },
+    { "Id": "hell_length", "Type": "SELECT", "IconPath": "ui/Icons/hell/time", "IntVal": 1, "MaxIntVal": 4 },
+    { "Id": "hell_effects", "Type": "SWITCH", "IconPath": "ui/Icons/hell/drag", "BoolVal": true },
+    { "Id": "hell_news", "Type": "SWITCH", "IconPath": "ui/Icons/hell/hell", "BoolVal": true },
+    { "Id": "hell_pause", "Type": "SWITCH", "IconPath": "ui/Icons/hell/enter", "BoolVal": false },
+    { "Id": "hell_breakout", "Type": "SWITCH", "IconPath": "ui/Icons/hell/gate", "BoolVal": false }
+  ]
+}

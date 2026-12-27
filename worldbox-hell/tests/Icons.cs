@@ -1,0 +1,261 @@
+using System;
+using HellBelow;
+
+/// <summary>Paints the icons of the mod. Written to PNG files by "dotnet run --project tests -- icons Hell".</summary>
+internal static class Icons
+{
+    public static readonly string[] Names = { "hell", "enter", "weigh", "drag", "forgive", "gate", "judgement", "time", "options", "sin", "fate" };
+
+    private static readonly uint Line = Pic.Rgb(28, 10, 14);
+    private static readonly uint Red = Pic.Rgb(206, 44, 34);
+    private static readonly uint DarkRed = Pic.Rgb(130, 22, 24);
+    private static readonly uint Orange = Pic.Rgb(255, 132, 36);
+    private static readonly uint Yellow = Pic.Rgb(255, 214, 92);
+    private static readonly uint Bone = Pic.Rgb(238, 224, 196);
+    private static readonly uint Gold = Pic.Rgb(240, 186, 62);
+    private static readonly uint DarkGold = Pic.Rgb(168, 112, 32);
+    private static readonly uint Sky = Pic.Rgb(190, 232, 255);
+    private static readonly uint White = Pic.Rgb(255, 255, 255);
+    private static readonly uint Stone = Pic.Rgb(104, 88, 98);
+
+    public static Pic Paint(string name)
+    {
+        var pic = new Pic(32, 32);
+        switch (name)
+        {
+            case "hell": DevilHead(pic, 16, 18); break;
+            case "enter": Eye(pic); break;
+            case "weigh": Scales(pic); break;
+            case "drag": Hand(pic); break;
+            case "forgive": Halo(pic); break;
+            case "gate": Gate(pic); break;
+            case "judgement": Hammer(pic); break;
+            case "time": Glass(pic); break;
+            case "options": Gear(pic); break;
+            case "sin": Fire(pic, 16, 28, 1f); break;
+            case "fate": Skull(pic, 16, 14); break;
+            default: throw new ArgumentException(name);
+        }
+        return Outline(pic);
+    }
+
+    /// <summary>The picture shown in the mod list.</summary>
+    public static Pic Cover()
+    {
+        var pic = new Pic(64, 64);
+        for (int y = 0; y < 64; y++)
+        {
+            for (int x = 0; x < 64; x++)
+            {
+                double d = Math.Sqrt((x - 32) * (x - 32) + (y - 40) * (y - 40)) / 44.0;
+                pic.Set(x, y, Pic.Mix(Pic.Rgb(255, 120, 34), Pic.Rgb(36, 6, 12), (int)(256 * Math.Min(1.0, d))));
+            }
+        }
+        for (int i = 0; i < 9; i++)
+        {
+            int tall = 10 + i * 53 % 17;
+            pic.Poly(i % 2 == 0 ? Red : Orange, i * 8 - 4, 64, i * 8 + 3, 64 - tall, i * 8 + 9, 64);
+        }
+        var head = new Pic(32, 32);
+        DevilHead(head, 16, 18);
+        head = Outline(head);
+        for (int y = 0; y < 64; y++)
+        {
+            for (int x = 0; x < 64; x++)
+            {
+                uint c = head.P[Math.Min(31, (int)(y / 1.8)) * 32 + Math.Min(31, (int)(x / 1.8))];
+                if (c >> 24 != 0 && x < 57 && y < 57)
+                {
+                    pic.Set(x + 3, y + 3, c);
+                }
+            }
+        }
+        pic.Frame(0, 0, 64, 64, Pic.Rgb(120, 40, 26));
+        return pic;
+    }
+
+    private static Pic Outline(Pic pic)
+    {
+        var done = new Pic(pic.W, pic.H);
+        for (int y = 0; y < pic.H; y++)
+        {
+            for (int x = 0; x < pic.W; x++)
+            {
+                uint c = pic.Get(x, y);
+                if (c >> 24 == 0)
+                {
+                    bool near = Has(pic, x - 1, y) || Has(pic, x + 1, y) || Has(pic, x, y - 1) || Has(pic, x, y + 1);
+                    c = near ? Line : 0u;
+                }
+                done.P[y * pic.W + x] = c;
+            }
+        }
+        return done;
+    }
+
+    private static bool Has(Pic pic, int x, int y)
+    {
+        return x >= 0 && y >= 0 && x < pic.W && y < pic.H && pic.P[y * pic.W + x] >> 24 != 0;
+    }
+
+    private static void DevilHead(Pic pic, int cx, int cy)
+    {
+        for (int side = -1; side <= 1; side += 2)
+        {
+            pic.Poly(Bone, cx + side * 4, cy - 6, cx + side * 9, cy - 3, cx + side * 13, cy - 9, cx + side * 12, cy - 16, cx + side * 9, cy - 10, cx + side * 5, cy - 9);
+            pic.Poly(DarkRed, cx + side * 9, cy - 1, cx + side * 14, cy - 4, cx + side * 10, cy + 5);
+        }
+        pic.Ellipse(cx, cy, 10, 9, Red);
+        pic.Poly(Red, cx - 8, cy + 3, cx + 8, cy + 3, cx + 2, cy + 12, cx - 2, cy + 12);
+        pic.Ellipse(cx - 3, cy - 4, 4, 2, Pic.Rgb(232, 84, 58));
+        pic.Poly(Yellow, cx - 7, cy - 3, cx - 1, cy + 1, cx - 6, cy + 2);
+        pic.Poly(Yellow, cx + 7, cy - 3, cx + 1, cy + 1, cx + 6, cy + 2);
+        pic.Fill(cx - 4, cy, 1, 2, Line);
+        pic.Fill(cx + 4, cy, 1, 2, Line);
+        pic.Fill(cx - 5, cy + 5, 11, 2, Line);
+        for (int i = -4; i <= 4; i += 2)
+        {
+            pic.Set(cx + i, cy + 5, White);
+        }
+        pic.Poly(DarkRed, cx - 2, cy + 8, cx + 3, cy + 8, cx, cy + 13);
+    }
+
+    private static void Eye(Pic pic)
+    {
+        Fire(pic, 16, 30, 1.05f);
+        pic.Ellipse(16, 18, 13, 8, Line);
+        pic.Ellipse(16, 18, 11, 6, Bone);
+        pic.Ellipse(16, 18, 4.6f, 5.6f, Red);
+        pic.Ellipse(16, 18, 1.4f, 4.8f, Line);
+        pic.Set(14, 15, White);
+    }
+
+    private static void Scales(Pic pic)
+    {
+        pic.Fill(15, 5, 3, 22, Gold);
+        pic.Fill(10, 26, 13, 3, DarkGold);
+        pic.Line(4, 11, 28, 6, Gold);
+        pic.Line(4, 12, 28, 7, DarkGold);
+        pic.Line(4, 12, 1, 20, DarkGold);
+        pic.Line(4, 12, 8, 20, DarkGold);
+        pic.Line(27, 7, 24, 15, DarkGold);
+        pic.Line(27, 7, 30, 15, DarkGold);
+        pic.Poly(Gold, 0, 20, 10, 20, 7, 24, 3, 24);
+        pic.Poly(Gold, 22, 15, 32, 15, 29, 19, 25, 19);
+        Fire(pic, 5, 21, 0.4f);
+        pic.Ellipse(27, 12, 2, 2, Sky);
+        pic.Ellipse(16, 5, 2, 2, Yellow);
+    }
+
+    private static void Hand(Pic pic)
+    {
+        pic.Ellipse(16, 27, 14, 4, Orange);
+        pic.Ellipse(16, 27, 12, 3, Line);
+        pic.Poly(Red, 12, 28, 21, 28, 22, 17, 20, 13, 11, 13, 10, 17);
+        pic.Poly(DarkRed, 18, 28, 21, 28, 22, 17, 20, 13, 18, 13);
+        for (int i = 0; i < 4; i++)
+        {
+            int x = 9 + i * 4;
+            pic.Poly(Red, x, 14, x + 3, 14, x + 3 + (i - 1), 5 + (i == 0 || i == 3 ? 2 : 0), x + (i - 1), 5 + (i == 0 || i == 3 ? 2 : 0));
+            pic.Fill(x + (i - 1), 3 + (i == 0 || i == 3 ? 2 : 0), 2, 2, Bone);
+        }
+        pic.Poly(Red, 10, 19, 5, 13, 3, 15, 9, 23);
+        pic.Fill(3, 11, 2, 3, Bone);
+    }
+
+    private static void Halo(Pic pic)
+    {
+        // wings, a white soul and a ring of light
+        for (int side = -1; side <= 1; side += 2)
+        {
+            pic.Poly(Pic.Rgb(214, 232, 246), 16 + side * 4, 17, 16 + side * 15, 9, 16 + side * 14, 17, 16 + side * 11, 22, 16 + side * 4, 23);
+            pic.Poly(White, 16 + side * 4, 16, 16 + side * 13, 9, 16 + side * 11, 15, 16 + side * 5, 19);
+        }
+        pic.Poly(White, 12, 16, 21, 16, 23, 29, 10, 29);
+        pic.Ellipse(16, 13, 4.5f, 4.5f, White);
+        pic.Set(14, 13, Line);
+        pic.Set(18, 13, Line);
+        pic.Ellipse(16, 5, 7, 2.6f, Yellow);
+        pic.Ellipse(16, 5, 4.4f, 1.1f, 0u);
+    }
+
+    private static void Gate(Pic pic)
+    {
+        pic.Ellipse(16, 13, 11, 10, Stone);
+        pic.Fill(5, 13, 23, 16, Stone);
+        pic.Fill(5, 13, 2, 16, Pic.Rgb(146, 126, 132));
+        pic.Ellipse(16, 14, 7, 7, DarkRed);
+        pic.Fill(9, 14, 15, 15, DarkRed);
+        Fire(pic, 16, 29, 0.78f);
+        pic.Poly(Bone, 8, 6, 3, 1, 4, 9);
+        pic.Poly(Bone, 25, 6, 30, 1, 29, 9);
+        pic.Fill(3, 28, 27, 2, Pic.Rgb(70, 56, 64));
+    }
+
+    private static void Hammer(Pic pic)
+    {
+        // a trumpet of light would be kinder, so it is a burning gavel
+        for (int i = -1; i <= 1; i++)
+        {
+            pic.Line(5 + i, 27, 17 + i, 14, i == 1 ? DarkGold : Pic.Rgb(150, 92, 48));
+        }
+        pic.Poly(Red, 11, 9, 18, 2, 28, 12, 21, 19);
+        pic.Poly(DarkRed, 13, 11, 23, 21, 21, 19, 11, 9);
+        pic.Line(13, 7, 23, 17, Yellow);
+        pic.Line(16, 4, 26, 14, Yellow);
+        Fire(pic, 24, 9, 0.3f);
+        pic.Fill(14, 27, 15, 3, Stone);
+        pic.Fill(17, 24, 9, 3, Pic.Rgb(146, 126, 132));
+    }
+
+    private static void Glass(Pic pic)
+    {
+        pic.Fill(6, 3, 21, 3, DarkGold);
+        pic.Fill(6, 27, 21, 3, DarkGold);
+        pic.Poly(Sky, 8, 6, 25, 6, 18, 16, 25, 27, 8, 27, 15, 16);
+        pic.Poly(Orange, 11, 10, 22, 10, 17, 16, 16, 16);
+        pic.Poly(Orange, 16, 19, 23, 27, 10, 27);
+        pic.Fill(16, 15, 1, 8, Yellow);
+        pic.Fill(8, 3, 6, 1, Yellow);
+    }
+
+    private static void Gear(Pic pic)
+    {
+        for (int i = 0; i < 8; i++)
+        {
+            double a = i * Math.PI / 4.0;
+            pic.Ellipse(16 + (float)Math.Cos(a) * 11f, 16 + (float)Math.Sin(a) * 11f, 3, 3, Stone);
+        }
+        pic.Ellipse(16, 16, 11, 11, Stone);
+        pic.Ellipse(16, 16, 8.5f, 8.5f, Pic.Rgb(70, 56, 64));
+        Fire(pic, 16, 23, 0.55f);
+    }
+
+    private static void Fire(Pic pic, int x, int foot, float size)
+    {
+        void Flame(uint c, float s, float shift)
+        {
+            pic.Poly(c, x - 8 * s, foot, x - 11 * s, foot - 9 * s, x - 7 * s, foot - 15 * s, x - 5 * s, foot - 11 * s, x + shift, foot - 26 * s,
+                x + 5 * s, foot - 14 * s, x + 8 * s, foot - 18 * s, x + 11 * s, foot - 8 * s, x + 8 * s, foot);
+        }
+        Flame(Red, size, -1f * size);
+        Flame(Orange, size * 0.76f, 1f * size);
+        Flame(Yellow, size * 0.44f, 0f);
+    }
+
+    private static void Skull(Pic pic, int cx, int cy)
+    {
+        pic.Ellipse(cx, cy, 10, 9, Bone);
+        pic.Fill(cx - 6, cy + 6, 13, 8, Bone);
+        pic.Fill(cx + 4, cy + 6, 3, 8, Pic.Rgb(204, 184, 156));
+        pic.Ellipse(cx - 4, cy + 1, 3, 3, Line);
+        pic.Ellipse(cx + 5, cy + 1, 3, 3, Line);
+        pic.Fill(cx - 4, cy + 1, 2, 2, Orange);
+        pic.Fill(cx + 4, cy + 1, 2, 2, Orange);
+        pic.Fill(cx, cy + 5, 2, 2, Line);
+        for (int i = -4; i <= 5; i += 3)
+        {
+            pic.Fill(cx + i, cy + 10, 1, 4, Line);
+        }
+    }
+}

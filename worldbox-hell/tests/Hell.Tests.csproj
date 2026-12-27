@@ -18,6 +18,7 @@
     <Compile Include="../Hell/Code/HellCaves.cs" />
     <Compile Include="../Hell/Code/HellFigures.cs" />
     <Compile Include="../Hell/Code/HellScene.cs" />
+    <Compile Include="../Hell/Code/MapPics.cs" />
     <None Include="../Hell/Locales/en.json" CopyToOutputDirectory="Always" />
   </ItemGroup>
 </Project>

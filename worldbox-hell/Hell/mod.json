@@ -1,0 +1,18 @@
+{
+  "name": "Hell",
+  "GUID": "redalpha.hell",
+  "author": "redalpha123123",
+  "version": "1.0.0",
+  "description": "People collect sins while they live: murder, theft, treason, greed. When they die they are judged, and sinners fall into one of the seven circles of Hell. Look into Hell, find every soul by name, pardon them or open a gate and let them out.",
+  "RepoUrl": "https://github.com/redalpha123123/redalpha123123",
+  "Dependencies": [],
+  "OptionalDependencies": [],
+  "IncompatibleWith": [],
+  "targetGameBuild": 719,
+  "iconPath": "icon.png",
+  "UsePublicizedAssembly": true,
+  "ai_attribution": "ai_made",
+  "ai_check_code": true,
+  "ai_check_art": true,
+  "tags": ["powers", "gameplay", "creatures"]
+}
