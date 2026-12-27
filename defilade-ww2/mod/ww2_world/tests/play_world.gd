@@ -3,7 +3,8 @@ extends SceneTree
 ## recklessly in another, and looks after every week whether the world still makes sense.
 ##   godot --headless --path mod/ww2_world --script res://tests/play_world.gd -- --players DEU,GBR --weeks 60 --seed 1
 ##       [--mood mixed | sensible | reckless] [--from war_96.json] [--saves 20] [--fight 0.4] [--each 10] [--out world.json]
-## Every `saves` weeks the world is saved and loaded, and both play three weeks with the same orders: they must stay the same to the last entry.
+## Every `saves` weeks the world is saved and loaded, before the first order of the week or in the middle of them, and both play three weeks
+## with the same orders: they must stay the same to the last digit.
 ## In the running world the windows are opened as well (_look): looking must not change anything.
 ## fight: share of the weeks in which battles are fought by hand, with a mission built and a result made up. Leaves with code 1 when anything is wrong.
 const Campaign := preload("res://core/gc_campaign.gd")
@@ -65,30 +66,52 @@ func _campaign(player: String, s: int) -> void:
 	var saves := int(o.get("saves", 20))
 	var copy = null
 	var ends := -1
+	var fallen := 0
 	var spent := 0
 	var weeks := int(o.get("weeks", 60))
 	print("--- %s, seed %d, from week %d" % [player, s, c.world.turn])
 	for i in weeks:
 		if c.phase == c.Phase.OVER or not c.world.factions[player]["alive"]:
-			print("    %s: over in week %d: %s, alive %s" % [player, c.world.turn, c.world.winner, c.world.factions[player]["alive"]])
-			break
+			if fallen == 0:
+				print("    %s: over in week %d: %s, alive %s (%s), %s" % [player, c.world.turn, c.world.winner, c.world.factions[player]["alive"], c.sim.total.state(player), c.sim.outcome.aim(player).get("verdict", "")])
+			fallen += 1
+			if c.phase == c.Phase.OVER or fallen > KEEP * 2:      # the war goes on without him, and he may watch it
+				break
 		var at := "%s seed %d week %d" % [player, s, c.world.turn]
-		if saves > 0 and i % saves == saves / 2:
+		var now: bool = saves > 0 and i % saves == saves / 2
+		var amid: bool = now and (i / saves + s) % 2 == 1      # in the middle of the week's orders
+		if now and not amid:
 			copy = _again(c, player, at)
-			ends = i + KEEP
 		var t0 := Time.get_ticks_msec()
 		var mood := _mood(s, c.world.turn)
 		_look(c, player)
-		_week(c, player, mood, "%d|%d|%s" % [s, c.world.turn, player])
+		var week := "%d|%d|%s" % [s, c.world.turn, player]
+		_first(c, player, mood, week)
+		if now:
+			if amid:
+				copy = _again(c, player, at + " after half of the orders")
+			ends = i + KEEP
+		_rest(c, player, mood, week)
 		spent += Time.get_ticks_msec() - t0
 		_errors(at + ", " + mood)
 		check(c, player, at + ", " + mood)
 		if copy != null:
-			_week(copy, player, mood, "%d|%d|%s" % [s, copy.world.turn, player])
+			if not amid:
+				_first(copy, player, mood, week)
+			_rest(copy, player, mood, week)
 			_errors(at + ", " + mood + ", in the loaded world")
-			var d := differs(plain(c.world), plain(copy.world))
+			var a = plain(c.world)
+			var b = plain(copy.world)
+			var d := differs(a, b)
 			if d != "":
 				fault("save " + d.get_slice(":", 0).left(40), "%s: the loaded world goes another way: %s" % [at, d])
+				for k in ["armies", "factions", "regions", "log"]:
+					var n := 0
+					for i2 in (a[k].size() if a[k] is Array else a[k].keys()):
+						var x := differs(a[k][i2], b[k][i2], "%s/%s" % [k, i2]) if b[k] is Array and i2 < b[k].size() or b[k] is Dictionary and b[k].has(i2) else "%s/%s is missing" % [k, i2]
+						if x != "" and n < 6:
+							n += 1
+							print("      ", x.left(300))
 			if d != "" or i + 1 >= ends:
 				copy = null
 		if o.has("each") and (i + 1) % int(o["each"]) == 0:
@@ -130,7 +153,7 @@ func plain(world):
 	return JSON.parse_string(JSON.stringify(world.to_dict(), "", false, true))
 
 func differs(a, b, at := "") -> String:
-	## Where two states part, "" when they are the same. A number may lose its last digit on the way through the file.
+	## Where two states part, "" when they are the same.
 	if a is Dictionary and b is Dictionary:
 		for k in a:
 			if not b.has(k):
@@ -150,7 +173,7 @@ func differs(a, b, at := "") -> String:
 				return d
 		return "" if a.size() == b.size() else "%s: %d and %d entries" % [at, a.size(), b.size()]
 	if a is float and b is float:
-		return "" if absf(a - b) <= 1e-9 * maxf(1.0, absf(a)) else "%s: %s and %s" % [at, a, b]
+		return "" if a == b or is_nan(a) and is_nan(b) else "%s: %s and %s" % [at, var_to_str(a), var_to_str(b)]
 	return "" if a == b else "%s: %s and %s" % [at, str(a).left(200), str(b).left(200)]
 
 # ------------------------------------------------------------------ one week of the player
@@ -164,16 +187,27 @@ func done(what: String, r) -> void:
 	if r is Dictionary and r.get("ok", false) or r is bool and r:
 		t[1] += 1
 
-func _week(c, player: String, mood: String, seed_text: String) -> void:
+func _first(c, player: String, mood: String, seed_text: String) -> void:
 	if c.phase != c.Phase.ORDERS or not c.world.factions[player]["alive"]:
 		return
 	dice.seed = hash(seed_text)
 	var wild := mood == "reckless"
-	c.tactical_battles = dice.randf() < float(o.get("fight", 0.4))
 	_cards(c, player)
 	_politics(c, player, wild)
 	_diplomacy(c, player, wild)
 	_works(c, player, wild)
+
+func _rest(c, player: String, mood: String, seed_text: String) -> void:
+	if c.phase != c.Phase.ORDERS:
+		return
+	if not c.world.factions[player]["alive"]:
+		c.advise()
+		c.step(c.queue().duplicate())
+		c.auto_resolve_pending()
+		return
+	dice.seed = hash(seed_text + "|rest")
+	var wild := mood == "reckless"
+	c.tactical_battles = dice.randf() < float(o.get("fight", 0.4))
 	if not wild or dice.randf() < 0.4:
 		c.advise()
 	_armies(c, player, wild)

@@ -117,32 +117,45 @@ const COURSE := [
 const LEAN := 4.0                # how hard: 10 points off the course are worth half as much power again
 const LEAN_MAX := 0.45
 
-var _course_turn := -1
-var _course := []                # [{"by", "on", "x"}]: this week's lean, x > 0 when "by" is ahead of its history
-var _lean := {}                  # country -> {homeland: factor}, for this week
+var _lean := {}                  # country -> {homeland: factor}, out of world.leans
+var _lean_of := {}               # the world.leans they were worked out of
 
 func course(f: String, region: String) -> float:
-	if w.turn != _course_turn:
-		_course_turn = w.turn
-		_course = []
+	if int(w.leans.get("turn", -1)) != w.turn:
+		read_course()
+	if not is_same(_lean_of, w.leans):
+		_lean_of = w.leans
 		_lean = {}
-		if not w.flags.has("free_history"):
-			for c in COURSE:
-				_read_course(c)
-	if _course.is_empty():
+	if w.leans["course"].is_empty():
 		return 1.0
 	if not _lean.has(f):
 		var mine := {}
-		for c in _course:
-			var k := 1.0
-			if f == c["by"] or w.allied(f, c["by"]):
-				k = exp(-c["x"])
-			elif w.at_war(f, c["by"]):
-				k = exp(c["x"])
-			for land in c["on"]:
-				mine[land] = float(mine.get(land, 1.0)) * k
+		var sides: Array = w.leans["sides"].get(f, [])
+		for i in sides.size():
+			var c: Array = w.leans["course"][i]
+			for land in COURSE[int(c[0])]["on"]:
+				mine[land] = float(mine.get(land, 1.0)) * exp(-float(c[1]) * float(sides[i]))
 		_lean[f] = mine
 	return float(_lean[f].get(str(w.regions[region].get("country", "")), 1.0))
+
+func read_course() -> void:
+	## Read once, when the week begins, and saved with the world: what the player does during the week leaves this week's lean alone.
+	## world.leans: {"turn", "course": [[number in COURSE, x]], "sides": {country: [1 with "by", -1 at war with it, 0 neither, for each]}},
+	## x > 0 when "by" is ahead of its history.
+	var course := []
+	if not w.flags.has("free_history"):
+		for i in COURSE.size():
+			var x := _ahead(COURSE[i])
+			if x != 0.0:
+				course.append([i, w.as_read(x)])
+	var sides := {}
+	for f in (w.factions if not course.is_empty() else {}):
+		var mine := course.map(func(c):
+			var by: String = COURSE[c[0]]["by"]
+			return 1 if f == by or w.allied(f, by) else -1 if w.at_war(f, by) else 0)
+		if mine.max() != 0 or mine.min() != 0:
+			sides[f] = mine
+	w.leans = {"turn": w.turn, "course": course, "sides": sides}
 
 func held(lands: Array, by: String) -> float:
 	## The share of the key points of these homelands in the hands of a country and its friends.
@@ -159,13 +172,14 @@ func held(lands: Array, by: String) -> float:
 				n += float(w.regions[id].get("vp", 1))
 	return n / all if all > 0.0 else 0.0
 
-func _read_course(c: Dictionary) -> void:
+func _ahead(c: Dictionary) -> float:
+	## How far "by" is ahead of its history, 0 for a front that does not lean.
 	var points: Array = c["points"]
 	if w.turn < int(points[0][0]) or w.turn > int(points[-1][0]) or not w.at_war(c["by"], c["foe"]):
-		return
+		return 0.0
 	var human := sim_player()
 	if human in [c["by"], c["foe"]] or human in c["home"]:
-		return
+		return 0.0
 	var due := float(points[-1][1])
 	for i in points.size() - 1:
 		if w.turn <= int(points[i + 1][0]):
@@ -174,7 +188,7 @@ func _read_course(c: Dictionary) -> void:
 	var x := clampf((held(c["home"], c["by"]) - due) * LEAN, -LEAN_MAX, LEAN_MAX)
 	if human != "" and (w.at_war(human, c["by"]) or w.at_war(human, c["foe"])):
 		x *= 0.5
-	_course.append({"by": c["by"], "on": c["on"], "x": x})
+	return x
 
 # ------------------------------------------------------------------ sides
 

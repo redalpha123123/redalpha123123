@@ -246,6 +246,7 @@ func finish_turn() -> Array:
 	w.offensives = w.offensives.filter(func(op): return w.factions[op["faction"]]["alive"])       # what a fallen country was preparing
 	machines.close_week()
 	w.next_week()
+	total.read_course()
 	machines.open_week()
 	for f in w.factions:
 		command.count(f)
@@ -1146,11 +1147,6 @@ func _victory_world() -> void:
 			fd["state"] = "exile" if w.alliance_of(f) != "" else "beaten"
 			for a in w.armies_of(f):
 				dissolve(a, true)
-			if fd["state"] == "beaten":      # nobody is left who could fight on: its wars are over
-				w.hush = true
-				for e in w.enemies_of(f):
-					w.make_peace(f, e)
-				w.hush = false
 			w.note("defeat", Tx.t("%s is wiped off the map") % w._fname(f), {"faction": f})
 		elif w.regions.has(fd["capital"]) and w.regions[fd["capital"]]["owner"] != f:
 			var best := ""
@@ -1164,6 +1160,13 @@ func _victory_world() -> void:
 			fd["capital"] = best
 			fd["capitals_lost"] = int(fd.get("capitals_lost", 0)) + 1
 	check_capitulation()
+	# Whoever is gone without a government in exile fights no more, not even against an exile.
+	w.hush = true
+	for k in w.wars.duplicate():
+		var p: PackedStringArray = str(k).split("|")
+		if [p[0], p[1]].any(func(f): return w.factions.has(f) and not w.factions[f]["alive"] and total.state(f) != "exile"):
+			w.make_peace(p[0], p[1])
+	w.hush = false
 
 func vp_share(faction: String) -> float:
 	var mine := 0.0

@@ -481,7 +481,13 @@ func _surnames(f: String) -> Array:
 
 func _fictional(f: String) -> Dictionary:
 	var traits := ["assault", "line", "armor", "line", "assault"]
-	var n: int = w.factions[f].get("generals", []).size() + 1
+	var fd: Dictionary = w.factions[f]
+	var n := int(fd.get("general_no", 0))
+	if n == 0:                   # the fallen keep their numbers: nobody gets the one of somebody who still leads an army
+		for g in fd.get("generals", []):
+			n = maxi(n, int(str(g["id"]).get_slice("-G", 1)))
+	n += 1
+	fd["general_no"] = n
 	var names: Array = _surnames(f)
 	var taken: Array = w.factions[f].get("generals", []).map(func(g): return g["name"])
 	var free: Array = names.filter(func(x): return not x in taken)
