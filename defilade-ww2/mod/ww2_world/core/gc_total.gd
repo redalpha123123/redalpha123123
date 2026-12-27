@@ -15,6 +15,8 @@ const LIMIT := {"FRA": 0.58, "NLD": 0.6, "BEL": 0.5, "LUX": 0.9, "DNK": 0.9, "NO
 	"ITA": 0.55, "USA": 0.3, "YUG": 0.45, "GRC": 0.4, "ROU": 0.55, "HUN": 0.45, "BGR": 0.5, "FIN": 0.4, "IND": 0.3}
 const LIMIT_ANY := 0.4
 const PUPPETS := {"DEU": ["SVK"], "JPN": ["MAN", "MEN"]}
+## How much harder than others a people defends its own land: guerrillas, depth, home guards.
+const GUARD := {"CHI": 2.2, "CCP": 3.0, "YUG": 1.6, "SOV": 1.3, "GBR": 2.0, "JPN": 2.0, "DEU": 1.3, "FIN": 1.7, "CHE": 3.0, "USA": 2.0, "TUR": 1.5}
 const RESTORE_FROM := 60        # before this week nobody brings a fallen country back
 const HEIRS := {"SVK": "CZE", "MAN": "CHI", "MEN": "CHI"}       # whose land a puppet's is when it is gone
 
@@ -44,9 +46,39 @@ func name_of(bloc: String) -> String:
 func state(f: String) -> String:
 	return str(w.factions.get(f, {}).get("state", ""))
 
+func calm(f: String, foes := []) -> void:
+	## Peace with everybody (or with those named), told in one line.
+	var all: Array = foes if not foes.is_empty() else w.enemies_of(f)
+	if all.is_empty():
+		return
+	w.hush = all.size() > 1
+	for e in all:
+		w.make_peace(f, e)
+	w.hush = false
+	if all.size() > 1:
+		w.note("peace", "%s is at peace: the war with %s and %d others is over" % [w._fname(f), w._fname(_biggest(all)), all.size() - 1], {"a": f, "b": _biggest(all)})
+
+func _biggest(list: Array) -> String:
+	var best: String = list[0]
+	for f in list:
+		if float(w.factions[f].get("base_supply", 0.0)) > float(w.factions[best].get("base_supply", 0.0)):
+			best = f
+	return best
+
 func living(f: String) -> bool:
 	## Still somebody: on the map or in exile.
 	return w.factions.has(f) and (w.factions[f]["alive"] or state(f) == "exile")
+
+func home_share_by(f: String, g: String) -> float:
+	## How much of the homeland of f is in the hands of g and its friends.
+	var n := 0.0
+	var all := 0.0
+	for id in w.regions:
+		if str(w.regions[id].get("country", "")) == f:
+			all += float(w.regions[id].get("vp", 1))
+			if w.allied(g, w.regions[id]["owner"]):
+				n += float(w.regions[id].get("vp", 1))
+	return n / all if all > 0.0 else 0.0
 
 func home_share(f: String) -> float:
 	## How much of the homeland it began with is in the hands of its own side.
@@ -181,8 +213,7 @@ func fall(f: String, by: String) -> void:
 		_:
 			_surrender_army(f)
 			_give_home(f, by, true)
-			for e in w.enemies_of(f):
-				w.make_peace(f, e)
+			calm(f)
 			fd["alive"] = false
 			fd["state"] = "exile"
 	if not w.factions.has("VIC") or f != "FRA" or out != "exile" or w.alliance_of(by) != "AXIS":
@@ -196,7 +227,8 @@ func _surrender_army(f: String, abroad_too := true) -> void:
 
 func _give_home(f: String, by: String, colonies := false) -> void:
 	## What is left of the homeland goes to the enemies next to it, the rest to whoever took the capital.
-	var left: Array = w.regions_of(f).filter(func(id): return colonies or str(w.regions[id].get("country", "")) == f)
+	# What it had conquered itself is lost with it; only the colonies stay with a government in exile.
+	var left: Array = w.regions_of(f).filter(func(id): return colonies or str(w.regions[id].get("country", "")) == f or str(w.regions[id].get("core", "")) != f)
 	var foes: Array = w.enemies_of(f)
 	var taker := {}
 	var queue := []
@@ -247,7 +279,7 @@ func _hand_army(a: Dictionary, to: String) -> void:
 
 func _new_capital(f: String) -> void:
 	var fd: Dictionary = w.factions[f]
-	if w.regions[fd["capital"]]["owner"] == f:
+	if w.regions_of(f).is_empty() or w.regions.has(fd["capital"]) and w.regions[fd["capital"]]["owner"] == f:
 		return
 	var best := ""
 	var score := -1.0
@@ -268,8 +300,7 @@ func _switch(f: String, by: String) -> void:
 			sim.dissolve(a, true)
 		else:
 			a["org"] = 0.3
-	for e in w.enemies_of(f):
-		w.make_peace(f, e)
+	calm(f)
 	w.factions[f]["alliance"] = side
 	for id in w.regions.keys():
 		var r: Dictionary = w.regions[id]
@@ -305,8 +336,7 @@ func home_vp_now(f: String) -> float:
 	return n
 
 func _rump(f: String) -> void:
-	for e in w.enemies_of(f):
-		w.make_peace(f, e)
+	calm(f)
 	w.factions[f]["regions0"] = w.land(f)
 	w.factions[f]["home_vp"] = maxf(1.0, home_vp_now(f))
 	w.factions[f]["state"] = "beaten"
@@ -322,8 +352,8 @@ func _end(f: String, by: String) -> void:
 		if c != f and str(w.regions[id].get("country", "")) != f:
 			_restore(id, c if living(c) or HEIRS.has(c) else by)
 	_give_home(f, by, true)
-	for e in foes:
-		w.make_peace(f, e)
+	if not foes.is_empty():
+		calm(f, foes)
 	w.factions[f]["alive"] = false
 	w.factions[f]["state"] = "beaten"
 	for p in PUPPETS.get(f, []):
@@ -331,8 +361,7 @@ func _end(f: String, by: String) -> void:
 			_surrender_army(p)
 			for id in w.regions_of(p):
 				_restore(id, str(HEIRS.get(p, by)))
-			for e in w.enemies_of(p):
-				w.make_peace(p, e)
+			calm(p)
 			w.factions[p]["alive"] = false
 			w.factions[p]["state"] = "beaten"
 
@@ -367,7 +396,8 @@ func freed(id: String, taker: String) -> String:
 		return taker
 	if w.alliance_of(c) != "" and w.allied(c, taker) or (state(c) == "exile" and w.alliance_of(c) == ""):
 		if not w.factions[c]["alive"]:
-			if w.turn < RESTORE_FROM:
+			# The government comes home with its capital or with half of the country; until then the liberators run the land.
+			if w.turn < RESTORE_FROM or id != str(w.factions[c].get("capital0", "")) and home_share_by(c, taker) < 0.5:
 				return taker
 			var lead := leader(w.alliance_of(taker))
 			revive(c)
@@ -375,6 +405,9 @@ func freed(id: String, taker: String) -> String:
 				w.factions[c]["alliance"] = w.alliance_of(taker)
 			for e in w.enemies_of(lead if lead != "" else taker):
 				w.open_war(c, e)
+			for r in w.regions:
+				if r != id and str(HEIRS.get(w.regions[r].get("core", ""), w.regions[r].get("core", ""))) == c and w.regions[r]["owner"] != c and w.allied(c, w.regions[r]["owner"]):
+					w.set_owner(r, c)
 			w.factions[c]["capital"] = id
 			w.note("exile", "%s is free again: its government returns to %s" % [w._fname(c), w.regions[id]["name"]], {"faction": c, "region": id})
 		elif str(w.factions[c].get("capital0", "")) == id:
@@ -500,9 +533,7 @@ func effect(ef: Dictionary, this: String) -> void:
 				enter(of, str(ef["to"]), str(ef.get("words", "")))
 		"leave":
 			if w.factions.has(of):
-				for e in w.enemies_of(of):
-					if str(ef.get("keep_war", "")) != e:
-						w.make_peace(of, e)
+				calm(of)
 				w.factions[of]["alliance"] = str(ef.get("to", ""))
 				strays()
 		"cede":
@@ -580,8 +611,7 @@ func _annex(f: String, by: String) -> void:
 	if not w.factions.has(f) or not w.factions[f]["alive"] or not w.factions.has(by):
 		return
 	_surrender_army(f)
-	for e in w.enemies_of(f):
-		w.make_peace(f, e)
+	calm(f)
 	cede(w.regions_of(f), by, false)
 	w.factions[f]["alive"] = false
 	w.factions[f]["state"] = "beaten"

@@ -237,6 +237,8 @@ func _generic(e: Dictionary) -> void:
 	var from: Array = e.get("pool", start.get("countries", w.factions).keys())
 	var every := int(e.get("repeat", REPEAT_DEFAULT))
 	var player := _player()
+	if player != "":
+		from = [player]               # the everyday events of other countries are not news
 	for f in from:
 		f = str(f)
 		var k := "%s|%s" % [e["id"], f]
@@ -527,6 +529,8 @@ func condition(c: Dictionary, this: String, here: String, host := "") -> bool:
 		var m := str(c["movement"])
 		var n: int = w.regions_of(m).size() if w.factions.has(m) else 0
 		return n >= int(c.get("holds", 1))
+	if c.has("at_war"):
+		return w.enemies_of(this).is_empty() != bool(c["at_war"])
 	if c.has("turn"):
 		return _compare(w.turn, {"op": c.get("op", ">="), "value": c["turn"]})
 	if c.has("share"):            # how much of its homeland is in the hands of its own side

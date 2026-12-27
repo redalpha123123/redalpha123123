@@ -139,7 +139,11 @@ func add_army(faction: String, region: String, unit_counts: Dictionary) -> Strin
 
 # ------------------------------------------------------------------ queries
 
+var hush := false                # many peaces at once: the one who makes them tells it in one sentence (gc_total)
+
 func note(kind: String, text: String, extra := {}) -> void:
+	if hush and kind == "peace":
+		return
 	var e := {"turn": turn, "kind": kind, "text": text}
 	e.merge(extra)
 	log.append(e)

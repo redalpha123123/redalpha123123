@@ -499,7 +499,17 @@ func order_land(army_id: String, to: String) -> bool:
 	a["org"] = maxf(MIN_ATTACK_ORG, float(a["org"]) - LAND_ORG)
 	a["move_to"] = to
 	a["landing"] = true
-	w.note("landing", Tx.t("%s lands troops in %s") % [w._fname(a["faction"]), w.regions[to]["name"]] + (", %d men lost at sea" % gone if gone > 0 else ""), {"army": army_id, "to": to, "region": to, "faction": a["faction"]})
+	for i in range(w.log.size() - 1, -1, -1):      # one line for all who go ashore there this week
+		var e: Dictionary = w.log[i]
+		if int(e["turn"]) != w.turn:
+			break
+		if e["kind"] == "landing" and str(e.get("faction", "")) == a["faction"] and str(e.get("region", "")) == to and e.has("armies"):
+			e["armies"] = int(e["armies"]) + 1
+			e["gone"] = int(e["gone"]) + gone
+			e["text"] = "%s lands %d armies in %s" % [w._fname(a["faction"]), e["armies"], w.regions[to]["name"]] + (", %d men lost at sea" % e["gone"] if e["gone"] > 0 else "")
+			return true
+	w.note("landing", Tx.t("%s lands troops in %s") % [w._fname(a["faction"]), w.regions[to]["name"]] + (", %d men lost at sea" % gone if gone > 0 else ""),
+		{"army": army_id, "to": to, "region": to, "faction": a["faction"], "armies": 1, "gone": gone})
 	return true
 
 func _voyages() -> void:
@@ -835,6 +845,7 @@ func militia_power(region: String) -> float:
 	if r.get("core", "") == r["owner"] and w.factions.has(r["owner"]) and w.factions[r["owner"]].has("war_support"):
 		# A people that backs the war defends its homeland harder (up to x1.5 at full war support).
 		home *= 1.0 + clampf((float(w.factions[r["owner"]]["war_support"]) - 50.0) / 100.0, 0.0, 0.5)
+		home *= float(total.GUARD.get(r["owner"], 1.0))
 	return (float(r["population"]) / w.span(region) * MILITIA_PER_POP * home * cover_at(region)) * (1.0 - POCKET_WEAK * mini(int(r.get("pocket_t", 0)), 4)) + _flanks(region)
 
 func _flanks(region: String) -> float:

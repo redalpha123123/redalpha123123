@@ -278,6 +278,14 @@ The front in Normandy has been broken open and the Germans are pulling troops ou
     opt("Keep the ships for the Channel", 10, supply(800), after="The supplies go over the beaches of Normandy."),
 ], chain=True, when=[war("USA", "DEU"), either(holds("marseille", "DEU"), holds("marseille", "VIC"))])
 
+ev("jpn_ichigo", "JPN", "Operation Ichi-Go", """
+American bombers fly from airfields in southern China and sink our ships off the coast. The army wants to roll up the whole front from the Yellow River to the border of Indochina,
+with half a million men, the greatest offensive in its history.""", [
+    opt("Open the road to the south", 85, *[fx("wake", a="JPN", b=x) for x in ("CHI", "CCP")], supply(1500), fx("armies", n=5, kind="inf", regions=["wuhan", "nanchang", "kaifeng", "canton"]), fx("shock", of="CHI", add=-0.25),
+        after="The Chinese armies in Honan collapse in three weeks. The Americans lose their airfields, and the front in the Pacific gets no help."),
+    opt("The islands need the troops more", 15, *[fx("quiet", a="JPN", b=x, turns=60) for x in ("CHI", "CCP")], fx("armies", n=4, kind="inf", regions=["saipan", "manila", "okinawa", "takao"]), after="Whole divisions board ships in Shanghai. Not all of them arrive."),
+], frm=week(1944, 4, 3), to=week(1945, 2, 1), when=[war("JPN", "CHI"), alive("CHI")])
+
 ev("deu_july_plot", "DEU", "A briefcase under the table", """
 Colonel Stauffenberg has carried a bomb into the headquarters in East Prussia and left the room for a telephone call. In Berlin officers with sealed orders are waiting for one word.
 They want to end the war in the west and arrest the SS before Germany is a field of ruins.""", [
