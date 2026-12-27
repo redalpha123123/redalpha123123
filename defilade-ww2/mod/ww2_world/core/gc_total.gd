@@ -375,7 +375,7 @@ func _new_capital(f: String) -> void:
 	if w.regions_of(f).is_empty() or w.regions.has(fd["capital"]) and w.regions[fd["capital"]]["owner"] == f:
 		return
 	var best := ""
-	var score := -1.0
+	var score := -INF
 	for id in w.regions_of(f):
 		var s := float(w.regions[id]["industry"]) + 2.0 * float(w.regions[id].get("vp", 1)) + (10.0 if w.regions[id].get("city", false) else 0.0) - (8.0 if w.is_frontier(id, f) else 0.0)
 		if s > score:
