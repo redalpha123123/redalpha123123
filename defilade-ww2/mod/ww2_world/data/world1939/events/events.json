@@ -319,6 +319,84 @@
    "chance": 1.0
   },
   {
+   "id": "jpn_quagmire",
+   "country": "JPN",
+   "title": "A war of three months",
+   "text": "The army told the Emperor that China would be beaten in three months. That was more than two years ago. We hold the ports, the railways and the big cities. Behind them the country goes on for ever, and every village can hide a man with a rifle. Chungking sits behind the gorges of the Yangtze and does not negotiate.",
+   "options": [
+    {
+     "text": "Hold what we have and save our strength",
+     "ai": 92,
+     "effects": [
+      {
+       "do": "quiet",
+       "a": "JPN",
+       "b": "CHI",
+       "turns": 215
+      },
+      {
+       "do": "quiet",
+       "a": "JPN",
+       "b": "CCP",
+       "turns": 215
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 600,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 2,
+       "of": "THIS"
+      }
+     ],
+     "after": "The front settles down between Ichang and Changsha. Small offensives, burnt villages and partisans: it will stay like this for years."
+    },
+    {
+     "text": "March on Chungking",
+     "ai": 8,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 1200,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 4,
+       "of": "THIS"
+      }
+     ],
+     "after": "The long columns march into the mountains, away from their railways."
+    }
+   ],
+   "when": [
+    {
+     "turn": 37,
+     "op": "<="
+    },
+    {
+     "turn": 7
+    },
+    {
+     "war": [
+      "JPN",
+      "CHI"
+     ]
+    },
+    {
+     "alive": "CHI"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
    "id": "sov_baltic_bases",
    "country": "SOV",
    "title": "Treaties of mutual assistance",
@@ -2315,7 +2393,7 @@
    "options": [
     {
      "text": "Ask for so much that he gives up",
-     "ai": 93,
+     "ai": 97,
      "effects": [
       {
        "do": "stat",
@@ -2334,7 +2412,7 @@
     },
     {
      "text": "Join the Axis",
-     "ai": 7,
+     "ai": 3,
      "effects": [
       {
        "do": "enter",
@@ -3037,6 +3115,24 @@
        "stat": "supply",
        "add": 300,
        "of": "THIS"
+      },
+      {
+       "do": "ashore",
+       "of": "IND",
+       "regions": [
+        "basra"
+       ],
+       "kind": "inf"
+      },
+      {
+       "do": "armies",
+       "of": "GBR",
+       "n": 2,
+       "kind": "mot",
+       "regions": [
+        "amman",
+        "jerusalem"
+       ]
       }
      ],
      "after": "Iraqi guns stand on the plateau above the British airfield."
@@ -6306,6 +6402,103 @@
    "chance": 1.0
   },
   {
+   "id": "jpn_ichigo",
+   "country": "JPN",
+   "title": "Operation Ichi-Go",
+   "text": "American bombers fly from airfields in southern China and sink our ships off the coast. The army wants to roll up the whole front from the Yellow River to the border of Indochina, with half a million men, the greatest offensive in its history.",
+   "options": [
+    {
+     "text": "Open the road to the south",
+     "ai": 85,
+     "effects": [
+      {
+       "do": "wake",
+       "a": "JPN",
+       "b": "CHI"
+      },
+      {
+       "do": "wake",
+       "a": "JPN",
+       "b": "CCP"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 1500,
+       "of": "THIS"
+      },
+      {
+       "do": "armies",
+       "n": 5,
+       "kind": "inf",
+       "regions": [
+        "wuhan",
+        "nanchang",
+        "kaifeng",
+        "canton"
+       ]
+      },
+      {
+       "do": "shock",
+       "of": "CHI",
+       "add": -0.25
+      }
+     ],
+     "after": "The Chinese armies in Honan collapse in three weeks. The Americans lose their airfields, and the front in the Pacific gets no help."
+    },
+    {
+     "text": "The islands need the troops more",
+     "ai": 15,
+     "effects": [
+      {
+       "do": "quiet",
+       "a": "JPN",
+       "b": "CHI",
+       "turns": 60
+      },
+      {
+       "do": "quiet",
+       "a": "JPN",
+       "b": "CCP",
+       "turns": 60
+      },
+      {
+       "do": "armies",
+       "n": 4,
+       "kind": "inf",
+       "regions": [
+        "saipan",
+        "manila",
+        "okinawa",
+        "takao"
+       ]
+      }
+     ],
+     "after": "Whole divisions board ships in Shanghai. Not all of them arrive."
+    }
+   ],
+   "when": [
+    {
+     "turn": 261,
+     "op": "<="
+    },
+    {
+     "turn": 223
+    },
+    {
+     "war": [
+      "JPN",
+      "CHI"
+     ]
+    },
+    {
+     "alive": "CHI"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
    "id": "deu_july_plot",
    "country": "DEU",
    "title": "A briefcase under the table",
@@ -7624,7 +7817,7 @@
      "at_war": true
     }
    ],
-   "chance": 0.05,
+   "chance": 0.025,
    "repeat": 48
   },
   {
@@ -7677,7 +7870,7 @@
      "at_war": true
     }
    ],
-   "chance": 0.05,
+   "chance": 0.025,
    "repeat": 48
   },
   {
@@ -7743,7 +7936,7 @@
      "at_war": true
     }
    ],
-   "chance": 0.05,
+   "chance": 0.025,
    "repeat": 48
   },
   {
@@ -7796,7 +7989,7 @@
      "at_war": true
     }
    ],
-   "chance": 0.05,
+   "chance": 0.025,
    "region": "RANDOM",
    "repeat": 48
   },
@@ -7848,7 +8041,7 @@
      "at_war": true
     }
    ],
-   "chance": 0.05,
+   "chance": 0.025,
    "repeat": 90
   },
   {
@@ -7906,7 +8099,7 @@
      "value": 65
     }
    ],
-   "chance": 0.05,
+   "chance": 0.025,
    "repeat": 48
   },
   {
@@ -7964,7 +8157,7 @@
      "value": 55
     }
    ],
-   "chance": 0.05,
+   "chance": 0.025,
    "repeat": 48
   },
   {
@@ -8015,7 +8208,7 @@
      "at_war": true
     }
    ],
-   "chance": 0.05,
+   "chance": 0.025,
    "repeat": 48
   },
   {
@@ -8068,7 +8261,7 @@
      "at_war": true
     }
    ],
-   "chance": 0.05,
+   "chance": 0.025,
    "repeat": 48
   },
   {
@@ -8109,7 +8302,7 @@
      "at_war": true
     }
    ],
-   "chance": 0.05,
+   "chance": 0.025,
    "repeat": 48
   }
  ]

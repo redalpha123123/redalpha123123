@@ -16,9 +16,10 @@ const ADVISER_KEEPS := 2000.0
 const WAR_UPKEEP := 0.62
 const RAISE_MAX := 4            # new armies a week
 const CROWD := 25.0
-const LANDING_EVERY := 3
+const LANDING_EVERY := 6
 const LANDING_PATIENCE := 12
-const BLOCKED := ["FRA", "BEL", "NLD", "DEU", "DNK", "LUX"]       # where the Western Allies do not come ashore before the second front is agreed
+## Coasts the Western Allies leave alone until that week, unless the second front is agreed earlier (flag second_front): they do not have the ships and the men yet.
+const NOT_BEFORE := {"FRA": 228, "BEL": 228, "NLD": 228, "DEU": 240, "DNK": 240, "NOR": 240, "ITA": 185, "GRC": 205, "YUG": 205, "ROU": 230, "BGR": 230, "JPN": 291, "KOR": 291, "MAN": 291}
 
 ## How much more than the defence a country wants before it attacks.
 const RATIO := {"DEU": 1.12, "JPN": 1.15, "SOV": 1.25, "FIN": 1.4, "ITA": 1.4, "GBR": 1.4, "USA": 1.3, "FRA": 1.7, "POL": 1.5, "CHI": 1.9, "CCP": 1.9}
@@ -228,7 +229,7 @@ func move_orders(f: String) -> Array:
 	_merge(f, free, out)
 	var fronts := {}                 # region of our side -> enemy regions next to it
 	for id in _touch:
-		if w.allied(f, w.regions[id]["owner"]):
+		if _ours(f, w.regions[id]["owner"]):
 			var ts: Array = _touch[id].filter(func(n): return w.at_war(f, w.regions[n]["owner"]))
 			if not ts.is_empty():
 				fronts[id] = ts
@@ -238,6 +239,10 @@ func move_orders(f: String) -> Array:
 	var spare := _hold(f, free, fronts, out)
 	_overseas(f, spare, fronts, out)
 	return out
+
+func _ours(f: String, owner: String) -> bool:
+	## Land this country's armies defend: its own and that of its bloc. The partners of a pact look after themselves.
+	return owner == f or w.alliance_of(f) != "" and w.alliance_of(owner) == w.alliance_of(f)
 
 func _merge(f: String, free: Array, out: Array) -> void:
 	## Shattered armies in one place become one.
@@ -490,7 +495,10 @@ func _may_land(f: String, t: String) -> bool:
 	var r: Dictionary = w.regions[t]
 	if sim.total.asleep(f, r["owner"]):
 		return false
-	return w.alliance_of(f) != "ALLIES" or not str(r.get("country", "")) in BLOCKED or w.flags.has("second_front")
+	if w.alliance_of(f) != "ALLIES" or sim.total.home_share(r["owner"]) < 0.4:
+		return true
+	var c := str(r.get("country", ""))
+	return w.turn >= int(NOT_BEFORE.get(c, 0)) or w.flags.has("second_front") and not c in ["JPN", "KOR", "MAN"]
 
 func _shore_defence(f: String, t: String) -> float:
 	var p := defence_at(t, f)

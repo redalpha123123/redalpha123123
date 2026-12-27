@@ -35,4 +35,4 @@ for id, title, text, options, k in [
         opt("Feed her false plans", 60, {"do": "politics", "key": "secrecy", "add": 0.15, "turns": 12}, after="She reports a landing that will never take place."),
         opt("Arrest her", 40, stability(1), after="The newspapers print her photograph for a week.")], {}),
 ]:
-    ev(id, "ANY", title, text, options, when=[{"at_war": True}] + k.get("when", []), chance=0.05, region=k.get("region"), repeat=k.get("repeat", 48))
+    ev(id, "ANY", title, text, options, when=[{"at_war": True}] + k.get("when", []), chance=0.025, region=k.get("region"), repeat=k.get("repeat", 48))

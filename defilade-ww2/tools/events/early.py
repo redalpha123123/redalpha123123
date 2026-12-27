@@ -39,6 +39,14 @@ and the ambassador in Moscow says that a ceasefire can be had this week.""", [
         after="Fresh divisions leave for Manchuria. Moscow notes every train."),
 ], frm=week(1939, 9, 2), to=week(1939, 10, 2), when=[peace("JPN", "SOV")])
 
+ev("jpn_quagmire", "JPN", "A war of three months", """
+The army told the Emperor that China would be beaten in three months. That was more than two years ago. We hold the ports, the railways and the big cities. Behind them the country goes on for ever,
+and every village can hide a man with a rifle. Chungking sits behind the gorges of the Yangtze and does not negotiate.""", [
+    opt("Hold what we have and save our strength", 92, *[fx("quiet", a="JPN", b=x, turns=215) for x in ("CHI", "CCP")], supply(600), stability(2),
+        after="The front settles down between Ichang and Changsha. Small offensives, burnt villages and partisans: it will stay like this for years."),
+    opt("March on Chungking", 8, supply(1200), support(4), after="The long columns march into the mountains, away from their railways."),
+], frm=week(1939, 10, 3), to=week(1940, 6, 1), when=[war("JPN", "CHI"), alive("CHI")])
+
 ev("sov_baltic_bases", "SOV", "Treaties of mutual assistance", """
 The foreign ministers of Estonia, Latvia and Lithuania have been called to Moscow one after the other. Stalin asks them for naval bases and airfields for the length of the war.
 They know what happened to Poland and they have no allies.""", [
@@ -241,8 +249,8 @@ The generals in Tirana ask for twenty divisions and have eight. The rains in the
 ev("esp_hendaye", "ESP", "The train at Hendaye", """
 Hitler has come to the French border to win us for the war. He wants to take Gibraltar and offers little else. The country is starving after three years of civil war,
 and half of our wheat comes over the sea that the British control.""", [
-    opt("Ask for so much that he gives up", 93, stability(4), supply(300), after="After nine hours Hitler says that he would rather have several teeth pulled than go through that again."),
-    opt("Join the Axis", 7, fx("enter", to="AXIS"), stability(-12), fx("industry", add=-0.1), after="Spanish guns open fire on Gibraltar, and the grain ships turn around."),
+    opt("Ask for so much that he gives up", 97, stability(4), supply(300), after="After nine hours Hitler says that he would rather have several teeth pulled than go through that again."),
+    opt("Join the Axis", 3, fx("enter", to="AXIS"), stability(-12), fx("industry", add=-0.1), after="Spanish guns open fire on Gibraltar, and the grain ships turn around."),
 ], frm=week(1940, 10, 4), to=week(1941, 3, 1), when=[war("DEU", "GBR"), has("fallen_FRA"), bloc("ESP", "")])
 
 for c, name, when, text in [
@@ -298,7 +306,7 @@ Stalin comes to the station himself to see him off, which he has never done for 
 ev("irq_coup", "IRQ", "The Golden Square", """
 Four colonels have put Rashid Ali al-Gailani into power. The Regent has fled to the British, and the British are landing Indian troops in Basra. German and Italian aircraft could reach Mosul through Syria.
 The oil of Kirkuk drives the Mediterranean Fleet.""", [
-    opt("Close the oil valves and attack Habbaniya", 75, fx("leave", to="AXIS"), fx("wars", a="GBR", b="IRQ"), support(15), supply(300), after="Iraqi guns stand on the plateau above the British airfield."),
+    opt("Close the oil valves and attack Habbaniya", 75, fx("leave", to="AXIS"), fx("wars", a="GBR", b="IRQ"), support(15), supply(300), fx("ashore", of="IND", regions=["basra"], kind="inf"), fx("armies", of="GBR", n=2, kind="mot", regions=["amman", "jerusalem"]), after="Iraqi guns stand on the plateau above the British airfield."),
     opt("Honour the treaty with Britain", 25, stability(-8), after="The colonels are sent to distant garrisons."),
 ], frm=week(1941, 4, 4), to=week(1941, 8, 1), when=[bloc("IRQ", "ALLIES"), war("DEU", "GBR"), has("fallen_FRA")])
 
