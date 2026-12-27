@@ -41,12 +41,13 @@ const EN := {"news:all": "all", "news:main": "main", "news:off": "none", "AUTO O
 	# what agents do (gc_ops.gd)
 	"Cyber attack": "Cut their telephone lines", "networks of %s go dark": "the telephone and telegraph lines of %s go dead",
 	"Disinformation": "Spread rumours", "a wave of fakes in %s": "false rumours run through %s",
-	"Unmarked soldiers": "Soldiers in plain clothes", "men without insignia take %s": "men in plain clothes seize %s",
+	"%s home guard holds %s": "%s: the home guard holds %s",
+	"No suitable region": "There is no suitable district", "Target is gone": "That country holds no land any more", "Unmarked soldiers": "Soldiers in plain clothes", "men without insignia take %s": "men in plain clothes seize %s",
 	# diplomacy (gc_diplomacy.gd)
 	"Only NATO and CSTO take members": "This alliance does not take new members",
 	"Truce with %s until turn %d": "Truce with %s until week %d", "Next campaign in %d turns": "The next one is possible in %d weeks",
 	"Agents busy for %d more turns": "The agents are busy for %d more weeks", "Ready in %d turns": "Ready in %d weeks", "Works under way: %d turns": "Work is under way: %d weeks",
-	"Last turn": "Last week", "Economy, locked for %d turns": "The economy cannot be changed again for %d weeks",
+	"Last turn": "Last week", "Done this turn": "Done this week", "unrest in %s for %d turns": "unrest in %s for %d weeks", "aid to %s: %d supply a turn": "aid to %s: %d supplies a week", "Economy, locked for %d turns": "The economy cannot be changed again for %d weeks",
 	# newspapers and events (gc_event_card.gd)
 	"THE CONTINENTAL HERALD": "THE WORLD HERALD", "HYBRID WAR": "SECRET WAR", "MAIN STORY": "DISPATCHES", "JIHADISM": "UPRISING", "In the photo: %s": "In the picture: %s", "Photo: %s, %s": "Picture: %s, %s", "photo coming": ""}
 
@@ -60,6 +61,31 @@ static func t(s: String) -> String:
 	return str(RU.get(s, War.RU.get(s, Supply.RU.get(s, Politics.RU.get(s, Home.RU.get(s, Staff.RU.get(s, s)))))))
 
 static var _single := RegEx.create_from_string("\\b1 (more )?(week|turn|day|month)s\\b")
+
+## Countries whose name needs an article inside a sentence.
+const ARTICLED := ["Soviet Union", "United Kingdom", "United States", "Netherlands", "Dominican Republic", "British Raj"]
+static var _start: RegEx = null      # such a name that opens a sentence
+static var _inside: RegEx = null     # ... after a small word, or after a comma or a colon with a verb behind it
+
+static func named(country: String) -> String:
+	## A country's name inside a sentence or a list: "the Soviet Union", "Poland".
+	return "the " + country if country in ARTICLED or country == "Chinese Communists" else country
+
+static func the(s: String) -> String:
+	## A line of the log or an answer of the rules as the player reads it. The core joins bare names and hangs explanations on a dash:
+	## "United States declares war on Soviet Union" becomes "The United States declares war on the Soviet Union".
+	if lang != "en":
+		return s
+	if _start == null:
+		var names := "(" + "|".join(ARTICLED) + ")"
+		_start = RegEx.create_from_string("(^|[.!?\\n] ?)" + names + "(?= [a-z])")
+		_inside = RegEx.create_from_string("(?<![Tt]he )(?<!\\bvs )(?:(?<=[a-z] )(" + "|".join(ARTICLED) + "|Chinese Communists)\\b|(?<=[:;,] )" + names + "(?= [a-z]))")
+	if s.contains(" — "):
+		var parts := s.split(" — ")
+		s = parts[0]
+		for p in parts.slice(1):
+			s += (" " if s.right(1) in [".", "!", "?", ":"] else ". ") + p.left(1).to_upper() + p.substr(1)
+	return _inside.sub(_start.sub(s, "$1The $2", true), "the $1$2", true)
 
 static func one(s: String) -> String:
 	## "in 1 weeks" -> "in 1 week".
@@ -236,7 +262,7 @@ const RU := {
 	"%s rises in %s": "%s: восстание, %s",
 	"%s lands troops in %s": "%s высаживает десант: %s",
 	"%s starts a national focus: %s": "%s начинает национальный фокус: %s",
-	"%s completes %s": "%s завершает фокус: %s",
+	"%s completes a state programme: %s": "%s завершает фокус: %s",
 	"Not your region": "Не ваш регион",
 	"Infrastructure is at its best": "Инфраструктура уже на максимуме",
 	"Works under way: %d turns": "Идут работы: %d ход.",
@@ -244,7 +270,7 @@ const RU := {
 	"%s improves infrastructure in %s to %d": "%s: инфраструктура (%s) поднята до %d",
 	"Infrastructure in %s: %d": "Инфраструктура (%s): %d",
 	"%s switches its economy to %s": "%s переводит экономику в режим: %s",
-	"%s general %s is lost with his army": "%s: генерал %s погиб вместе с армией",
+	"%s: general %s is lost with his army": "%s: генерал %s погиб вместе с армией",
 	"The government of %s falls": "Правительство пало: %s",
 	"%s sues for peace; %s accepts": "%s просит мира, %s соглашается",
 	"Elections in %s: the ruling party loses": "Выборы (%s): правящая партия проиграла",
@@ -385,7 +411,7 @@ const RU := {
 	"    sends aid: %.0f supply last turn (%s)": "    отправляет помощь: %.0f снабжения за ход (%s)",
 	"    focus: %s, %d turns left": "    фокус: %s, осталось ходов: %d",
 	"    losses so far: %s": "    потери: %s",
-	"%.0f infantry": "людей %.0f",
+	"%s infantry": "людей %s",
 	"    [color=#ff7050]at war with %s[/color]": "    [color=#ff7050]в войне: %s[/color]",
 	"    general %s · level %d · %s%s": "    генерал %s · уровень %d · %s%s",
 	" · real": " · реальный",
@@ -484,7 +510,7 @@ const RU := {
 	"Out of range": "Вне дальности",
 	"No missiles ready, next in %d turns": "Боезапас пуст, следующий удар через %d ход.",
 	"%d supply, air defence stops it in %d%% of cases": "%d снабжения, ПВО собьёт с шансом %d%%",
-	"%s: %s on %s": "%s: %s, цель — %s",
+	"%s %s on %s": "%s: %s, цель — %s",
 	"shot down by air defence": "сбито ПВО",
 	"a column of %s is hit, it loses %d%% of its strength": "накрыта колонна (%s), потеряно %d%% сил",
 	"troops of %s quartered in a village are hit, they lose %d%% of their strength": "накрыты войска в деревне (%s), потеряно %d%% сил",

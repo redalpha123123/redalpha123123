@@ -33,13 +33,7 @@ static func kind_name(k: String) -> String:
 	return {"people": Say.pick("Люди", "Men"), "tank": Say.pick("Танки", "Tanks"), "ifv": Say.pick("БМП", "Carriers"), "artillery": Say.pick("Орудия", "Guns")}[k]
 
 static func num(n: float) -> String:
-	## 12 480: thousands apart.
-	var s := str(absi(roundi(n)))
-	var out := ""
-	while s.length() > 3:
-		out = " " + s.right(3) + out
-		s = s.left(-3)
-	return ("−" if n <= -0.5 else "") + s + out
+	return Say.num(n)
 
 func _title(a: Dictionary) -> String:
 	return "%s, %s" % [campaign.sim.command.title(a), _name(a["region"])]

@@ -16,7 +16,7 @@ const FRONT_PAGE := {
 	"FRA": ["Lead France", "A large army stands behind the Maginot Line. While the Germans are fighting in Poland the western front is quiet, and that will not last."],
 	"ITA": ["Lead Italy", "Rome is allied with Berlin but has not entered the war. The army is tired from Ethiopia and Spain, and the colonies in Africa can only be reached by sea."],
 	"POL": ["Lead Poland", "German tanks are coming from three sides, and the allies are far away. No other country has a harder start: every week that Warsaw holds is a success."],
-	"CHI": ["Lead China", "The coast and the great cities are lost, the government works from Chongqing. The army is large but short of guns, and has to hold out until Japan has other enemies."]}
+	"CHI": ["Lead China", "The coast and the great cities are lost, the government works from Chungking. The army is large but short of guns, and has to hold out until Japan has other enemies."]}
 ## The other countries by the part of the world they lie in; whoever is not named here comes under the last heading.
 const PARTS := [
 	["Europe", ["ALB", "BEL", "BGR", "CHE", "CZE", "DNK", "ESP", "EST", "FIN", "GRC", "HUN", "IRL", "ISL", "LTU", "LUX", "LVA", "NLD", "NOR", "PRT", "ROU", "SVK", "SWE", "VIC", "YUG"]],

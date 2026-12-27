@@ -21,7 +21,7 @@ func open_battle(b: Dictionary, waiting: int) -> void:
 	under.append(Tx.t(str(campaign.sim.weather.KINDS.get(v["weather"], {}).get("name", v["weather"]))))
 	if waiting > 1:
 		under.append(Tx.t("battles this week: %d") % waiting)
-	_text(box, " · ".join(under), 14, DIM, true)
+	_text(box, Say.up(" · ".join(under)), 14, DIM, true)
 	var row := _h(box, 16)
 	_side(row, player, v["ours"], v["have"][0], GOOD)
 	_side(row, v["enemy"], v["theirs"], v["have"][1], BAD, v["battle"].get("enemy", {}))
@@ -39,7 +39,7 @@ func open_battle(b: Dictionary, waiting: int) -> void:
 	_pick(box, b, v, write_aims)
 	_bar(box, Tx.t("Chances of success"), v["odds"], Say.odds(float(v["odds"])), GOOD if float(v["odds"]) >= 0.55 else (GOLD if float(v["odds"]) >= 0.4 else BAD))
 	var st: Dictionary = campaign.world.factions[player]["stock"]
-	_text(box, Say.pick("Припасы на месте: %s. В тылу в запасе людей %d, припасов %d.", "Supplies on the spot: %s. In reserve: men %d, supplies %d.") % [Say.stores(float(v["have"][0]["sup"])), int(st["manpower"]), int(st["supply"])], 13, BLUE, true)
+	_text(box, Say.pick("Припасы на месте: %s. В тылу в запасе людей %s, припасов %s.", "Supplies on the spot: %s. In reserve: men %s, supplies %s.") % [Say.stores(float(v["have"][0]["sup"])), Say.num(st["manpower"]), Say.num(st["supply"])], 13, BLUE, true)
 	var cols := _h(box, 16)
 	var a := _v(cols, 2)
 	a.custom_minimum_size.x = 392
@@ -95,14 +95,14 @@ func _bill(box: Control, x: Dictionary, counted := {}) -> void:
 	for s in [["ours", "Lost: %s", BAD], ["theirs", "The enemy lost: %s", GOOD]]:
 		if not counted.is_empty():
 			break        # the lines above have told it already
-		var parts := [Tx.t("%d men") % int(round(float(x[s[0]]["men"])))]
+		var parts := [Tx.t("%s men") % Say.num(float(x[s[0]]["men"]))]
 		for k in ["tank", "ifv", "artillery"]:
 			if float(x[s[0]][k]) >= 1.0:
 				parts.append("%s %d" % [Tx.t(k), int(x[s[0]][k])])
 		_text(box, "·  " + Tx.t(s[1]) % ", ".join(parts), 14, s[2])
 	if int(counted.get("wounded", 0)) > 0:
 		_text(box, "·  " + Tx.one(Say.pick("Раненые вернутся в запас через %d недель: %d", "The wounded are back in the reserve in %d weeks: %d") % [Machines.HEAL_WEEKS, int(counted["wounded"])]), 14, PALE)
-	var left := [Say.pick("людей %d", "men %d") % int(x["left"]["men"])]
+	var left := [Say.pick("людей %s", "men %s") % Say.num(x["left"]["men"])]
 	for k in ["tank", "ifv", "artillery"]:
 		if float(x["ours"][k]) + float(x["left"][k]) >= 1.0:
 			left.append("%s %d" % [Tx.t(k), int(x["left"][k])])
@@ -110,10 +110,10 @@ func _bill(box: Control, x: Dictionary, counted := {}) -> void:
 	_text(box, "·  " + Say.pick("Припасы армии: было %s, стало %s", "The army's supplies: %s before, %s now") % [Say.stores(float(x["sup"][0])), Say.stores(float(x["sup"][1]))], 14, PALE)
 	var spent: Dictionary = x.get("spent", {})
 	if not spent.is_empty():
-		_text(box, "·  " + Say.pick("На подкрепления, укрепления и удары ушло припасов %d", "Reinforcements, field works and strikes took %d supplies") % int(spent["supply"])
+		_text(box, "·  " + Say.pick("На подкрепления, укрепления и удары ушло припасов %s", "Reinforcements, field works and strikes took %s supplies") % Say.num(spent["supply"])
 			+ (Say.pick(", ударов с воздуха: %d", ", air strikes: %d") % int(spent["strikes"]) if int(spent["strikes"]) > 0 else ""), 14, PALE)
-	_text(box, "·  " + Say.pick("Чтобы восполнить потери, нужно людей %d и припасов %d. В тылу есть %d и %d.", "To make the losses good: men %d, supplies %d. The rear has %d and %d.") % [int(ceil(float(x["need"]["manpower"]))), int(ceil(float(x["need"]["supply"]))),
-		int(x["pool"]["manpower"]), int(x["pool"]["supply"])], 14, PALE if float(x["pool"]["manpower"]) >= float(x["need"]["manpower"]) else BAD)
+	_text(box, "·  " + Say.pick("Чтобы восполнить потери, нужно людей %s и припасов %s. В тылу есть %s и %s.", "To make the losses good: men %s, supplies %s. The rear has %s and %s.") % [Say.num(ceilf(float(x["need"]["manpower"]))), Say.num(ceilf(float(x["need"]["supply"]))),
+		Say.num(x["pool"]["manpower"]), Say.num(x["pool"]["supply"])], 14, PALE if float(x["pool"]["manpower"]) >= float(x["need"]["manpower"]) else BAD)
 
 const Machines := preload("../core/gc_machines.gd")
 const Targets := preload("../core/gc_targets.gd")
@@ -157,7 +157,7 @@ func _pick(box: Control, b: Dictionary, v: Dictionary, then := Callable()) -> vo
 	var show := {}
 	var write := func():
 		var all: Dictionary = b["order"]["battle"]["player"]
-		head.text = Say.pick("Кого послать. В сражение идёт: людей %d%s", "Whom to send. To the battle: men %d%s") % [int(all["people"]), _cars(all)]
+		head.text = Say.pick("Кого послать. В сражение идёт: людей %s%s", "Whom to send. To the battle: men %s%s") % [Say.num(all["people"]), _cars(all)]
 		under.text = Say.pick("На вашем участке из них: людей %d%s. Остальные бьются рядом, доля потерь у них та же. На участок помещается до %d человек.", "On your sector: men %d%s. The rest fight next to you and lose the same share. Up to %d men fit on the sector.") % [State.men_in(who), _cars(who), int(most["men"])]
 		for k in show:
 			var per: int = Machines.men_in(k) if State.SQUAD.has(k) else int(Machines.SCALE[k])
@@ -200,14 +200,14 @@ func _side(row: Control, f: String, s: Dictionary, have: Dictionary, col: Color,
 		_general(v, s["generals"][0], f)
 	else:
 		_text(v, Tx.t("No general on the spot"), 13, DIM)
-	_text(v, Say.pick("Войска %s. Людей здесь: %d", "The troops are %s. Men here: %d") % [Say.order(float(s["org"])), int(have["men"])], 13, PALE)
+	_text(v, Say.pick("Войска %s. Людей здесь: %s", "The troops are %s. Men here: %s") % [Say.order(float(s["org"])), Say.num(have["men"])], 13, PALE)
 	var cars := []
 	for k in ["tank", "ifv", "artillery"]:
 		if int(have.get(k, 0)) > 0:
 			cars.append("%s %d" % [Tx.t(k), int(have[k])])
 	_text(v, Say.pick("Техника: %s", "Machines: %s") % (", ".join(cars) if not cars.is_empty() else Say.pick("нет", "none")), 13, PALE)
 	if not sent.is_empty():
-		_text(v, Say.pick("В сражение пойдёт: людей %d%s", "They will send: men %d%s") % [int(sent["people"]), _cars(sent)], 13, col)
+		_text(v, Say.pick("В сражение пойдёт: людей %s%s", "They will send: men %s%s") % [Say.num(sent["people"]), _cars(sent)], 13, col)
 
 func _general(box: Control, g: Dictionary, f: String) -> void:
 	var row := _h(box, 10)
@@ -256,12 +256,14 @@ const AIMS := {
 	"stand": ["Defend the country", "The enemy attacks with everything he has. Hold the capital, wear him down and take back the occupied land. The harder the blows at the front, the sooner he will tire of this war."],
 	"endure": ["Come through the war", "Your country is at peace, but half the world is at war. Do not lose a single region of your homeland before the end."]}
 const VERDICTS := {
-	"victory": ["Victory", "The main aim of the war has been achieved. The fighting is over."],
+	"victory": ["Victory", "The main aim of the campaign has been achieved."],
 	"stood": ["The country stood", "The country has kept its independence, its government and its army. Not all the occupied territory has been liberated; recovering it remains a task for the years ahead."],
 	"hollow": ["The front held", "The army held the front, but the government lost control of the country. The ministries have stopped working, and the railways are at a standstill."],
-	"peace": ["An armistice", "The fighting has stopped. The country has kept its territory but not achieved its war aims."],
-	"lost": ["A bitter peace", "The fighting has stopped. The country has lost part of its territory."],
+	"peace": ["No decision", "The campaign ends here. The country has kept its territory but has not achieved its war aims."],
+	"lost": ["Ground lost", "The campaign ends here. The country has lost part of its territory."],
 	"defeat": ["Defeat", "The country has been defeated, and its government no longer functions. The victors will set the terms of peace."]}
+const EXILE := "The homeland is occupied. The government goes on from exile with the troops that are left, and it returns if the allies set the country free."
+const WAR_GOES_ON := "The world war goes on. You can play on from here."
 
 func open_story(entries: Array) -> void:
 	## How it came to this, before the first turn.
@@ -333,7 +335,9 @@ func open_verdict(d: Dictionary, again: Callable) -> void:
 	if tale != "":
 		_text(box, tale, 15, PALE, true)
 	if tale == "" or v in ["hollow", "lost"]:
-		_text(box, Tx.t(VERDICTS[v][1]), 15, PALE, true)
+		_text(box, Tx.t(EXILE if v == "defeat" and campaign.sim.total.state(player) == "exile" else VERDICTS[v][1]), 15, PALE, true)
+	if v != "defeat" and not campaign.world.enemies_of(player).is_empty():
+		_text(box, Tx.t(WAR_GOES_ON), 15, PALE, true)
 	_bar(box, Say.pick("Ключевые города", "Key towns"), float(d["have"]) / maxf(1.0, float(a["need"])), Tx.t("%d of %d, %d at the start") % [int(d["have"]), int(a["need"]), int(a["start"])], GOLD)
 	_hold(box, a, false)
 	if int(d.get("traded", 0)) > 0:
@@ -346,10 +350,10 @@ func open_verdict(d: Dictionary, again: Callable) -> void:
 			won += int(a["fights"][g])
 	_text(box, Say.pick("Боёв под вашим командованием: %d, выиграно: %d", "Battles under your command: %d, won: %d") % [n, won], 15, GOOD if won * 2 >= n else PALE)
 	for s in [["ours", "Our losses in the war: %s", BAD], ["theirs", "Enemy losses in the war: %s", GOOD]]:
-		var parts := [Tx.t("%.0f infantry") % float(d[s[0]].get("infantry", 0.0))]
+		var parts := [Tx.t("%s infantry") % Say.num(d[s[0]].get("infantry", 0.0))]
 		for k in ["tank", "ifv", "artillery"]:
 			if float(d[s[0]].get(k, 0.0)) >= 1.0:
-				parts.append("%s %d" % [Tx.t(k), int(d[s[0]][k])])
+				parts.append("%s %s" % [Say.num(d[s[0]][k]), Tx.t(k)] if Tx.lang == "en" else "%s %d" % [Tx.t(k), int(d[s[0]][k])])
 		_text(box, Tx.t(s[1]) % ", ".join(parts), 14, s[2])
 	_wide(_foot, Tx.t("Play on from here"), _close).alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_wide(_foot, Tx.t("New campaign"), func():

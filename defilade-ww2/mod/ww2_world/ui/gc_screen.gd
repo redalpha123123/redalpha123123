@@ -557,10 +557,10 @@ func refresh() -> void:
 		var fs: Dictionary = s["factions"][f]
 		var fd: Dictionary = w.factions[f]
 		t += "\n[color=%s]■[/color] [b]%s[/b]%s%s%s\n" % [fd.get("color", "#ffffff"), fd.get("name", f), Tx.t(" (you)") if f == player else "",
-			_bloc(f), "" if fs["alive"] else Tx.t(" — defeated")]
+			_bloc(f), "" if fs["alive"] else (", " + _fate(f))]
 		t += Say.pick("  регионов %d, армий %d", "  regions %d, armies %d") % [fs["regions"], fs["armies"]]
 		if f == player:
-			t += "\n" + Say.pick("  на складах припасов %.0f, людей в запасе %.0f", "  supplies in the depots %.0f, men in reserve %.0f") % [float(fs["stock"]["supply"]), float(fs["stock"]["manpower"])]
+			t += "\n" + Say.pick("  на складах припасов %s, людей в запасе %s", "  supplies in the depots %s, men in reserve %s") % [ForcesDesk.num(float(fs["stock"]["supply"])), ForcesDesk.num(float(fs["stock"]["manpower"]))]
 			var week: String = ForcesDesk.brief(campaign, f)
 			if week != "":
 				t += "\n  " + Say.pick("за неделю: ", "last week: ") + week
@@ -616,7 +616,7 @@ func refresh() -> void:
 			continue
 		if str(e.get("kind", "")) == "offensive" and not (OffensiveMenu.sees(e, player)):
 			continue
-		lines.push_front("[color=%s]%s[/color]" % [GREY, str(e["text"])])
+		lines.push_front("[color=%s]%s[/color]" % [GREY, Tx.the(str(e["text"]))])
 		if lines.size() >= LOG_LINES:
 			break
 	t += "\n".join(lines)
@@ -638,6 +638,10 @@ func _bloc(f: String) -> String:
 	## " · the Axis"; nothing for a neutral country and for a bloc that bears the country's own name.
 	var side := Tx.t(str(campaign.world.factions[f].get("alliance", "")))
 	return "" if side == "" or side.ends_with(_owner_name(f)) else " · " + side
+
+func _fate(f: String) -> String:
+	## What became of a country that holds no land.
+	return "government in exile" if campaign.sim.total.state(f) == "exile" else "defeated"
 
 func _level() -> String:
 	## How hard this campaign is, for the heading (core/gc_difficulty.gd).
@@ -683,7 +687,7 @@ func _turn_block() -> String:
 	var world := []
 	for e in _by_weight(turn_news):
 		var kind := str(e.get("kind", ""))
-		var tx := str(e.get("text", ""))
+		var tx := Tx.the(str(e.get("text", "")))
 		if kind == "decision" and str(e.get("faction", "")) == player:
 			continue   # the player's own answers
 		if kind == "offensive" and not OffensiveMenu.sees(e, player):
@@ -858,26 +862,26 @@ func _country_card(f: String, short: bool) -> String:
 	if fd.has("posture"):
 		var inc: Dictionary = campaign.sim.week_income(f)
 		if not short:
-			t += Say.pick("    экономика: %s. За неделю приходит припасов %.0f, людей %.0f.", "    economy: %s. A week brings supplies %.0f, men %.0f.") % [Tx.t(str(fd["posture"])), inc["supply"], inc["manpower"]] + "\n"
+			t += Say.pick("    экономика: %s. За неделю приходит припасов %s, людей %s.", "    economy: %s. A week brings supplies %s, men %s.") % [Tx.t(str(fd["posture"])), ForcesDesk.num(inc["supply"]), ForcesDesk.num(inc["manpower"])] + "\n"
 		t += "    " + Say.pick("Страна %s. Настроение в армии и тылу: %s. Казна %s.", "The country is %s. Mood in the army and at home: %s. The treasury %s.") % [Say.steady(float(fd["stability"])), Say.will(float(fd["war_support"])), Say.debt(float(fd.get("debt", 0)))] + "\n"
 		var aid := float(fd.get("aid_last", 0.0))
 		if aid > 0.5:
-			t += "    [color=%s]%s[/color]" % [GREEN, Say.pick("союзники прислали припасов %.0f", "the allies sent supplies %.0f") % aid] + "\n"
+			t += "    [color=%s]%s[/color]" % [GREEN, Say.pick("союзники прислали припасов %s", "the allies sent supplies %s") % ForcesDesk.num(aid)] + "\n"
 		elif aid < -0.5 and not short:
-			t += Say.pick("    отправлено союзникам припасов %.0f (%s)", "    sent to allies: supplies %.0f (%s)") % [-aid, ", ".join(campaign.sim.nation.aid_targets(f).map(func(x): return _owner_name(x)))] + "\n"
+			t += Say.pick("    отправлено союзникам припасов %s (%s)", "    sent to allies: supplies %s (%s)") % [ForcesDesk.num(-aid), ", ".join(campaign.sim.nation.aid_targets(f).map(func(x): return _owner_name(x)))] + "\n"
 	var cf: Dictionary = fd.get("focus", {}) if fd.get("focus") is Dictionary else {}
 	if not cf.is_empty() and not short:
 		t += "    %s, %s" % [Tx.t(campaign.sim.focus.FOCUSES[cf["id"]]["name"]), Say.pick("осталось: %s", "%s left") % Say.weeks(int(cf["left"]))] + "\n"
 	var L: Dictionary = fd.get("losses", {})
 	if not L.is_empty() and not short:
-		var parts := [Tx.t("%.0f infantry") % float(L.get("infantry", 0.0))]
+		var parts := [Tx.t("%s infantry") % ForcesDesk.num(float(L.get("infantry", 0.0)))]
 		for k in ["tank", "ifv", "artillery"]:
 			if float(L.get(k, 0)) >= 1.0:
-				parts.append(Say.pick("%s %d" % [Tx.t(k), int(L[k])], "%d %s" % [int(L[k]), Tx.t(k)]))
+				parts.append(Say.pick("%s %s" % [Tx.t(k), ForcesDesk.num(float(L[k]))], "%s %s" % [ForcesDesk.num(float(L[k])), Tx.t(k)]))
 		t += Tx.t("    losses so far: %s") % ", ".join(parts) + "\n"
 	var foes: Array = w.enemies_of(f)
 	if not foes.is_empty():
-		var names: Array = foes.slice(0, 4).map(func(e): return w.factions[e].get("name", e))
+		var names: Array = foes.slice(0, 4).map(func(e): return Tx.named(str(w.factions[e].get("name", e))))
 		t += "    [color=%s]%s[/color]" % [RED, Say.pick("воюет: %s", "at war with %s") % (", ".join(names) + (Say.pick(" и ещё %d", " and %d more") % (foes.size() - 4) if foes.size() > 4 else ""))] + "\n"
 	return t
 
@@ -1429,7 +1433,7 @@ func diplomacy_actions(target: String) -> Array:
 	var w = campaign.world
 	var out := []
 	if target != "" and target != player and w.factions.has(target):
-		var tn: String = w.factions[target].get("name", target)
+		var tn: String = Tx.named(str(w.factions[target].get("name", target)))
 		if w.at_war(player, target):
 			out.append([Tx.t("Offer peace to %s") % tn, func(): return d.offer_peace(player, target), true, ""])
 		else:
@@ -1439,8 +1443,10 @@ func diplomacy_actions(target: String) -> Array:
 		if al in d.PACTS:
 			var j: Dictionary = d.can_join(player, al)
 			out.append([Tx.t("Join %s") % Tx.t(al), func(): return d.join(player, al), j["ok"], j["text"]])
-	if w.alliance_of(player) != "":
-		out.append([Tx.t("Leave %s") % Tx.t(w.alliance_of(player)), func(): return d.leave(player), w.enemies_of(player).is_empty(), ""])
+	var pact: String = w.alliance_of(player)
+	if pact != "" and w.factions.keys().any(func(x): return x != player and w.factions[x]["alive"] and w.alliance_of(x) == pact):    # nobody leaves a bloc of one
+		out.append([Tx.t("Leave %s") % Tx.t(w.alliance_of(player)), func(): return d.leave(player), w.enemies_of(player).is_empty(),
+			"" if w.enemies_of(player).is_empty() else Tx.t("Cannot leave an alliance during a war")])
 	# Special operations against the selected country, and restoring order at home.
 	var ops = campaign.sim.ops
 	if not ops.data_ops().is_empty():
@@ -1474,7 +1480,10 @@ func diplomacy_actions(target: String) -> Array:
 				func(): return ops.run(player, opname, target), chk["ok"], chk["text"]])
 	var sup: Dictionary = ops.can_run(player, "suppress", player)
 	if ops.data_ops().is_empty():
-		out.append([Say.pick("Навести порядок дома", "Restore order at home"), func(): return ops.run(player, "suppress", player), sup["ok"], sup["text"]])
+		var calm: bool = not w.regions_of(player).any(func(id): return int(w.regions[id].get("unrest", 0)) > 0)
+		out.append([Say.pick("Навести порядок дома", "Restore order at home"), func(): return ops.run(player, "suppress", player), sup["ok"],
+			Say.pick("В наших районах спокойно.", "There is no unrest in our districts.") if calm else (Say.pick("Войска и полиция успокоят самый важный из неспокойных районов. Потребуется припасов: %d.",
+			"Troops and police calm the most important of the restless districts. Supplies needed: %d.") % int(ops.OPS["suppress"]["supply"]) if sup["ok"] else sup["text"])])
 	out.append([Say.pick("Поддержать дух страны", "Raise the country's spirits"), func(): return d.propaganda(player), true, Say.pick("По стране пройдут концерты и встречи с военными. Потребуется припасов: %d.", "Concerts and meetings with soldiers will be held across the country. Supplies needed: %d.") % int(d.PROPAGANDA["supply"])])
 	out.append([Say.pick("Увеличить выплаты и починить транспорт", "Raise payments and repair public transport"), func(): return d.reforms(player), true, Say.pick("Деньги пойдут на пенсии и городской транспорт, это снизит недовольство. Потребуется припасов: %d.", "The money will go to pensions and public transport, which will reduce discontent. Supplies needed: %d.") % int(d.REFORMS["supply"])])
 	return out
