@@ -242,7 +242,7 @@ func way_for(ids: Array, to: String) -> Dictionary:
 		if out.is_empty() or out["kind"] == "":
 			out = {"kind": kind, "weeks": first["weeks"], "zones": first.get("zones", []), "from": row[0][0], "tag": first["text"]}
 		if row.size() == 1:
-			said.append("%s: %s" % [title_of(row[0][0]), first["text"]])
+			said.append(str(first["text"]) if title_of(row[0][0]) in str(first["text"]) else "%s: %s" % [title_of(row[0][0]), first["text"]])
 			continue
 		var sum := {"danger": 0.0, "cost": 0.0, "risk": 0, "weeks": 0}
 		for x in row:

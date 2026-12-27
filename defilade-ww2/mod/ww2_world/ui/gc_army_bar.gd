@@ -67,9 +67,10 @@ func show_armies(here: Array, hand: Array) -> void:
 	box.add_child(acts)
 	var W = campaign.world
 	var mine: Array = hand.map(func(id): return W.armies[id])
-	_button(acts, Say.pick("Отправить", "Send"), "send", not mine.all(func(a): return a.has("voyage")), Say.pick("Затем щёлкните район на карте. Правый щелчок по району делает то же самое без этой кнопки.", "Then click a district on the map. A right click on a district does the same without this button."), sending)
+	var ashore: bool = mine.any(func(a): return not a.has("voyage"))
+	_button(acts, Say.pick("Отправить", "Send"), "send", ashore, Say.pick("Затем щёлкните район на карте. Правый щелчок по району делает то же самое без этой кнопки.", "Then click a district on the map. A right click on a district does the same without this button."), sending)
 	_button(acts, Say.pick("Стоять", "Halt"), "stop", mine.any(func(a): return K.duty(a)["kind"] in ["march", "attack", "operation", "front"]), Say.pick("Отменить приказ. Армия, занятая в операции, выйдет из неё.", "Cancel the order. An army taking part in an operation will leave it."))
-	_button(acts, Say.pick("Подготовить операцию", "Prepare an operation"), "plan", not hand.is_empty() and not campaign.sim.offensives.targets(player).is_empty(), Say.pick("Открыть штаб операций с этими войсками.", "Open the operations headquarters with these troops."))
+	_button(acts, Say.pick("Подготовить операцию", "Prepare an operation"), "plan", ashore and not campaign.sim.offensives.targets(player).is_empty(), Say.pick("Открыть штаб операций с этими войсками.", "Open the operations headquarters with these troops."))
 	var can: Dictionary = K.can_split(mine[0]) if mine.size() == 1 else {"ok": false, "text": Say.pick("Выберите одну армию", "Choose one army")}
 	_button(acts, Say.pick("Разделить", "Divide"), "split", can["ok"], can["text"] if not can["ok"] else Say.pick("Выделить из армии часть людей и техники.", "Detach some of the men and vehicles."))
 	var join: Dictionary = K.can_join(hand)
@@ -81,7 +82,7 @@ func show_armies(here: Array, hand: Array) -> void:
 	ob.clip_text = true
 	ob.tooltip_text = Say.pick("Войсками фронта командует штаб: он сам ставит их туда, где линия слабее всего.", "The staff commands the troops of a front and places them where the line is thinnest.")
 	fill_fronts(ob, K, player, str(mine[0].get("front", "")) if not mine.is_empty() else "")
-	ob.disabled = hand.is_empty() or ob.item_count < 2
+	ob.disabled = not ashore or ob.item_count < 2
 	ob.item_selected.connect(func(i): front_chosen.emit.call_deferred(str(ob.get_item_metadata(i))))
 	acts.add_child(ob)
 	_button(acts, "✕", "close", true, Say.pick("Убрать с карты", "Put away"))
@@ -111,6 +112,8 @@ func _hint(here: Array, hand: Array) -> String:
 		return "An army at sea takes no orders until it has landed."
 	if hand.size() == 1 and here.size() > 1:
 		return Say.pick("Правый щелчок по карте отправит армию. Щелчок с Shift добавит к ней другую.", "Right-click the map to send the army. Shift-click adds another one.")
+	if hand.all(func(id): return not campaign.sim.sea.coasts(campaign.world.armies[id]["region"]).is_empty()):
+		return "Right-click a district on the map to send the troops there. From this coast they can also go by sea: to a distant port of our side, or to an enemy coast."
 	return Say.pick("Правый щелчок по карте отправит войска в этот район.", "Right-click a district on the map to send the troops there.")
 
 func _label(p: Control, s: String, fs: int, col: Color, bold := false) -> Label:

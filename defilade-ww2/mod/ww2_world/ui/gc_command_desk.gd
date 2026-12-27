@@ -89,7 +89,7 @@ func _crossing_terms(ids: Array, target: String) -> String:
 		sum["danger"] = maxf(sum["danger"], float(x["danger"]))
 		sum["cost"] += float(x["cost"])
 		sum["risk"] += int(x["risk"])
-	return Say.up(_k().sea_terms(sum).trim_prefix(", ")) + "."
+	return "The crossing: %s." % _k().sea_terms(sum).trim_prefix(", ")
 
 func _odds(box: Control, x: float) -> void:
 	_bar(box, Say.pick("Шансы на успех", "Chance of success"), x, Say.odds(x), GOOD if x >= 0.6 else (GOLD if x >= 0.4 else BAD))

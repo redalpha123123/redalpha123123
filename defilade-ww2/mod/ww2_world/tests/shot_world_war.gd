@@ -5,6 +5,7 @@ extends "res://ui/gc_standalone.gd"
 ##   --goal          the card with the aim of the campaign;  --final VERDICT  the card at its end
 ##   --voyage ID:TO,ID:TO      put these armies on ships now (ID may be a region: its first army), --weeks N weeks of it already gone
 ##   --hand ID,ID --over TO    take these armies in hand and hold the pointer over a region: the order that is being considered
+##   --send TO       the armies in hand get the order to go there
 ##   --assault TO    the card of an attack on this region by the armies in hand
 ##   --time          print how long the windows and the map take
 
@@ -37,11 +38,10 @@ func _setup() -> void:
 		screen._on_army(ids[0], false)
 		for id in ids.slice(1):
 			screen._on_army(id, true)
-	if _opts.has("zoom"):
-		screen._map.zoom = float(_opts["zoom"])
-	if _opts.has("center"):
-		var cc: PackedStringArray = str(_opts["center"]).split(",")
-		screen._map.center = screen._map.place(float(cc[0]), float(cc[1]))
+	_look()
+	_look.call_deferred()              # some windows move the map when they open
+	if _opts.has("send"):
+		screen.order_to(str(_opts["send"]))
 	if _opts.has("over"):
 		(func():
 			screen._on_hover(str(_opts["over"]))
@@ -68,6 +68,14 @@ func _setup() -> void:
 		screen._command_window().open_attack(screen.hand.duplicate(), str(_opts["assault"]))
 	if _opts.has("time"):
 		_timing()
+
+func _look() -> void:
+	if _opts.has("zoom"):
+		screen._map.zoom = float(_opts["zoom"])
+	if _opts.has("center"):
+		var cc: PackedStringArray = str(_opts["center"]).split(",")
+		screen._map.center = screen._map.place(float(cc[0]), float(cc[1]))
+	screen._map.queue_redraw()
 
 func _timing() -> void:
 	for what in [["refresh", func(): screen.refresh()], ["navy desk", func(): screen._event_dlg._build() if screen._event_dlg != null else null]]:

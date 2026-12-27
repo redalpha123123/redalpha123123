@@ -269,8 +269,31 @@ func _load_geo() -> bool:
 	for id in d["lods"][0]["rings"]:
 		rings[id] = d["lods"][0]["rings"][id].map(func(at): return part.call(at))
 	_geo = {"lods": lods, "rings": rings}
+	_flat(V, I, d["lods"][0])
 	_infra = {"rail": part.call(d["rail"]), "ports": d["ports"]}
 	return true
+
+func _flat(V: PackedVector2Array, I: PackedInt32Array, lod: Dictionary) -> void:
+	## The outlines once more in plain degrees, as the staff sketches of the operations windows draw them: polys, meshes, boxes.
+	var degrees := func(at: Array) -> PackedVector2Array:
+		var pts := V.slice(int(at[0]), int(at[0]) + int(at[1]))
+		for i in pts.size():
+			pts[i].y = rad_to_deg(2.0 * atan(exp(deg_to_rad(pts[i].y)))) - 90.0
+		return pts
+	_geo.merge({"polys": {}, "meshes": {}, "boxes": {}})
+	for id in lod["regions"]:
+		var x: Array = lod["regions"][id]
+		var m := ArrayMesh.new()
+		if int(x[3]) > 0:
+			var arr := []
+			arr.resize(Mesh.ARRAY_MAX)
+			arr[Mesh.ARRAY_VERTEX] = degrees.call(x)
+			arr[Mesh.ARRAY_INDEX] = I.slice(int(x[2]), int(x[2]) + int(x[3]))
+			m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		_geo["meshes"][id] = m
+		_geo["polys"][id] = lod["rings"].get(id, []).map(degrees)
+		var low := rad_to_deg(2.0 * atan(exp(deg_to_rad(float(x[5]))))) - 90.0
+		_geo["boxes"][id] = Rect2(float(x[4]), low, float(x[6]), rad_to_deg(2.0 * atan(exp(deg_to_rad(float(x[5]) + float(x[7]))))) - 90.0 - low)
 
 func _lod() -> Dictionary:
 	return _geo["lods"][0 if _scale() >= FINE else 1]
@@ -814,6 +837,14 @@ var _tags := []                  # [place, words, colour] of the roads, written 
 
 func _draw_tags() -> void:
 	var seen := Rect2(Vector2.ZERO, size)
+	var last := Vector2.INF              # the armies of one convoy share one ship
+	for x in _ships:
+		if x["at"] == last or not seen.grow(SHIP).has_point(x["at"]):
+			continue
+		last = x["at"]
+		ship(self, last, SHIP, x["colour"])
+		if x["mine"]:
+			draw_arc(last, SHIP + 3.0, 0, TAU, 28, Color(0.8, 0.08, 0.05), 2.5, true)
 	for x in _tags:
 		if not seen.has_point(x[0]):
 			continue
@@ -863,7 +894,7 @@ func _draw_routes() -> void:
 const SHIP := 10.0               # radius of the marker of a convoy
 const SEA_INK := Color(0.78, 0.95, 1.0)
 const BENDS := 6                 # pieces a leg between two zones is bent in
-var _ships := []                 # [{at: on the screen, army}] the markers drawn last, for the mouse
+var _ships := []                 # [{at: on the screen, army, mine, colour}] the markers, drawn over the counters
 var _sea_lines := {}             # "from|to|zones" -> the line on the map
 var _sea_turn := -1
 
@@ -881,8 +912,26 @@ func sea_line(from: String, to: String, through: Array) -> PackedVector2Array:
 			var b: Vector2 = stops[mini(stops.size() - 1, i + 2)]
 			for k in range(1, BENDS + 1):
 				out.append(stops[i].cubic_interpolate(stops[i + 1], a, b, k / float(BENDS)))
-		_sea_lines[key] = out
+		_sea_lines[key] = _even(out)
 	return _sea_lines[key]
+
+func _even(line: PackedVector2Array) -> PackedVector2Array:
+	## The same line with its points at equal distances, so that half of the points is half of the way.
+	var long := 0.0
+	for i in line.size() - 1:
+		long += line[i].distance_to(line[i + 1])
+	var step := long / line.size()
+	var out := PackedVector2Array([line[0]])
+	var next := step
+	var gone := 0.0
+	for i in line.size() - 1:
+		var piece := line[i].distance_to(line[i + 1])
+		while step > 0.0 and next <= gone + piece and out.size() < line.size():
+			out.append(line[i].lerp(line[i + 1], (next - gone) / piece))
+			next += step
+		gone += piece
+	out.append(line[-1])
+	return out
 
 func _copies(line: PackedVector2Array) -> Array:
 	## How many degrees to the side the copies of a line lie that reach into the window: it is drawn whole on both edges of the map.
@@ -934,11 +983,8 @@ func _convoy(list: Array, K, sea) -> void:
 	_sea_road(line, Color(SEA_INK, 1.0 if mine else 0.85), 4.0 if mine else 3.0, float(t["done"]))
 	var p := line[clampi(roundi(float(t["done"]) * (line.size() - 1)), 0, line.size() - 1)]
 	var at := _to_px(p)
-	ship(self, at, SHIP, colour_of(a["faction"]).lightened(0.55))
-	if mine:
-		draw_arc(at, SHIP + 3.0, 0, TAU, 28, Color(0.8, 0.08, 0.05), 2.5, true)
 	for x in list:
-		_ships.append({"at": at, "army": x["id"]})
+		_ships.append({"at": at, "army": x["id"], "mine": mine, "colour": colour_of(a["faction"]).lightened(0.55)})
 	if mine or _scale() > 7.0:
 		var who: String = K.title(a) if list.size() == 1 else "%d armies" % list.size()
 		_tags.append([at + Vector2(0, 14), "%s, lands in %s" % [who, Say.weeks(int(K.duty(a)["weeks"]))] if mine or _scale() > 14.0 else Say.weeks(int(K.duty(a)["weeks"])), SEA_INK])

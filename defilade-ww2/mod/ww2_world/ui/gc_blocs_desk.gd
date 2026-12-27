@@ -86,7 +86,7 @@ func _step(box: Control, key: String, words: String, chk: Dictionary, act: Calla
 	if _sure == key and chk["ok"]:
 		_text(box, str(chk["text"]), 14, BAD)
 		var row := _flow(box)
-		_button(row, "Yes: %s" % words.to_lower() if not words.begins_with("I ") else words, func():
+		_button(row, "Yes: %s" % (words[0].to_lower() + words.substr(1)), func():
 			_sure = ""
 			_do(act.call()), BAD)
 		_button(row, "No", func():

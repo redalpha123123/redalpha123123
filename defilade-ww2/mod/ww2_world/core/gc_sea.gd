@@ -391,7 +391,8 @@ func battles(n := 6) -> Array:
 
 func track(from: String, to: String, through: Array) -> Array:
 	## The line of a voyage in degrees, [Vector2(lon, lat)], from coast to coast through the zones. Each step takes the short way round the
-	## world, so the longitude may run past 180 instead of jumping back.
+	## world, so the longitude may run past 180 instead of jumping back. The middle of the first or the last zone is left out when the line
+	## would have to turn back there: a convoy from London to the Channel does not go up to the middle of the North Sea first.
 	var out := []
 	var stops: Array = [w.regions[from].get("lonlat", [0, 0])] + through.filter(func(z): return zones.has(z)).map(func(z): return zones[z]["lonlat"]) + [w.regions[to].get("lonlat", [0, 0])]
 	for s in stops:
@@ -399,6 +400,9 @@ func track(from: String, to: String, through: Array) -> Array:
 		if not out.is_empty():
 			p.x = out[-1].x + wrapf(p.x - out[-1].x, -180.0, 180.0)
 		out.append(p)
+	for i in [out.size() - 2, 1]:
+		if out.size() > 3 and (out[i] - out[i - 1]).normalized().dot((out[i + 1] - out[i]).normalized()) < -0.2:
+			out.remove_at(i)
 	return out
 
 func voyage_track(a: Dictionary) -> Dictionary:

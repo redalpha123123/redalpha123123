@@ -20,10 +20,10 @@ func _init() -> void:
 	for i in range(0, args.size() - 1, 2):
 		if args[i] == "--only":
 			only = args[i + 1].split(",")
-	for t in ["start", "sea", "several", "landing", "navy", "blocs", "leaving", "peace", "aims", "ends"]:
+	for t in ["start", "sea", "several", "landing", "navy", "blocs", "leaving", "peace", "aims", "ends", "windows"]:
 		if only.is_empty() or t in only:
 			print("-- ", t)
-			call("_" + t)
+			await call("_" + t)
 	print("%d passed, %d failed" % [good, bad])
 	quit(1 if bad > 0 else 0)
 
@@ -172,7 +172,7 @@ func _sea() -> void:
 		K.assign([a["id"]], "vs:DEU")
 		ok("%s: no front can have it" % f, str(a.get("front", "")) == "")
 		var t: Dictionary = S.sea.voyage_track(a)
-		ok("%s: the map knows its way" % f, t["line"].size() == a["voyage"]["zones"].size() + 2 and range(1, t["line"].size()).all(func(i): return absf(t["line"][i].x - t["line"][i - 1].x) <= 180.0), t)
+		ok("%s: the map knows its way" % f, t["line"].size() in range(maxi(2, a["voyage"]["zones"].size()), a["voyage"]["zones"].size() + 3) and range(1, t["line"].size()).all(func(i): return absf(t["line"][i].x - t["line"][i - 1].x) <= 180.0), t)
 		var y = saved("%s: a save in the middle of the voyage is the same state" % f, f)
 		var here = c
 		var id: String = a["id"]
@@ -436,3 +436,66 @@ func _ends() -> void:
 	S.total.fall("DEU", "GBR")
 	O.check("GBR")
 	ok("GBR: Germany has fallen", O.aim("GBR")["verdict"] == "victory", O.aim("GBR")["verdict"])
+
+func _said(win) -> String:
+	## Everything a window says, buttons included.
+	var out := ""
+	for x in win.find_children("*", "Control", true, false):
+		if "text" in x:
+			out += str(x.text) + "\n"
+	return out
+
+func _windows() -> void:
+	## The navy desk and the blocs desk for every player, on every page, with the cards of the aim and of the end. (Without a tree they are only built.)
+	var Navy = load("res://ui/gc_navy_desk.gd")
+	var Blocs = load("res://ui/gc_blocs_desk.gd")
+	var open := func(script, f: String):
+		var win = script.new()
+		win.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		win.size = Vector2(1500, 900)
+		win.setup(c, f, {}, Callable())
+		return win
+	for f in PLAYERS + ["POL"]:
+		begin(f)
+		if f == "POL":
+			S.total.fall("POL", "DEU")
+		var win = open.call(Navy, f)
+		win.start()
+		var t := _said(win)
+		ok("%s: the navy desk has its three columns" % f, "Pacific" in t and "The shipyards" in t and "The last battles at sea" in t)
+		if S.sea.fleet(f) > 0.0:
+			for b in win.find_children("*", "Button", true, false):
+				if b.text == "The whole fleet" and not b.disabled:
+					b.pressed.emit()           # the first water on the desk: the Atlantic, unless everything is there
+					break
+			await process_frame                # the buttons work at the end of the frame
+			ok("%s: a button of the desk moves the fleet" % f, _said(win) != t and is_equal_approx(w.factions[f]["stations"].values().reduce(func(a, b): return a + b, 0.0), 1.0))
+		win.queue_free()
+		win = open.call(Blocs, f)
+		win.start()
+		t = _said(win)
+		ok("%s: the blocs desk names every bloc, the wars and our aim" % f, S.total.BLOCS.keys().all(func(b): return S.total.members(b).is_empty() or S.total.name_of(b).to_lower() in t.to_lower()) and "Who is at war with whom" in t and O.words(f)["title"] in t)
+		var odd := []
+		for g in w.factions:
+			if g != f:
+				win._choose(g)
+				var page := _said(win)
+				if not "Back to our own country" in page or page.count("Peace\n") + page.count("War\n") != (1 if w.factions[g]["alive"] else 0):
+					odd.append(g)
+		ok("%s: it has a page for each of the other %d countries" % [f, w.factions.size() - 1], odd.is_empty(), odd)
+		win.queue_free()
+		for v in ["", "victory", "stood", "peace", "lost", "defeat"]:
+			win = open.call(Blocs, f)
+			var last := "New campaign"
+			if v == "":
+				last = "To the map"
+				win.open_aim()
+			else:
+				O.aim(f)["verdict"] = v
+				var d := {"verdict": v, "turn": 401, "ours": {"infantry": 1000.0}, "theirs": {"infantry": 2000.0}, "home": 0.5}
+				d.merge(O.powers(f))
+				win.open_verdict(d, Callable())
+			if not last in _said(win) or not "\n" in Blocs.aim_line(c, f):
+				odd.append(v)
+			win.queue_free()
+		ok("%s: the cards of the aim and of the end" % f, odd.is_empty(), odd)
