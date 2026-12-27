@@ -1,8 +1,9 @@
 extends RefCounted
 ## Strikes beyond the line of contact: a country at war spends a charge and supply to hit enemy forces.
-##   mid  (middle strike): the enemy's near rear, one or two regions from our land: guided bombs and rockets.
-##   deep (deep strike):   far behind the front, up to the weapon's range: ballistic missiles and long-range drones.
-## Charges ("magazines") refill with the country's industry. Air defence may stop a strike.
+##   mid  (near the front):       the enemy's near rear, one or two regions from our land: heavy artillery and dive bombers.
+##   deep (far behind the front): up to the aircraft's range: heavy bombers and long-range raids.
+## The ids of the weapons (rockets, bomb, missile, shahed) are those of the clips and of the saves; only their names belong to 1939.
+## Charges (guns with shells, squadrons with crews) come back with the country's industry. The enemy's guns, fighters and flak may stop a strike.
 ## Enemy armies in the region take losses; without armies the strike burns supplies and may cut the roads.
 ## Every strike writes a log entry of kind "strike" with what the map needs to pick its clip (clip_ids()).
 ## Own random generator, so strikes do not shift the dice of the rest of the simulation.
@@ -11,12 +12,12 @@ const Tx := preload("gc_text.gd")
 const Words := preload("gc_staff_words.gd")
 const Airfields := preload("gc_airfields.gd")
 const WEAPONS := {
-	"rockets": {"tier": "mid", "name": "Rocket artillery", "supply": 35, "loss": 0.07, "stores": 50, "roads": 0.0, "stopped": 0.10},
-	"bomb": {"tier": "mid", "name": "Guided bomb", "supply": 50, "loss": 0.09, "stores": 60, "roads": 0.1, "stopped": 0.15},
-	"missile": {"tier": "deep", "name": "Ballistic missile", "supply": 90, "loss": 0.11, "stores": 120, "roads": 0.35, "stopped": 0.25, "range": 9.0},
-	"shahed": {"tier": "deep", "name": "Long-range drone", "supply": 40, "loss": 0.05, "stores": 60, "roads": 0.1, "stopped": 0.45, "range": 18.0},
+	"rockets": {"tier": "mid", "name": "Heavy artillery fire", "supply": 35, "loss": 0.07, "stores": 50, "roads": 0.0, "stopped": 0.10, "guns": true},
+	"bomb": {"tier": "mid", "name": "Dive-bombing raid", "supply": 50, "loss": 0.09, "stores": 60, "roads": 0.1, "stopped": 0.15},
+	"missile": {"tier": "deep", "name": "Heavy bomber raid", "supply": 90, "loss": 0.11, "stores": 120, "roads": 0.35, "stopped": 0.25, "range": 9.0},
+	"shahed": {"tier": "deep", "name": "Long-range raid", "supply": 40, "loss": 0.05, "stores": 60, "roads": 0.1, "stopped": 0.45, "range": 18.0},
 }
-const TIERS := {"mid": "Middle strike", "deep": "Deep strike"}
+const TIERS := {"mid": "Near the front", "deep": "Far behind the front"}
 const MAX_CHARGES := {"mid": 4.0, "deep": 3.0}
 const START_CHARGES := {"mid": 2.0, "deep": 1.0}
 const INDUSTRY_PER_CHARGE := {"mid": 75.0, "deep": 130.0}   # industry that makes one charge a turn
@@ -25,7 +26,7 @@ const MIN_REFILL := 0.08
 const CITY_DEFENCE := 0.12       # added chance to stop a strike over a city or the capital
 const MID_REACH := 2             # regions from our land
 const SCENES := ["column", "village"]
-const EASTERN := ["RUS", "BLR", "IRN", "SYR", "KAZ", "KGZ", "TJK", "ARM"]   # shown with Eastern vehicles in the clips
+const EASTERN := ["SOV", "MNG", "CHI", "CCP", "SIK", "TIB"]   # shown with Eastern vehicles in the clips
 # AI
 const AI_CHANCE := {"mid": 0.5, "deep": 0.4}
 const AI_RESERVE := 500.0        # supply the AI keeps for its armies
@@ -34,6 +35,8 @@ var w = null
 var sim = null
 var ai_enabled := true           # reports switch the AI's strikes off to compare
 var rng := RandomNumberGenerator.new()
+var _steps := {}                 # country -> [w.changes, _hops()]: the same until a region changes hands
+var _round := {}                 # region -> [[distance, region], ...] of everything in the longest range, nearest first; the map does not move
 
 func _init(world, simulation) -> void:
 	w = world
@@ -63,7 +66,9 @@ func refill(f: String, tier: String) -> float:
 # ------------------------------------------------------------------ targets
 
 func _hops(f: String) -> Dictionary:
-	## Regions around our land -> steps from it, up to MID_REACH. Several districts make one step.
+	## Regions around our land -> steps from it, up to MID_REACH. Several districts make one step. Asked for every weapon and region: kept.
+	if _steps.has(f) and _steps[f][0] == w.changes:
+		return _steps[f][1]
 	var out := {}
 	var far := {}
 	var ring: Array = w.regions_of(f)
@@ -82,6 +87,7 @@ func _hops(f: String) -> Dictionary:
 					out[n] = ceili(d - 0.001)
 					next.append(n)
 		ring = next
+	_steps[f] = [w.changes, out]
 	return out
 
 static func _degrees(a: Array, b: Array) -> float:
@@ -89,16 +95,29 @@ static func _degrees(a: Array, b: Array) -> float:
 	var k := cos(deg_to_rad((float(a[1]) + float(b[1])) * 0.5))
 	return Vector2((float(a[0]) - float(b[0])) * k, float(a[1]) - float(b[1])).length()
 
-func _nearest(f: String, region: String) -> float:
-	var best := INF
-	var here = w.regions[region].get("lonlat")
-	if not (here is Array):
-		return best
-	for id in w.regions_of(f):
-		var p = w.regions[id].get("lonlat")
-		if p is Array:
-			best = minf(best, _degrees(p, here))
-	return best
+func _in_range(f: String, region: String, reach: float) -> bool:
+	## Is there land of ours so near? Looks outwards from the target, so it finds our nearest field first.
+	if not _round.has(region):
+		var far := 0.0
+		for k in WEAPONS:
+			far = maxf(far, float(WEAPONS[k].get("range", 0.0)))
+		var near := []
+		var here = w.regions[region].get("lonlat")
+		if here is Array:
+			for id in w.regions:
+				var p = w.regions[id].get("lonlat")
+				if p is Array and absf(float(p[1]) - float(here[1])) <= far:
+					var d := _degrees(p, here)
+					if d <= far:
+						near.append([d, id])
+		near.sort()
+		_round[region] = near
+	for x in _round[region]:
+		if x[0] > reach:
+			return false
+		if w.regions[x[1]]["owner"] == f:
+			return true
+	return false
 
 func enemy_armies(f: String, region: String) -> Array:
 	return w.armies_in(region).filter(func(a): return a["faction"] != "" and w.at_war(f, a["faction"]))
@@ -121,17 +140,25 @@ func can_strike(f: String, weapon: String, region: String, hops := {}) -> Dictio
 		hops = _hops(f)
 	var near: int = int(hops.get(region, 99))
 	if d["tier"] == "mid" and near > MID_REACH:
-		return {"ok": false, "text": Tx.t("Too far for a middle strike")}
+		return {"ok": false, "text": Tx.t("Too far behind the front for guns and dive bombers")}
 	if d["tier"] == "deep":
 		if near <= 1:
-			return {"ok": false, "text": Tx.t("Too close: use a middle strike")}
-		if _nearest(f, region) > float(d["range"]):
+			return {"ok": false, "text": Tx.t("Too close to the front for heavy bombers: use artillery or dive bombers")}
+		if not _in_range(f, region, float(d["range"])):
 			return {"ok": false, "text": Tx.t("Out of range")}
 	if float(charges(f)[d["tier"]]) < 1.0:
-		return {"ok": false, "text": Tx.one(Tx.t("No missiles ready, next in %d turns") % int(ceil((1.0 - float(charges(f)[d["tier"]])) / refill(f, d["tier"]))))}
+		var wait := int(ceil((1.0 - float(charges(f)[d["tier"]])) / refill(f, d["tier"])))
+		return {"ok": false, "text": Tx.one(Tx.t("The guns and dive bombers are ready again in %d weeks" if d["tier"] == "mid" else "The bombers are ready again in %d weeks") % wait)}
 	if float(w.factions[f]["stock"]["supply"]) < float(d["supply"]):
 		return {"ok": false, "text": Tx.t("Needs %.0f supply") % float(d["supply"])}
-	return {"ok": true, "text": Words.pick("припасов %d, %s", "supplies %d, %s") % [int(d["supply"]), Words.pick("небо почти открыто" if stop_chance(weapon, region) < 0.2 else ("могут сбить" if stop_chance(weapon, region) < 0.45 else "скорее всего собьют"), "the sky is almost open" if stop_chance(weapon, region) < 0.2 else ("may be shot down" if stop_chance(weapon, region) < 0.45 else "will probably be shot down"))]}
+	return {"ok": true, "text": Tx.t("supplies %d, %s") % [int(d["supply"]), Tx.t(outlook(weapon, region))]}
+
+func outlook(weapon: String, region: String) -> String:
+	## What the staff expects of the enemy's defence, in words.
+	var x := stop_chance(weapon, region)
+	if WEAPONS[weapon].get("guns", false):
+		return "the enemy's guns hardly answer" if x < 0.2 else ("the enemy's guns may silence ours" if x < 0.45 else "the enemy's guns will probably silence ours")
+	return "the sky is almost open" if x < 0.2 else ("may be driven off" if x < 0.45 else "will probably be driven off")
 
 func stop_chance(weapon: String, region: String) -> float:
 	var r: Dictionary = w.regions[region]
@@ -160,7 +187,7 @@ func strike(f: String, weapon: String, region: String) -> Dictionary:
 	var text := ""
 	if rng.randf() < stop_chance(weapon, region):
 		e["stopped"] = true
-		text = Tx.t("shot down by air defence")
+		text = Tx.t("the enemy's guns answered and silenced ours" if d.get("guns", false) else "driven off by fighters and anti-aircraft guns")
 	else:
 		var power: float = rng.randf_range(0.7, 1.3) * sim.weather.effect(region, "strike")
 		var here := enemy_armies(f, region)
@@ -218,24 +245,43 @@ static func clip_ids(e: Dictionary) -> Array:
 
 # ------------------------------------------------------------------ AI and turn
 
+func _held_by_foes(f: String) -> Dictionary:
+	## Every region an enemy owns or stands in -> his armies there.
+	var out := {}
+	for e in w._foes_of(f):
+		for id in w.regions_of(e):
+			if not out.has(id):
+				out[id] = []
+		for a in w.armies_of(e):
+			out.get_or_add(a["region"], []).append(a)
+	return out
+
 func options(f: String, tier: String) -> Array:
-	## [[weapon, region, worth]] the country could launch now, best target first.
+	## [[weapon, region, worth]] the country could launch now, best target first. Every AI country at war asks this: what holds for all targets
+	## (a charge, the supplies) comes first, then the places where an enemy is, then the reach, and only then what a target is worth.
 	var out := []
+	var stock := float(w.factions[f]["stock"]["supply"])
+	var ready := WEAPONS.keys().filter(func(k): return WEAPONS[k]["tier"] == tier and stock >= float(WEAPONS[k]["supply"]))
+	if ready.is_empty() or not armed(f) or float(charges(f)[tier]) < 1.0:
+		return out
 	var hops := _hops(f)
-	for id in w.regions:
-		if victim_of(f, id) == "":
+	var held := _held_by_foes(f)
+	for id in (hops if tier == "mid" else held):
+		if not held.has(id) or (tier == "deep" and int(hops.get(id, 99)) <= 1):
+			continue
+		var can: Array = ready if tier == "mid" else ready.filter(func(k): return _in_range(f, id, float(WEAPONS[k]["range"])))
+		if can.is_empty():
 			continue
 		var worth := 0.0
-		for a in enemy_armies(f, id):
+		for a in held[id]:
 			worth = maxf(worth, w.army_power(a))
 		worth += 0.5 * float(w.regions[id].get("industry", 0))
 		worth += sim.logistics.strike_worth(f, id)      # the troops fed through this region
 		var known: float = sim.offensives.strike_worth(f, id)
 		if known > 1.0:
 			worth = (worth + 15.0) * known   # preparations we have uncovered come first
-		for k in WEAPONS:
-			if WEAPONS[k]["tier"] == tier and can_strike(f, k, id, hops)["ok"]:
-				out.append([k, id, worth * float(WEAPONS[k]["loss"]) * (1.0 - stop_chance(k, id))])
+		for k in can:
+			out.append([k, id, worth * float(WEAPONS[k]["loss"]) * (1.0 - stop_chance(k, id))])
 	out.sort_custom(func(x, y): return x[2] > y[2] if x[2] != y[2] else str(x[1]) + str(x[0]) < str(y[1]) + str(y[0]))
 	return out
 

@@ -100,7 +100,7 @@ static func _take(m: Dictionary, d: Dictionary) -> void:
 	b.append({"from": "START", "draw": "arrow", "to": "OBJECTIVE", "ink": "blue"})
 	b.append({"draw": "hatch", "on": "OBJECTIVE", "ink": "red"})
 	if float(d.get("recon", 0.0)) >= 0.3:
-		b.append({"note": "Drones have mapped it: %d squads, %d trench lines." % [foe["units"].size(), mini(2, int(d.get("dug", 0)))], "on": "OBJECTIVE", "ink": "black",
+		b.append({"note": "Our airmen have photographed it: %d squads, %d trench lines." % [foe["units"].size(), mini(2, int(d.get("dug", 0)))], "on": "OBJECTIVE", "ink": "black",
 			"objective": "TAKE THE OBJECTIVE"})
 		if not their_guns.is_empty():
 			b.append({"draw": "circle", "on": "THEIR MORTARS PIT", "ink": "red"})

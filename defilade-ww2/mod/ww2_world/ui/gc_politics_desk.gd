@@ -117,7 +117,7 @@ func _speak(t: Control) -> void:
 	_text(t, Tx.t("Speak to the country"), 15, GOLD)
 	for a in [["Propaganda", d.PROPAGANDA, "war_support", func(): return d.propaganda(player)], ["Reforms", d.REFORMS, "stability", func(): return d.reforms(player)]]:
 		var act: Callable = a[3]
-		_button(t, Say.pick("%s (припасов: %d)", "%s (supplies: %d)") % [Say.pick("Выступить с обращением к стране", "Address the country") if a[2] == "war_support" else Say.pick("Увеличить социальные выплаты", "Raise social payments"), int(a[1]["supply"])], func(): _do(act.call()))
+		_button(t, Say.pick("%s (припасов: %d)", "%s (supplies: %d)") % [Say.pick("Выступить с обращением к стране", "Address the country") if a[2] == "war_support" else Say.pick("Увеличить социальные выплаты", "Raise wages and pensions"), int(a[1]["supply"])], func(): _do(act.call()))
 
 func _promise(v: Control) -> void:
 	_text(v, Tx.t("The public word"), 15, GOLD)

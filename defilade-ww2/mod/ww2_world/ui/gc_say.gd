@@ -7,7 +7,7 @@ const Staff := preload("../core/gc_staff_words.gd")
 const Politics := preload("../core/gc_politics.gd")
 
 static func pick(ru: String, en: String) -> String:
-	return ru if Tx.lang == "ru" else en
+	return ru if Tx.lang == "ru" else Tx.EN.get(en, en)
 
 static func _of(x: float, steps: Array) -> String:
 	for s in steps:
@@ -118,7 +118,7 @@ static func general(g: Dictionary) -> String:
 	return skill(int(g.get("level", 1))) + (", " + pick(t[0], t[1]) if not t.is_empty() else "")
 
 static func roads(n: int) -> String:
-	return [pick("дорог нет", "no roads"), pick("грунтовки", "dirt tracks"), pick("разбитые дороги", "broken roads"), pick("удовлетворительные дороги", "fair roads"), pick("хорошие дороги", "good roads"), pick("шоссе и рельсы", "highways and rails")][clampi(n, 0, 5)]
+	return [pick("дорог нет", "no roads"), pick("грунтовки", "dirt tracks"), pick("разбитые дороги", "broken roads"), pick("удовлетворительные дороги", "fair roads"), pick("хорошие дороги", "good roads"), pick("шоссе и рельсы", "good roads and many railways")][clampi(n, 0, 5)]
 
 static func weeks(n: int) -> String:
 	return Staff.weeks(n)

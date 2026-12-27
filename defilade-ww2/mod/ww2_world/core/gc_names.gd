@@ -1,74 +1,107 @@
 extends RefCounted
 ## Names of the soldiers by the country they fight for. Defilade gives every man of the western army a western name (AARON GRAHAM)
 ## and keeps it in units/service_record.gd "first" and "last"; in the campaign the player's army may be any country's.
+## Common first names and family names of men born around 1915, without accents: the field writes them in capitals.
+## The generals have lists of their own in the data (world1939.json "names", core/gc_nation.gd).
 
-const Tx := preload("gc_text.gd")
-
-## people -> [first names, last names], every name "Russian/English".
+## people -> [first names, family names]
 const NAMES := {
-	"rus": ["Алексей/Aleksei Дмитрий/Dmitri Иван/Ivan Сергей/Sergei Николай/Nikolai Павел/Pavel Андрей/Andrei Михаил/Mikhail Юрий/Yuri Олег/Oleg Артём/Artyom Денис/Denis Кирилл/Kirill Максим/Maksim Роман/Roman Виктор/Viktor Илья/Ilya Егор/Yegor Степан/Stepan Антон/Anton Вадим/Vadim Константин/Konstantin Руслан/Ruslan Тимур/Timur",
-		"Смирнов/Smirnov Кузнецов/Kuznetsov Попов/Popov Васильев/Vasilyev Соколов/Sokolov Михайлов/Mikhailov Новиков/Novikov Фёдоров/Fyodorov Морозов/Morozov Волков/Volkov Лебедев/Lebedev Семёнов/Semyonov Егоров/Yegorov Козлов/Kozlov Степанов/Stepanov Орлов/Orlov Андреев/Andreyev Макаров/Makarov Никитин/Nikitin Захаров/Zakharov Зайцев/Zaitsev Борисов/Borisov Яковлев/Yakovlev Романов/Romanov Воробьёв/Vorobyov Фролов/Frolov Белов/Belov Тарасов/Tarasov Гусев/Gusev Киселёв/Kiselyov Ильин/Ilyin Поляков/Polyakov Сорокин/Sorokin Ковалёв/Kovalyov Галиев/Galiyev Дорошин/Doroshin Рябов/Ryabov Щукин/Shchukin Лаптев/Laptev Гордеев/Gordeyev"],
-	"ukr": ["Александр/Oleksandr Андрей/Andrii Иван/Ivan Сергей/Serhii Микола/Mykola Павло/Pavlo Михайло/Mykhailo Юрий/Yurii Олег/Oleh Артем/Artem Денис/Denys Кирилл/Kyrylo Максим/Maksym Роман/Roman Виктор/Viktor Илья/Illia Тарас/Taras Степан/Stepan Богдан/Bohdan Остап/Ostap Назар/Nazar Василь/Vasyl Дмитро/Dmytro Ярослав/Yaroslav",
-		"Мельник/Melnyk Шевченко/Shevchenko Коваленко/Kovalenko Бондаренко/Bondarenko Бойко/Boiko Ткаченко/Tkachenko Кравченко/Kravchenko Ковальчук/Kovalchuk Коваль/Koval Олейник/Oliinyk Шевчук/Shevchuk Полищук/Polishchuk Бондар/Bondar Ткачук/Tkachuk Марченко/Marchenko Лисенко/Lysenko Руденко/Rudenko Савченко/Savchenko Петренко/Petrenko Кравчук/Kravchuk Клименко/Klymenko Павленко/Pavlenko Савчук/Savchuk Кузьменко/Kuzmenko Гаврилюк/Havryliuk Мороз/Moroz Гриценко/Hrytsenko Романюк/Romaniuk Карпенко/Karpenko Яценко/Yatsenko Литвин/Lytvyn Сидоренко/Sydorenko Гончар/Honchar Данилюк/Danyliuk Чёрный/Chornyi Козак/Kozak Зинченко/Zinchenko Дяченко/Diachenko Левченко/Levchenko Жук/Zhuk"],
-	"pol": ["Пётр/Piotr Томаш/Tomasz Марцин/Marcin Якуб/Jakub Михал/Michal Адам/Adam Павел/Pawel Матеуш/Mateusz Кшиштоф/Krzysztof Лукаш/Lukasz Кароль/Karol Войцех/Wojciech",
-		"Новак/Nowak Ковальский/Kowalski Вишневский/Wisniewski Вуйцик/Wojcik Каминский/Kaminski Левандовский/Lewandowski Зелинский/Zielinski Шиманский/Szymanski Возняк/Wozniak Домбровский/Dabrowski Козловский/Kozlowski Мазур/Mazur Яблонский/Jablonski Краковский/Krakowski Врубель/Wrobel Стемпень/Stepien"],
-	"deu": ["Лукас/Lukas Феликс/Felix Йонас/Jonas Пауль/Paul Маттиас/Matthias Штефан/Stefan Тобиас/Tobias Ян/Jan Андреас/Andreas Флориан/Florian Мориц/Moritz Мартин/Martin",
-		"Мюллер/Mueller Шмидт/Schmidt Шнайдер/Schneider Фишер/Fischer Вебер/Weber Майер/Meyer Вагнер/Wagner Беккер/Becker Шульц/Schulz Хофман/Hoffmann Кох/Koch Рихтер/Richter Кляйн/Klein Вольф/Wolf Нойман/Neumann Кремер/Kraemer"],
-	"eng": ["Джеймс/James Дэниел/Daniel Оуэн/Owen Коннор/Conor Натан/Nathan Саймон/Simon Адам/Adam Лиам/Liam Том/Tom Гарри/Harry Джек/Jack Сэмюэл/Samuel",
-		"Морган/Morgan Уорд/Ward Флинн/Flynn Тёрнер/Turner Купер/Cooper Хьюз/Hughes Бейли/Bailey Мерфи/Murphy Росс/Ross Грэм/Graham Кларк/Clark Уокер/Walker Райт/Wright Кэмпбелл/Campbell Келли/Kelly Паркер/Parker"],
-	"fra": ["Люк/Luc Юго/Hugo Антуан/Antoine Тома/Thomas Жюльен/Julien Николя/Nicolas Матьё/Mathieu Пьер/Pierre Луи/Louis Поль/Paul Реми/Remi Этьен/Etienne",
-		"Мартен/Martin Бернар/Bernard Дюбуа/Dubois Лоран/Laurent Мишель/Michel Лефевр/Lefebvre Леруа/Leroy Моро/Moreau Фурнье/Fournier Жирар/Girard Мерсье/Mercier Дюпон/Dupont Ламбер/Lambert Фонтен/Fontaine Русо/Rousseau Перрен/Perrin"],
-	"ita": ["Лука/Luca Марко/Marco Маттео/Matteo Андреа/Andrea Паоло/Paolo Давиде/Davide Симоне/Simone Стефано/Stefano Антонио/Antonio Пьетро/Pietro Фабио/Fabio Джованни/Giovanni",
-		"Росси/Rossi Феррари/Ferrari Эспозито/Esposito Бьянки/Bianchi Романо/Romano Коломбо/Colombo Риччи/Ricci Марино/Marino Греко/Greco Бруно/Bruno Галло/Gallo Конти/Conti Манчини/Mancini Коста/Costa Ломбарди/Lombardi Моретти/Moretti"],
-	"esp": ["Матео/Mateo Диего/Diego Мигель/Miguel Рафаэль/Rafael Хавьер/Javier Карлос/Carlos Альваро/Alvaro Пабло/Pablo Серхио/Sergio Хорхе/Jorge Луис/Luis Мануэль/Manuel",
-		"Гарсия/Garcia Лопес/Lopez Перес/Perez Санчес/Sanchez Торрес/Torres Рамос/Ramos Молина/Molina Ортега/Ortega Наварро/Navarro Кастро/Castro Коста/Costa Феррер/Ferrer Видаль/Vidal Сантос/Santos Морено/Moreno Рубио/Rubio"],
-	"nor": ["Эрик/Erik Ларс/Lars Магнус/Magnus Нильс/Nils Андерс/Anders Йохан/Johan Свен/Sven Оскар/Oscar Хенрик/Henrik Олаф/Olaf Густав/Gustav Кристиан/Kristian",
-		"Хансен/Hansen Йохансен/Johansen Ольсен/Olsen Ларсен/Larsen Андерсен/Andersen Нильсен/Nielsen Берг/Berg Линдберг/Lindberg Карлссон/Karlsson Лунд/Lund Бакке/Bakke Хольм/Holm Нюстрём/Nystrom Экман/Ekman Даль/Dahl Сандберг/Sandberg"],
-	"fin": ["Юхани/Juhani Микко/Mikko Антти/Antti Яакко/Jaakko Вилле/Ville Тимо/Timo Матти/Matti Лаури/Lauri Ээро/Eero Калле/Kalle Маркус/Markus Рейн/Rein",
-		"Корхонен/Korhonen Виртанен/Virtanen Мякинен/Makinen Ниеминен/Nieminen Хейккинен/Heikkinen Коскинен/Koskinen Лайне/Laine Сааринен/Saarinen Тамм/Tamm Саар/Saar Мяги/Magi Лехтонен/Lehtonen Ранта/Ranta Салонен/Salonen Кукк/Kukk Сепп/Sepp"],
-	"bal": ["Йонас/Jonas Томас/Tomas Мантас/Mantas Лукас/Lukas Дариус/Darius Андрис/Andris Янис/Janis Марис/Maris Эдгарс/Edgars Витаутас/Vytautas Миндаугас/Mindaugas Рихардс/Rihards",
-		"Казлаускас/Kazlauskas Петраускас/Petrauskas Янкаускас/Jankauskas Стонкус/Stonkus Буткус/Butkus Балтрунас/Baltrunas Берзиньш/Berzins Калниньш/Kalnins Озолс/Ozols Янсонс/Jansons Круминьш/Krumins Лиепа/Liepa Жукаускас/Zukauskas Вилкас/Vilkas Зариньш/Zarins Балодис/Balodis"],
-	"ces": ["Ян/Jan Петр/Petr Томаш/Tomas Якуб/Jakub Мартин/Martin Марек/Marek Лукаш/Lukas Йозеф/Jozef Михал/Michal Ондржей/Ondrej Карел/Karel Вацлав/Vaclav",
-		"Новак/Novak Свобода/Svoboda Новотный/Novotny Дворжак/Dvorak Черный/Cerny Прохазка/Prochazka Кучера/Kucera Веселый/Vesely Горак/Horak Немец/Nemec Марек/Marek Гудец/Hudec Балаж/Balaz Блага/Blaha Шимек/Simek Полак/Polak"],
-	"hun": ["Ласло/Laszlo Иштван/Istvan Янош/Janos Золтан/Zoltan Габор/Gabor Петер/Peter Аттила/Attila Балаж/Balazs Тамаш/Tamas Андраш/Andras Ференц/Ferenc Бенце/Bence",
-		"Надь/Nagy Ковач/Kovacs Тот/Toth Сабо/Szabo Хорват/Horvath Варга/Varga Киш/Kiss Мольнар/Molnar Немет/Nemeth Фаркаш/Farkas Балог/Balogh Папп/Papp Лакатош/Lakatos Такач/Takacs Юхас/Juhasz Шимон/Simon"],
-	"rou": ["Андрей/Andrei Михай/Mihai Ион/Ion Штефан/Stefan Александру/Alexandru Думитру/Dumitru Влад/Vlad Кристиан/Cristian Раду/Radu Николае/Nicolae Богдан/Bogdan Флорин/Florin",
-		"Попеску/Popescu Ионеску/Ionescu Попа/Popa Раду/Radu Дину/Dinu Стан/Stan Стойка/Stoica Чобану/Ciobanu Русу/Rusu Мунтяну/Munteanu Лупу/Lupu Морару/Moraru Чебан/Ceban Матей/Matei Лазар/Lazar Унгуряну/Ungureanu"],
-	"srb": ["Милан/Milan Никола/Nikola Марко/Marko Стефан/Stefan Иван/Ivan Лука/Luka Душан/Dusan Горан/Goran Драган/Dragan Петар/Petar Борис/Boris Филип/Filip",
-		"Йованович/Jovanovic Петрович/Petrovic Николич/Nikolic Маркович/Markovic Илич/Ilic Павлович/Pavlovic Ковачевич/Kovacevic Бабич/Babic Марич/Maric Юрич/Juric Новак/Novak Савич/Savic Попович/Popovic Лукич/Lukic Перич/Peric Станкович/Stankovic"],
-	"bgr": ["Георги/Georgi Димитар/Dimitar Иван/Ivan Петр/Petar Николай/Nikolay Стоян/Stoyan Христо/Hristo Васил/Vasil Тодор/Todor Красимир/Krasimir Борис/Boris Ангел/Angel",
-		"Иванов/Ivanov Георгиев/Georgiev Димитров/Dimitrov Петров/Petrov Николов/Nikolov Христов/Hristov Стоянов/Stoyanov Тодоров/Todorov Ангелов/Angelov Василев/Vasilev Колев/Kolev Маринов/Marinov Атанасов/Atanasov Костов/Kostov Велев/Velev Янев/Yanev"],
-	"grc": ["Йоргос/Giorgos Яннис/Yannis Костас/Kostas Димитрис/Dimitris Никос/Nikos Панайотис/Panagiotis Василис/Vasilis Христос/Christos Андреас/Andreas Михалис/Michalis Ставрос/Stavros Спирос/Spyros",
-		"Пападопулос/Papadopoulos Димитриу/Dimitriou Николаидис/Nikolaidis Георгиу/Georgiou Караянис/Karagiannis Влахос/Vlachos Иоанну/Ioannou Христодулу/Christodoulou Пападакис/Papadakis Константину/Konstantinou Макрис/Makris Алексиу/Alexiou Паппас/Pappas Сидерис/Sideris Зервас/Zervas Мавридис/Mavridis"],
-	"tur": ["Мехмет/Mehmet Мустафа/Mustafa Ахмет/Ahmet Али/Ali Эмре/Emre Мурат/Murat Бурак/Burak Хасан/Hasan Кемаль/Kemal Орхан/Orhan Юсуф/Yusuf Эльчин/Elchin",
-		"Йылмаз/Yilmaz Кая/Kaya Демир/Demir Челик/Celik Шахин/Sahin Йылдыз/Yildiz Айдын/Aydin Арслан/Arslan Доган/Dogan Кылыч/Kilic Асланов/Aslanov Чичек/Cicek Коч/Koc Курт/Kurt Озкан/Ozkan Шимшек/Simsek"],
-	"arm": ["Арам/Aram Давид/Davit Тигран/Tigran Гор/Gor Нарек/Narek Ашот/Ashot Карен/Karen Ваграм/Vahram Артур/Artur Сурен/Suren Армен/Armen Левон/Levon",
-		"Саркисян/Sargsyan Григорян/Grigoryan Арутюнян/Harutyunyan Акопян/Hakobyan Петросян/Petrosyan Мкртчян/Mkrtchyan Карапетян/Karapetyan Варданян/Vardanyan Манукян/Manukyan Оганесян/Hovhannisyan Геворгян/Gevorgyan Даниелян/Danielyan Аветисян/Avetisyan Галстян/Galstyan Мартиросян/Martirosyan Погосян/Poghosyan"],
-	"geo": ["Георгий/Giorgi Давид/Davit Ника/Nika Лука/Luka Леван/Levan Заза/Zaza Ираклий/Irakli Гела/Gela Тенгиз/Tengiz Сандро/Sandro Вахтанг/Vakhtang Мамука/Mamuka",
-		"Беридзе/Beridze Гелашвили/Gelashvili Капанадзе/Kapanadze Маисурадзе/Maisuradze Ломидзе/Lomidze Киладзе/Kiladze Чхеидзе/Chkheidze Джапаридзе/Japaridze Квирикашвили/Kvirikashvili Абашидзе/Abashidze Гогоберидзе/Gogoberidze Циклаури/Tsiklauri Мчедлидзе/Mchedlidze Нозадзе/Nozadze Хуцишвили/Khutsishvili Бурдули/Burduli"],
-	"alb": ["Арбен/Arben Агрон/Agron Илир/Ilir Беким/Bekim Дритан/Dritan Эдон/Edon Флорин/Florin Гентиан/Gentian Лулзим/Lulzim Альбан/Alban Бесник/Besnik Дардан/Dardan",
-		"Ходжа/Hoxha Шеху/Shehu Краснити/Krasniqi Гаши/Gashi Бериша/Berisha Мета/Meta Дервиши/Dervishi Лека/Leka Морина/Morina Крюезиу/Kryeziu Прифти/Prifti Гьока/Gjoka Кола/Kola Хаса/Hasa Марку/Marku Зека/Zeka"],
-	"isr": ["Йонатан/Yonatan Давид/David Эйтан/Eitan Ноам/Noam Ариэль/Ariel Омер/Omer Идан/Idan Амит/Amit Рон/Ron Гай/Guy Йосеф/Yosef Том/Tom",
-		"Коэн/Cohen Леви/Levi Мизрахи/Mizrahi Перец/Peretz Битон/Biton Дахан/Dahan Авраам/Avraham Фридман/Friedman Малка/Malka Азулай/Azoulay Кац/Katz Йосеф/Yosef Амар/Amar Хадад/Hadad Габай/Gabay Шарон/Sharon"],
-	"ara": ["Ахмед/Ahmed Мухаммед/Mohammed Омар/Omar Халид/Khalid Юсуф/Yusuf Хасан/Hassan Карим/Karim Самир/Samir Тарик/Tariq Ибрагим/Ibrahim Фарид/Farid Наср/Nasr",
-		"Хаддад/Haddad Мансур/Mansour Салех/Saleh Насер/Nasser Хамди/Hamdi Рахман/Rahman Джаббар/Jabbar Фарук/Farouk Халиль/Khalil Аббас/Abbas Захран/Zahran Сулейман/Suleiman Хури/Khoury Аззам/Azzam Бакри/Bakri Шариф/Sharif"],
-	"irn": ["Реза/Reza Али/Ali Хосейн/Hossein Мехди/Mehdi Амир/Amir Саид/Saeed Бехруз/Behrouz Дариуш/Dariush Камран/Kamran Навид/Navid Азад/Azad Сияваш/Siavash",
-		"Ахмади/Ahmadi Мохаммади/Mohammadi Карими/Karimi Хосейни/Hosseini Рахими/Rahimi Мусави/Mousavi Джафари/Jafari Садеги/Sadeghi Рашиди/Rashidi Моради/Moradi Кохи/Kouhi Замани/Zamani Наджафи/Najafi Бахрами/Bahrami Ростами/Rostami Кавиани/Kaviani"]}
+	"deu": ["Karl Hans Heinrich Wilhelm Friedrich Otto Walter Kurt Ernst Paul Werner Helmut Gerhard Josef Franz Georg Rudolf Erich Heinz Guenther Horst Alfred Hermann Martin",
+		"Mueller Schmidt Schneider Fischer Weber Meyer Wagner Becker Schulz Hoffmann Koch Richter Klein Wolf Neumann Kraemer Braun Zimmermann Krueger Hartmann Lange Werner Krause Lehmann Huber Mayer Kaiser Fuchs Peters Scholz Moeller Vogel Keller Berger Winkler Lorenz Baumann Schuster Jaeger Brandt"],
+	"gbr": ["John William George James Thomas Arthur Frederick Albert Charles Ernest Harold Alfred Robert Edward Joseph Henry Leonard Stanley Walter Reginald Ronald Kenneth Douglas Norman",
+		"Smith Jones Taylor Brown Williams Wilson Johnson Davies Robinson Wright Thompson Evans Walker White Roberts Green Hall Wood Jackson Clarke Harris Cooper Turner Ward Morris Bennett Cook Bailey Parker Edwards Collins Shaw Marshall Fraser Campbell Stewart Murray Graham Kerr Reid"],
+	"usa": ["Robert John William James Charles George Joseph Edward Frank Thomas Walter Harold Henry Raymond Richard Paul Albert Harry Donald Ralph Louis Clarence Carl Howard",
+		"Smith Johnson Williams Brown Jones Miller Davis Wilson Anderson Taylor Moore Thomas Martin Jackson Thompson White Harris Clark Lewis Walker Hall Allen Young King Wright Hill Scott Baker Nelson Carter Mitchell Roberts Phillips Kowalski Russo O'Brien Schultz Olson Murphy Sullivan"],
+	"irl": ["Patrick Michael John James Thomas William Daniel Joseph Sean Liam Denis Peter Martin Francis Brendan Kevin",
+		"Murphy Kelly O'Sullivan Walsh O'Brien Byrne Ryan O'Connor O'Neill Doyle McCarthy Gallagher Doherty Kennedy Lynch Nolan Dunne Moore Daly Fitzgerald"],
+	"fra": ["Jean Pierre Marcel Andre Rene Louis Henri Georges Roger Robert Maurice Raymond Paul Lucien Emile Albert Charles Fernand Gaston Jacques",
+		"Martin Bernard Dubois Laurent Michel Lefebvre Leroy Moreau Fournier Girard Mercier Dupont Lambert Fontaine Rousseau Perrin Petit Durand Richard Simon Garnier Faure Roux Blanc Guerin Boyer Chevalier Francois Legrand Gauthier Renaud Colin Vidal Caron"],
+	"pol": ["Jan Stanislaw Jozef Franciszek Wladyslaw Antoni Kazimierz Tadeusz Stefan Henryk Piotr Edward Marian Zygmunt Mieczyslaw Waclaw Roman Zbigniew Jerzy Adam",
+		"Nowak Kowalski Wisniewski Wojcik Kaminski Lewandowski Zielinski Szymanski Wozniak Dabrowski Kozlowski Mazur Jablonski Krawczyk Wrobel Stepien Kaczmarek Piotrowski Grabowski Pawlowski Michalski Nowicki Adamczyk Dudek Zajac Wieczorek Majewski Olszewski"],
+	"ita": ["Giuseppe Giovanni Antonio Mario Luigi Francesco Angelo Vincenzo Pietro Salvatore Carlo Domenico Bruno Paolo Aldo Guido Renato Ettore Umberto Dino",
+		"Rossi Ferrari Esposito Bianchi Romano Colombo Ricci Marino Greco Bruno Gallo Conti Mancini Costa Lombardi Moretti Giordano Rizzo Barbieri Fontana Santoro Mariani Rinaldi Caruso Ferrara Galli Martini Leone Longo Gentile"],
+	"esp": ["Jose Antonio Manuel Francisco Juan Pedro Luis Miguel Angel Jesus Rafael Ramon Vicente Fernando Enrique Joaquin Andres Tomas Julio Emilio",
+		"Garcia Lopez Perez Sanchez Torres Ramos Molina Ortega Navarro Castro Martinez Rodriguez Gonzalez Hernandez Morales Moreno Rubio Vargas Rojas Herrera Mendoza Castillo Flores Rivera Cruz Reyes Gutierrez Aguilar Silva Romero"],
+	"prt": ["Jose Joao Antonio Manuel Francisco Luis Joaquim Carlos Fernando Pedro Augusto Armando Alberto Jorge Henrique Sebastiao",
+		"Silva Santos Ferreira Pereira Oliveira Costa Rodrigues Martins Sousa Fernandes Goncalves Gomes Lopes Marques Alves Almeida Ribeiro Pinto Carvalho Teixeira Moreira Correia Mendes Nunes"],
+	"nld": ["Jan Johannes Cornelis Hendrik Willem Pieter Gerrit Jacob Adrianus Dirk Klaas Maarten Theodorus Frans Anton Simon",
+		"de_Jong Jansen de_Vries van_den_Berg Bakker van_Dijk Visser Smit Meijer de_Boer Mulder de_Groot Bos Vos Peters Hendriks Dekker Brouwer Dijkstra Smeets Kuipers Veenstra Kramer Postma"],
+	"bel": ["Jozef Jean Frans Albert Louis Pierre Emile Henri Gustaaf Marcel Karel Victor Fernand Leon Alfons Rene",
+		"Peeters Janssens Maes Jacobs Mertens Willems Claes Goossens Wouters De_Smet Dubois Lambert Dupont Martin Simon Leclercq Laurent Lejeune Renard Denis"],
+	"nor": ["Olav Harald Einar Arne Leif Sverre Rolf Finn Hans Karl Erik Knut Johan Per Trygve Nils Bjorn Kaare Odd Gunnar",
+		"Hansen Johansen Olsen Larsen Andersen Nilsen Berg Kristiansen Jensen Karlsen Johnsen Pettersen Eriksen Haugen Hagen Bakken Lund Dahl Moen Solberg Strand Iversen"],
+	"dnk": ["Jens Hans Niels Peter Svend Carl Aage Knud Poul Kaj Erik Axel Holger Viggo Christian Henning",
+		"Jensen Nielsen Hansen Pedersen Andersen Christensen Larsen Sorensen Rasmussen Jorgensen Petersen Madsen Kristensen Olsen Thomsen Poulsen Johansen Moller Knudsen Mortensen"],
+	"swe": ["Erik Karl Nils Sven Gustav Lars Axel Olof Gunnar Bertil Ake Harald Folke Einar Arvid Sixten",
+		"Andersson Johansson Karlsson Nilsson Eriksson Larsson Olsson Persson Svensson Gustafsson Pettersson Jonsson Lindberg Lindqvist Berg Nystrom Holm Ekman Sandberg Lundgren"],
+	"isl": ["Jon Sigurdur Gudmundur Olafur Magnus Einar Kristjan Bjorn Helgi Gunnar Stefan Arni",
+		"Jonsson Sigurdsson Gudmundsson Olafsson Magnusson Einarsson Kristjansson Bjornsson Helgason Gunnarsson Stefansson Arnason"],
+	"fin": ["Toivo Vaino Eino Urho Matti Lauri Veikko Onni Arvo Kalle Eero Antti Paavo Reino Tauno Heikki Martti Yrjo",
+		"Korhonen Virtanen Makinen Nieminen Heikkinen Koskinen Laine Saarinen Hamalainen Jarvinen Lehtonen Ranta Salonen Heinonen Karjalainen Laitinen Tuominen Rantanen Savolainen Hakkinen"],
+	"est": ["Johannes August Karl Eduard Arnold Jaan Rudolf Juhan Aleksander Villem Richard Harald Endel Heino",
+		"Tamm Saar Sepp Magi Kask Kukk Rebane Ilves Parn Koppel Luik Oja Kuusk Raudsepp Vaher Lepik Teder Pukk"],
+	"bal": ["Janis Karlis Arturs Eduards Peteris Alfreds Jonas Antanas Juozas Kazys Vytautas Stasys Petras Vladas Zigmas Arvids",
+		"Kazlauskas Petrauskas Jankauskas Stankevicius Butkus Paulauskas Berzins Kalnins Ozols Jansons Krumins Liepa Zukauskas Balciunas Zarins Balodis Vitols Ozolins"],
+	"cze": ["Jan Josef Frantisek Vaclav Karel Jaroslav Antonin Ladislav Bohumil Stefan Jozef Miroslav Oldrich Rudolf Zdenek Vladimir",
+		"Novak Svoboda Novotny Dvorak Cerny Prochazka Kucera Vesely Horak Nemec Marek Pospisil Hajek Kral Ruzicka Benes Fiala Sedlacek Kovac Horvath Varga Toth Balaz Molnar"],
+	"hun": ["Laszlo Istvan Janos Jozsef Sandor Ferenc Gyula Lajos Karoly Bela Imre Mihaly Pal Geza Andras Zoltan",
+		"Nagy Kovacs Toth Szabo Horvath Varga Kiss Molnar Nemeth Farkas Balogh Papp Lakatos Takacs Juhasz Simon Meszaros Olah Racz Fekete"],
+	"rou": ["Ion Gheorghe Vasile Constantin Nicolae Dumitru Ioan Stefan Alexandru Mihai Petre Marin Aurel Traian Ilie Grigore",
+		"Popescu Ionescu Popa Radu Dinu Stan Stoica Ciobanu Rusu Munteanu Lupu Moraru Matei Lazar Ungureanu Constantinescu Georgescu Dumitrescu Marin Tudor"],
+	"yug": ["Milan Nikola Petar Dusan Dragan Ivan Josip Stjepan Franjo Jovan Milos Bogdan Radovan Zivko Ante Marko Janez Mirko",
+		"Jovanovic Petrovic Nikolic Markovic Ilic Pavlovic Kovacevic Babic Maric Horvat Novak Savic Popovic Lukic Peric Stankovic Kovacic Djordjevic Milosevic Zupan"],
+	"bgr": ["Georgi Dimitar Ivan Petar Nikola Stoyan Hristo Vasil Todor Boris Angel Atanas Kiril Asen Marin Slavcho",
+		"Ivanov Georgiev Dimitrov Petrov Nikolov Hristov Stoyanov Todorov Angelov Vasilev Kolev Marinov Atanasov Kostov Velev Yanev Iliev Popov"],
+	"alb": ["Hasan Ali Ibrahim Mehmet Ahmet Pal Gjon Ndoc Prek Shefqet Abaz Qemal Myslim Haxhi",
+		"Hoxha Shehu Krasniqi Gashi Berisha Dervishi Leka Prifti Gjoka Kola Marku Zeka Toptani Frasheri Dibra Kryeziu"],
+	"grc": ["Georgios Ioannis Konstantinos Dimitrios Nikolaos Panagiotis Vasileios Christos Andreas Michail Stavros Spyridon Athanasios Evangelos Theodoros Petros",
+		"Papadopoulos Dimitriou Nikolaidis Georgiou Karagiannis Vlachos Ioannou Papadakis Konstantinou Makris Alexiou Pappas Sideris Zervas Mavridis Oikonomou Angelopoulos Katsaros"],
+	"tur": ["Mehmet Mustafa Ahmet Ali Hasan Huseyin Ibrahim Ismail Osman Kemal Yusuf Halil Suleyman Omer Ramazan Salih",
+		"Yilmaz Kaya Demir Celik Sahin Yildiz Aydin Arslan Dogan Kilic Ozturk Cicek Koc Kurt Ozkan Simsek Polat Aslan"],
+	"rus": ["Ivan Aleksandr Nikolai Vasily Pyotr Mikhail Alexei Dmitri Grigori Fyodor Stepan Pavel Sergei Andrei Yakov Semyon Viktor Konstantin Boris Leonid Taras Mykola Akim Timofei",
+		"Ivanov Smirnov Kuznetsov Popov Vasilyev Sokolov Mikhailov Novikov Fyodorov Morozov Volkov Lebedev Semyonov Yegorov Kozlov Stepanov Orlov Andreyev Makarov Nikitin Zakharov Zaitsev Borisov Yakovlev Frolov Belov Tarasov Gusev Melnyk Shevchenko Kovalenko Bondarenko Tkachenko Kravchenko Petrenko Savchenko Karimov Akhmetov Petrosyan Beridze"],
+	"mng": ["Bat Dorj Gombo Damdin Luvsan Namsrai Tseren Sambuu Bayar Sukh Jamyan Choijil Dash Puntsag",
+		"Dorjiin Batyn Gombyn Damdiny Luvsangiin Tserengiin Bayaryn Jamyangiin Dashiin Namsrain Sambuugiin Puntsagiin"],
+	"tib": ["Tenzin Dorje Tashi Norbu Sonam Pasang Lobsang Namgyal Wangdu Phuntsok Kelsang Dawa",
+		"Tsering Gyatso Wangchuk Dhondup Rabten Namgyal Tsarong Ngodup Topgyal Yeshe Samten Jigme"],
+	"jpn": ["Kiyoshi Shigeru Minoru Isamu Hiroshi Masao Saburo Ichiro Jiro Takeshi Kenji Tadashi Noboru Yoshio Hideo Shoichi Goro Toshio Susumu Osamu",
+		"Sato Suzuki Takahashi Tanaka Watanabe Ito Yamamoto Nakamura Kobayashi Kato Yoshida Yamada Sasaki Yamaguchi Matsumoto Inoue Kimura Hayashi Saito Shimizu Mori Abe Ikeda Hashimoto Ishikawa Ogawa Goto Okada Hasegawa Fujita"],
+	"chn": ["Guoqiang Zhiming Wenbin Jianguo Dehua Shaohua Yongfu Changfa Baoshan Dezhong Jinshan Shuming Tianxiang Guangming Fusheng Zhenhua Haoming Chengwu Yulin Mingde",
+		"Wang Li Zhang Liu Chen Yang Zhao Huang Zhou Wu Xu Sun Hu Zhu Gao Lin He Guo Ma Luo Liang Song Zheng Xie Han Tang Feng Dong Xiao Cheng"],
+	"kor": ["Yong-su Chang-ho In-ho Pyong-ho Tae-sik Song-min Ki-chol Kwang-su Sang-ho Chol-su Man-sik Hak-kyu",
+		"Kim Lee Park Choi Chung Kang Cho Yun Chang Lim Han Shin So Kwon Hwang An"],
+	"tha": ["Somchai Prasert Boonmee Sawat Chuan Thongdee Pracha Manit Sombat Wichai Suwan Chalerm",
+		"Srisuk Chaiyasit Boonmee Suwannarat Thongchai Kittikhun Saetang Wongsa Phromma Khamwan Rattana Sukjai"],
+	"ind": ["Ram Mohan Singh Lal Krishna Gopal Hari Ganga Abdul Mohammed Sher Karam Bhagat Arjun Balbir Nand Prem Umrao",
+		"Singh Khan Ram Kumar Sharma Gurung Thapa Rao Das Patel Chauhan Rathore Yadav Naik Pillai Banerjee Rana Pun Shah Jadhav"],
+	"arb": ["Ahmed Mohammed Omar Khalid Yusuf Hassan Karim Said Mahmoud Ibrahim Ali Abdullah Mustafa Salim",
+		"Haddad Mansour Saleh Nasser Hamdi Rahman Jabbar Farouk Khalil Abbas Zahran Suleiman Khoury Azzam Bakri Sharif"],
+	"irn": ["Reza Ali Hossein Mehdi Abbas Hassan Mohammad Akbar Ebrahim Mahmoud Karim Ghasem Yaghoub Habib",
+		"Ahmadi Mohammadi Karimi Hosseini Rahimi Mousavi Jafari Sadeghi Rashidi Moradi Zamani Najafi Bahrami Rostami Tehrani Sharifi"],
+	"eth": ["Abebe Tesfaye Kebede Haile Mulugeta Tadesse Desta Girma Bekele Alemu Worku Lemma",
+		"Bekele Tessema Gebre Wolde Mengesha Asfaw Tefera Demissie Haile Abera Negash Kassa"]}
 
-const PEOPLE := {"RUS": "rus", "BLR": "rus", "KAZ": "rus", "bashkir": "rus", "grey": "rus", "garrisons": "rus", "transnistria": "rus", "UKR": "ukr", "POL": "pol", "DEU": "deu", "AUT": "deu", "CHE": "deu", "LUX": "deu", "patrols": "deu",
-	"GBR": "eng", "IRL": "eng", "MLT": "eng", "ulster": "eng", "FRA": "fra", "BEL": "fra", "committees": "fra", "ITA": "ita", "ESP": "esp", "PRT": "esp", "catalonia": "esp", "NLD": "deu",
-	"NOR": "nor", "SWE": "nor", "DNK": "nor", "ISL": "nor", "FIN": "fin", "EST": "fin", "LTU": "bal", "LVA": "bal", "CZE": "ces", "SVK": "ces", "HUN": "hun", "ROU": "rou", "MDA": "rou",
-	"SRB": "srb", "HRV": "srb", "BIH": "srb", "MNE": "srb", "SVN": "srb", "srpska": "srb", "BGR": "bgr", "MKD": "bgr", "GRC": "grc", "CYP": "grc", "TUR": "tur", "AZE": "tur", "ncyprus": "tur", "kurd_turkey": "tur",
-	"ARM": "arm", "GEO": "geo", "abkhazia": "geo", "ALB": "alb", "XKX": "alb", "ISR": "isr", "IRN": "irn", "kurd_iran": "irn"}
+## Which of these peoples a country's soldiers come from.
+const PEOPLE := {"DEU": "deu", "CHE": "deu", "LUX": "bel", "GBR": "gbr", "CAN": "gbr", "AUS": "gbr", "NZL": "gbr", "ZAF": "gbr", "USA": "usa", "LBR": "usa", "IRL": "irl",
+	"FRA": "fra", "VIC": "fra", "HTI": "fra", "BEL": "bel", "NLD": "nld", "POL": "pol", "ITA": "ita", "PRT": "prt", "BRA": "prt",
+	"ESP": "esp", "MEX": "esp", "GTM": "esp", "HND": "esp", "SLV": "esp", "NIC": "esp", "CRI": "esp", "PAN": "esp", "CUB": "esp", "DOM": "esp", "COL": "esp", "VEN": "esp",
+	"ECU": "esp", "PER": "esp", "BOL": "esp", "CHL": "esp", "ARG": "esp", "URY": "esp", "PRY": "esp",
+	"NOR": "nor", "DNK": "dnk", "SWE": "swe", "ISL": "isl", "FIN": "fin", "EST": "est", "LVA": "bal", "LTU": "bal", "CZE": "cze", "SVK": "cze", "HUN": "hun", "ROU": "rou",
+	"YUG": "yug", "BGR": "bgr", "ALB": "alb", "GRC": "grc", "TUR": "tur", "SOV": "rus", "MNG": "mng", "MEN": "mng", "TIB": "tib", "BTN": "tib",
+	"JPN": "jpn", "CHI": "chn", "CCP": "chn", "MAN": "chn", "SIK": "chn", "KOR": "kor", "THA": "tha", "IND": "ind", "NPL": "ind",
+	"EGY": "arb", "IRQ": "arb", "SAU": "arb", "YEM": "arb", "IRN": "irn", "AFG": "irn", "ETH": "eth"}
+
+static func home_of(faction: String) -> String:
+	## The country a rising comes from: gc_ops calls them "rebels_deu" and "sep_<who arms them>_<whose land>".
+	return faction if PEOPLE.has(faction) else faction.get_slice("_", faction.get_slice_count("_") - 1).to_upper()
 
 static func of(faction: String, id: int) -> Array:
-	## [first, last] in the capitals and the language of the campaign; the same man always gets the same name.
-	var lists: Array = NAMES[PEOPLE.get(faction, "ara")]
+	## [first, last] in capitals; the same man always gets the same name.
+	var lists: Array = NAMES[PEOPLE.get(home_of(faction), "gbr")]
 	var out := []
 	var dice := RandomNumberGenerator.new()
 	dice.seed = hash("%s|%d" % [faction, id])
 	for i in 2:
 		var all: PackedStringArray = lists[i].split(" ")
-		var pair: String = all[dice.randi() % all.size()]
-		out.append(pair.get_slice("/", 0 if Tx.lang == "ru" else 1).to_upper())
+		out.append(all[dice.randi() % all.size()].replace("_", " ").to_upper())
 	return out

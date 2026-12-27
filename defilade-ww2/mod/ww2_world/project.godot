@@ -3,4 +3,4 @@
 config_version=5
 
 [application]
-config/name="gc_campaign core tests"
+config/name="ww2_world core tests"

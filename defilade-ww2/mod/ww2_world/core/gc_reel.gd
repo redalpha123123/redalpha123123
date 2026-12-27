@@ -3,7 +3,7 @@ extends RefCounted
 ## One file for a clip: MAGIC, then a Dictionary {"times": seconds, "frames": pictures (WebP), "rate", "sound": 16 bit mono}.
 
 const MAGIC := 0x31524347           # "GCR1"
-const DIR := "user://gc_campaign/strikes"     # beside the save: a new version of the mod keeps them
+const DIR := "user://ww2_world/strikes"     # beside the save: a new version of the mod keeps them
 const SIZE := Vector2i(854, 480)
 const QUALITY := 0.5
 const RATE := 22050

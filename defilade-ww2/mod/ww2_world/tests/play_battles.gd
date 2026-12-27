@@ -59,11 +59,11 @@ func _run() -> void:
 
 func _campaign(player: String) -> void:
 	print("--- " + player)
-	DirAccess.make_dir_recursive_absolute("user://gc_campaign")
+	DirAccess.make_dir_recursive_absolute("user://ww2_world")
 	for f in ["campaign.json", "settings.json", "auto.json"]:
-		if FileAccess.file_exists("user://gc_campaign/" + f):
-			DirAccess.remove_absolute("user://gc_campaign/" + f)
-	var f := FileAccess.open("user://gc_campaign/settings.json", FileAccess.WRITE)
+		if FileAccess.file_exists("user://ww2_world/" + f):
+			DirAccess.remove_absolute("user://ww2_world/" + f)
+	var f := FileAccess.open("user://ww2_world/settings.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify({"player": player, "tactical": true}))
 	f.close()
 	var api := Api.new()

@@ -13,7 +13,6 @@ signal changed                       # after every turn / battle / new campaign 
 
 const Tx := preload("../core/gc_text.gd")
 const Lang := preload("../core/gc_lang.gd")
-const Retell := preload("../core/gc_retell.gd")
 const MapView := preload("gc_map_view.gd")
 const Look := preload("gc_style.gd")
 const Say := preload("gc_say.gd")
@@ -51,7 +50,7 @@ var turn_news := []                  # log entries of the last turn (the panel's
 var _map = null
 var _info: RichTextLabel = null
 var _lit := ""      # the region an event or a strike showed by itself: nobody chose it, so the heading stays ours and no army moves from it
-var _portrait: Control = null    # leader of the selected region's owner (or the player's), when a photo exists
+var _portrait: Control = null    # leader of the selected region's owner (or the player's)
 var _title: Label = null
 var _photo_cache := {}
 var _hover: Label = null
@@ -63,12 +62,10 @@ var _buttons := {}
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var cf := ConfigFile.new()
-	if cf.load(Tx.cfg) == OK:
-		news_mode = str(cf.get_value("ui", "news", news_mode))
-		if not news_mode in NEWS_MODES:
-			news_mode = "all"
-		strike_clips = bool(cf.get_value("ui", "strike_clips", strike_clips))
+	news_mode = str(Tx.kept("news", news_mode))
+	if not news_mode in NEWS_MODES:
+		news_mode = "all"
+	strike_clips = bool(Tx.kept("strike_clips", strike_clips))
 	if not (get_parent() is Control):
 		# Under a Window or CanvasLayer anchors have nothing to follow: track the viewport.
 		set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -166,18 +163,17 @@ func _ready() -> void:
 	grid.add_theme_constant_override("v_separation", 4)
 	side.add_child(grid)
 	for spec in [["advisor", "AUTO ORDERS (AI ADVISOR)", advisor], ["diplomacy", "DIPLOMACY & AGENTS", open_diplomacy],
-			["armies", "ARMIES AND FRONTS", open_fronts],
-			["offensive", "MILITARY OPERATIONS", open_offensives], ["strike", "STRIKES", open_strikes], ["supply", "SUPPLY", open_supply],
+			["armies", "ARMIES & FRONTS", open_fronts],
+			["offensive", "MILITARY OPERATIONS", open_offensives], ["strike", "BOMBARDMENT", open_strikes], ["supply", "SUPPLY", open_supply],
 			["targets", "TARGETS", open_targets],
-			["forces", "MEN AND MACHINES", open_forces], ["politics", "POLITICS", open_politics], ["staff", "GENERAL STAFF", open_staff],
+			["forces", "MEN & MACHINES", open_forces], ["politics", "POLITICS", open_politics], ["staff", "GENERAL STAFF", open_staff],
 			["posture", "ECONOMY", cycle_posture], ["focus", "PROGRAMME", open_focus],
 			["recruit", "RECRUIT IN SELECTED", recruit], ["build", "BUILD ROADS", build_selected],
 			["aid", "AID", cycle_aid], ["clear", "CLEAR ORDERS", clear_orders],
 			["new", "NEW CAMPAIGN", choose_country], ["credits", "CREDITS", show_credits],
-			["lang", "English", toggle_lang], ["news", "NEWS", cycle_news],
+			["news", "NEWS", cycle_news],
 			["close", "BACK TO DEFILADE", func(): close_requested.emit()]]:
 		_add_button(grid, spec)
-	_buttons["lang"].text = "English" if Tx.lang == "ru" else "Русский"
 	refresh()
 
 func _add_button(parent: Control, spec: Array) -> void:
@@ -191,21 +187,6 @@ func _add_button(parent: Control, spec: Array) -> void:
 	b.pressed.connect(spec[2])
 	parent.add_child(b)
 	_buttons[spec[0]] = b
-
-func toggle_lang() -> void:
-	set_lang("en" if Tx.lang == "ru" else "ru")
-
-func set_lang(to: String) -> void:
-	## Russian <-> English: labels, the log from now on, region and country names.
-	Tx.lang = to
-	Tx.keep("lang", to)
-	for k in _buttons:
-		_buttons[k].text = Tx.t(str(_buttons[k].get_meta("key")))
-	_buttons["lang"].text = "English" if Tx.lang == "ru" else "Русский"
-	if campaign != null:
-		campaign.relabel()
-	_map.queue_redraw()
-	refresh()
 
 func _fit() -> void:
 	position = Vector2.ZERO
@@ -222,13 +203,15 @@ func set_campaign(c) -> void:
 # ------------------------------------------------------------------ actions
 
 func country_choices() -> Array:
-	## [id, name, colour] of every country of the scenario, by name (for the NEW CAMPAIGN picker).
+	## [id, name, colour] of every country that is alive when the scenario begins, by name (for the NEW CAMPAIGN picker).
 	var out := []
 	var Campaign = load(get_script().resource_path.get_base_dir().path_join("../core/gc_campaign.gd"))
 	var d = Campaign.read_scenario(data_dir, scenario) if data_dir != "" else null
 	if d is Dictionary:
 		for f in d.get("factions", {}):
 			var fd: Dictionary = d["factions"][f]
+			if str(fd.get("state", "")) != "":      # in exile, or only an event brings it to life
+				continue
 			var known: Dictionary = campaign.world.factions.get(f, {}) if campaign != null else {}
 			out.append([f, str(known.get("name", fd.get("name", f))), Color(str(fd.get("color", "#ffffff")))])
 	out.sort_custom(func(a, b): return a[1] < b[1])
@@ -247,9 +230,6 @@ func choose_country() -> void:
 			start_due = false
 			Tx.keep("started", true)
 		_card_closed())
-	win.language.connect(func(l):
-		set_lang(l)
-		win.choices = country_choices())
 	win.chosen.connect(func(id):
 		start_due = false
 		Tx.keep("started", true)
@@ -296,7 +276,7 @@ func _is_side_movement(f: String) -> bool:
 	return str(campaign.world.factions.get(f, {}).get("movement", "")) != ""
 
 func open_intro() -> void:
-	## The story so far (prologue.json and the American line), shown when a campaign starts.
+	## The story so far (prologue.json next to the events), shown when a campaign starts.
 	if campaign == null or campaign.sim.events.intro().is_empty():
 		return
 	if _event_dlg != null:
@@ -514,6 +494,8 @@ const LOG_LINES := 8
 const SHOWN_SIDES := 4
 ## Log kinds the player does not need (bookkeeping of the opening and the AI's routine).
 const QUIET_LOG := ["recruit"]
+## ... and those of which only his own matter: seventy countries build roads, move troops and take decisions every week.
+const HOME_LOG := ["focus", "infra", "posture", "politics", "general", "sail", "siege", "repelled", "destroyed", "surrender", "operation", "event", "decision", "army"]
 
 # ------------------------------------------------------------------ panel
 
@@ -529,13 +511,13 @@ func refresh() -> void:
 	var s: Dictionary = campaign.summary()
 	var w = campaign.world
 	var t := _aim_line()
-	var season := "%s, %s %d" % [Say.pick("Неделя %d", "Week %d") % int(s["turn"]), _month(int(s["month"])), int(s.get("year", 2026))]
+	var season := "%s, %s %d" % [Say.pick("Неделя %d", "Week %d") % int(s["turn"]), _month(int(s["month"])), int(s.get("year", 1939))]
 	if not w.flags.is_empty() and not campaign.sim.staff.on(player):
 		# The latest world news first (flags keep the order they were raised in), the rest counted.
-		var fl: Array = w.flags.keys().filter(func(x): return Tx.flag(str(x)) != "")      # what has no words (mem_*, the memory of the stories) is not for the player
+		var fl: Array = w.flags.keys().map(func(x): return _flag(str(x))).filter(func(x): return x != "")
 		fl.reverse()
-		t += "[color=%s]%s%s[/color]\n" % [GREY, Say.up("; ".join(fl.slice(0, 4).map(func(x): return Tx.flag(str(x))))),
-			(Tx.t(" · and %d more") % (fl.size() - 4)) if fl.size() > 4 else ""]
+		if not fl.is_empty():
+			t += "[color=%s]%s%s[/color]\n" % [GREY, Say.up("; ".join(fl.slice(0, 4))), (Tx.t(" · and %d more") % (fl.size() - 4)) if fl.size() > 4 else ""]
 	if s["winner"] != "":
 		t += "[color=%s]%s[/color]\n" % [GREEN, Tx.t("%s has won the war") % _owner_name(str(s["winner"]))]
 	var shown := []
@@ -551,13 +533,19 @@ func refresh() -> void:
 		if _map.selected != "" and w.factions.has(w.regions[_map.selected]["owner"]) and not (w.regions[_map.selected]["owner"] in shown):
 			shown.append(w.regions[_map.selected]["owner"])
 		var states := []
+		var own_wars := 0
 		var risings := 0
 		for k in w.wars:
 			var p: PackedStringArray = k.split("|")
 			if _is_side_movement(p[0]) or _is_side_movement(p[1]):
 				risings += 1
 			else:
-				states.append(_owner_name(p[0]) + Tx.t(" vs ") + _owner_name(p[1]))
+				var line := _owner_name(p[0]) + Tx.t(" vs ") + _owner_name(p[1])
+				if player in p:
+					states.insert(own_wars, line)        # our own wars first
+					own_wars += 1
+				else:
+					states.append(line)
 		if states.size() > 3:
 			states = states.slice(0, 3) + [Tx.t("%d more") % (states.size() - 3)]
 		t += Tx.t("Wars: %s%s") % [", ".join(states) if not states.is_empty() else Tx.t("none between states"),
@@ -566,7 +554,7 @@ func refresh() -> void:
 		var fs: Dictionary = s["factions"][f]
 		var fd: Dictionary = w.factions[f]
 		t += "\n[color=%s]■[/color] [b]%s[/b]%s%s%s\n" % [fd.get("color", "#ffffff"), fd.get("name", f), Tx.t(" (you)") if f == player else "",
-			(" · " + Tx.t(str(fd["alliance"]))) if str(fd.get("alliance", "")) != "" else "", "" if fs["alive"] else Tx.t(" — defeated")]
+			_bloc(f), "" if fs["alive"] else Tx.t(" — defeated")]
 		t += Say.pick("  регионов %d, армий %d", "  regions %d, armies %d") % [fs["regions"], fs["armies"]]
 		if f == player:
 			t += "\n" + Say.pick("  на складах припасов %.0f, людей в запасе %.0f", "  supplies in the depots %.0f, men in reserve %.0f") % [float(fs["stock"]["supply"]), float(fs["stock"]["manpower"])]
@@ -583,7 +571,7 @@ func refresh() -> void:
 	if not pending.is_empty():
 		t += "\n[color=%s]%s[/color]\n" % [RED, Tx.t("Battles waiting: %d") % pending.size()]
 		for o in pending:
-			t += Say.pick("  %s (людей %d против %d)", "  %s (%d against %d men)") % [o["title"], _sent(o, "player"), _sent(o, "enemy")] + "\n"
+			t += Say.pick("  %s (людей %d против %d)", "  %s (%d men against %d)") % [o["title"], _sent(o, "player"), _sent(o, "enemy")] + "\n"
 			for line in o.get("state", []):     # what supply takes from the troops on the field
 				t += "    [color=%s]· %s[/color]\n" % [BROWN, line]
 	var sel: String = _map.selected
@@ -619,9 +607,11 @@ func refresh() -> void:
 			continue
 		if str(e.get("kind", "")) == "strike" and not _our_strike(e):
 			continue
+		if str(e.get("kind", "")) in HOME_LOG and str(e.get("faction", "")) != "" and not _ours(e):
+			continue
 		if str(e.get("kind", "")) == "offensive" and not (OffensiveMenu.sees(e, player)):
 			continue
-		lines.push_front("[color=%s]%s[/color]" % [GREY, Retell.say(str(e["text"]), w)])
+		lines.push_front("[color=%s]%s[/color]" % [GREY, str(e["text"])])
 		if lines.size() >= LOG_LINES:
 			break
 	t += "\n".join(lines)
@@ -631,6 +621,18 @@ func refresh() -> void:
 	_refresh_guide(sel)
 	if _supply != null:
 		_supply.sync(sel)
+
+func _flag(id: String) -> String:
+	## What a flag of the world tells the player, "" for what is only the memory of the events.
+	if id.begins_with("fallen_"):
+		var fd: Dictionary = campaign.world.factions.get(id.trim_prefix("fallen_"), {})
+		return "" if fd.is_empty() or fd["alive"] else Tx.t("%s has fallen") % str(fd["name"])
+	return Tx.flag(id)
+
+func _bloc(f: String) -> String:
+	## " · the Axis"; nothing for a neutral country and for a bloc that bears the country's own name.
+	var side := Tx.t(str(campaign.world.factions[f].get("alliance", "")))
+	return "" if side == "" or side.ends_with(_owner_name(f)) else " · " + side
 
 func _level() -> String:
 	## How hard this campaign is, for the heading (core/gc_difficulty.gd).
@@ -660,24 +662,28 @@ func _refresh_guide(sel: String) -> void:
 		else:
 			_buttons[k].remove_theme_stylebox_override("normal")
 
-const NEWS_KINDS := ["capture", "battle", "war", "peace", "rising", "landing", "capitulation", "capital", "defeat", "riot",
-	"operation", "decision", "destroyed", "surrender", "siege", "government", "mutiny", "breakthrough", "election", "alliance", "strike", "offensive"]
-const WORLD_KINDS := ["war", "peace", "capitulation", "rising", "landing", "defeat"]
+## The news of the week under "Last week", the weightiest first: about the player's country, and about the rest of the world.
+const NEWS_KINDS := ["capitulation", "exile", "capital", "war", "peace", "alliance", "defeat", "government", "mutiny", "rising", "capture", "landing", "naval", "breakthrough", "battle",
+	"surrender", "destroyed", "siege", "riot", "election", "offensive", "operation", "strike", "decision", "army", "sail"]
+const WORLD_KINDS := ["capitulation", "war", "alliance", "peace", "exile", "capital", "naval", "landing", "defeat", "rising"]
+
+func _ours(e: Dictionary) -> bool:
+	## Is this news about the player's country?
+	return player != "" and (["faction", "with", "a", "b", "by", "target"].any(func(k): return str(e.get(k, "")) == player) or _owner_name(player) in str(e.get("text", "")))
 
 func _turn_block() -> String:
 	## What changed for the player last turn, the big news elsewhere, and what to do next.
 	var w = campaign.world
-	var me := _owner_name(player)
 	var mine := []
 	var world := []
-	for e in turn_news:
+	for e in _by_weight(turn_news):
 		var kind := str(e.get("kind", ""))
-		var tx := Retell.say(str(e.get("text", "")), w)
+		var tx := str(e.get("text", ""))
 		if kind == "decision" and str(e.get("faction", "")) == player:
 			continue   # the player's own answers
 		if kind == "offensive" and not OffensiveMenu.sees(e, player):
 			continue   # preparations nobody has told us about
-		if player != "" and ((me in tx and kind in NEWS_KINDS) or (kind == "army" and str(e.get("faction", "")) == player)):
+		if kind in NEWS_KINDS and _ours(e):
 			if not (tx in mine):
 				mine.append(tx)
 		elif kind in WORLD_KINDS and not (tx in world) and not _about_movement(e):
@@ -697,6 +703,13 @@ func _turn_block() -> String:
 		for x in tips.slice(0, 3):
 			t += "  [color=%s]%s[/color]\n" % [PEN, x]
 	return t
+
+func _by_weight(news: Array) -> Array:
+	## The same news in the order of NEWS_KINDS; within a kind they stay as they came.
+	var out := []
+	for kind in NEWS_KINDS:
+		out.append_array(news.filter(func(e): return str(e.get("kind", "")) == kind))
+	return out
 
 func advice() -> Array:
 	## A few plain hints for the player's next turn, most urgent first.
@@ -731,12 +744,12 @@ func advice() -> Array:
 			out.append(Tx.t("Unrest in %s: restore order in DIPLOMACY") % w.regions[id]["name"])
 			break
 	if float(fd["stock"]["supply"]) >= 0.97 * campaign.sim.store_cap(player):
-		out.append(Say.pick("Склады полны, новые припасы хранить негде: потратьте их на операции, удары, технику или союзников", "The depots are full and new supplies have nowhere to go: spend them on operations, strikes, machines or allies"))
+		out.append(Say.pick("Склады полны, новые припасы хранить негде: потратьте их на операции, удары, технику или союзников", "The depots are full and new supplies have nowhere to go: spend them on operations, bombardments, machines or allies"))
 	elif not w.enemies_of(player).is_empty() and float(fd["stock"]["supply"]) > 1200.0:
 		out.append(Tx.t("The depots are well stocked: choose a region near the front and recruit troops"))
 	if not w.enemies_of(player).is_empty() and campaign.sim.command.ordered(player) == 0 and w.turn <= 4:
 		out.append(Say.pick("Щёлкните фишку армии, затем правой кнопкой район, куда ей идти", "Click an army's counter, then right-click the district it should go to"))
-	if campaign.sim.nation.active(player) and campaign.sim.focus.current(player).is_empty():
+	if campaign.sim.nation.active(player) and campaign.sim.focus.current(player).is_empty() and not campaign.sim.focus.available(player).is_empty():
 		out.append(Tx.t("No state programme has been chosen"))
 	if w.enemies_of(player).is_empty() and str(fd.get("posture", "")) == "peace" and w.turn <= 2:
 		out.append(Tx.t("There is no war: you can build roads and choose a state programme"))
@@ -756,8 +769,8 @@ func _refresh_buttons(sel: String) -> void:
 	_buttons["strike"].disabled = waiting
 	if _buttons["strike"].visible:
 		var ch: Dictionary = campaign.sim.strikes.charges(player)
-		_buttons["strike"].text = Say.pick("Удары: %d", "Strikes: %d") % (int(ch["mid"]) + int(ch["deep"]))
-		_buttons["strike"].tooltip_text = Tx.t("Middle and deep strikes ready; select an enemy region or pick from the best targets")
+		_buttons["strike"].text = Say.pick("Удары: %d", "Bombardment: %d") % (int(ch["mid"]) + int(ch["deep"]))
+		_buttons["strike"].tooltip_text = Tx.t("Artillery and bombers that are ready. Select an enemy region or pick one of the best targets")
 	_buttons["offensive"].visible = player != "" and campaign.world.factions.has(player) and campaign.sim.nation.active(player) and not campaign.world.enemies_of(player).is_empty()
 	_buttons["offensive"].disabled = waiting
 	if _buttons["offensive"].visible:
@@ -826,9 +839,7 @@ func _country_card(f: String, short: bool) -> String:
 		return ""
 	var fd: Dictionary = w.factions[f]
 	var t := "  [color=%s]■[/color] [b]%s[/b]" % [fd.get("color", "#fff"), fd.get("name", f)]
-	if str(fd.get("alliance", "")) != "":
-		t += " · " + Tx.t(str(fd["alliance"]))
-	t += "\n"
+	t += _bloc(f) + "\n"
 	var leader: Dictionary = fd.get("leader", {}) if fd.get("leader") is Dictionary else {}
 	var lname := Lang.person(leader)
 	if lname != "":
@@ -876,28 +887,25 @@ func _heading(f: String, season: String) -> void:
 	var fd: Dictionary = campaign.world.factions.get(f, {})
 	var l: Dictionary = fd["leader"] if fd.get("leader") is Dictionary else {}
 	_portrait.tex = _texture(campaign.photo_path(Faces.leader(l, f)))
+	_portrait.who = str(l.get("name", ""))
+	_portrait.civil = true
 	_portrait.queue_redraw()
 	_title.text = "%s\n%s" % [_owner_name(f), season]
 
 func credits_text() -> String:
-	## Map data, country data sources and portrait authors/licences (data/world2026/photos/credits.json).
-	var t := "[b]%s[/b]\n" % Say.pick("Карта", "Map")
-	t += Say.pick("Границы, берега и озёра: Natural Earth 1:10m, общественное достояние (naturalearthdata.com).", "Borders, coasts and lakes: Natural Earth 1:10m, public domain (naturalearthdata.com).") + "\n"
-	t += Say.pick("Дороги, железные дороги и порты: Natural Earth 1:10m, общественное достояние (naturalearthdata.com).", "Roads, railways and ports: Natural Earth 1:10m, public domain (naturalearthdata.com).") + "\n"
-	t += Say.pick("Рельеф: Natural Earth I with shaded relief, water and drainages, 1:10m, общественное достояние (naturalearthdata.com).", "Terrain: Natural Earth I with shaded relief, water and drainages, 1:10m, public domain (naturalearthdata.com).") + "\n"
-	var w = campaign.world if campaign != null else null
-	if w == null or w.data_dir == "":
-		return t
-	var data_path: String = w.data_dir.path_join("world2026.json")
-	if FileAccess.file_exists(data_path):
-		var d = JSON.parse_string(FileAccess.get_file_as_string(data_path))
-		if d is Dictionary and d.get("sources") is Dictionary:
-			t += "\n[b]%s[/b]\n" % Say.pick("Источники данных о странах", "World 2026 data sources")
-			for k in d["sources"]:
-				var src = d["sources"][k]
-				if src is Dictionary:
-					t += "%s %s\n" % [Lang.of(src.get("title", k), "sources"), str(src.get("url", ""))]
-	var folder: String = campaign.sim.events.folder() if campaign.sim != null and campaign.sim.get("events") != null else ""
+	## Whose work this mod stands on. Pictures of the events bring their own list (credits.json of the events folder).
+	var t := "[b]This mod[/b]\n"
+	t += "World War II: Global Campaign is an unofficial version of Global Campaign - Europe by Chensimeh (nexusmods.com/defilade/mods/315). "
+	t += "The code, the windows and the paper look come from that mod and were changed for 1939. It is not made or endorsed by its author, nor by the makers of Defilade or DefiladeSE.\n"
+	t += "Both mods are published under the Mozilla Public License 2.0 (mozilla.org/MPL/2.0). The source of the original: github.com/Chensicorp/defilade-global-campaign-europe\n"
+	t += "\n[b]Map[/b]\n"
+	t += "Coasts, lakes, railways, ports and the outlines of the regions: Natural Earth 1:10m, public domain (naturalearthdata.com). The borders of 1 September 1939 were put together from them for this mod and simplified in places.\n"
+	t += "Terrain: Natural Earth I with shaded relief, water and drainages, 1:10m, public domain (naturalearthdata.com).\n"
+	t += "\n[b]Countries, armies and events[/b]\n"
+	t += "The figures for industry, population, armies and fleets are rounded numbers of the game, written for this mod after the size the countries really had. Heads of government and the best known commanders are historical persons; what they do in a campaign is invented. "
+	t += "Commanders with a family name only are invented.\n"
+	t += "The portraits are plain drawings made by the mod itself. They show nobody in particular.\n"
+	var folder: String = campaign.sim.events.folder() if campaign != null and campaign.sim != null and campaign.sim.get("events") != null else ""
 	var pics: Dictionary = EventCard.all_credits(folder)
 	if not pics.is_empty():
 		t += "\n[b]%s[/b]\n" % Tx.t("Event photos")
@@ -909,35 +917,6 @@ func credits_text() -> String:
 					if str(c.get(key, "")) != "":
 						parts.append(Lang.of(c[key]))
 				t += " · ".join(parts) + "\n"
-	t += "\n[b]%s[/b]\n%s\n" % [Say.pick("Портреты вымышленных людей", "Portraits of invented people"), Say.pick("Нарисованы для этого мода с помощью Google Gemini по описаниям. Настоящих людей на них нет, любое сходство случайно.", "Made for this mod with Google Gemini from written descriptions. They depict no real person, any likeness is accidental.")]
-	var cred_path: String = w.data_dir.path_join("photos/credits.json")
-	if FileAccess.file_exists(cred_path):
-		var c = JSON.parse_string(FileAccess.get_file_as_string(cred_path))
-		var entries := []
-		if c is Dictionary:
-			var inner = c.get("photos", c.get("credits", c))
-			if inner is Dictionary:
-				for k in inner:
-					var e = inner[k]
-					if e is Dictionary:
-						e = e.duplicate()
-						e["file"] = e.get("file", k)
-					entries.append(e)
-			elif inner is Array:
-				entries = inner
-		elif c is Array:
-			entries = c
-		if not entries.is_empty():
-			t += "\n[b]%s[/b]\n" % Say.pick("Портреты", "Portraits")
-			for e in entries:
-				if e is Dictionary:
-					var parts := []
-					for key in ["name_en", "name", "author", "attribution", "license", "license_url", "changes", "source"]:
-						if e.has(key) and e[key] != null and str(e[key]) != "":
-							parts.append(Lang.of(e[key]))
-					t += " · ".join(parts) + "\n"
-				else:
-					t += str(e) + "\n"
 	return t
 
 func show_credits() -> void:
@@ -1060,10 +1039,7 @@ func queue_news(entries: Array) -> void:
 
 func cycle_news() -> void:
 	news_mode = NEWS_MODES[(NEWS_MODES.find(news_mode) + 1) % NEWS_MODES.size()]
-	var cf := ConfigFile.new()
-	cf.load(Tx.cfg)
-	cf.set_value("ui", "news", news_mode)
-	cf.save(Tx.cfg)
+	Tx.keep("news", news_mode)
 	if news_mode == "off":
 		news_queue.clear()
 	refresh()
@@ -1097,10 +1073,7 @@ func open_strikes() -> void:
 	win.film_wanted.connect(func(n): film_requested.emit(film_looks().slice(0, n)))
 	win.clips_toggled.connect(func(on):
 		strike_clips = on
-		var cf := ConfigFile.new()
-		cf.load(Tx.cfg)
-		cf.set_value("ui", "strike_clips", on)
-		cf.save(Tx.cfg))
+		Tx.keep("strike_clips", on))
 
 func film_looks() -> Array:
 	## The seasons that still lack clips, the present one first; nothing when the mod came with its own footage.
@@ -1303,7 +1276,7 @@ func open_politics() -> void:
 	desk.closed.connect(_card_closed)
 	desk.start()
 
-# ------------------------------------------------------------------ the General Staff (Russia)
+# ------------------------------------------------------------------ the General Staff (the story of the original mod; no country of 1939 has it)
 
 const StaffDesk := preload("gc_staff_desk.gd")
 
@@ -1342,7 +1315,7 @@ func open_supply(page := "troops") -> void:
 			return
 	if campaign == null or not campaign.sim.nation.active(player):
 		return
-	if _map.zoom < 2.0:              # the whole of Europe: the rings around the troops would lie on top of each other
+	if _map.zoom < 2.0:              # the whole world: the rings around the troops would lie on top of each other
 		show_land()
 		_map.center.x -= 225.0 / (_map._scale() * _map.LON_SQUASH)      # the desk covers the left of the map
 	_supply_map = SupplyOverlay.new()
@@ -1499,7 +1472,7 @@ func _units_text(a: Dictionary) -> String:
 	for k in ForcesDesk.ALL:
 		var n: int = ForcesDesk.Machines.men_of(a) if k == "people" else int(ForcesDesk.Machines.of(a).get(k, 0))
 		if n > 0:
-			parts.append("%s %s" % [ForcesDesk.kind_name(k).to_lower() if k != "ifv" else ForcesDesk.kind_name(k), ForcesDesk.num(n)])
+			parts.append("%s %s" % [ForcesDesk.kind_name(k).to_lower(), ForcesDesk.num(n)])
 	return ", ".join(parts)
 
 func _about_movement(e: Dictionary) -> bool:

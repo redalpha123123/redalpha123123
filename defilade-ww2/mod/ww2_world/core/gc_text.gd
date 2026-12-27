@@ -1,7 +1,10 @@
 extends RefCounted
-## Interface language. Keys are the English texts; RU holds the Russian ones. The core writes its log
-## through t(), the screen draws every label through it. lang: "en" (default) or "ru".
+## Words of the interface. Keys are the English texts; the core writes its log through t(), the screen draws every label through it.
+## This mod speaks English only: `lang` stays "en". The Russian tables of Global Campaign - Europe (RU here, gc_text_*.gd, the first text of
+## every pick()) are kept as they were, nobody reads them.
+## EN: what the player reads instead of a key. Codes, labels too long for their button, and phrases of the core that belong to another age.
 
+const Total := preload("gc_total.gd")
 const War := preload("gc_text_war.gd")   # weather and operations
 const Supply := preload("gc_text_supply.gd")
 const Politics := preload("gc_text_politics.gd")
@@ -9,12 +12,10 @@ const Home := preload("gc_text_home.gd")
 const Staff := preload("gc_text_staff.gd")
 static var lang := "en"
 
-static var cfg := "user://gc_campaign_ui.cfg"
+static var cfg := "user://ww2_world/ui.cfg"
 
 static func start_lang() -> void:
-	## The language the player chose; English until they choose. The button "Русский" switches and keeps the choice.
-	var said := str(kept("lang", "en"))
-	lang = said if said in ["ru", "en"] else "en"
+	lang = "en"
 
 static func kept(key: String, otherwise):
 	var cf := ConfigFile.new()
@@ -22,96 +23,76 @@ static func kept(key: String, otherwise):
 
 static func keep(key: String, value) -> void:
 	## One setting of the interface, kept between launches.
+	DirAccess.make_dir_recursive_absolute(cfg.get_base_dir())
 	var cf := ConfigFile.new()
 	cf.load(cfg)
 	cf.set_value("ui", key, value)
 	cf.save(cfg)
 
-## Keys whose own words are not what an English player should read: codes, and labels too long for their button.
 const EN := {"news:all": "all", "news:main": "main", "news:off": "none", "AUTO ORDERS (AI ADVISOR)": "ADVISOR", "DIPLOMACY & AGENTS": "DIPLOMACY",
 	"OPERATIONS HEADQUARTERS": "OPERATIONS", "RECRUIT IN SELECTED": "RECRUIT", "Focus: %s (%d)": "%s (%d wk)",
 	"BACK TO DEFILADE": "CLOSE THE MAP",
-	"mg": "machine guns", "at": "anti-tank", "ifv": "IFVs", "tank": "tanks", "artillery": "guns", "mortar": "mortars", "rifles": "riflemen", "infantry": "infantry",
-	"apc": "APC", "ammo_truck": "ammunition truck", "turn %d: %s": "week %d: %s"}
+	"mg": "machine guns", "at": "anti-tank squads", "ifv": "armoured carriers", "tank": "tanks", "artillery": "guns", "mortar": "mortars", "rifles": "riflemen", "infantry": "infantry",
+	"IFVs": "Carriers", "IFVs %d": "carriers %d", "apc": "armoured carrier", "ammo_truck": "ammunition lorry", "turn %d: %s": "week %d: %s",
+	# a campaign map of the whole world
+	"Highway (zoom in)": "Main road (zoom in)", "Strike last turn (ring: shot down)": "Raid or shelling last week (ring: it failed)",
+	"Click your region, then a neighbour, to move every army there; from a port, click a friendly port to ship them, or an enemy port to land.":
+		"Click one of your armies, then right-click where it should go. Armies cross the sea on their own if the way is open.",
+	# what agents do (gc_ops.gd)
+	"Cyber attack": "Cut their telephone lines", "networks of %s go dark": "the telephone and telegraph lines of %s go dead",
+	"Disinformation": "Spread rumours", "a wave of fakes in %s": "false rumours run through %s",
+	"Unmarked soldiers": "Soldiers in plain clothes", "men without insignia take %s": "men in plain clothes seize %s",
+	# diplomacy (gc_diplomacy.gd)
+	"Only NATO and CSTO take members": "This alliance does not take new members",
+	"Truce with %s until turn %d": "Truce with %s until week %d", "Next campaign in %d turns": "The next one is possible in %d weeks",
+	"Agents busy for %d more turns": "The agents are busy for %d more weeks", "Ready in %d turns": "Ready in %d weeks", "Works under way: %d turns": "Work is under way: %d weeks",
+	"Last turn": "Last week", "Economy, locked for %d turns": "The economy cannot be changed again for %d weeks",
+	# newspapers and events (gc_event_card.gd)
+	"THE CONTINENTAL HERALD": "THE WORLD HERALD", "HYBRID WAR": "SECRET WAR", "MAIN STORY": "DISPATCHES", "JIHADISM": "UPRISING", "In the photo: %s": "In the picture: %s", "Photo: %s, %s": "Picture: %s, %s", "photo coming": ""}
 
 static func t(s: String) -> String:
 	if lang == "en":
 		if EN.has(s):
 			return EN[s]
+		if Total.BLOCS.has(s):
+			return Total.BLOCS[s]
 		return s.trim_prefix("stat:").replace("_", " ") if s.begins_with("stat:") else s
 	return str(RU.get(s, War.RU.get(s, Supply.RU.get(s, Politics.RU.get(s, Home.RU.get(s, Staff.RU.get(s, s)))))))
 
 static var _single := RegEx.create_from_string("\\b1 (more )?(week|turn|day|month)s\\b")
 
 static func one(s: String) -> String:
-	## "in 1 weeks" -> "in 1 week". The Russian phrases put the number last or shorten the word ("недель: 1", "1 нед.").
-	return _single.sub(s, "1 $1$2", true) if lang == "en" else s
+	## "in 1 weeks" -> "in 1 week".
+	return _single.sub(s, "1 $1$2", true)
 
 static func flag(id: String) -> String:
-	## A world flag as a phrase ("us_out_of_nato" -> "главный союзник вышел из НАТО").
-	if lang == "ru" and FLAGS.has(id):
-		return str(FLAGS[id])
-	return str(FLAGS_EN.get(id, "")) if lang == "en" else ""
-
-## The main ally is never named: its flags keep their old ids and get neutral texts.
-const FLAGS_EN := {"us_emergency": "state of emergency in the main ally's country", "us_out_of_nato": "the main ally has left NATO", "us_out_of_war": "the main ally has left the war",
-	"us_split": "the main ally has split", "us_brigade_pol": "a foreign brigade in Poland",
-	"ukr_exiles": "exiled sergeants in Ukraine", "ukr_square": "the square was cleared by force",
-	"eu_dead": "the European Union is no more", "eu_gone": "the European Union has fallen apart", "eu_core": "the core of the EU holds",
-	"gas_cut": "the gas is cut off", "black_winter": "a black winter", "aut_pogrom": "pogroms in Austria", "bel_families": "clans rule Belgium",
-	"belgium_split": "Belgium has split", "bosnia_split": "Bosnia has split", "catalonia_free": "Catalonia is independent",
-	"corridor_held": "the Suwałki corridor is held", "corridor_open": "the Suwałki corridor is broken through",
-	"corsica_autonomy": "Corsica has won autonomy", "corsica_free": "Corsica is independent", "danube_clear": "the Danube is open",
-	"deu_patrols_in": "German patrols on the borders", "georgia_free": "Georgia is free", "georgia_occupied": "Georgia is occupied",
-	"italy_default": "Italy has defaulted", "kazan_treaty": "the Treaty of Kazan", "mosul_fell": "Mosul has fallen",
-	"narva_held": "Narva is held", "narva_lost": "Narva is lost", "scotland_free": "Scotland is independent", "scotland_no": "Scotland has stayed in Britain",
-	"shield_plan": "the plan of the Eastern Shield", "shield_war": "the Eastern Shield is at war", "shield_weak": "the Eastern Shield is weakening",
-	"syunik_deal": "the Syunik deal", "transnistria_back": "Transnistria is back in Moldova", "tunisia_flight": "the flight from Tunisia",
-	"ufa_lie": "the lie of Ufa", "ukr_peace": "peace in Ukraine", "wall_crossed": "the wall is crossed"}
+	## A world flag as a phrase of the news line, "" for flags that only the events need or that are still a secret.
+	return str(FLAGS.get(id, ""))
 
 const FLAGS := {
-	"us_emergency": "у главного союзника чрезвычайное положение",
-	"us_out_of_nato": "главный союзник вышел из НАТО",
-	"us_out_of_war": "главный союзник вышел из войны",
-	"us_split": "главный союзник раскололся",
-	"eu_dead": "Евросоюза больше нет",
-	"eu_gone": "Евросоюз распался",
-	"eu_core": "ядро ЕС держится",
-	"gas_cut": "газ перекрыт",
-	"black_winter": "чёрная зима",
-	"aut_pogrom": "погромы в Австрии",
-	"bel_families": "кланы правят Бельгией",
-	"belgium_split": "Бельгия раскололась",
-	"bosnia_split": "Босния раскололась",
-	"catalonia_free": "Каталония независима",
-	"corridor_held": "Сувалкский коридор удержан",
-	"corridor_open": "Сувалкский коридор пробит",
-	"corsica_autonomy": "Корсика получила автономию",
-	"corsica_free": "Корсика независима",
-	"danube_clear": "Дунай открыт",
-	"deu_patrols_in": "немецкие патрули на границах",
-	"georgia_free": "Грузия свободна",
-	"georgia_occupied": "Грузия оккупирована",
-	"italy_default": "дефолт Италии",
-	"kazan_treaty": "Казанский договор",
-	"mosul_fell": "Мосул пал",
-	"narva_held": "Нарва удержана",
-	"narva_lost": "Нарва потеряна",
-	"scotland_free": "Шотландия независима",
-	"scotland_no": "Шотландия осталась в Британии",
-	"shield_plan": "план Восточного щита",
-	"shield_war": "Восточный щит воюет",
-	"shield_weak": "Восточный щит слабеет",
-	"syunik_deal": "сделка по Сюнику",
-	"transnistria_back": "Приднестровье вернулось к Молдове",
-	"tunisia_flight": "бегство из Туниса",
-	"ufa_lie": "уфимская ложь",
-	"ukr_peace": "мир на Украине",
-	"us_brigade_pol": "чужая бригада в Польше",
-	"ukr_exiles": "сержанты-изгнанники на Украине",
-	"ukr_square": "площадь разогнали",
-	"wall_crossed": "стену прорвали",
-}
+	"partition": "the Red Army has marched into eastern Poland",
+	"baltic_bases": "the Red Army has bases in the Baltic states",
+	"winter_war": "the Red Army has attacked Finland",
+	"moscow_peace": "Finland has made peace with Moscow",
+	"weser": "Germany has attacked Denmark and Norway",
+	"yellow": "Germany has opened its offensive in the west",
+	"halifax": "Lord Halifax is Prime Minister in London",
+	"italy_in": "Italy has entered the war",
+	"britain_out": "Britain has asked Germany for terms",
+	"vienna": "Hungary has been given northern Transylvania",
+	"tripartite": "Germany, Italy and Japan have signed the Tripartite Pact",
+	"lend_lease": "Washington has signed the Lend-Lease bill",
+	"yug_coup": "officers have overthrown the government in Belgrade",
+	"neutrality": "Japan and the Soviet Union have signed a pact of neutrality",
+	"barbarossa": "Germany has attacked the Soviet Union",
+	"grand_alliance": "London and Moscow are fighting on the same side",
+	"saigon": "Japanese troops have landed in Saigon",
+	"embargo": "the United States has stopped selling oil to Japan",
+	"pearl_harbor": "Japan has attacked Pearl Harbor",
+	"usa_in": "the United States has entered the war",
+	"midway": "the fleets have met at Midway",
+	"overlord": "the Allies have landed in France",
+	"valkyrie": "a new government speaks on the radio in Berlin"}
 
 const RU := {
 	"Industrial investment": "Вложения в промышленность",

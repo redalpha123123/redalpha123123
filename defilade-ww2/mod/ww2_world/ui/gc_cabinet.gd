@@ -2,7 +2,7 @@ extends "gc_offensive_menu.gd"
 ## The small windows over the map, in the look of all the others:
 ##   open_focus       the long work of the government (core/gc_focus.gd)
 ##   open_embassy     another country: war, peace, pacts, secret operations (the actions come from gc_screen)
-##   open_strikes     missiles and drones against the selected region and the best targets in reach
+##   open_strikes     guns and bombers against the selected region and the best targets in reach
 ##   open_papers      long text: sources and authors
 
 signal clips_toggled(on: bool)
@@ -13,14 +13,12 @@ const FOCUS := {
 	"industry": ["Построить новые заводы вдали от фронта. Они увеличат поступление припасов.", "Build new factories far from the front. They will increase the flow of supplies."],
 	"conscription": ["Обновить списки военнообязанных и работу призывных пунктов. В армию придёт больше людей.", "Update the lists of those liable for service and the work of the recruiting offices. More men will join the army."],
 	"fortify": ["Построить укрепления вдоль границы.", "Build fortifications along the border."],
-	"propaganda": ["Рассказывать о целях войны на телевидении и встречах с жителями. Готовность продолжать войну вырастет.", "Explain the aims of the war on television and at public meetings. Willingness to continue the war will grow."],
-	"unity": ["Провести переговоры правительства, оппозиции и регионов. В стране станет спокойнее.", "Hold talks between the government, the opposition and the regions. The country will become calmer."],
-	"debt": ["Договориться с кредиторами об отсрочке платежей. Долги государства сократятся.", "Agree with the creditors to postpone payments. The state's debts will shrink."],
+	"propaganda": ["Рассказывать о целях войны на телевидении и встречах с жителями. Готовность продолжать войну вырастет.", "Explain the aims of the war on the radio, in newsreels and at public meetings. Willingness to continue the war will grow."],
+	"unity": ["Провести переговоры правительства, оппозиции и регионов. В стране станет спокойнее.", "Bring the government, its opponents and the provinces to one table. The country will become calmer."],
+	"debt": ["Договориться с кредиторами об отсрочке платежей. Долги государства сократятся.", "Ask the public to save, raise the taxes and agree with the banks to pay later. The state's debts will shrink."],
 	"army_reform": ["Провести учения и подготовить новых сержантов. Боевая подготовка всех армий улучшится.", "Hold exercises and train new sergeants. The training of all the armies will improve."],
-	"roads": ["Отремонтировать шоссе и железные дороги в самых отсталых регионах.", "Repair highways and railways in the least developed regions."],
-	"western_weapons": ["Получить бронетехнику от союзников. У столицы появится новая танковая армия.", "Receive armoured vehicles from the allies. A new tank army will be formed near the capital."],
-	"mobilisation": ["Призвать несколько тысяч человек сразу. Это вызовет недовольство в стране.", "Call up several thousand men at once. This will cause discontent in the country."],
-	"nato_path": ["Провести реформы и переговоры, необходимые для вступления в НАТО.", "Carry out the reforms and talks needed to join NATO."]}
+	"roads": ["Отремонтировать шоссе и железные дороги в самых отсталых регионах.", "Repair roads and railways in the least developed regions."],
+	"mobilisation": ["Призвать несколько возрастов сразу. Это вызовет недовольство в стране.", "Call up several age groups at once. The army gets the recruits of three weeks in one, and the country will grumble about it."]}
 
 func _sheet(title: String, wide := 720.0) -> VBoxContainer:
 	## A folder with a heading, a cross to close it and a list that scrolls when it is long.
@@ -88,7 +86,7 @@ func open_embassy(target: String, actions: Callable, says := "") -> void:
 		var l: Dictionary = fd["leader"] if fd.get("leader") is Dictionary else {}
 		var row := _h(_panel(list, CARD, EDGE, 10), 14)
 		var file: String = Faces.leader(l, target)
-		Look.photo(row, texture.call(campaign.photo_path(file)) if texture.is_valid() and file != "" else null, 130.0, -2.0).clip = true
+		Look.photo(row, texture.call(campaign.photo_path(file)) if texture.is_valid() and file != "" else null, 130.0, -2.0, str(l.get("name", "")), true).clip = true
 		var v := _v(row, 4)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if str(l.get("name", "")) not in ["", "<null>"]:
@@ -120,9 +118,9 @@ func open_embassy(target: String, actions: Callable, says := "") -> void:
 func open_strikes(region: String, clips_on: bool, has_clips: bool, can_film := false) -> void:
 	var st = campaign.sim.strikes
 	var w = campaign.world
-	var list := _sheet(Say.pick("Дальние удары", "Long-range strikes"), 760.0)
+	var list := _sheet(Say.pick("Дальние удары", "Shelling and air raids"), 760.0)
 	var ch: Dictionary = st.charges(player)
-	_text(list, Say.pick("На пусковых: ближних ударов %d, дальних %d.", "On the launchers: middle strikes %d, deep strikes %d.") % [int(ch["mid"]), int(ch["deep"])], 15, PALE)
+	_text(list, Say.pick("На пусковых: ближних ударов %d, дальних %d.", "Ready near the front (artillery and dive bombers): %d. Ready far behind the front (bombers): %d.") % [int(ch["mid"]), int(ch["deep"])], 15, PALE)
 	var any := false
 	if region != "" and st.victim_of(player, region) != "":
 		_text(list, str(w.regions[region]["name"]), 17, GOLD)
@@ -145,7 +143,7 @@ func open_strikes(region: String, clips_on: bool, has_clips: bool, can_film := f
 	if not any:
 		_text(list, Tx.t("No targets in reach now"), 14, DIM)
 	if can_film:
-		_text(list, Say.pick("Ролики ударов можно снять на этом компьютере: Defilade сама разыграет удары на полигоне.", "Clips of the strikes can be filmed on this computer: Defilade will stage them on a training ground."), 14, DIM)
+		_text(list, Say.pick("Ролики ударов можно снять на этом компьютере: Defilade сама разыграет удары на полигоне.", "Clips of the shelling and the raids can be filmed on this computer: Defilade will stage them on a training ground."), 14, DIM)
 		_button(list, Say.pick("Доснять ролики", "Film the rest") if has_clips else Say.pick("Снять ролики", "Film the clips"), _film.bind(2))
 	if not has_clips:
 		return
@@ -160,9 +158,9 @@ func _film(seasons: int) -> void:
 	_close()
 
 func open_film() -> void:
-	var list := _sheet(Say.pick("Съёмка ударов", "Filming the strikes"))
-	_text(list, Say.pick("Ракеты, бомбы и дроны можно увидеть в деле: после удара на карте пойдёт короткий ролик.", "Missiles, bombs and drones can be seen at work: a short clip follows a strike on the map."), 16, PALE)
-	_text(list, Say.pick("Ролики снимаются один раз, на вашем компьютере: Defilade разыграет удары на полигоне. На одно время года уходит около пяти минут. Съёмку можно прервать клавишей Esc и продолжить позже в окне «Дальние удары».", "The clips are filmed once, on your computer: Defilade stages the strikes on a training ground. One season takes about five minutes. Esc stops the filming, and it can be continued later from the window \"Long-range strikes\"."), 15, PALE)
+	var list := _sheet(Say.pick("Съёмка ударов", "Filming the Strikes"))
+	_text(list, Say.pick("Ракеты, бомбы и дроны можно увидеть в деле: после удара на карте пойдёт короткий ролик.", "Shells and bombs can be seen at work: a short clip follows every strike on the map."), 16, PALE)
+	_text(list, Say.pick("Ролики снимаются один раз, на вашем компьютере: Defilade разыграет удары на полигоне. На одно время года уходит около пяти минут. Съёмку можно прервать клавишей Esc и продолжить позже в окне «Дальние удары».", "The clips are filmed once, on your computer: Defilade stages the strikes on a training ground. One season takes about five minutes. Esc stops the filming, and it can be continued later from the window \"Shelling and air raids\"."), 15, PALE)
 	_text(list, Say.pick("Без роликов удары действуют так же.", "The strikes work just the same without the clips."), 14, DIM)
 	var h := _h(list, 10)
 	_button(h, Say.pick("Снять лето", "Film the summer") if campaign.world.season() != "winter" else Say.pick("Снять зиму", "Film the winter"), _film.bind(1))

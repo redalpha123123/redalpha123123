@@ -135,6 +135,7 @@ func _caught(x: Dictionary) -> String:
 func _whole(x: Dictionary) -> Array:
 	return [int(x["came"]), int(x["dead"]), int(x["wounded"]), int(x["came"]) - int(x["dead"]) - int(x["wounded"]) - int(x.get("caught", 0)), _caught(x) + _burnt(x.get("machines", {}))]
 
+const SHORT := {"at": "Anti-tank", "ifv": "Carriers"}       # names that do not fit beside the buttons
 const ARMS := ["rifles", "mg", "at", "recon", "mortar", "tank", "ifv", "artillery"]
 
 func _pick(box: Control, b: Dictionary, v: Dictionary, then := Callable()) -> void:
@@ -178,13 +179,13 @@ func _pick(box: Control, b: Dictionary, v: Dictionary, then := Callable()) -> vo
 		if int(have.get(k, 0)) <= 0 or (room["on_foot"] and State.PER_SQUAD.has(k)):
 			continue
 		var cell := _h(grid, 4)
-		var name := _text(cell, Say.up(Tx.t(k)), 13, PALE)
-		name.custom_minimum_size.x = 84
+		var name := _text(cell, SHORT.get(k, Say.up(Tx.t(k))), 13, PALE)
+		name.custom_minimum_size.x = 92
 		name.clip_text = true
 		name.tooltip_text = Tx.t(k)
 		_button(cell, "−", change.bind(k, -1)).custom_minimum_size.x = 26
 		show[k] = _text(cell, "", 13, PALE)
-		show[k].custom_minimum_size.x = 82
+		show[k].custom_minimum_size.x = 74
 		show[k].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_button(cell, "+", change.bind(k, 1)).custom_minimum_size.x = 26
 	write.call()
@@ -210,7 +211,7 @@ func _side(row: Control, f: String, s: Dictionary, have: Dictionary, col: Color,
 
 func _general(box: Control, g: Dictionary, f: String) -> void:
 	var row := _h(box, 10)
-	Look.photo(row, _face(g, f), 104.0, -2.0)
+	Look.photo(row, _face(g, f), 104.0, -2.0, _gname(g))
 	var v := _v(row, 0)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_text(v, _gname(g), 15, PALE)
@@ -252,8 +253,8 @@ func open_result(d: Dictionary) -> void:
 const AIMS := {
 	"liberate": ["Take back all your land", "Part of the country is occupied. Free every key town of your homeland and the war is won. Enemy land you hold at the end is exchanged for your own, town for town."],
 	"conquer": ["Keep your own and take more", "Hold your whole homeland and take more of the enemy's key towns."],
-	"stand": ["Defend the country", "Russia sends wave after wave of infantry at the Ukrainian lines and does not count its dead. The main ally has stopped its aid. Hold Kyiv, wear the enemy down and take back the occupied land. The harder the blows at the front, the weaker the hand that began this war."],
-	"endure": ["Come through the crisis", "Your country is at peace, but Europe is burning. Do not lose a single region of your homeland before the end."]}
+	"stand": ["Defend the country", "The enemy attacks with everything he has. Hold the capital, wear him down and take back the occupied land. The harder the blows at the front, the sooner he will tire of this war."],
+	"endure": ["Come through the war", "Your country is at peace, but half the world is at war. Do not lose a single region of your homeland before the end."]}
 const VERDICTS := {
 	"victory": ["Victory", "The main aim of the war has been achieved. The fighting is over."],
 	"stood": ["The country stood", "The country has kept its independence, its government and its army. Not all the occupied territory has been liberated; recovering it remains a task for the years ahead."],
@@ -266,7 +267,7 @@ func open_story(entries: Array) -> void:
 	## How it came to this, before the first turn.
 	var box := _card()
 	_plate.custom_minimum_size.x = 760
-	_text(box, Tx.t("Europe, July 2027"), 28, GOLD, true)
+	_text(box, Tx.t("1 September 1939"), 28, GOLD, true)
 	_text(box, Tx.t("The road to war"), 15, DIM, true)
 	var sc := ScrollContainer.new()
 	sc.custom_minimum_size = Vector2(720, 440)
@@ -314,7 +315,7 @@ func _hold(box: Control, a: Dictionary, explain := true) -> void:
 	var s := float(campaign.world.factions[player]["stability"])
 	_bar(box, Say.pick("Страна", "The country"), s / 100.0, Say.steady(s), GOOD if campaign.sim.outcome.stable(player) else BAD)
 	if explain:
-		_text(box, Say.pick("Кампания продолжится, даже если правительство сменится. Поражение наступит, если падёт Киев или страна больше не сможет обороняться.", "The campaign goes on even if the government changes. Defeat comes if Kyiv falls or the country can no longer defend itself."), 14, BLUE, true)
+		_text(box, Say.pick("Кампания продолжится, даже если правительство сменится. Поражение наступит, если падёт Киев или страна больше не сможет обороняться.", "The campaign goes on even if the government changes. Defeat comes if the capital falls or the country can no longer defend itself."), 14, BLUE, true)
 
 func _advisor() -> Texture2D:
 	return texture.call(campaign.photo_path(Faces.advisor(player))) if texture.is_valid() else null
