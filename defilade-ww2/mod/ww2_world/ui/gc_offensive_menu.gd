@@ -697,6 +697,8 @@ func _card() -> VBoxContainer:
 	_plate.custom_minimum_size.x = 676
 	var p := _plate
 	var place := func():
+		if not is_instance_valid(p):          # the window has been built anew since
+			return
 		p.reset_size()
 		p.position = ((size - p.size) * 0.5).floor().max(Vector2(8, 8))
 	place.call_deferred()
@@ -714,6 +716,8 @@ func _card() -> VBoxContainer:
 	var box := _v(sc, 8)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var fit := func():
+		if not is_instance_valid(sc):
+			return
 		sc.custom_minimum_size.y = minf(box.get_combined_minimum_size().y, maxf(200.0, size.y - 56.0 - (foot.get_combined_minimum_size().y + 8.0 if foot.visible else 0.0)))
 	box.minimum_size_changed.connect(func(): fit.call_deferred())
 	foot.minimum_size_changed.connect(func(): fit.call_deferred())

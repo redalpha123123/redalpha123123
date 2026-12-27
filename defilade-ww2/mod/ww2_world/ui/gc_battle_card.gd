@@ -74,7 +74,7 @@ func _open_sortie(b: Dictionary) -> void:
 	_text(box, Tx.t(k["text"]), 14, DIM, true)
 	for x in [["Our party", b["order"]["player"], GOOD], ["What we expect there", b["order"]["enemy"] + b["order"].get("prize", []), BAD]]:
 		_text(box, Tx.t(x[0]), 15, x[2])
-		_text(box, ", ".join(x[1].map(func(u): return Tx.t(u))), 14, PALE)
+		_text(box, _squads(x[1]), 14, PALE)
 	_text(box, Tx.t("What is at stake"), 15, GOLD)
 	_text(box, "·  " + Tx.t(k["stake"]), 14, PALE)
 	_text(box, "·  " + Say.pick("При неудаче не вернётся только сама группа", "If it fails, only the party will not come back"), 14, PALE)
@@ -83,6 +83,13 @@ func _open_sortie(b: Dictionary) -> void:
 		_close(), GOLD)
 	_wide(_foot, Say.pick("Поручить командиру: шансы равны, результат будет вдвое меньше", "Leave it to the commander: the chances are even, and the effect will be half as great"), func(): _settle(region, "commander"))
 	_wide(_foot, Say.pick("Отменить: припасы вернутся, но другой вылазки на этой неделе не будет", "Call it off: the supply comes back, but there is no other raid this week"), func(): _settle(region, "withdraw"), DIM)
+
+static func _squads(list: Array) -> String:
+	## "riflemen (5), anti-tank squads": the same squads are named once.
+	var n := {}
+	for u in list:
+		n[u] = int(n.get(u, 0)) + 1
+	return ", ".join(n.keys().map(func(u): return Tx.t(u) + (" (%d)" % n[u] if n[u] > 1 else "")))
 
 func _settle(region: String, how: String) -> void:
 	campaign.settle(region, how)

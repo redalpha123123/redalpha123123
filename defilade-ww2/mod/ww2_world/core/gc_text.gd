@@ -38,7 +38,7 @@ const EN := {"news:all": "all", "news:main": "main", "news:off": "none", "AUTO O
 	"Highway (zoom in)": "Main road (zoom in)", "Strike last turn (ring: shot down)": "Raid or shelling last week (ring: it failed)",
 	"Click your region, then a neighbour, to move every army there; from a port, click a friendly port to ship them, or an enemy port to land.":
 		"Click one of your armies, then right-click where it should go. Armies cross the sea on their own if the way is open.",
-	"Fire wave": "Artillery preparation",
+	"Fire wave": "Artillery preparation", "Occupied (core of another)": "Occupied land of another country", "Rising / movement (outlined)": "Land held by a rising", "Cut off from capital": "Cut off from the capital",
 	# what agents do (gc_ops.gd)
 	"%s home guard holds %s": "%s: the home guard holds %s",
 	"No suitable region": "There is no suitable district", "Target is gone": "That country holds no land any more",
