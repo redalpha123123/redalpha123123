@@ -42,7 +42,7 @@ const EN := {"news:all": "all", "news:main": "main", "news:off": "none", "AUTO O
 	"Cyber attack": "Cut their telephone lines", "networks of %s go dark": "the telephone and telegraph lines of %s go dead",
 	"Disinformation": "Spread rumours", "a wave of fakes in %s": "false rumours run through %s",
 	"%s home guard holds %s": "%s: the home guard holds %s",
-	"Unmarked soldiers": "Soldiers in plain clothes", "men without insignia take %s": "men in plain clothes seize %s",
+	"No suitable region": "There is no suitable district", "Target is gone": "That country holds no land any more", "Unmarked soldiers": "Soldiers in plain clothes", "men without insignia take %s": "men in plain clothes seize %s",
 	# diplomacy (gc_diplomacy.gd)
 	"Only NATO and CSTO take members": "This alliance does not take new members",
 	"Truce with %s until turn %d": "Truce with %s until week %d", "Next campaign in %d turns": "The next one is possible in %d weeks",
@@ -69,7 +69,7 @@ static var _inside: RegEx = null     # ... after a small word, or after a comma 
 
 static func named(country: String) -> String:
 	## A country's name inside a sentence or a list: "the Soviet Union", "Poland".
-	return "the " + country if country in ARTICLED else country
+	return "the " + country if country in ARTICLED or country == "Chinese Communists" else country
 
 static func the(s: String) -> String:
 	## A line of the log or an answer of the rules as the player reads it. The core joins bare names and hangs explanations on a dash:
@@ -409,7 +409,7 @@ const RU := {
 	"    sends aid: %.0f supply last turn (%s)": "    отправляет помощь: %.0f снабжения за ход (%s)",
 	"    focus: %s, %d turns left": "    фокус: %s, осталось ходов: %d",
 	"    losses so far: %s": "    потери: %s",
-	"%.0f infantry": "людей %.0f",
+	"%s infantry": "людей %s",
 	"    [color=#ff7050]at war with %s[/color]": "    [color=#ff7050]в войне: %s[/color]",
 	"    general %s · level %d · %s%s": "    генерал %s · уровень %d · %s%s",
 	" · real": " · реальный",

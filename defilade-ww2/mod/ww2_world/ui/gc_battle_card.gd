@@ -239,12 +239,14 @@ const AIMS := {
 	"stand": ["Defend the country", "The enemy attacks with everything he has. Hold the capital, wear him down and take back the occupied land. The harder the blows at the front, the sooner he will tire of this war."],
 	"endure": ["Come through the war", "Your country is at peace, but half the world is at war. Do not lose a single region of your homeland before the end."]}
 const VERDICTS := {
-	"victory": ["Victory", "The main aim of the war has been achieved. The fighting is over."],
+	"victory": ["Victory", "The main aim of the campaign has been achieved."],
 	"stood": ["The country stood", "The country has kept its independence, its government and its army. Not all the occupied territory has been liberated; recovering it remains a task for the years ahead."],
 	"hollow": ["The front held", "The army held the front, but the government lost control of the country. The ministries have stopped working, and the railways are at a standstill."],
-	"peace": ["An armistice", "The fighting has stopped. The country has kept its territory but not achieved its war aims."],
-	"lost": ["A bitter peace", "The fighting has stopped. The country has lost part of its territory."],
+	"peace": ["No decision", "The campaign ends here. The country has kept its territory but has not achieved its war aims."],
+	"lost": ["Ground lost", "The campaign ends here. The country has lost part of its territory."],
 	"defeat": ["Defeat", "The country has been defeated, and its government no longer functions. The victors will set the terms of peace."]}
+const EXILE := "The homeland is occupied. The government goes on from exile with the troops that are left, and it returns if the allies set the country free."
+const WAR_GOES_ON := "The world war goes on. You can play on from here."
 
 func open_story(entries: Array) -> void:
 	## How it came to this, before the first turn.
@@ -316,7 +318,9 @@ func open_verdict(d: Dictionary, again: Callable) -> void:
 	if tale != "":
 		_text(box, tale, 15, PALE, true)
 	if tale == "" or v in ["hollow", "lost"]:
-		_text(box, Tx.t(VERDICTS[v][1]), 15, PALE, true)
+		_text(box, Tx.t(EXILE if v == "defeat" and campaign.sim.total.state(player) == "exile" else VERDICTS[v][1]), 15, PALE, true)
+	if v != "defeat" and not campaign.world.enemies_of(player).is_empty():
+		_text(box, Tx.t(WAR_GOES_ON), 15, PALE, true)
 	_bar(box, Say.pick("Ключевые города", "Key towns"), float(d["have"]) / maxf(1.0, float(a["need"])), Tx.t("%d of %d, %d at the start") % [int(d["have"]), int(a["need"]), int(a["start"])], GOLD)
 	_hold(box, a, false)
 	if int(d.get("traded", 0)) > 0:
@@ -329,10 +333,10 @@ func open_verdict(d: Dictionary, again: Callable) -> void:
 			won += int(a["fights"][g])
 	_text(box, Say.pick("Боёв под вашим командованием: %d, выиграно: %d", "Battles under your command: %d, won: %d") % [n, won], 15, GOOD if won * 2 >= n else PALE)
 	for s in [["ours", "Our losses in the war: %s", BAD], ["theirs", "Enemy losses in the war: %s", GOOD]]:
-		var parts := [Tx.t("%.0f infantry") % float(d[s[0]].get("infantry", 0.0))]
+		var parts := [Tx.t("%s infantry") % Say.num(d[s[0]].get("infantry", 0.0))]
 		for k in ["tank", "ifv", "artillery"]:
 			if float(d[s[0]].get(k, 0.0)) >= 1.0:
-				parts.append("%s %d" % [Tx.t(k), int(d[s[0]][k])])
+				parts.append("%s %s" % [Say.num(d[s[0]][k]), Tx.t(k)] if Tx.lang == "en" else "%s %d" % [Tx.t(k), int(d[s[0]][k])])
 		_text(box, Tx.t(s[1]) % ", ".join(parts), 14, s[2])
 	_wide(_foot, Tx.t("Play on from here"), _close).alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_wide(_foot, Tx.t("New campaign"), func():

@@ -1368,8 +1368,10 @@ func diplomacy_actions(target: String) -> Array:
 		if al in d.PACTS:
 			var j: Dictionary = d.can_join(player, al)
 			out.append([Tx.t("Join %s") % Tx.t(al), func(): return d.join(player, al), j["ok"], j["text"]])
-	if w.alliance_of(player) != "":
-		out.append([Tx.t("Leave %s") % Tx.t(w.alliance_of(player)), func(): return d.leave(player), w.enemies_of(player).is_empty(), ""])
+	var pact: String = w.alliance_of(player)
+	if pact != "" and w.factions.keys().any(func(x): return x != player and w.factions[x]["alive"] and w.alliance_of(x) == pact):    # nobody leaves a bloc of one
+		out.append([Tx.t("Leave %s") % Tx.t(w.alliance_of(player)), func(): return d.leave(player), w.enemies_of(player).is_empty(),
+			"" if w.enemies_of(player).is_empty() else Tx.t("Cannot leave an alliance during a war")])
 	# Special operations against the selected country, and restoring order at home.
 	var ops = campaign.sim.ops
 	if not ops.data_ops().is_empty():
@@ -1403,7 +1405,10 @@ func diplomacy_actions(target: String) -> Array:
 				func(): return ops.run(player, opname, target), chk["ok"], chk["text"]])
 	var sup: Dictionary = ops.can_run(player, "suppress", player)
 	if ops.data_ops().is_empty():
-		out.append([Say.pick("Навести порядок дома", "Restore order at home"), func(): return ops.run(player, "suppress", player), sup["ok"], sup["text"]])
+		var calm: bool = not w.regions_of(player).any(func(id): return int(w.regions[id].get("unrest", 0)) > 0)
+		out.append([Say.pick("Навести порядок дома", "Restore order at home"), func(): return ops.run(player, "suppress", player), sup["ok"],
+			Say.pick("В наших районах спокойно.", "There is no unrest in our districts.") if calm else (Say.pick("Войска и полиция успокоят самый важный из неспокойных районов. Потребуется припасов: %d.",
+			"Troops and police calm the most important of the restless districts. Supplies needed: %d.") % int(ops.OPS["suppress"]["supply"]) if sup["ok"] else sup["text"])])
 	out.append([Say.pick("Поддержать дух страны", "Raise the country's spirits"), func(): return d.propaganda(player), true, Say.pick("По стране пройдут концерты и встречи с военными. Потребуется припасов: %d.", "Concerts and meetings with soldiers will be held across the country. Supplies needed: %d.") % int(d.PROPAGANDA["supply"])])
 	out.append([Say.pick("Увеличить выплаты и починить транспорт", "Raise payments and repair public transport"), func(): return d.reforms(player), true, Say.pick("Деньги пойдут на пенсии и городской транспорт, это снизит недовольство. Потребуется припасов: %d.", "The money will go to pensions and public transport, which will reduce discontent. Supplies needed: %d.") % int(d.REFORMS["supply"])])
 	return out
