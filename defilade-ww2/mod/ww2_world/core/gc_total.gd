@@ -263,7 +263,7 @@ func pact(a: String, b: String) -> void:
 
 func sleep(a: String, b: String, turns: int) -> void:
 	w.quiet[w.war_key(a, b)] = w.turn + turns
-	for op in w.operations.duplicate():      # what the computer's staffs were preparing there stays in the drawer
+	for op in w.offensives.duplicate():      # what the computer's staffs were preparing there stays in the drawer
 		if [op["faction"], op["enemy"]] in [[a, b], [b, a]] and w.factions[op["faction"]].get("ai", true):
 			sim.offensives.cancel(op["id"])
 
@@ -901,7 +901,7 @@ func describe(ef: Dictionary, this: String) -> String:
 			return "the armies of %s fight %d%% %s%s%s" % [name, much, "better" if float(ef["mult"]) > 1.0 else "worse", " there" if ef.has("in") else "",
 				" for %d weeks" % int(ef["turns"]) if int(ef["turns"]) < 200 else " from now on"] + (". " + str(ef["why"]) if str(ef.get("why", "")) != "" else "")
 		"tide":
-			return "the ships of %s count %s in %s for %d weeks" % [name, "%.1f times" % float(ef["mult"]), sim.sea.WATERS[str(ef["water"])], int(ef["turns"])]
+			return "the ships of %s fight with %s times their strength in the %s for %d weeks" % [name, ("%.1f" % float(ef["mult"])).trim_suffix(".0"), sim.sea.WATERS[str(ef["water"])], int(ef["turns"])]
 		"evacuate":
 			var lands: Array = ef["lands"].map(func(c): return w._fname(c))
 			return "the armies in %s go home by sea and leave %d%% of their heavy weapons" % [", ".join(lands), roundi(100.0 * float(ef.get("arms", 0.6)))]

@@ -193,6 +193,25 @@ func update() -> void:
 	for f in own:
 		if w.factions.has(f):
 			_update_country(f, own[f])
+	_over_friends()
+
+func _over_friends() -> void:
+	## Land won beyond the land of a friend: his roads carry the supplies on to districts that no way of our own leads to.
+	var row: Array = w.regions.keys().filter(func(id): return w.regions[id]["owner"] != "" and w.regions[id]["supplied"])
+	while not row.is_empty():
+		var next := []
+		for cur in row:
+			var host: String = w.regions[cur]["owner"]
+			for n in w.regions[cur]["neighbors"]:
+				var o: String = w.regions[n]["owner"]
+				if o == "" or w.regions[n]["supplied"] or not w.factions.has(o) or not w.allied(host, o):
+					continue
+				var need := float(demand[n])
+				var way := maxf(FLOOR, float(level[cur]) - _price(o, n, float(params(o)["reach"])))
+				w.regions[n]["supplied"] = true
+				level[n] = maxf(float(level[n]), way * (minf(1.0, capacity(n) / need) if need > 0.0 else 1.0))
+				next.append(n)
+		row = next
 
 var _wet := {}                   # country -> waters its convoys can use (gc_sea.linked)
 var _shared := {}                # "bloc|enemies" -> the same

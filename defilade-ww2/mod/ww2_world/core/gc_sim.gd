@@ -1139,7 +1139,7 @@ func check_victory() -> void:
 				if s > score:
 					score = s
 					best = id
-			w.note("capital", Tx.t("%s loses its capital and moves it to %s") % [w._fname(f), w.regions[best]["name"]])
+			w.note("capital", Tx.t("The capital of %s has fallen, and the government moves to %s") % [w._fname(f), w.regions[best]["name"]])
 			fd["capital"] = best
 			fd["capitals_lost"] = int(fd.get("capitals_lost", 0)) + 1
 	var alive := []
@@ -1171,8 +1171,8 @@ func _victory_world() -> void:
 		if w.regions_of(f).is_empty():
 			fd["alive"] = false
 			fd["state"] = "exile" if w.alliance_of(f) != "" else "beaten"
-			for a in w.armies_of(f):
-				dissolve(a, true)
+			for a in w.armies_of(f):      # who stands on the land of friends fights on with them
+				total._hand_army(a, total.leader(w.alliance_of(f)) if w.allied(f, w.regions[a["region"]]["owner"]) else "")
 			w.note("defeat", Tx.t("%s is wiped off the map") % w._fname(f), {"faction": f})
 		elif w.regions.has(fd["capital"]) and w.regions[fd["capital"]]["owner"] != f:
 			var best := ""
@@ -1182,7 +1182,7 @@ func _victory_world() -> void:
 				if sc > score:
 					score = sc
 					best = id
-			w.note("capital", Tx.t("%s loses its capital and moves it to %s") % [w._fname(f), w.regions[best]["name"]])
+			w.note("capital", Tx.t("The capital of %s has fallen, and the government moves to %s") % [w._fname(f), w.regions[best]["name"]])
 			fd["capital"] = best
 			fd["capitals_lost"] = int(fd.get("capitals_lost", 0)) + 1
 	check_capitulation()

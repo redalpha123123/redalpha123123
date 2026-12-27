@@ -22,7 +22,7 @@ static var chosen := NORMAL          # for the next new campaign
 static var free_war := false
 
 static func course_about() -> String:
-	return "Every front goes where the strength of the armies takes it, and no country waits for the date on which it acted in the real war." if free_war \
+	return "Every front goes where the strength of the armies takes it, and landings may come anywhere. Governments still decide around the real dates." if free_war \
 		else "The fronts you do not fight on lean toward what happened in the real war. What you do can still change it."
 
 static func of(w) -> String:

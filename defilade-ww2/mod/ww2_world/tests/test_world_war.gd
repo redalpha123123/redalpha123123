@@ -20,7 +20,7 @@ func _init() -> void:
 	for i in range(0, args.size() - 1, 2):
 		if args[i] == "--only":
 			only = args[i + 1].split(",")
-	for t in ["start", "countries", "sea", "distances", "afloat", "several", "landing", "abroad", "navy", "blocs", "leaving", "exile", "coasts", "peace", "aims", "fates", "ends", "halfway", "windows"]:
+	for t in ["start", "countries", "sea", "distances", "afloat", "several", "landing", "abroad", "navy", "blocs", "leaving", "exile", "friends", "coasts", "peace", "aims", "fates", "ends", "halfway", "windows"]:
 		if only.is_empty() or t in only:
 			print("-- ", t)
 			await call("_" + t)
@@ -79,15 +79,15 @@ func saved(what: String, player: String):
 	## Saves the campaign, loads it again and compares the two. Returns the loaded one.
 	S.update_supply()                # the checks before moved borders by hand; in a campaign the end of the week does these two
 	K.count(player)
-	var before = plain(w)
 	var x = reload(player)
+	var before = plain(w)            # saving gives the running world the numbers of the file (gc_campaign.save_game)
 	var d: String = differs(before, plain(x.world)) if x != null else "the save was not read"
 	ok(what, d == "", d)
 	return x
 
 func reload(player: String):
 	var path := "user://test_world_war.json"
-	w.save_json(path)
+	c.save_game(path)
 	var x = Campaign.new()
 	var read: bool = x.load_game(path, player, "res://data")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -528,6 +528,33 @@ func _exile() -> void:
 	begin("SWE")
 	S.total._annex("ISL", "GBR", "occupied")
 	ok("ISL: occupied, not annexed", w.log.any(func(n): return n["text"] == "Iceland is occupied by United Kingdom"))
+
+func _friends() -> void:
+	## Beyond the land of a friend: supplies come over his roads, and soldiers without a country fight on with him.
+	begin("SWE")
+	for id in w.regions.keys():
+		if str(w.regions[id].get("country", "")) in ["FRA", "BEL", "LUX", "NLD"]:
+			w.set_owner(id, "GBR")
+	w.factions["USA"]["alliance"] = "ALLIES"
+	w.open_war("USA", "DEU")
+	var inland: Array = w.regions_of("DEU").filter(func(id): return w.regions[id].get("seas", []).is_empty() and w.regions[id]["neighbors"].any(func(n): return w.regions[n]["owner"] == "GBR"))
+	ok("there is German land behind the front of the British", not inland.is_empty())
+	w.set_owner(inland[0], "USA")
+	S.update_supply()
+	ok("USA: supplies reach %s over the land of a friend" % inland[0], w.regions[inland[0]]["supplied"] and S.logistics.level[inland[0]] > 0.2, S.logistics.level.get(inland[0]))
+	w.set_owner(inland[0], "TUR")
+	S.update_supply()
+	ok("TUR: not over the land of a stranger", not w.regions[inland[0]]["supplied"])
+	begin("SWE")
+	var men: Array = w.armies_of("POL").slice(0, 2)
+	for a in men:
+		a["region"] = "paris"
+	w._stale = true
+	var had: int = w.armies_of("GBR").size()
+	for id in w.regions_of("POL"):
+		w.set_owner(id, "DEU")
+	S.check_victory()
+	ok("POL: the two armies in Paris fight on for Britain", w.armies_of("GBR").size() == had + 2 and w.armies_of("POL").is_empty(), [w.armies_of("GBR").size() - had, w.armies_of("POL").size()])
 
 func _coasts() -> void:
 	## Against a player with a fleet the computer leaves no coast of its own bare.

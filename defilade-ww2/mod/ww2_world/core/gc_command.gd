@@ -35,8 +35,8 @@ func number(a: Dictionary) -> int:
 	return int(a["no"])
 
 func count(f: String) -> void:
-	## New armies of the player get their numbers when the week is over, whether somebody looks at them or not.
-	if not w.factions.has(f) or w.factions[f].get("ai", true):
+	## New armies get their numbers when the week is over, whether somebody looks at them or not: looking changes nothing in the world.
+	if not w.factions.has(f):
 		return
 	_number_all(f)
 

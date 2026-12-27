@@ -62,7 +62,8 @@ func new_game(data_dir: String, scenario_file: String, world_seed: int, player_f
 	sim.total.start()
 	sim.events.apply_setup()
 	sim.outcome.begin(player)
-	sim.command.count(player)
+	for f in world.factions:
+		sim.command.count(f)
 	sim.total.read_course()
 	sim.update_supply()
 
@@ -134,7 +135,8 @@ func load_game(path: String, player_faction := "", data_root := "") -> bool:
 	var same: bool = player_faction == saved_player(world) and not world.leans.is_empty()
 	_wire(player_faction)
 	sim.outcome.begin(player)
-	sim.command.count(player)
+	for f in world.factions:
+		sim.command.count(f)
 	if not same:                  # an old save, or somebody else plays: the fronts lean another way
 		sim.total.read_course()
 	sim.update_supply()           # as the windows had it when the game was saved, before anything else is ordered

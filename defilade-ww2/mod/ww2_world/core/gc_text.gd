@@ -331,7 +331,7 @@ const RU := {
 	"The %s has melted away without supply": "%s растаяла без снабжения",
 	"%s capitulates": "%s капитулирует",
 	"%s has no land left": "%s: земли не осталось",
-	"%s loses its capital and moves it to %s": "%s: столица потеряна, новая — %s",
+	"The capital of %s has fallen, and the government moves to %s": "%s: столица потеряна, новая — %s",
 	"%s wins the war": "%s побеждает в войне",
 	"%s sues for peace": "%s просит мира",
 	"%s is wiped off the map": "%s исчезает с карты",
