@@ -50,7 +50,7 @@ static func name_of(kind: String, airfield := "") -> String:
 		"tank": return Words.pick("Окопанный танк", "Dug-in tank")
 		"hq": return Words.pick("Командный пункт", "Command post")
 		"depot": return Words.pick("Склад", "Supply dump")
-		"airfield": return Words.pick("Аэродром", "Airfield") + (" " + airfield if airfield != "" else "")
+		"airfield": return Words.pick("Аэродром " + airfield, airfield + " airfield") if airfield != "" else Words.pick("Аэродром", "Airfield")
 		"battery": return Words.pick("Батарея", "Gun battery")
 		"armour": return Words.pick("Танки", "Enemy tanks")
 		"park": return Words.pick("Стоянка танков", "Tank park")
@@ -60,17 +60,17 @@ static func name_of(kind: String, airfield := "") -> String:
 static func task(kind: String) -> String:
 	## What is to be done, for the card before the battle.
 	return {
-		"outpost": Words.pick("взять передовой пост: их траншея останется без прикрытия", "take out their outpost, and the trench behind it lies open"),
-		"mg": Words.pick("подавить пулемётное гнездо на фланге", "take out the machine-gun nest on the flank"),
-		"at": Words.pick("уничтожить противотанковую позицию, пока не подошли наши танки", "take out the anti-tank position before our tanks come up"),
-		"tank": Words.pick("сжечь окопанный танк", "destroy the tank dug in beside the trench"),
-		"hq": Words.pick("захватить командный пункт: их войска потеряют управление", "take their command post, and the troops here lose their orders"),
-		"depot": Words.pick("уничтожить склад: армиям рядом не хватит припасов", "burn the supply dump, and the armies around it go short"),
-		"airfield": Words.pick("вывести из строя аэродром: авиаударов станет меньше", "wreck the airfield, and fewer air strikes come from them"),
-		"battery": Words.pick("заставить замолчать батарею", "silence the gun battery"),
+		"outpost": Words.pick("взять его, и их траншея останется без прикрытия", "take it out, and the trench behind it lies open"),
+		"mg": Words.pick("подавить его, чтобы пехота прошла по флангу", "take it out, and our infantry can use that flank"),
+		"at": Words.pick("уничтожить её, пока не подошли наши танки", "take it out before our tanks come up"),
+		"tank": Words.pick("сжечь его, он стоит у самой траншеи", "destroy it, it sits right beside their trench"),
+		"hq": Words.pick("захватить его, и их войска потеряют управление", "take it, and the troops here lose their orders"),
+		"depot": Words.pick("сжечь его, и армиям рядом не хватит припасов", "burn it, and the armies around it go short"),
+		"airfield": Words.pick("вывести его из строя, и авиаударов у них станет меньше", "wreck it, and they can fly fewer air strikes"),
+		"battery": Words.pick("заставить её замолчать, и их наступлению не хватит снарядов", "silence it, and their offensive runs short of shells"),
 		"armour": Words.pick("сжечь не меньше половины танков", "destroy at least half of their tanks"),
 		"park": Words.pick("сжечь танки на стоянке", "burn the tanks where they stand"),
-		"post": Words.pick("не отдать передовой пост", "keep our forward post")}.get(kind, "")
+		"post": Words.pick("не отдать его до конца боя", "hold it until the battle is over")}.get(kind, "")
 
 const NOTES := {"outpost": "Their outpost.", "mg": "Machine gun here.", "at": "Anti-tank position.", "tank": "A tank is dug in here.", "hq": "Their command post.",
 	"depot": "Their supply dump.", "airfield": "Their airfield.", "battery": "Their guns.", "post": "Our forward post. Keep it."}

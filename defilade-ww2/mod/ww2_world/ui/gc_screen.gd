@@ -168,6 +168,7 @@ func _ready() -> void:
 	for spec in [["advisor", "AUTO ORDERS (AI ADVISOR)", advisor], ["diplomacy", "DIPLOMACY & AGENTS", open_diplomacy],
 			["armies", "ARMIES AND FRONTS", open_fronts],
 			["offensive", "MILITARY OPERATIONS", open_offensives], ["strike", "STRIKES", open_strikes], ["supply", "SUPPLY", open_supply],
+			["targets", "TARGETS", open_targets],
 			["forces", "MEN AND MACHINES", open_forces], ["politics", "POLITICS", open_politics], ["staff", "GENERAL STAFF", open_staff],
 			["posture", "ECONOMY", cycle_posture], ["focus", "PROGRAMME", open_focus],
 			["recruit", "RECRUIT IN SELECTED", recruit], ["build", "BUILD ROADS", build_selected],
@@ -773,6 +774,11 @@ func _refresh_buttons(sel: String) -> void:
 	_buttons["politics"].tooltip_text = Tx.t("What the government decides changes the army on the map and the troops in your battles.")
 	_buttons["staff"].visible = campaign.sim.staff.on(player)
 	_buttons["staff"].disabled = waiting
+	_buttons["targets"].visible = tactical and _buttons["offensive"].visible
+	_buttons["targets"].disabled = waiting
+	if _buttons["targets"].visible:
+		_buttons["targets"].text = Tx.t("TARGETS")
+		_buttons["targets"].tooltip_text = Say.pick("Передовые посты, батареи, танки и аэродромы у линии фронта: пошлите группу уничтожить одну цель", "Outposts, batteries, tanks and airfields along the front: send a party to take one of them out")
 	_buttons["supply"].visible = player != "" and campaign.sim.nation.active(player)
 	_buttons["supply"].disabled = waiting
 	if _buttons["supply"].visible:
@@ -1330,8 +1336,10 @@ var _supply_map = null               # ... and the flows it draws over the map
 func open_supply(page := "troops") -> void:
 	## Opens the supply desk, or closes it when it is open.
 	if _supply != null:
+		var other: bool = _supply is TargetsDesk
 		_supply._close()
-		return
+		if not other:
+			return
 	if campaign == null or not campaign.sim.nation.active(player):
 		return
 	if _map.zoom < 2.0:              # the whole of Europe: the rings around the troops would lie on top of each other
@@ -1358,6 +1366,32 @@ func open_supply(page := "troops") -> void:
 		_place_guide()
 		refresh())
 	_supply.start(_map.selected, page)
+	_place_guide()
+	refresh()
+
+const TargetsDesk := preload("gc_targets_desk.gd")
+
+func open_targets() -> void:
+	## What a raiding party can take out along the front; the desk has the place of the supply desk.
+	if _supply != null:
+		var other: bool = not _supply is TargetsDesk
+		_supply._close()
+		if not other:
+			return
+	if campaign == null or campaign.phase != campaign.Phase.ORDERS or not campaign.sim.nation.active(player):
+		return
+	_supply = TargetsDesk.new()
+	_map.add_child(_supply)
+	_supply.setup(campaign, player, _map._geo, func(path): return _texture(path))
+	_supply.picked.connect(select)
+	_supply.changed.connect(func():
+		changed.emit()
+		refresh())
+	_supply.closed.connect(func():
+		_supply = null
+		_place_guide()
+		refresh())
+	_supply.start(_map.selected)
 	_place_guide()
 	refresh()
 

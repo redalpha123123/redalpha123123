@@ -40,6 +40,11 @@ func open_battle(b: Dictionary, waiting: int) -> void:
 	_text(s, Tx.t("What is at stake"), 14, GOLD)
 	for x in v["stakes"]:
 		_text(s, "·  " + str(x), 13, PALE)
+	var aims: Array = b["order"].get("field", {}).get("targets", [])
+	if not aims.is_empty():
+		_text(s, Say.pick("Другие цели на поле", "Other targets on the field"), 14, GOLD)
+		for x in aims:
+			_text(s, "◎  " + str(x["name"]) + ": " + Targets.task(str(x["kind"])), 13, PALE)
 	_wide(_foot, Say.pick("Командовать боем самому. Решительную победу можно одержать только так.", "Command the battle yourself. A decisive victory is possible only this way."), func():
 		fight.emit(region)
 		_close(), GOLD)
@@ -59,7 +64,7 @@ func _open_sortie(b: Dictionary) -> void:
 	var box := _card()
 	_text(box, Tx.t(k["title"]) % _name(region), 24, GOLD, true)
 	_text(box, Tx.t(k["text"]), 14, DIM, true)
-	for x in [["Our party", b["order"]["player"], GOOD], ["What we expect there", b["order"]["enemy"], BAD]]:
+	for x in [["Our party", b["order"]["player"], GOOD], ["What we expect there", b["order"]["enemy"] + b["order"].get("prize", []), BAD]]:
 		_text(box, Tx.t(x[0]), 15, x[2])
 		_text(box, ", ".join(x[1].map(func(u): return Tx.t(u))), 14, PALE)
 	_text(box, Tx.t("What is at stake"), 15, GOLD)
@@ -103,6 +108,7 @@ func _bill(box: Control, x: Dictionary, counted := {}) -> void:
 		int(x["pool"]["manpower"]), int(x["pool"]["supply"])], 14, PALE if float(x["pool"]["manpower"]) >= float(x["need"]["manpower"]) else BAD)
 
 const Machines := preload("../core/gc_machines.gd")
+const Targets := preload("../core/gc_targets.gd")
 
 func _cars(x: Dictionary) -> String:
 	var out := ""

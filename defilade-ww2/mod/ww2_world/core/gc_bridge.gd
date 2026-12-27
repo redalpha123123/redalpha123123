@@ -126,7 +126,7 @@ func sortie_order(b: Dictionary) -> Dictionary:
 	var raid: bool = aimed or b["sortie"] == "raid"
 	var cap := int(Raids.SPECS[b["sortie"]]["party"]) if aimed else (6 if raid else 4)
 	var mine := _party(b["attackers"], cap, State.condition(w, b["attackers"], b["attacker"])).filter(func(u): return u != "mortar")
-	while mine.size() < cap - 1:
+	while mine.size() < (cap if aimed else cap - 1):
 		mine.append("rifles")
 	if not "at" in mine:
 		mine[mine.size() - 1] = "at"       # somebody has to stop the vehicles

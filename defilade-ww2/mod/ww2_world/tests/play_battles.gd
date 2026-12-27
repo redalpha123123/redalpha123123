@@ -72,6 +72,7 @@ func _campaign(player: String) -> void:
 	main.MOD_DIR = "res://"
 	root.add_child(main)
 	main._mod_init(api)
+	main._new_campaign(1)
 	main._build_ui()
 	for c in main.get_children():
 		if c is Timer:
@@ -96,6 +97,7 @@ func _campaign(player: String) -> void:
 				await _fight(main, api, kind, week)
 		main.campaign.advise()
 		if main.campaign.phase != main.campaign.Phase.ORDERS or not main.campaign.sim.nation.active(player):
+			print("%s stops in week %d: %s, pending %d, at war %s" % [player, week, main.campaign.phase_name(), main.campaign.world.pending_battles.size(), main.campaign.sim.nation.active(player)])
 			break
 		main._root.end_turn()
 		await process_frame
@@ -106,7 +108,7 @@ func _campaign(player: String) -> void:
 			await _fight(main, api, type, week)
 		if errors.seen.size() > 0:
 			break
-	print(tally)
+	print("%s, after week %d: %s" % [tally, main.campaign.world.turn, main.campaign.phase_name()])
 	main.queue_free()
 	api.game.queue_free()
 	await process_frame

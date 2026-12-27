@@ -160,6 +160,8 @@ func apply(b: Dictionary, k := 1.0) -> Dictionary:
 		s["supply"] = float(s["supply"]) + 45.0 * k
 		news.append(Tx.t("The road through %s is cut, enemy armies left short: %d") % [r["name"], n])
 		news.append(Tx.t("Trophies: +%d supply") % int(45.0 * k))
+	if aimed:
+		news.append_array(Raids.burnt(sim, b, k))
 	if won:
 		for id in b["attackers"]:
 			if w.armies.has(id):

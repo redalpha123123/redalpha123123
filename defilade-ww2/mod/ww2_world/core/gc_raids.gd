@@ -119,13 +119,16 @@ static func hit(b: Dictionary) -> bool:
 	return seen.any(func(x): return x["state"] == "done") if not seen.is_empty() else b["winner"] == b["attacker"]
 
 static func reward(w, sim, b: Dictionary, k: float) -> Array:
-	## What it changes on the map; k: 1 for the player, less for a commander. Returns the lines for the card.
-	var kind := str(b["sortie"])
-	var s: Dictionary = SPECS[kind]
-	var news: Array = Effects.apply(w, sim, b, b["attacker"], [{"kind": s["prize"], "state": "done"}], k * FULL)
-	if s.has("arm"):
-		var burnt := int(b.get("defender_machines_lost", {}).get(s["arm"], 0)) if b.has("defender_machines_lost") else maxi(1, int(round(MOST * k)))
-		var gone: int = sim.machines.write_off(b["defenders"], s["arm"], burnt * int(Machines.SCALE[s["arm"]]), false)
-		if gone > 0:
-			news.append((Words.pick("Сожжено танков: %d", "Tanks burnt: %d") if s["arm"] == "tank" else Words.pick("Уничтожено орудий: %d", "Guns destroyed: %d")) % gone)
-	return news
+	## What the fallen target changes on the map; k: 1 for the player, less for a commander. Returns the lines for the card.
+	return Effects.apply(w, sim, b, b["attacker"], [{"kind": SPECS[str(b["sortie"])]["prize"], "state": "done"}], k * FULL)
+
+static func burnt(sim, b: Dictionary, k: float) -> Array:
+	## The guns and tanks lost there are missing from their army, also when only one of two burnt and the raid failed.
+	var arm := str(SPECS[str(b["sortie"])].get("arm", ""))
+	if arm == "":
+		return []
+	var n := int(b["defender_machines_lost"].get(arm, 0)) if b.has("defender_machines_lost") else (maxi(1, int(round(MOST * k))) if hit(b) else 0)
+	var gone: int = sim.machines.write_off(b["defenders"], arm, n * int(Machines.SCALE[arm]), false)
+	if gone <= 0:
+		return []
+	return [(Words.pick("Сожжено танков: %d", "Tanks burnt: %d") if arm == "tank" else Words.pick("Уничтожено орудий: %d", "Guns destroyed: %d")) % gone]

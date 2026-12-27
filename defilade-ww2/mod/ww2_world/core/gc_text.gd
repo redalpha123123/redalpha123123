@@ -337,6 +337,7 @@ const RU := {
 	"You are in command. Hand over to the officers": "Командуете вы. Передать офицерам",
 	"The officers are in command. To give orders, press the button above.": "Командуют офицеры. Чтобы отдавать приказы, нажмите кнопку выше.",
 	"Leave the field? The battle is lost": "Уйти с поля? Бой проигран",
+	"TARGETS": "ЦЕЛИ",
 	"Leave the field? The target is destroyed": "Уйти с поля? Цель уничтожена",
 	"AUTO-RESOLVE BATTLES": "ОСТАВИТЬ КОМАНДИРАМ",
 	"END TURN": "КОНЕЦ ХОДА",
