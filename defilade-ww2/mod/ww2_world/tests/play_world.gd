@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays the campaign like a player: every week through the functions behind the buttons of ui/gc_screen.gd, sensibly in one week and
 ## recklessly in another, and looks after every week whether the world still makes sense.
 ##   godot --headless --path mod/ww2_world --script res://tests/play_world.gd -- --players DEU,GBR --weeks 60 --seed 1
-##       [--mood mixed | sensible | reckless] [--from war_96.json] [--saves 20] [--fight 0.4] [--each 10] [--show 1]
+##       [--mood mixed | sensible | reckless] [--from war_96.json] [--saves 20] [--fight 0.4] [--each 10] [--out world.json]
 ## Every `saves` weeks the world is saved and loaded, and both play three weeks with the same orders: they must stay the same to the last entry.
 ## In the running world the windows are opened as well (_look): looking must not change anything.
 ## fight: share of the weeks in which battles are fought by hand, with a mission built and a result made up. Leaves with code 1 when anything is wrong.
@@ -95,6 +95,8 @@ func _campaign(player: String, s: int) -> void:
 			var w = c.world
 			print("    week %d, %s: %d regions, %d armies, supplies %d, at war with %s, %d ms a week" % [w.turn, w.alliance_of(player), w.regions_of(player).size(),
 				w.armies_of(player).size(), int(w.factions[player]["stock"]["supply"]), w.enemies_of(player), spent / (i + 1)])
+	if o.has("out"):                      # the last world, to compare two versions of the program
+		c.world.save_json(o["out"])
 	print("    %s seed %d ends in week %d (%s), %s, %d regions; ordered %s" % [player, s, c.world.turn, c.world.date_key(), c.phase_name(), c.world.regions_of(player).size(), tally])
 
 func _mood(s: int, turn: int) -> String:
@@ -102,7 +104,8 @@ func _mood(s: int, turn: int) -> String:
 	var m := str(o.get("mood", "mixed"))
 	if m != "mixed":
 		return m
-	return "reckless" if hash("%d|%d|mood" % [s, turn / 6]) % 3 == 0 else "sensible"
+	dice.seed = hash("%d|%d|mood" % [s, turn / 6])
+	return "reckless" if dice.randf() < 0.4 else "sensible"
 
 func _again(c, player: String, at: String):
 	var path := "user://play_world.json"
@@ -310,8 +313,12 @@ func _works(c, f: String, wild: bool) -> void:
 		if at != null:
 			sea.move_station(f, at["id"], some([0.1, -0.1, 0.25]))
 	var mine: Array = w.armies_of(f)
-	if mine.size() > 1 and dice.randf() < 0.2:
-		done("machines", S.machines.transfer(f, some(mine)["id"], some(mine + [{"id": ""}])["id"], some(S.machines.KINDS), dice.randi_range(1, 60)))
+	if not mine.is_empty() and dice.randf() < 0.3:
+		var a: Dictionary = some(mine)
+		var ways := [a["id"], str(some(mine.filter(func(x): return x["region"] == a["region"] or w.in_march(a["region"], x["region"], f)).map(func(x): return x["id"]) + [""]))]
+		if dice.randf() < 0.5:
+			ways.reverse()
+		done("machines", S.machines.transfer(f, ways[0], ways[1], some(S.machines.KINDS + ["people"]), dice.randi_range(1, 3000)))
 
 func _armies(c, f: String, wild: bool) -> void:
 	var K = c.sim.command
@@ -331,14 +338,14 @@ func _armies(c, f: String, wild: bool) -> void:
 		var hand: Array = w.armies_in(a["region"], f).map(func(x): return x["id"])
 		match dice.randi() % 8:
 			0: done("march", K.march(id, some(w.regions_of(f) if dice.randf() < 0.6 or not wild else every)))
-			1: done("march", K.march(id, some(near)))
-			2: done("attack", K.attack(hand, some(near)))
+			1 when not near.is_empty(): done("march", K.march(id, some(near)))
+			2 when not near.is_empty(): done("attack", K.attack(hand, some(near)))
 			3:
 				var t = some(every.filter(func(r): return w.at_war(f, w.regions[r]["owner"]) and not c.sim.sea.coasts(r).is_empty()))
 				if t != null and wild:
 					done("landing", K.attack(hand, t))
 			4: done("halt", K.halt(id))
-			5: done("split", K.split(id, {"people": dice.randi_range(0, 40000), "tank": dice.randi_range(0, 100), "ifv": dice.randi_range(0, 100), "artillery": dice.randi_range(0, 100)}))
+			5: done("split", K.split(id, {"people": roundi(dice.randf_range(0.1, 0.9) * float(a.get("people", 0))), "tank": dice.randi_range(0, 100), "ifv": dice.randi_range(0, 100), "artillery": dice.randi_range(0, 100)}))
 			6: done("join", K.join(hand))
 			7:
 				var front = some(K.fronts(f))

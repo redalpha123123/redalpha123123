@@ -17,6 +17,7 @@ extends RefCounted
 const Tx := preload("gc_text.gd")
 const Words := preload("gc_staff_words.gd")
 const Politics := preload("gc_politics.gd")
+const Machines := preload("gc_machines.gd")
 const STEP := [0.30, 0.22, 0.14, 0.09, 0.06, 0.04]      # price of a region by infrastructure 0..5
 const CAPACITY := [30.0, 60.0, 100.0, 145.0, 195.0, 250.0]   # upkeep points of troops the roads feed
 const CUT_STEP := 0.55             # price of a completely broken route
@@ -110,9 +111,14 @@ func _is_player(f: String) -> bool:
 func army_need(a: Dictionary) -> float:
 	## Supply an army uses in a week; the country's bill (gc_sim.upkeep) is the sum of these.
 	var u := 0.0
-	for k in a["units"]:
-		u += float(w.units.get(k, {}).get("upkeep", 1)) * sim.Machines.units(a, k)
+	var units: Dictionary = a["units"]
+	for k in units:
+		if not _upkeep.has(k):
+			_upkeep[k] = float(w.units.get(k, {}).get("upkeep", 1))
+		u += float(_upkeep[k]) * (Machines.units(a, k) if Machines.PER.has(k) else float(int(units[k])))
 	return u
+
+var _upkeep := {}                # unit type -> upkeep, the same for the whole campaign
 
 func cut(id: String) -> float:
 	return float(w.regions[id].get("cut", 0.0))
@@ -134,20 +140,26 @@ func depots_of(f: String) -> Array:
 func _price(f: String, id: String, reach: float) -> float:
 	## What it costs to bring supplies into the region.
 	var r: Dictionary = w.regions[id]
-	var c: float = STEP[clampi(int(r.get("infra", 3)), 0, 5)] * w.span(id) * reach * (2.0 - minf(1.0, sim.weather.effect(id, "prep")))
-	c += CUT_STEP * cut(id) * w.span(id)
+	var span: float = w.span(id)
+	var c: float = STEP[clampi(int(r.get("infra", 3)), 0, 5)] * span * reach * (2.0 - minf(1.0, sim.weather.effect(id, "prep")))
+	c += CUT_STEP * cut(id) * span
 	if int(r.get("unrest", 0)) > 0 and not guarded(id):
-		c += UNREST_STEP * w.span(id)
+		c += UNREST_STEP * span
 	return c
 
 func capacity(id: String) -> float:
+	return _capacity(id, float(params(w.regions[id]["owner"])["capacity"]), true)
+
+func _capacity(id: String, k: float, stores: bool) -> float:
+	## k: what the country makes of its roads; stores: there are front depots somewhere.
 	var r: Dictionary = w.regions[id]
 	var f: String = r["owner"]
-	var c: float = CAPACITY[clampi(int(r.get("infra", 3)), 0, 5)] * float(params(f)["capacity"]) * (1.0 - 0.5 * cut(id)) * w.span(id)
-	for n in [id] + Array(r["neighbors"]):
-		if w.regions.has(n) and w.regions[n]["owner"] == f and float(depot(n).get("store", 0.0)) > 0.0:
-			c *= DEPOT_CAPACITY
-			break
+	var c: float = CAPACITY[clampi(int(r.get("infra", 3)), 0, 5)] * k * (1.0 - 0.5 * cut(id)) * w.span(id)
+	if stores:
+		for n in [id] + Array(r["neighbors"]):
+			if w.regions.has(n) and w.regions[n]["owner"] == f and float(depot(n).get("store", 0.0)) > 0.0:
+				c *= DEPOT_CAPACITY
+				break
 	var front := str(w.factions.get(f, {}).get("supply_front", ""))
 	if front != "":
 		c *= FRONT_MORE if id == front or front in r["neighbors"] else FRONT_LESS
@@ -161,27 +173,30 @@ func update() -> void:
 	parent = {}
 	_way = {}
 	_wet = {}
-	_calm = {}
-	for id in w.regions:
-		w.regions[id]["supplied"] = w.regions[id]["owner"] == ""      # neutrals supply themselves
-		level[id] = 1.0 if w.regions[id]["owner"] == "" else 0.0
-		demand[id] = 0.0
-		traffic[id] = 0.0
-	for a in w.armies.values():
-		demand[a["region"]] = float(demand.get(a["region"], 0.0)) + army_need(a)
+	_shared = {}
+	_stores = false
 	var own := {}
 	for id in w.regions:
-		var o: String = w.regions[id]["owner"]
-		if o != "":
-			if not own.has(o):
-				own[o] = []
+		var r: Dictionary = w.regions[id]
+		var o: String = r["owner"]
+		r["supplied"] = o == ""      # neutrals supply themselves
+		level[id] = 1.0 if o == "" else 0.0
+		demand[id] = 0.0
+		traffic[id] = 0.0
+		_stores = _stores or r.has("depot") and float(depot(id).get("store", 0.0)) > 0.0
+		if own.has(o):
 			own[o].append(id)
+		elif o != "":
+			own[o] = [id]
+	for a in w.armies.values():
+		demand[a["region"]] = float(demand.get(a["region"], 0.0)) + army_need(a)
 	for f in own:
 		if w.factions.has(f):
 			_update_country(f, own[f])
 
 var _wet := {}                   # country -> waters its convoys can use (gc_sea.linked)
-var _calm := {}                  # the same for everybody at peace
+var _shared := {}                # "bloc|enemies" -> the same
+var _stores := false             # there is a front depot with something in it
 
 func _update_country(f: String, land: Array) -> void:
 	## The cheapest way from the sources to every region of the country, over land and over the sea. Costs are counted in hundredths and
@@ -189,14 +204,17 @@ func _update_country(f: String, land: Array) -> void:
 	var cap: String = w.factions[f]["capital"]
 	if not w.regions.has(cap) or w.regions[cap]["owner"] != f:
 		return
-	if w.enemies_of(f).is_empty():
-		if _calm.is_empty():
-			_calm = sim.sea.linked(f)
-		_wet[f] = _calm
-	else:
-		_wet[f] = sim.sea.linked(f)
+	var side: String = w.alliance_of(f)
+	var foes: Array = w.enemies_of(f)
+	if side == "" and not foes.is_empty():
+		side = f
+	side += "|" + ",".join(foes)
+	if not _shared.has(side):        # friends with the same enemies use the same waters
+		_shared[side] = sim.sea.linked(f)
+	_wet[f] = _shared[side]
 	var wet: Dictionary = _wet[f]
-	var reach := float(params(f)["reach"])
+	var rules := params(f)
+	var reach := float(rules["reach"])
 	var price := {}                  # region -> what it costs to bring supplies into it
 	var harbours := {}               # connected water -> [[region, danger]]
 	for id in land:
@@ -239,31 +257,38 @@ func _update_country(f: String, land: Array) -> void:
 				continue
 			done[cur] = true
 			order.append(cur)
-			var next := []
-			for n in w.regions[cur]["neighbors"]:
+			var here: Dictionary = w.regions[cur]
+			for n in here["neighbors"]:
 				if price.has(n) and not done.has(n):
-					next.append([n, at + price[n]])
-			for z in w.regions[cur].get("seas", []):
+					var x: int = at + price[n]
+					if not far.has(n) or x < far[n]:
+						far[n] = x
+						parent[n] = cur
+						buckets.get_or_add(x, []).append(n)
+						left += 1
+			for z in here.get("seas", []):
 				if wet.has(z) and not sailed.has(wet[z][0]):
 					sailed[wet[z][0]] = true
 					var out: float = float(wet[z][1])
 					for h in harbours.get(wet[z][0], []):
-						if not done.has(h[0]):
-							next.append([h[0], at + price[h[0]] + roundi(100.0 * (SEA_STEP + SEA_DANGER * maxf(out, h[1])))])
-			for x in next:
-				if not far.has(x[0]) or x[1] < far[x[0]]:
-					far[x[0]] = x[1]
-					parent[x[0]] = cur
-					buckets.get_or_add(x[1], []).append(x[0])
-					left += 1
+						var n: String = h[0]
+						if done.has(n):
+							continue
+						var x: int = at + price[n] + roundi(100.0 * (SEA_STEP + SEA_DANGER * maxf(out, h[1])))
+						if not far.has(n) or x < far[n]:
+							far[n] = x
+							parent[n] = cur
+							buckets.get_or_add(x, []).append(n)
+							left += 1
 		at += 1
 	# Crowding, and the traffic along the way.
+	var roads := float(rules["capacity"])
 	for id in order:
 		_way[id] = maxf(FLOOR, 1.0 - far[id] * 0.01)
 		w.regions[id]["supplied"] = true
 		var need := float(demand[id])
-		level[id] = float(_way[id]) * (minf(1.0, capacity(id) / need) if need > 0.0 else 1.0)
-	var forage := float(params(f)["forage"])
+		level[id] = float(_way[id]) * (minf(1.0, _capacity(id, roads, _stores) / need) if need > 0.0 else 1.0)
+	var forage := float(rules["forage"])
 	if forage > 0.0:                 # troops that live off their own land, with or without a road to the capital
 		for id in land:
 			var home := str(w.regions[id].get("core", ""))
@@ -419,14 +444,16 @@ func junctions(f: String, enemy: String, n := 5) -> Array:
 	out.sort_custom(func(a, b): return a[1] > b[1] if a[1] != b[1] else a[0] < b[0])
 	return out.slice(0, n)
 
-func strike_worth(f: String, id: String) -> float:
-	## What the AI adds to a target's worth for the troops fed through it.
+func strike_worth(f: String, id: String, gates_of := {}) -> float:
+	## What the AI adds to a target's worth for the troops fed through it. gates_of: kept by whoever asks for many regions at once.
 	ready()
 	var worth := 0.06 * float(traffic.get(id, 0.0))
 	var o: String = w.regions[id]["owner"]
 	var aid := float(w.factions.get(o, {}).get("aid_last", 0.0))
 	if aid > 0.0 and (str(w.regions[id].get("port", "")) != "" or w.regions[id]["neighbors"].any(func(n): return w.regions[n]["owner"] != o)):
-		var gates := gateways(o)
+		if not gates_of.has(o):
+			gates_of[o] = gateways(o)
+		var gates: Array = gates_of[o]
 		if id in gates:
 			worth += 0.15 * aid / gates.size()
 	return worth * float(params(f)["interdict"]) * (1.0 - cut(id))

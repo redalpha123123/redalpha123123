@@ -68,7 +68,14 @@ static func platoons(kind: String, n: int) -> int:
 
 static func units(a: Dictionary, kind: String) -> float:
 	## How many units of the map an army has of this kind: platoons short of machines count for what they have.
-	return float(of(a).get(kind, 0)) / float(PER[kind]) if PER.has(kind) else float(int(a["units"].get(kind, 0)))
+	if not PER.has(kind):
+		return float(int(a["units"].get(kind, 0)))
+	var per := float(PER[kind])
+	if a.has("machines"):            # asked for every army many times a week: the usual case first
+		var n := int(a["machines"].get(kind, 0))
+		if ceili(float(n) / per) == int(a["units"].get(kind, 0)):
+			return float(n) / per
+	return float(of(a).get(kind, 0)) / per
 
 static func put(a: Dictionary, kind: String, n: int) -> void:
 	var m := of(a)
