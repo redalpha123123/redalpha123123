@@ -13,7 +13,8 @@ const MARKS := ["ww2_t", "gc_t"]        # how the names of our missions begin (g
 const EXT := ".held"
 const EVERY := 10.0             # seconds of the battle between two lines
 const PACKS := 20               # so many missions stay on the disk besides those of the waiting battles: a save of a decided battle opens too
-const SOON := 0.2               # a line of this much after the save is still the same moment
+const SOON := 0.06              # a line of this much after the save is still the same moment: a save may round its clock
+const MOMENT := 0.3            # and one of this much before it: the first frame after the loading has passed already
 
 static func fresh_name(name: String, now: int) -> String:
 	## The name of the mission for this attempt: ww2_t3_DE-05 -> ww2_t3_DE-05_xqz4k1.
@@ -64,7 +65,7 @@ static func field(units: Array) -> Dictionary:
 static func _line(t: float, what: Dictionary, run := 0) -> String:
 	## The clock, the run, the length, the thing itself: a line that was cut off is known by its length.
 	var data := Marshalls.variant_to_base64(what)
-	return "%.1f %d %d %s" % [t, run, data.length(), data]
+	return "%.2f %d %d %s" % [t, run, data.length(), data]
 
 static func drop(dir: String, name: String) -> void:
 	if FileAccess.file_exists(_path(dir, name)):
@@ -75,7 +76,8 @@ static func drop(dir: String, name: String) -> void:
 static func read(dir: String, name: String, t := INF, now := {}) -> Dictionary:
 	## {version, seed, turn, region, sortie, order, mission, "runs", "t", "state"}: the battle as it stood at `t` or the last time before it. {} when
 	## there is none. With "state" == {} the battle had only just begun. now: field() of the save. Of several runs that were there at `t` it
-	## tells whose save it is; where it does not, the latest run counts.
+	## tells whose save it is; where it does not, the run counts that has a line of that very moment (the player saves while the clock stands),
+	## and then the latest.
 	var f := FileAccess.open(_path(dir, name), FileAccess.READ) if FileAccess.file_exists(_path(dir, name)) else null
 	var head := _head(f) if f != null else {}
 	if head.is_empty():
@@ -103,7 +105,7 @@ static func read(dir: String, name: String, t := INF, now := {}) -> Dictionary:
 		if r[0].is_empty():
 			continue
 		var there: bool = is_inf(t) or r[2] >= t - EVERY - 2.0
-		var off: float = _strays(now, r[0], r[1]) if there else 1e9 + t - r[0][0]
+		var off: float = _strays(now, r[0], r[1]) + (0.0 if is_inf(t) or t - r[0][0] <= MOMENT else 0.5) if there else 1e9 + t - r[0][0]
 		if off < least:
 			least = off
 			head["t"] = r[0][0]

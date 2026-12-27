@@ -64,6 +64,8 @@ func test_two_runs_through_the_same_minutes() -> void:
 	eq(h["state"]["run"], 1, "a squad neither run knows changes nothing")
 	h = Hold.read(DIR, n, 38.0)
 	eq(h["state"]["run"], 2, "nothing to tell them apart: the latest")
+	eq(Hold.read(DIR, n, 36.0)["state"]["run"], 1, "nothing but a line of that very moment")
+	eq(Hold.read(DIR, n, 40.4)["state"]["run"], 2, "and here the other one has it")
 	h = Hold.read(DIR, n, 38.0, {71: [0, 9, 0], 72: [100, 0, 0]})
 	eq(h["state"]["run"], 2, "new numbers: the latest")
 	h = Hold.read(DIR, n, 58.0, men.call(9, 0))
@@ -162,6 +164,18 @@ func test_loading_makes_nobody_richer() -> void:
 	r._net.one = 1
 	r._go_on({"called": {}, "money": 420.0, "theirs": 600.0, "strikes": 2, "flown": 3})
 	eq([r.strikes_left, r.flown], [1, 4], "one has flown between the note and the save")
+	r._net.one = 1
+	r._net.ready = 1
+	r._go_on({"called": {}, "money": 420.0, "theirs": 600.0, "strikes": 2, "flown": 3})
+	eq([r.strikes_left, r.flown], [1, 4], "the stores have been levelled already")
+	r._net.one = 0
+	r._net.ready = 0
+	r._go_on({"called": {}, "money": 420.0, "theirs": 600.0, "strikes": 2, "flown": 3})
+	eq([r.strikes_left, r.flown], [2, 3], "a save that does not keep the stores")
+	r._net.one = 5
+	r._net.ready = 5
+	r._go_on({"called": {}, "money": 420.0, "theirs": 600.0, "strikes": 2, "flown": 3})
+	eq([r.strikes_left, r.flown], [2, 3], "a game that fills them anew")
 	r._net.supply = [9000.0, 9000.0]
 	r._eco.stock[0]["supply"] = 9000.0
 	r._go_on({"called": {}, "money": 420.0, "theirs": 600.0, "strikes": 2, "flown": 3})

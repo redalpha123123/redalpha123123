@@ -151,8 +151,14 @@ func _go_on(was: Dictionary) -> void:
 	_theirs = minf(float(was["theirs"]), float(_net.get("supply")[1]))
 	strikes_left = int(was["strikes"])
 	flown = int(was["flown"])
-	if STRIKES.any(func(s): return int(_net.call(s[0], 0)) == strikes_left):
-		_strikes()              # the save has its stores, and one that is lower than the others has flown since the note
+	# The save has its own stores: one that is lower than the others has flown, and so has what all of them lack. All empty: it does not keep them.
+	var stores: Array = STRIKES.map(func(s): return int(_net.call(s[0], 0)))
+	var most: int = stores.max()
+	if most > 0:
+		var there := maxi(0, stores.reduce(func(n, x): return n - (most - x), most))
+		if there < strikes_left:
+			flown += strikes_left - there
+			strikes_left = there
 
 func _in_queue() -> Array:
 	return _eco.get("queue")[0].map(func(q): return [int(q["def"]), float(q["paid"].get("supply", 0.0))])

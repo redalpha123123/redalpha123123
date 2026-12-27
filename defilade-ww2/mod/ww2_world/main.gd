@@ -64,7 +64,7 @@ var _looked := false
 var _look_override := {}
 var _standing := [0, 0]            # men on their feet, ours and theirs (the war file of the game keeps the dead until the battle is over)
 var _met := ""                      # the mission of the match that runs without us and that we have looked at already (_pick_up)
-var _seen := {"system": 0}          # that match when it was first seen: its system, its clock then and now, its units (_pick_up)
+var _seen := {"system": 0}          # the match on the screen when it was first seen: its system, its clock then and now, its units (_first_sight)
 var _wait_note := ""                # what _tell_it_waits() has left for the map
 var _bodies := []                   # men and machines on the field, found once a second (_wounded_men)
 
@@ -789,6 +789,7 @@ func _process(_delta: float) -> void:
 		_watch_rear()
 	if _hint == null:
 		return                      # the interface is built a few seconds after the start
+	_first_sight()
 	if _hint.visible and Time.get_ticks_msec() > _hint_until:
 		_hint.visible = false
 	## While the officers lead, the player only watches: whatever he picks is let go at once, and without anybody picked Defilade takes
@@ -939,6 +940,10 @@ func _to_menu(then: Callable) -> void:
 		g.call("leave_match")
 		_api.log_info(LOG + "leave_match called")
 	_later(4.0, func():
+		var ws = _mission_system()
+		if _phase == "leaving" and ws != null and _mission_name(ws[1]) != "" and not _at_menu() and ws[1].get_instance_id() != int(_battle.get("system", 0)):
+			_walked_off()           # he was quicker and has loaded a save: he stays in it
+			return
 		var shown := false
 		for n in _menu_nodes():
 			shown = shown or n.visible
@@ -968,6 +973,8 @@ func _off_the_field() -> void:
 	load(MOD_DIR + "ui/gc_rear.gd").show_again(_battle.get("hidden", {}))
 	load(MOD_DIR + "ui/gc_rear.gd").room_back(int(_battle.get("room", 0)))
 	_met = str(_battle["order"]["name"])
+	if int(_seen["system"]) == int(_battle.get("system", -1)) and float(_seen["now"]) >= float(_battle.get("clock", 0.0)):
+		_seen = {"system": 0}       # what is left of this field must show anew that its clock runs
 	_battle = {}
 	_undress()
 	_hint.visible = false
@@ -1027,30 +1034,33 @@ func _over_and_gone(ws) -> bool:
 		return false
 	_battle["away"] = int(_battle.get("away", 0)) + 1
 	if _here(ws) or int(_battle["away"]) >= AWAY:
-		_off_the_field()
-		_met = ""                   # what he has loaded gets its answer from _pick_up()
-		_save()
-		_drop_old_menus()
+		_walked_off()
 		if _at_menu():
 			_open(true)
 	return true
 
+func _walked_off() -> void:
+	_off_the_field()
+	_met = ""                       # what he has loaded gets its answer from _pick_up()
+	_save()
+	_drop_old_menus()
+
 func _news_of(rear) -> int:
-	## What must not be lost between two notes: who came, who was called, what flew, who gave himself up, what fell.
-	return hash([_battle["roster"].size(), _battle["captives"]["BLUE"].size(), _battle["captives"]["RED"].size(), _battle["finish"].has("hands_up"),
+	## What must not be lost between two notes: who leads, who came, who was called, what flew, who gave himself up, what fell.
+	return hash([_battle.get("mine", true), _battle["roster"].size(), _battle["captives"]["BLUE"].size(), _battle["captives"]["RED"].size(), _battle["finish"].has("hands_up"),
 		[rear.called, rear.flown] if rear != null else [], _aims.watch.all.map(func(x): return [x["state"], x["hidden"]]) if _aims != null else []])
 
 func _note_battle(ws: Array, t: float) -> void:
 	## Every few seconds of the battle, at once when something has happened that counts on the map, and once when the clock stands still: that is
-	## when the player saves.
+	## when the player saves. He may give orders while it does: of two lines of the same moment the later one counts.
 	var Hold = load(MOD_DIR + "core/gc_hold.gd")
 	var stands: bool = t == float(_battle.get("clock", -1.0))
 	_battle["clock"] = t
-	var noted := float(_battle.get("noted", -INF))
-	if float(_battle["ended_at"]) >= 0.0 or t == noted:
+	if float(_battle["ended_at"]) >= 0.0:
 		return
+	var noted := float(_battle.get("noted", -INF))
 	var news := _news_of(_battle.get("rear"))
-	if t - noted < Hold.EVERY and not stands and news == int(_battle.get("news", 0)):
+	if news == int(_battle.get("news", 0)) and (t == noted or (t - noted < Hold.EVERY and not stands)):
 		return
 	_battle["noted"] = t
 	_battle["news"] = news
@@ -1084,6 +1094,17 @@ func _tell_it_waits(place: String) -> void:
 			"The battle for %s is not decided yet. If you saved it in Defilade (Esc, SAVE GAME), load it there: SINGLE PLAYER, SAVED GAMES. It goes on, and its result counts on this map. You can also fight it again from the start or leave it to the commander.") % place
 		_wait_note = Saves.note
 
+func _first_sight() -> void:
+	## Every frame: is there a match that was not there before, or whose clock has jumped? Then a save has been loaded, and now its clock and its units
+	## are those of the save; a second later they are not, and what the player did right after saving would be taken for what he did before.
+	var ws = _mission_system()
+	if ws == null or ws[1].get("started") != true:
+		return
+	var t := float(ws[1].get("t"))
+	if ws[1].get_instance_id() != int(_seen["system"]) or t < float(_seen["now"]) or t > float(_seen["now"]) + 30.0:
+		_seen = {"system": ws[1].get_instance_id(), "t": t, "field": load(MOD_DIR + "core/gc_hold.gd").field(ws[0].get("units"))}
+	_seen["now"] = t
+
 func _pick_up() -> void:
 	## A match runs that did not start here: the player has loaded a save. Is it a battle of this campaign?
 	var ws = null if _at_menu() else _mission_system()
@@ -1096,13 +1117,11 @@ func _pick_up() -> void:
 		return
 	# Only a clock that runs is a match that runs: Defilade may keep what is left of the match before. And a match that has just been loaded gets a
 	# moment to put its panels up.
-	var Hold = load(MOD_DIR + "core/gc_hold.gd")
-	if ws[1].get_instance_id() != int(_seen["system"]) or t < float(_seen["now"]) or t > float(_seen["now"]) + 30.0:
-		_seen = {"system": ws[1].get_instance_id(), "t": t, "field": Hold.field(ws[0].get("units"))}
-	_seen["now"] = t
+	_first_sight()
 	if t < float(_seen["t"]) + 0.5:
 		return
 	_met = name
+	var Hold = load(MOD_DIR + "core/gc_hold.gd")
 	if not Hold.ours(name):
 		return
 	var held: Dictionary = Hold.read(HELD, name, _seen["t"], _seen["field"])
