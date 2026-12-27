@@ -282,19 +282,26 @@ func fire(e: Dictionary, who: String, region: String) -> void:
 		return
 	choose(e["id"], ai_option(e), who, region)
 
+const SELDOM := 0.15             # a road history did not take is taken so much more seldom while the war stays close to history
+
 func ai_option(e: Dictionary) -> int:
 	var opts: Array = e.get("options", [])
-	var total := 0.0
-	for o in opts:
-		total += maxf(0.0, float(o.get("ai", 1)))
+	var odds := opts.map(func(o): return maxf(0.0, float(o.get("ai", 1))))
+	var total: float = odds.reduce(func(x, y): return x + y, 0.0)
 	if total <= 0.0:
 		return 0
+	if not w.flags.has("free_history") and odds.max() >= 0.8 * total:
+		var real: int = odds.find(odds.max())
+		for i in odds.size():
+			if i != real:
+				odds[i] *= SELDOM
+		total = odds.reduce(func(x, y): return x + y, 0.0)
 	var r: float = w.rng.randf() * total
-	for i in opts.size():
-		r -= maxf(0.0, float(opts[i].get("ai", 1)))
+	for i in odds.size():
+		r -= odds[i]
 		if r <= 0.0:
 			return i
-	return opts.size() - 1
+	return odds.size() - 1
 
 func best_option(e: Dictionary) -> int:
 	var opts: Array = e.get("options", [])

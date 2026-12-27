@@ -375,15 +375,18 @@ func _hold(f: String, free: Array, fronts: Dictionary, out: Array) -> Array:
 		if gap > 0.0:
 			want.append([gap, id])
 	if sim.sea.fleet(f) < 1000.0:
+		# A player lands where nobody stands; the computer's generals keep to their timetables (NOT_BEFORE). So against a player every coast is watched.
+		var human: String = sim.total.sim_player()
+		var bold: bool = human != "" and w.at_war(f, human) and sim.sea.fleet(human) > 10.0
 		for id in w.regions_of(f):
 			var r: Dictionary = w.regions[id]
-			if fronts.has(id) or r.get("seas", []).is_empty() or int(r.get("vp", 1)) < 3 and str(r.get("country", "")) == f:
+			if fronts.has(id) or r.get("seas", []).is_empty() or int(r.get("vp", 1)) < (1 if bold else 3) and str(r.get("country", "")) == f:
 				continue
 			var bad := 0.0
 			for z in r["seas"]:
 				bad = maxf(bad, sim.sea.danger(f, z))
-			if bad > 0.3:
-				var need: float = COAST_GUARD * bad * (1.0 + 0.12 * float(r.get("vp", 1)))
+			if bad > (0.1 if bold else 0.3):
+				var need: float = COAST_GUARD * (maxf(bad, 0.7) * (1.0 + w.turn / 150.0) if bold else bad) * (1.0 + 0.12 * float(r.get("vp", 1)))
 				stays[id] = need
 				if _friendly(id, f) < need:
 					want.append([(need - _friendly(id, f)) * 0.8, id])

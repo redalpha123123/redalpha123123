@@ -95,7 +95,7 @@ The oil will last for a year and a half. Six carriers under Admiral Nagumo are n
 and that he has no confidence in what comes after. At the same hour the army would land in Malaya and in the Philippines.""", [
     opt("Attack Pearl Harbor", 93, fx("fleet", of="USA", add=-14), fx("wars", a="JPN", b="USA"), fx("wars", a="JPN", b="GBR"), flag("pearl_harbor"), support(8), support(45, "USA"), supply(1500), fx("fleet", of="GBR", add=-3),
         fx("ashore", of="JPN", regions=["kota_bharu", "lingayen", "davao", "guam", "wake_island", "hong_kong", "tarawa"], kind="inf"), fx("shock", of="GBR", add=-0.3, in_=["MYS", "MMR", "HKG", "BOR"]), fx("shock", of="USA", add=-0.3, in_=["PHL"]),
-        fx("edge", mult=1.3, turns=26, why="Six months to run wild"), fx("edge", of="GBR", mult=0.6, turns=26, in_=["MYS", "MMR", "HKG", "BOR"], why="Nobody expected them through the jungle"), fx("edge", of="USA", mult=0.6, turns=26, in_=["PHL"], why="Cut off from home"),
+        fx("tide", water="PAC", mult=4.0, turns=24, why="The American battle line lies on the bottom of Pearl Harbor"), fx("edge", mult=1.3, turns=26, why="Six months to run wild"), fx("edge", of="GBR", mult=0.6, turns=26, in_=["MYS", "MMR", "HKG", "BOR"], why="Nobody expected them through the jungle"), fx("edge", of="USA", mult=0.6, turns=26, in_=["PHL"], why="Cut off from home"),
         fx("edge", of="NLD", mult=0.6, turns=26, in_=["IDN"], why="Cut off from home"),
         then("usa_infamy"), then("chi_allies"), then("tha_choice"),
         after="Four battleships are sunk and 2,403 Americans die. The three aircraft carriers were at sea. Two days later the Prince of Wales and the Repulse go down off Malaya."),

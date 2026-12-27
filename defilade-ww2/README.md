@@ -6,6 +6,14 @@ An unofficial World War II version of [Global Campaign - Europe](https://www.nex
 It is a separate mod with its own folder (`ww2_world`) and its own saves, so the original can stay installed next to it.
 It needs Defilade and [DefiladeSE](https://www.nexusmods.com/defilade/mods/3).
 
+## Install
+
+1. Install [DefiladeSE](https://www.nexusmods.com/defilade/mods/3) and check that F9 opens its menu in the game.
+2. Put the folder `ww2_world` into `Defilade\mods\`, so that you get `Defilade\mods\ww2_world\main.gd`.
+3. Start the game and press **WORLD WAR II** at the top left of the main menu.
+
+The campaign saves itself in `%APPDATA%\Godot\app_userdata\Defilade\ww2_world\`. To remove the mod, delete the folder in `Defilade\mods\`.
+
 ## Licence and credits
 
 - Code and text: Mozilla Public License 2.0 (see `LICENSE`), like the mod it is built on. The files under `mod/ww2_world/core`,
@@ -47,7 +55,9 @@ missions, and whether a loaded battle runs in the game's own window process (wit
 cd tools
 python3 build_map.py NATURAL_EARTH_DIR ../mod/ww2_world/data/world1939   # regions, seas, geometry
 python3 build_world.py ../mod/ww2_world/data/world1939                   # countries, armies, commanders
+python3 build_events.py ../mod/ww2_world/data/world1939                  # events, from events/*.py
 python3 build_airfields.py ../mod/ww2_world/data/world1939               # airfields, from world/airfields.txt
+python3 package.py ww2_world.zip                                         # the folder a player installs
 ```
 
 ## Trying it without the game
