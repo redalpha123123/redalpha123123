@@ -39,6 +39,7 @@ const RU := {
 	"Hold them up here, then everybody back.": "Задержать их здесь, потом всем отходить.",
 	"Ours. Hold it.": "Наша позиция. Удержать.",
 	"Other targets are marked on your map. A team can go for them.": "На карте отмечены другие цели. К ним можно послать группу.",
+	"Other targets are marked on your map. You can send men at them.": "На карте отмечены другие цели. К ним можно послать людей.",
 	"Their outpost.": "Их передовой пост.",
 	"Take out the outpost, then straight back. Their reserve is minutes away.": "Возьмите передовой пост и сразу назад. Их резерв в нескольких минутах отсюда.",
 	"Get in among the guns and silence them, then straight back. Their reserve is minutes away.": "Прорвитесь к орудиям, заставьте их замолчать и сразу назад. Их резерв в нескольких минутах отсюда.",

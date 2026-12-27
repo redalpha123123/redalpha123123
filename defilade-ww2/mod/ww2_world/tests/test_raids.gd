@@ -125,12 +125,147 @@ func test_a_won_field_without_the_target_brings_nothing() -> void:
 	var b := _raid(c, "airfield")
 	c.submit_result(b["region"], _result("missed", true))
 	check(not Airfields.out(c.world, b["region"]))
-	eq(c.sim.showdown.last["grade"], "sortie_lost")
+	eq(c.sim.showdown.last["grade"], "sortie_empty")
 	c = _new()
 	b = _raid(c, "airfield")
+	var a: Dictionary = c.world.armies[b["attackers"][0]]
+	var org := float(a["org"])
 	c.submit_result(b["region"], _result("done", false))
 	check(Airfields.out(c.world, b["region"]), "the party is lost, but the airfield burns")
-	eq(c.sim.showdown.last["grade"], "sortie")
+	eq(c.sim.showdown.last["grade"], "sortie_cost")
+	check(float(a["org"]) < org, "the way home went wrong")
+	c = _new()
+	b = _raid(c, "airfield")
+	c.submit_result(b["region"], _result("missed", false))
+	eq(c.sim.showdown.last["grade"], "sortie_lost")
+	for g in ["sortie", "sortie_cost", "sortie_empty", "sortie_lost"]:
+		for k in ["name", "text"]:
+			Tx.lang = "ru"
+			check(Tx.t(c.sim.showdown.GRADES[g][k]) != c.sim.showdown.GRADES[g][k], "in English: " + g)
+
+func test_the_prize_is_part_of_the_task() -> void:
+	for kind in ["battery", "tanks"]:
+		var c = _new()
+		_with_tanks(c)
+		var b := _raid(c, kind)
+		var m := Mission.from_order(b["order"])
+		eq(m["objectives"][0]["groups"], ["GUARDS", Raids.SPECS[kind]["group"]], "dead guards alone win nothing")
+		var w = Watch.new(m)
+		var units := [{"id": 1, "side": 0, "kind": 0, "men": 5, "hulls": 0, "pos": Vector2(1335, 1470)}, {"id": 2, "side": 1, "kind": 9 if kind == "battery" else 5, "men": 3, "hulls": 2, "pos": Vector2(w.all[0]["at"][0], w.all[0]["at"][1])}]
+		w.tick(units, 1.0, func(_g): return 3)
+		eq(w.close(true, units)[0]["state"], "missed", kind + ": nobody touched it")
+		# Nobody runs in before the mortar has fired.
+		var plan := Lead.plan(m)
+		var here := func(g): return 3 if g == "GUARDS" else 5
+		eq(Lead.due(plan, 1.0, here), [], "not at the first second")
+		eq(Lead.due(plan, 6.0, here).map(func(s): return s["group"]), ["OUR MORTAR"])
+		check(Lead.due(plan, 46.0, here).all(func(s): return s["group"] == "OUR RAIDERS"))
+	var c = _new()
+	_with_tanks(c)
+	check(_raid(c, "tanks")["order"]["player"].count("at") >= 3, "rockets against living crews")
+
+func test_nobody_is_sent_back_in_after_the_word_to_go_home() -> void:
+	var c = _new()
+	var plan := Lead.plan(Mission.from_order(_raid(c, "battery")["order"]))
+	var ours := func(list: Array) -> Array: return list.filter(func(s): return s["group"] == "OUR RAIDERS").map(func(s): return s["order"]["do"])
+	var dead := {"GUARDS": true, "THEIR BATTERY": true}
+	eq(ours.call(Lead.due(plan, 40.0, func(g): return 0 if dead.has(g) else 5)), ["WITHDRAW"], "all dead before the assault")
+	eq(ours.call(Lead.due(plan, 46.0, func(g): return 0 if dead.has(g) else 5)), [], "no assault on an empty place")
+	plan = Lead.plan(Mission.from_order(_raid(_new(), "battery")["order"]))
+	Lead.due(plan, 46.0, func(_g): return 5)
+	eq(ours.call(Lead.due(plan, 286.0, func(_g): return 5)), ["WITHDRAW"], "their reserve is close")
+	eq(ours.call(Lead.due(plan, 290.0, func(g): return 0 if g == "GUARDS" else 5)), [], "the last guard falls, nobody turns round")
+	eq(ours.call(Lead.due(plan, 316.0, func(_g): return 5)), ["WITHDRAW"], "said again")
+
+func test_a_battery_costs_them_its_guns() -> void:
+	var c = _new()
+	var b := _raid(c, "battery")
+	eq(b["order"]["prize"].size(), 1, "one squad has two guns")
+	var before: int = c.sim.machines.count(b["defenders"], "artillery")
+	c.submit_result(b["region"], _result("done", true, {"artillery": [2, 2]}))
+	eq(c.sim.machines.count(b["defenders"], "artillery"), maxi(0, before - 6), "the crews are dead: the guns are blown up")
+
+func test_only_the_party_is_at_risk() -> void:
+	var c = _new()
+	for x in c.sim.sortie.board("DEU"):
+		var id: String = c.sim.sortie.party("DEU", x["region"])
+		if "outpost" in x["kinds"] and c.sim.machines.count([id], "tank") > 0:
+			c.start_sortie("outpost", x["region"])
+			var b: Dictionary = c.world.pending_battles[0]
+			var had := {}
+			for k in ["tank", "ifv", "artillery"]:
+				had[k] = c.sim.machines.count([id], k)
+			var men: int = c.sim.machines.people([id])
+			c.settle(b["region"], "commander")
+			for k in had:
+				eq(c.sim.machines.count([id], k), had[k], "they went on foot: " + k)
+			var gone: int = men - c.sim.machines.people([id])
+			check(gone > 0 and gone <= 30, "men lost: %d" % gone)
+			check(c.sim.showdown.last.get("grade", "") != "", "the player hears how it ended")
+			return
+	check(false, "no army with tanks next to an outpost")
+
+func test_a_raid_wakes_a_quiet_front() -> void:
+	var c = _new()
+	var b := _raid(c, "outpost")
+	var e: String = b["defender"]
+	c.sim.total.sleep("DEU", e, 40)
+	check(c.sim.total.asleep("DEU", e))
+	c.submit_result(b["region"], _result("missed", false))
+	check(not c.sim.total.asleep("DEU", e), "they answer")
+	c = _new()
+	b = _raid(c, "outpost")
+	c.sim.total.sleep("DEU", b["defender"], 40)
+	c.settle(b["region"], "withdraw")
+	check(c.sim.total.asleep("DEU", b["defender"]), "nobody noticed a party that never left")
+
+func test_our_own_trenches_are_left_alone() -> void:
+	var c = _new()
+	var b := _raid(c, "outpost")
+	var r: Dictionary = c.world.regions[b["region"]]
+	r["dug_t"] = 10
+	Effects.apply(c.world, c.sim, b, "DEU", [{"kind": "outpost", "state": "done"}])
+	eq(int(r["dug_t"]), 7, "their works")
+	r["owner"] = "DEU"
+	r["dug_t"] = 10
+	Effects.apply(c.world, c.sim, b, "DEU", [{"kind": "outpost", "state": "done"}])
+	eq(int(r["dug_t"]), 10, "ours, in a town they besiege")
+
+func test_allies_on_the_spot_are_hit_together() -> void:
+	var c = _new()
+	var w = c.world
+	var b := _raid(c, "battery")
+	var id: String = b["region"]
+	var owner: String = w.regions[id]["owner"]
+	var other: String = w.enemies_of("DEU").filter(func(x): return x != owner)[0]
+	b["defender"] = other
+	w.offensives.append({"id": "t1", "faction": owner, "staging": id, "target": "x", "stores": 100.0, "armies": [], "plan": "fires"})
+	Effects.apply(w, c.sim, b, "DEU", [{"kind": "battery", "state": "done"}])
+	near(float(w.offensives[-1]["stores"]), 85.0, 0.01, "the guns served the owner's attack, whoever stood first on the list")
+
+func test_an_airfield_taken_with_its_region() -> void:
+	var c = _new()
+	var b := _raid(c, "airfield")
+	var w = c.world
+	var id: String = b["region"]
+	var e: String = w.regions[id]["owner"]
+	w.factions[e]["strikes"] = {"mid": 3.0, "deep": 1.0}
+	if not c.sim.strikes.armed(e):
+		return
+	w.regions[id]["stormed"] = "DEU"
+	Tx.lang = "en"
+	var news := Effects.apply(w, c.sim, b, "DEU", [{"kind": "airfield", "state": "done"}])
+	check(news[0].contains("is ours"), news[0])
+	w.regions[id]["owner"] = "DEU"
+	eq(Airfields.weeks_left(w, id), 4, "wrecked for us too")
+	eq(Airfields.lost(w, "DEU"), [id])
+	eq(Airfields.lost(w, e), [])
+
+func test_the_desk_waits_for_the_battles() -> void:
+	var c = _new()
+	_raid(c, "outpost")
+	var r: Dictionary = c.start_sortie("outpost", c.world.pending_battles[0]["region"])
+	check(not r["ok"] and r["text"] != "", "the player is told why")
 
 func test_burnt_tanks_are_missing_from_the_army() -> void:
 	var c = _new()
@@ -200,7 +335,8 @@ func test_every_battle_of_the_map_names_its_targets() -> void:
 		var said: Array = b["order"]["field"]["targets"].map(func(x): return x["kind"])
 		var laid := {}
 		for x in Targets.list(Mission.from_order(b["order"])):
-			laid[x["kind"]] = true
+			if not x["hidden"]:
+				laid[x["kind"]] = true
 		eq(said, laid.keys(), "the card and the field agree")
 		c.relabel()
 		eq(b["order"]["field"]["targets"].map(func(x): return x["kind"]), said, "the same after a change of the language")

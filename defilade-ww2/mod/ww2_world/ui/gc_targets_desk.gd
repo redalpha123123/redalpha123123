@@ -9,6 +9,8 @@ const Raids := preload("../core/gc_raids.gd")
 const Airfields := preload("../core/gc_airfields.gd")
 const MOST := 14                # regions in the list; a selected one always comes first
 
+const WAIT := ["Сначала решите сражения этой недели.", "First settle the battles of this week."]
+
 var region := ""
 
 func _init() -> void:
@@ -43,9 +45,12 @@ func _build() -> void:
 	var head := _h(box, 8)
 	_text(head, Say.pick("ЦЕЛИ", "TARGETS"), 20, GOLD).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_button(head, "✕", _close)
+	var busy: bool = campaign.phase != campaign.Phase.ORDERS
 	var used: bool = int(campaign.world.factions[player].get("sortie_t", -1)) == campaign.world.turn
 	_text(box, Say.pick("Раз в неделю группа может пройти к ним в тыл и уничтожить одну цель. Вы ведёте её сами или поручаете командиру.", "Once a week a party can slip behind their line and take out one target. You lead it yourself or leave it to a commander.")
-		+ (Say.pick(" На этой неделе группа уже ходила.", " This week's party has been out already.") if used else ""), 13, BLUE if used else DIM)
+		+ (Say.pick(" Вылазка на эту неделю уже потрачена.", " This week's raid is used up.") if used else ""), 13, BLUE if used else DIM)
+	if busy:
+		_text(box, Say.pick(WAIT[0], WAIT[1]), 14, BLUE)
 	if _says != "":
 		_text(box, _says, 14, BLUE)
 	_body = VBoxContainer.new()
@@ -72,7 +77,7 @@ func _region(list: Control, id: String, kinds: Array) -> void:
 	_text(v, _seen(id, kinds), 13, DIM)
 	var line := _flow(v)
 	for k in kinds:
-		_action(line, so.KINDS[k], so.can(player, k, id), func(): _sortie(k, id))
+		_action(line, so.KINDS[k], so.can(player, k, id) if campaign.phase == campaign.Phase.ORDERS else {"ok": false, "text": Say.pick(WAIT[0], WAIT[1])}, func(): _sortie(k, id))
 
 func _seen(id: String, kinds: Array) -> String:
 	## What is known about the targets there; numbers of machines only roughly, as reconnaissance would tell them.

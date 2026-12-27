@@ -12,7 +12,7 @@ const INK := {"open": Color("f3d27a"), "done": Color("9fd08a"), "lost": Color("e
 const LIFT := 60.0              # metres from the edge of a target: our guns stop when our own men are so near
 
 var watch = null
-var give: Callable              # (group, order) -> void
+var give: Callable              # (group, order, whether the player said it) -> void
 var look: Callable              # (metres of the mission) -> void
 var alive: Callable             # (group) -> how many of it still fight
 var _head: Button = null
@@ -52,6 +52,10 @@ func _ready() -> void:
 	add_child(_rows)
 	refresh()
 
+func has(c: Control) -> bool:
+	## Is this control one of the list's? main.gd lets the clicks on it through, wherever the list lies.
+	return c != null and (c == self or is_ancestor_of(c))
+
 func _on_head(e: InputEvent) -> void:
 	## The list lies where the player wants it: dragged by its head.
 	if e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_RIGHT:
@@ -75,12 +79,12 @@ func tick(units: Array, t: float, mine: bool, taken: bool) -> Array:
 	for x in watch.tick(units, t, alive):
 		var i: int = watch.all.find(x)
 		out.append(_news(x))
-		for g in x["shelled"].duplicate():
+		for g in x["shelled"] + x["cover"]:
 			_cease(x, g, taken or mine)
 		for g in x["sent"]:
 			var next: Dictionary = watch.back(g, taken) if not mine and int(alive.call(g)) > 0 else {}
 			if not next.is_empty():
-				give.call(g, next)
+				give.call(g, next, false)
 		x["sent"] = []
 		if _marks.has(i) and is_instance_valid(_marks[i]):
 			_marks[i].text = ("✕ " if x["state"] == "lost" else "✓ ") + x["name"]
@@ -88,6 +92,12 @@ func tick(units: Array, t: float, mine: bool, taken: bool) -> Array:
 		if _props.has(i) and x["state"] == "done":
 			Props.burn(_props[i])
 	for x in watch.open():
+		if x["hidden"] and taken:          # nobody had scouted it; now it has opened fire on the place we have taken
+			x["hidden"] = false
+			var at: int = watch.all.find(x)
+			if _marks.has(at) and is_instance_valid(_marks[at]):
+				_marks[at].visible = true
+			out.append(Say.pick("Обнаружена новая цель: %s.", "A new target has been found: %s.") % x["name"])
 		if not x["shelled"].is_empty() and _near(units, x):
 			for g in x["shelled"].duplicate():
 				_cease(x, g, taken or mine)
@@ -106,9 +116,10 @@ func _near(units: Array, x: Dictionary) -> bool:
 
 func _cease(x: Dictionary, g: String, rest: bool) -> void:
 	x["shelled"].erase(g)
+	x["cover"].erase(g)
 	var next: Dictionary = watch.back(g, rest)
 	if not next.is_empty() and int(alive.call(g)) > 0:
-		give.call(g, next)
+		give.call(g, next, false)
 
 func close(won: bool, units: Array) -> Array:
 	return watch.close(won, units)
@@ -120,19 +131,18 @@ func send(x: Dictionary) -> bool:
 	var o: Dictionary = watch.order(x, alive) if g != "" else {}
 	if o.is_empty():
 		return false
-	watch.sent(g, str(x["place"]))
-	if x["place"] == "":
-		x["sent"].append(g)
-	give.call(g, o)
+	watch.sent(g, o)
+	give.call(g, o, true)
 	refresh()
 	return true
 
 func shell(x: Dictionary) -> void:
 	for g in watch.guns(x, alive):
-		for other in watch.all:
-			other["shelled"].erase(g)
+		var o := {"do": "FIRE MISSION", "place": x["place"]}
+		watch.sent(g, o)
+		x["cover"].erase(g)
 		x["shelled"].append(g)
-		give.call(g, {"do": "FIRE MISSION", "place": x["place"]})
+		give.call(g, o, true)
 	refresh()
 
 # ------------------------------------------------------------------ the list
@@ -144,19 +154,23 @@ func refresh() -> void:
 	var now := []
 	for x in watch.all:
 		var open: bool = x["state"] == "open"
-		now.append([x["state"], x["sent"].size(), x["shelled"].size(), open and watch.who(x, alive) != "" and not watch.order(x, alive).is_empty(), open and not watch.guns(x, alive).is_empty()])
+		now.append([x["state"], x["sent"].size(), x["shelled"].size() + x["cover"].size(), open and watch.who(x, alive) != "" and not watch.order(x, alive).is_empty(), open and not watch.guns(x, alive).is_empty(), x["hidden"], x["manned"]])
 	var key := JSON.stringify([now, _rows.visible])
 	if key == _shown:
 		return
 	_shown = key
-	var done: int = watch.all.filter(func(x): return x["state"] == "done" or (x["kind"] == "post" and x["state"] == "open")).size()
-	_head.text = Say.pick("%s Другие цели: %d из %d", "%s Other targets: %d of %d") % ["▾" if _rows.visible else "▸", done, watch.all.size()]
+	var shown: Array = watch.all.filter(func(x): return not x["hidden"])
+	visible = not shown.is_empty()
+	var goals: Array = shown.filter(func(x): return x["kind"] != "post")         # the post is ours already: keeping it is no target taken
+	_head.text = ("▾ " if _rows.visible else "▸ ") + (Say.pick("Цель рейда", "The target of the raid") if str(watch.mission["objectives"][0]["do"]) == "RAID" \
+		else (Say.pick("Другие цели", "Other targets") + (": " + Say.pick("%d из %d", "%d of %d") % [goals.filter(func(x): return x["state"] == "done").size(), goals.size()] if not goals.is_empty() else "")))
 	_head.tooltip_text = Say.pick("Правой кнопкой мыши список можно передвинуть", "Drag with the right mouse button to move the list")
 	for c in _rows.get_children():
 		_rows.remove_child(c)
 		c.queue_free()
 	for i in watch.all.size():
-		_row(watch.all[i], now[i][3], now[i][4])
+		if not watch.all[i]["hidden"]:
+			_row(watch.all[i], now[i][3], now[i][4])
 	reset_size()
 
 func _row(x: Dictionary, can_send: bool, can_shell: bool) -> void:
@@ -183,7 +197,7 @@ func _row(x: Dictionary, can_send: bool, can_shell: bool) -> void:
 	if can_send:
 		var text := Say.pick("Послать помощь", "Send help") if x["kind"] == "post" else (Say.pick("Послать группу", "Send a team") if x["sent"].is_empty() else Say.pick("Послать ещё", "Send more"))
 		_button(line, text, send.bind(x))
-	if can_shell and x["shelled"].is_empty():
+	if can_shell and x["shelled"].is_empty() and x["cover"].is_empty():
 		_button(line, Say.pick("Обстрелять", "Shell it"), shell.bind(x))
 	if not x["at"].is_empty() and look.is_valid():
 		_button(line, Say.pick("Показать", "Show"), func(): look.call(Vector2(x["at"][0], x["at"][1])))
@@ -194,13 +208,13 @@ func _state(x: Dictionary) -> String:
 	if x["state"] == "done":
 		return Say.pick(", сделано", ", done")
 	if x["kind"] == "post":
-		return Say.pick(", удерживать", ", keep it")
+		return Say.pick(", удерживать", ", keep it") if x["manned"] else Say.pick(", там никого не осталось", ", nobody is left there")
 	var out := ""
 	if x["kind"] == "armour":
 		out = Say.pick(", сжечь не меньше %d", ", burn at least %d") % Watch.wanted(x)
 	if not x["sent"].is_empty():
 		out += Say.pick(", группа в пути", ", a team is on its way")
-	if not x["shelled"].is_empty():
+	if not x["shelled"].is_empty() or not x["cover"].is_empty():
 		out += Say.pick(", под обстрелом", ", under fire")
 	return out
 
@@ -225,6 +239,7 @@ func mark(field: Node, ground: Callable, but: Array) -> void:
 		l.outline_size = 14
 		l.pixel_size = 0.06
 		l.modulate = INK["post" if x["kind"] == "post" else "open"]
+		l.visible = not x["hidden"]
 		field.add_child(l)          # goes away with the match
 		l.global_position = ground.call(at) + Vector3(0, 1.0, 0)
 		_marks[i] = l

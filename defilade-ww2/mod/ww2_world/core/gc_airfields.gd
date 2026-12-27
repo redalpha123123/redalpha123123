@@ -43,12 +43,20 @@ static func out(w, region: String) -> bool:
 	return weeks_left(w, region) > 0
 
 static func weeks_left(w, region: String) -> int:
-	var fd: Dictionary = w.factions.get(str(w.regions[region]["owner"]), {}) if w.regions.has(region) else {}
-	return maxi(0, int(fd.get("airfields_out", {}).get(region, 0)) - int(w.turn))
+	## A wrecked airfield is wrecked for whoever holds it: the book of the one who lost it counts for the one who took it too.
+	var until := 0
+	for f in w.factions:
+		until = maxi(until, int(w.factions[f].get("airfields_out", {}).get(region, 0)))
+	return maxi(0, until - int(w.turn))
 
 static func lost(w, f: String) -> Array:
-	## The airfields f still owns and cannot use.
-	return w.factions.get(f, {}).get("airfields_out", {}).keys().filter(func(id): return w.regions.has(id) and str(w.regions[id]["owner"]) == f and weeks_left(w, id) > 0)
+	## The airfields on the land of f that cannot be used.
+	var out := []
+	for x in w.factions:
+		for id in w.factions[x].get("airfields_out", {}):
+			if w.regions.has(id) and not id in out and str(w.regions[id]["owner"]) == f and weeks_left(w, id) > 0:
+				out.append(id)
+	return out
 
 static func factor(w, f: String) -> float:
 	return maxf(LEAST, pow(SHARE, lost(w, f).size()))

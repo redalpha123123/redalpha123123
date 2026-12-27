@@ -37,6 +37,8 @@ static func _stuck(m: Dictionary, attack: bool) -> void:
 			if g["name"] in ["OUR ASSAULT", "ENEMY WAVE 1"] or not attack:
 				continue        # nobody but the machines: they grind on
 			m["groups"].erase(g)
+			for t in m["triggers"]:         # nobody is called who is not there any more
+				t["then"] = t["then"].filter(func(x): return str(x.get("reinforce", x.get("send", ""))) != g["name"])
 		cars.append_array(g["units"].filter(func(u): return not u in foot))
 		g["units"] = foot
 	if cars.is_empty():

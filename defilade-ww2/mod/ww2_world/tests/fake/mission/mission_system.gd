@@ -5,7 +5,7 @@ extends RefCounted
 
 const KIND := {"rifles": 0, "mg": 1, "at": 2, "atgm": 2, "mortar": 3, "recon": 0, "tanks": 5, "ifv": 6, "artillery": 8, "grad": 9, "apc": 14, "ammo_truck": 12}
 const MEN := {"rifles": 5, "mg": 3, "at": 3, "atgm": 3, "mortar": 4, "recon": 4, "tanks": 3, "ifv": 3, "artillery": 4, "grad": 3, "apc": 2, "ammo_truck": 1}
-const HULL := ["tanks", "ifv", "apc", "ammo_truck"]
+const HULLS := {"tanks": 1, "ifv": 1, "apc": 1, "ammo_truck": 1, "artillery": 2, "grad": 2}      # units.json "hulls"
 const RANGE := 110.0
 
 class Squad extends RefCounted:
@@ -82,7 +82,7 @@ func _spawn(g: Dictionary) -> void:
 		for k in MEN.get(u, 5):
 			s.men.append({"id": _man, "campaign_man": _man})
 			_man += 1
-		if u in HULL:
+		for k in int(HULLS.get(u, 0)):
 			s.hulls.append({"hp": 1.0})
 		s.pos = _place(from) + Vector2((i % 5) * 6.0 - 12.0, (i / 5) * 6.0)
 		s.group = g["name"]
@@ -139,7 +139,7 @@ func step(dt: float) -> void:
 			continue
 		if foe != null and rng.randf() < 0.05 * dt * (edge if u.side == 0 else 1.0) * sqrt(u.men.size()):
 			foe.men.pop_back()
-			if not foe.hulls.is_empty() and foe.men.is_empty():
+			if not foe.hulls.is_empty() and foe.men.is_empty() and not foe.kind in [8, 9]:        # a gun outlives its crew
 				foe.hulls[0]["hp"] = 0.0
 	_judge()
 	_triggers()
@@ -188,6 +188,8 @@ func _triggers() -> void:
 				var g := str(x.get("send", x.get("reinforce", "")))
 				if grps.has(g):
 					_spawn(grps[g])
+				elif g != "":
+					bad.append("nobody to send: " + g)
 				if x.has("order"):
 					give(x["order"], x["do"])
 				if x.has("fail"):

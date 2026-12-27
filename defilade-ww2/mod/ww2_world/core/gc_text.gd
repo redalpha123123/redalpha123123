@@ -338,7 +338,7 @@ const RU := {
 	"The officers are in command. To give orders, press the button above.": "Командуют офицеры. Чтобы отдавать приказы, нажмите кнопку выше.",
 	"Leave the field? The battle is lost": "Уйти с поля? Бой проигран",
 	"TARGETS": "ЦЕЛИ",
-	"Leave the field? The target is destroyed": "Уйти с поля? Цель уничтожена",
+	"Leave now? The target is destroyed, but the party is not back yet": "Уйти сейчас? Цель уничтожена, но группа ещё не вернулась",
 	"AUTO-RESOLVE BATTLES": "ОСТАВИТЬ КОМАНДИРАМ",
 	"END TURN": "КОНЕЦ ХОДА",
 	"AUTO ORDERS (AI ADVISOR)": "СОВЕТНИК",

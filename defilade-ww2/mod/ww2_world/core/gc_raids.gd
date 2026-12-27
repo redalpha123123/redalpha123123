@@ -10,6 +10,7 @@ const Airfields := preload("gc_airfields.gd")
 const Machines := preload("gc_machines.gd")
 const Effects := preload("gc_target_effects.gd")
 const Finish := preload("gc_finish.gd")
+const State := preload("gc_battle_state.gd")
 
 ## party: squads of ours; prize: the target of gc_targets.gd; zone, r: where it lies; arm: the machine that has to be there; reserve: squads that come after five minutes
 const SPECS := {
@@ -17,7 +18,8 @@ const SPECS := {
 	"battery": {"party": 6, "prize": "battery", "zone": "GUN POSITIONS", "r": 50, "arm": "artillery", "unit": "artillery", "group": "THEIR BATTERY", "reserve": ["rifles", "rifles"]},
 	"tanks": {"party": 6, "prize": "park", "zone": "TANK PARK", "r": 45, "arm": "tank", "unit": "tanks", "group": "THEIR TANKS", "reserve": ["rifles", "rifles"]},
 	"airfield": {"party": 6, "prize": "airfield", "zone": "AIRFIELD", "r": 60, "reserve": ["rifles", "rifles"]}}
-const MOST := 2                 # guns or tanks on the field
+const MOST := 2                 # guns or tanks on the field; a squad of guns has two of them (State.PER_SQUAD)
+const KILLERS := 3              # anti-tank squads in a party that hunts tanks: their crews sleep beside them and will fight
 const FULL := 1.5               # a raid for one target hits it harder than a team on the side of a battle does
 const TITLES := {"outpost": ["ВЗЯТЬ ПОСТ", "OUTPOST"], "battery": ["ПОДАВИТЬ БАТАРЕЮ", "BATTERY"], "tanks": ["ОХОТА НА ТАНКИ", "TANK HUNT"], "airfield": ["РЕЙД НА АЭРОДРОМ", "AIRFIELD RAID"]}
 const ORDERS := {"outpost": "Take out the outpost, then straight back. Their reserve is minutes away.",
@@ -61,7 +63,7 @@ static func order(bridge, b: Dictionary) -> Dictionary:
 	var prize := []
 	if s.has("arm"):
 		var there: int = b["defenders"].reduce(func(n, id): return n + (int(Machines.of(bridge.w.armies[id]).get(s["arm"], 0)) if bridge.w.armies.has(id) else 0), 0)
-		for i in clampi(Machines.to_field(s["arm"], there), 1, MOST):
+		for i in maxi(1, clampi(Machines.to_field(s["arm"], there), 1, MOST) / int(State.PER_SQUAD.get(s["arm"], 1))):
 			prize.append(s["unit"])
 		guards = guards.slice(0, 1 if kind == "tanks" else 2)
 	return {"aim": kind, "enemy": guards, "prize": prize, "late": s["reserve"].duplicate(), "airfield": Airfields.named(bridge.w, b["region"]) if kind == "airfield" else ""}
@@ -80,6 +82,7 @@ static func mission(m: Dictionary, order: Dictionary) -> Dictionary:
 			g["dug"] = 1
 	if s.has("group") and not order.get("prize", []).is_empty():
 		m["groups"].append({"name": s["group"], "side": "ENEMY", "units": order["prize"], "at": place, "order": {"do": "HOLD", "place": place}, "target": s["prize"]})
+		m["objectives"][0]["groups"].append(s["group"])         # else the raid is won with the last guard, and the guns still stand
 	for t in m["triggers"]:
 		for x in t["then"]:
 			if x.has("radio") and t["name"] == "THE ORDER":
@@ -128,6 +131,8 @@ static func burnt(sim, b: Dictionary, k: float) -> Array:
 	if arm == "":
 		return []
 	var n := int(b["defender_machines_lost"].get(arm, 0)) if b.has("defender_machines_lost") else (maxi(1, int(round(MOST * k))) if hit(b) else 0)
+	if arm == "artillery" and b.has("defender_machines_lost") and hit(b):
+		n = maxi(n, b.get("order", {}).get("prize", []).size() * int(State.PER_SQUAD[arm]))       # a gun whose crew is dead still stands; the party blows it up
 	var gone: int = sim.machines.write_off(b["defenders"], arm, n * int(Machines.SCALE[arm]), false)
 	if gone <= 0:
 		return []

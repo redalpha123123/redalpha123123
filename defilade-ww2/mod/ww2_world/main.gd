@@ -471,17 +471,18 @@ func _watch_battle() -> void:
 				_api.log_info("gc_campaign: tank pits %s" % JSON.stringify(pits))
 		if not _battle.get("lines", false):
 			_battle["lines"] = load(MOD_DIR + "ui/gc_rear.gd").mend_lines(_api.get_game(), MOD_DIR)
+		# The targets first: what has fallen in this second lets the officers take the next step of their plan, and that is the order that stands.
+		if _aims != null and float(_battle["ended_at"]) < 0.0:
+			for line in _aims.tick(raw["units"], float(raw["t"]), _battle.get("mine", true), _taken(raw)):
+				_say(line, 6000)
+				_api.log_info("gc_campaign: target: " + line)
 		if not _battle.get("mine", false):
 			# A target that has fallen counts as dead for the plan, also when some of its men ran away.
 			for s in load(MOD_DIR + "core/gc_lead.gd").due(_battle["plan"], float(raw["t"]), func(g): return 0 if _aims != null and _aims.watch.gone(str(g)) else ws[1].call("alive", g), _foot_away(ws[0]), _taken(raw)):
 				ws[1].call("give", s["group"], s["order"])
 				if _aims != null:
-					_aims.watch.sent(str(s["group"]), str(s["order"].get("place", "")))
+					_aims.watch.sent(str(s["group"]), s["order"])
 		_officers_work(raw)
-		if _aims != null and float(_battle["ended_at"]) < 0.0:
-			for line in _aims.tick(raw["units"], float(raw["t"]), _battle.get("mine", true), _taken(raw)):
-				_say(line, 6000)
-				_api.log_info("gc_campaign: target: " + line)
 		# Everybody who ever stood on the field: the waves come one after another, a count of one moment would miss the dead of the first.
 		Mission.enlist(_battle["roster"], raw["units"])
 		_battle["men_start"] = Mission.fielded(_battle["roster"])
@@ -658,7 +659,8 @@ func _officers_lead() -> bool:
 func _input(e: InputEvent) -> void:
 	## Building needs nobody picked, so under the officers a click on that panel must not arrive at all.
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and _officers_lead() \
-			and e.position.x > get_viewport().get_visible_rect().size.x - BUILD_PANEL.x and e.position.y > BUILD_PANEL.y:
+			and e.position.x > get_viewport().get_visible_rect().size.x - BUILD_PANEL.x and e.position.y > BUILD_PANEL.y \
+			and not (is_instance_valid(_aims) and _aims.has(get_viewport().gui_get_hovered_control())):
 		get_viewport().set_input_as_handled()
 		if e.pressed:
 			_say_who_leads()
@@ -675,12 +677,14 @@ func _say(text: String, ms: int) -> void:
 func _side_targets(sy: Object) -> void:
 	## What else can be taken out on this field (core/gc_targets.gd): the list with its orders, and the marks over the places.
 	var g = _api.get_game()
-	var give := func(group: String, order: Dictionary):
+	var give := func(group: String, order: Dictionary, own: bool):
 		if _phase != "battle" or not is_instance_valid(sy):
 			return
-		for s in _battle["plan"]:
-			if s["group"] == group:
-				s["given"] = true           # the player's word goes before the officers' plan
+		# The player's word goes before the officers' plan, and whoever is sent home is not sent out again; but the word to go home always comes.
+		if own or order["do"] == "WITHDRAW":
+			for s in _battle["plan"]:
+				if s["group"] == group and s["order"]["do"] != "WITHDRAW":
+					s["given"] = true
 		sy.call("give", group, order)
 	_aims = load(MOD_DIR + "ui/gc_aims.gd").start(_layer, _battle["mission"], str(_battle["order"].get("airfield", _battle["order"].get("field", {}).get("aims", {}).get("airfield", ""))),
 		give, func(group): return int(sy.call("alive", group)) if is_instance_valid(sy) else 0,
@@ -777,6 +781,8 @@ func _take_command(mine: bool) -> void:
 	_battle["mine"] = mine
 	for s in _battle["plan"]:
 		s.erase("given")
+	if mine and _aims != null:
+		_aims.watch.forget()
 	_lead.text = load(MOD_DIR + "core/gc_text.gd").t("You are in command. Hand over to the officers" if mine else "The officers are in command. Take over")
 	_hint.visible = false
 	var g = _api.get_game()
@@ -802,7 +808,7 @@ func _give_up() -> void:
 		return
 	_battle["asked"] = true
 	var hit: bool = _aims != null and _battle["order"].has("aim") and _aims.watch.open().is_empty()
-	_quit.text = tx.t("Leave the field? The battle is lost") if not hit else tx.t("Leave the field? The target is destroyed")
+	_quit.text = tx.t("Leave the field? The battle is lost") if not hit else tx.t("Leave now? The target is destroyed, but the party is not back yet")
 	_later(6.0, func():
 		_battle.erase("asked")
 		_quit.text = tx.t("End the battle"))

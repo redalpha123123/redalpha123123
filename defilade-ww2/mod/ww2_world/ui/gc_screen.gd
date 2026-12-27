@@ -1383,7 +1383,10 @@ func open_targets() -> void:
 	_supply = TargetsDesk.new()
 	_map.add_child(_supply)
 	_supply.setup(campaign, player, _map._geo, func(path): return _texture(path))
-	_supply.picked.connect(select)
+	_supply.picked.connect(func(id):
+		select(id)
+		_map.look_at_region(id)
+		_map.center.x -= 225.0 / (_map._scale() * _map.LON_SQUASH))     # beside the desk, not under it
 	_supply.changed.connect(func():
 		changed.emit()
 		refresh())

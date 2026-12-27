@@ -25,7 +25,18 @@ func open_battle(b: Dictionary, waiting: int) -> void:
 	var row := _h(box, 16)
 	_side(row, player, v["ours"], v["have"][0], GOOD)
 	_side(row, v["enemy"], v["theirs"], v["have"][1], BAD, v["battle"].get("enemy", {}))
-	_pick(box, b, v)
+	var aims := VBoxContainer.new()         # the other targets: who is sent decides whether there is a forward post among them
+	aims.add_theme_constant_override("separation", 2)
+	var write_aims := func():
+		for c in aims.get_children():
+			aims.remove_child(c)
+			c.queue_free()
+		var list: Array = b["order"].get("field", {}).get("targets", [])
+		if not list.is_empty():
+			_text(aims, Say.pick("Другие цели на поле", "Other targets on the field"), 14, GOLD)
+		for x in list:
+			_text(aims, "◎  " + str(x["name"]) + ": " + Targets.task(str(x["kind"]), bool(v["attack"])), 13, PALE)
+	_pick(box, b, v, write_aims)
 	_bar(box, Tx.t("Chances of success"), v["odds"], Say.odds(float(v["odds"])), GOOD if float(v["odds"]) >= 0.55 else (GOLD if float(v["odds"]) >= 0.4 else BAD))
 	var st: Dictionary = campaign.world.factions[player]["stock"]
 	_text(box, Say.pick("Припасы на месте: %s. В тылу в запасе людей %d, припасов %d.", "Supplies on the spot: %s. In reserve: men %d, supplies %d.") % [Say.stores(float(v["have"][0]["sup"])), int(st["manpower"]), int(st["supply"])], 13, BLUE, true)
@@ -40,11 +51,8 @@ func open_battle(b: Dictionary, waiting: int) -> void:
 	_text(s, Tx.t("What is at stake"), 14, GOLD)
 	for x in v["stakes"]:
 		_text(s, "·  " + str(x), 13, PALE)
-	var aims: Array = b["order"].get("field", {}).get("targets", [])
-	if not aims.is_empty():
-		_text(s, Say.pick("Другие цели на поле", "Other targets on the field"), 14, GOLD)
-		for x in aims:
-			_text(s, "◎  " + str(x["name"]) + ": " + Targets.task(str(x["kind"])), 13, PALE)
+	s.add_child(aims)
+	write_aims.call()
 	_wide(_foot, Say.pick("Командовать боем самому. Решительную победу можно одержать только так.", "Command the battle yourself. A decisive victory is possible only this way."), func():
 		fight.emit(region)
 		_close(), GOLD)
@@ -74,7 +82,7 @@ func _open_sortie(b: Dictionary) -> void:
 		fight.emit(region)
 		_close(), GOLD)
 	_wide(_foot, Say.pick("Поручить командиру: шансы равны, результат будет вдвое меньше", "Leave it to the commander: the chances are even, and the effect will be half as great"), func(): _settle(region, "commander"))
-	_wide(_foot, Tx.t("Call it off"), func(): _settle(region, "withdraw"), DIM)
+	_wide(_foot, Say.pick("Отменить: припасы вернутся, но другой вылазки на этой неделе не будет", "Call it off: the supply comes back, but there is no other raid this week"), func(): _settle(region, "withdraw"), DIM)
 
 func _settle(region: String, how: String) -> void:
 	campaign.settle(region, how)
@@ -129,8 +137,9 @@ func _whole(x: Dictionary) -> Array:
 
 const ARMS := ["rifles", "mg", "at", "recon", "mortar", "tank", "ifv", "artillery"]
 
-func _pick(box: Control, b: Dictionary, v: Dictionary) -> void:
+func _pick(box: Control, b: Dictionary, v: Dictionary, then := Callable()) -> void:
 	## The player says who goes: real men and machines out of those who are there. Whoever does not come back is missing from the army.
+	## then: called after every change.
 	var side := "attacker" if v["attack"] else "defender"
 	var room: Dictionary = campaign.bridge.room(b, side)
 	var have: Dictionary = room["have"]
@@ -163,6 +172,8 @@ func _pick(box: Control, b: Dictionary, v: Dictionary) -> void:
 		who.clear()
 		who.merge(campaign.set_force(str(b["region"]), wish))
 		write.call()
+		if then.is_valid():
+			then.call()
 	for k in ARMS:
 		if int(have.get(k, 0)) <= 0 or (room["on_foot"] and State.PER_SQUAD.has(k)):
 			continue

@@ -130,7 +130,7 @@ func sortie_order(b: Dictionary) -> Dictionary:
 		mine.append("rifles")
 	if not "at" in mine:
 		mine[mine.size() - 1] = "at"       # somebody has to stop the vehicles
-	if b["sortie"] in ["ambush", "tanks"] and mine.count("at") < 2 and "rifles" in mine:
+	while mine.count("at") < int({"ambush": 2, "tanks": Raids.KILLERS}.get(str(b["sortie"]), 0)) and "rifles" in mine:
 		mine[mine.rfind("rifles")] = "at"       # a truck and a carrier: one rocket team got only one of them (Bakhmut)
 	var theirs := ["apc", "ammo_truck", "rifles"]
 	var late := []
