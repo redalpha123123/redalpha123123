@@ -59,6 +59,9 @@ static func miles(a: Array, b: Array) -> float:
 static func water(zone: String) -> String:
 	return "MED" if zone in OF_MED else ("IND" if zone in OF_IND else ("PAC" if zone in OF_PAC else "ATL"))
 
+func look_anew() -> void:
+	_key = ""
+
 func _fresh() -> void:
 	var key := "%d|%d|%d" % [w.turn, w.changes, w.wars.size()]
 	if key != _key:

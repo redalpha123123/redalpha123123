@@ -67,7 +67,7 @@ func _init() -> void:
 	screen.show_close = false
 	screen.campaign = c
 	if not _opts.has("shot"):   # screenshot runs never touch the player's save
-		screen.changed.connect(func(): screen.campaign.world.save_json(SAVE))
+		screen.changed.connect(func(): screen.campaign.save_game(SAVE))
 	root.add_child(screen)
 	DisplayServer.window_set_title("World War II: Global Campaign")
 	process_frame.connect(_on_frame)

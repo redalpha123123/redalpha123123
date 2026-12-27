@@ -156,7 +156,7 @@ func _keep_packs() -> void:
 		_tell_it_waits(str(campaign.world.regions[Hold.read(HELD, held[0])["region"]]["name"]))
 
 func _save() -> void:
-	campaign.world.save_json(SAVE)
+	campaign.save_game(SAVE)
 
 func _write(name: String, data) -> void:
 	var f := FileAccess.open(OUT.path_join(name), FileAccess.WRITE)

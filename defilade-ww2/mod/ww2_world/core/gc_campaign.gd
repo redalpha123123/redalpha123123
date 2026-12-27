@@ -115,6 +115,13 @@ func build_infra(f: String, region: String) -> Dictionary:
 func set_posture(f: String, p: String) -> bool:
 	return sim.nation.set_posture(f, p)
 
+func save_game(path: String) -> bool:
+	var ok: bool = world.save_json(path)
+	if world.rounded:             # everything that was worked out before is worked out anew with the numbers of the save, as after loading
+		sim.sea.look_anew()
+		sim.update_supply()
+	return ok
+
 func load_game(path: String, player_faction := "", data_root := "") -> bool:
 	## data_root: the data folder of the mod as it is installed now; the save remembers the one it was made with.
 	world = World.new()

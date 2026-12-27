@@ -341,10 +341,11 @@ func may_enter(faction: String, region: String) -> bool:
 
 func declare_war(attacker: String, target: String, reason := "") -> void:
 	## The target's alliance comes to its defence; the attacker's allies stay out unless already at war.
-	if attacker == target or at_war(attacker, target):
+	## Nobody makes war on its own bloc: who wants to has to leave it first.
+	var al := alliance_of(target)
+	if attacker == target or at_war(attacker, target) or al != "" and al == alliance_of(attacker):
 		return
 	var defenders := [target]
-	var al := alliance_of(target)
 	if al != "":
 		for f in factions:
 			if f != target and alliance_of(f) == al and factions[f]["alive"] and f != attacker:
@@ -698,22 +699,30 @@ func date_key() -> String:
 
 func save_json(path: String) -> bool:
 	## The order of the keys and every digit are kept: the week after a loaded save is the week it would have been.
+	rounded = false
 	for x in [regions, factions, armies, offensives, operations, pending_battles, radiant]:
-		_exact(x)
+		rounded = _exact(x) or rounded
 	return Saves.write(path, JSON.stringify(to_dict(), "\t", false, true))
+
+var rounded := false             # the last save changed the last digit of some number (gc_campaign.save_game)
 
 const AS_READ := ["info", "officers", "neighbors", "lonlat", "seas"]      # out of the files of the scenario, nobody counts with them anew
 
-static func _exact(x) -> void:
+static func _exact(x) -> bool:
 	## A number with sixteen digits comes back from a file a hair's breadth off, and a hair's breadth decides which of two equal armies
-	## marches. The running world takes the numbers as the save will give them.
+	## marches. The running world takes the numbers as the save will give them. True when one was changed.
+	var other := false
 	for k in (x if x is Dictionary else x.size()):
 		var v = x[k]
 		if v is float:
 			if v != roundf(v):
-				x[k] = as_read(v)
+				var back := as_read(v)
+				if back != v:
+					x[k] = back
+					other = true
 		elif (v is Dictionary or v is Array) and not v.is_empty() and not (k is String and k in AS_READ):
-			_exact(v)
+			other = _exact(v) or other
+	return other
 
 static func as_read(v: float) -> float:
 	for i in 40:
