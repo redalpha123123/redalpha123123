@@ -39,8 +39,8 @@ and the ambassador in Moscow says that a ceasefire can be had this week.""", [
         after="Fresh divisions leave for Manchuria. Moscow notes every train."),
 ], frm=week(1939, 9, 2), to=week(1939, 10, 2), when=[peace("JPN", "SOV")])
 
-ev("jpn_quagmire", "JPN", "A war of three months", """
-The army told the Emperor that China would be beaten in three months. That was more than two years ago. We hold the ports, the railways and the big cities. Behind them the country goes on for ever,
+ev("jpn_quagmire", "JPN", "A war of one month", """
+The army told the Emperor that China would be beaten in one month. That was more than two years ago. We hold the ports, the railways and the big cities. Behind them the country goes on for ever,
 and every village can hide a man with a rifle. Chungking sits behind the gorges of the Yangtze and does not negotiate.""", [
     opt("Hold what we have and save our strength", 97, *[fx("quiet", a=y, b=x, turns=215) for y in ("JPN", "MAN", "MEN") for x in ("CHI", "CCP")], supply(600), stability(2),
         after="The front settles down between Ichang and Changsha. Small offensives, burnt villages and partisans: it will stay like this for years."),
@@ -50,14 +50,14 @@ and every village can hide a man with a rifle. Chungking sits behind the gorges 
 ev("sov_baltic_bases", "SOV", "Treaties of mutual assistance", """
 The foreign ministers of Estonia, Latvia and Lithuania have been called to Moscow one after the other. Stalin asks them for naval bases and airfields for the length of the war.
 They know what happened to Poland and they have no allies.""", [
-    opt("Station the Red Army in the Baltic states", 95, flag("baltic_bases"), stability(1), after="All three sign. Soviet garrisons move into Tallinn, Liepaja and the airfields around them."),
+    opt("Station the Red Army in the Baltic states", 95, flag("baltic_bases"), stability(1), after="All three sign. Soviet garrisons move into Paldiski, Liepaja and the airfields around them."),
     opt("Leave them alone for now", 5, stability(1), after="The ministers go home with a trade agreement."),
 ], frm=week(1939, 10, 1), to=week(1939, 12, 1), when=[alive("EST"), alive("LVA"), alive("LTU")])
 
 ev("sov_finland", "SOV", "The border at Leningrad", """
 Leningrad lies thirty-two kilometres from Finland. We offered the Finns land in Karelia twice the size of what we asked for, and Helsinki said no.
 The staff in Leningrad promises a campaign of two weeks. Finland has few tanks and hardly any anti-tank guns, but the forests are deep and winter is here.""", [
-    opt("Attack Finland", 92, fx("wars", a="SOV", b="FIN"), flag("winter_war"), support(-4), fx("edge", of="SOV", mult=0.45, turns=15, in_=["FIN", "SOV"], why="No winter clothing, no skis, no plan"), fx("edge", of="FIN", mult=1.3, turns=16, why="At home in the snow"), then("fin_winter_war"), then("sov_mannerheim_line", 4),
+    opt("Attack Finland", 92, fx("wars", a="SOV", b="FIN"), flag("winter_war"), support(-4), fx("edge", of="SOV", mult=0.45, turns=15, in_=["FIN", "SOV"], why="Not trained for the forest and the snow"), fx("edge", of="FIN", mult=1.3, turns=16, why="At home in the snow"), then("fin_winter_war"), then("sov_mannerheim_line", 4),
         after="Shells fall on Finnish villages and bombs on Helsinki. The League of Nations expels the Soviet Union."),
     opt("Accept the Finnish answer", 8, stability(-2), after="The garrison of Leningrad is strengthened instead."),
 ], frm=week(1939, 11, 4), to=week(1940, 1, 1), when=[alive("FIN"), peace("SOV", "FIN"), bloc("FIN", ""), peace("SOV", "DEU")])
@@ -72,7 +72,7 @@ Newspapers all over the world write about Finland, and volunteers are reporting 
 ], chain=True)
 
 ev("sov_mannerheim_line", "SOV", "The Mannerheim Line", """
-The promised two weeks are over. Whole divisions are cut off in the forests, tanks burn from bottles filled with petrol, and it is forty degrees below zero. Marshal Voroshilov throws a plate of roast pig on the table and blames Stalin for shooting the good generals.
+The promised two weeks are over. Whole divisions are cut off in the forests, tanks burn from bottles filled with petrol, and it is forty degrees below zero. Khrushchev will remember a dinner at which Marshal Voroshilov smashes a dish of roast pig and blames Stalin for shooting the good generals.
 General Timoshenko wants to stop, bring up heavy guns and train the infantry on a copy of the Finnish bunkers.""", [
     opt("Stop and prepare properly", 92, fx("quiet", a="SOV", b="FIN", turns=8), supply(-600), men(600), after="For a month only patrols and guns are busy. In February the shelling of the Karelian isthmus can be heard in Leningrad."),
     opt("Go on attacking", 8, support(-4), fx("shock", of="SOV", add=-0.1, in_=["FIN", "SOV"]), after="The next division marches down the same road between the same trees."),
@@ -87,7 +87,7 @@ Helsinki asks for terms. We could end it now with the Karelian isthmus and Vybor
 
 ev("fin_moscow_peace", "FIN", "The terms of Moscow", """
 Moscow wants the Karelian isthmus with Viipuri, the land around Lake Ladoga and a base at Hanko. 400,000 people would have to leave their homes.
-The army still holds, but it has no reserves left. Mannerheim advises to sign while there is an army to sign for.""", [
+The army still holds, but it has no reserves left. Mannerheim advises us to sign while there is an army to sign for.""", [
     opt("Sign the peace", 96, fx("return", of="FIN", frm=["SOV"]), fx("cede", regions=["viipuri", "sortavala"], to="SOV"), {"do": "peace", "a": "FIN", "b": "SOV"},
         fx("truce", a="FIN", b="SOV", turns=60), stability(5), support(10), flag("moscow_peace"),
         after="The flags are at half-mast, but Finland is free. Nobody in the country believes that this is the end of it."),
@@ -124,7 +124,7 @@ ev("gbr_iceland", "GBR", "The island in the middle of the ocean", """
 Denmark is occupied and Iceland is without protection. A German base there would sit across every convoy from America. The Icelanders want to stay neutral and will protest,
 but nobody expects them to shoot.""", [
     opt("Occupy Iceland and the Faroes", 95, fx("annex", of="ISL", by="GBR"), fx("cede", regions=["faroe_islands"], to="GBR"), fx("fleet", add=1),
-        after="Royal Marines land at Reykjavik. The government protests and then offers coffee."),
+        after="Royal Marines land at Reykjavik. The government protests, and then asks the people to treat the soldiers as guests."),
     opt("Respect their neutrality", 5, stability(1), after="The Admiralty is not pleased."),
 ], chain=True, when=[alive("ISL"), war("DEU", "GBR")])
 
@@ -152,7 +152,7 @@ Admiral Ramsay has destroyers, ferries, fishing boats and pleasure steamers. The
 ], frm=week(1940, 5, 3), to=week(1940, 7, 2), when=[war("DEU", "GBR"), either(holds("lille", "DEU"), holds("amiens", "DEU"), holds("rouen", "DEU"), holds("paris", "DEU"))])
 
 ev("gbr_churchill", "GBR", "A new Prime Minister", """
-Chamberlain has lost the confidence of the House on the day the Germans march into the Low Countries. Lord Halifax would be the choice of the King and of most Conservatives.
+Chamberlain has lost the confidence of the House and resigns on the day the Germans march into the Low Countries. Lord Halifax would be the choice of the King and of most Conservatives.
 He would like to hear what terms Hitler would offer. Winston Churchill, First Lord of the Admiralty, would not.""", [
     opt("Churchill", 96, fx("head", name="Winston Churchill", title="Prime Minister"), support(15), stability(5),
         after="He tells the House that he has nothing to offer but blood, toil, tears and sweat."),
@@ -184,7 +184,7 @@ If he is wrong, or if somebody else decides, the Mediterranean is lost.""", [
 ], frm=week(1940, 6, 4), to=week(1940, 10, 1), when=[alive("VIC"), holds("oran", "VIC")])
 
 ev("sov_baltic_annex", "SOV", "The Baltic states", """
-While the world looks at Paris, our garrisons in the Baltic states are three times as strong as the armies of these countries. New governments with the right names have been prepared.
+While the world looks at Paris, our garrisons stand inside the Baltic states and almost half a million more men wait at their borders. New governments with the right names have been prepared.
 They would ask to be taken into the Soviet Union, and nobody in Berlin will object.""", [
     opt("Take in Estonia, Latvia and Lithuania", 96, *[f for c in ("EST", "LVA", "LTU") for f in (fx("annex", of=c, by="SOV"), fx("cede", core=c, to="SOV", for_good=True))], stability(-1), men(150),
         after="Three elections with one list each, three requests, three new Soviet republics. Tens of thousands are deported to Siberia."),
@@ -206,7 +206,7 @@ The army could hold the Dniester for a week or two, and then Hungary and Bulgari
 ], chain=True, when=[holds("chisinau")])
 
 ev("hun_vienna", "HUN", "The Vienna award", """
-Transylvania was Hungarian for a thousand years until the treaty of Trianon. Romania is weak and isolated, and Ribbentrop and Ciano offer to draw a new border in the Belvedere palace in Vienna.
+Transylvania belonged to the crown of Hungary for most of a thousand years, until the treaty of Trianon. Romania is weak and isolated, and Ribbentrop and Ciano offer to draw a new border in the Belvedere palace in Vienna.
 We would get the northern half with Kolozsvar. Everyone knows that Berlin will ask for something in return.""", [
     opt("Take northern Transylvania", 95, fx("cede", regions=["cluj"], to="HUN", for_good=True), stability(8), support(6), stability(-10, "ROU"), support(8, "ROU"), flag("vienna"),
         after="Regent Horthy rides into Kolozsvar on a white horse. In Bucharest the King has to go."),
@@ -216,7 +216,7 @@ We would get the northern half with Kolozsvar. Everyone knows that Berlin will a
 ev("bgr_dobruja", "BGR", "Southern Dobruja", """
 Romania is giving away land in every direction and wants at least one quiet border. With German mediation, southern Dobruja could be ours again by treaty.
 Hitler, Stalin and Churchill all agree that it is fair, which does not happen often.""", [
-    opt("Sign the treaty of Craiova", 97, fx("cede", regions=["south_dobruja"], to="BGR", for_good=True), stability(6), after="It is the only border change of these years that both sides still respect after the war."),
+    opt("Sign the treaty of Craiova", 97, fx("cede", regions=["south_dobruja"], to="BGR", for_good=True), stability(6), after="It is the only border change arranged by Berlin that outlives the war."),
     opt("Wait", 3, after="Nothing changes."),
 ], frm=week(1940, 9, 1), to=week(1941, 3, 1), when=[holds("south_dobruja", "ROU"), peace("BGR", "ROU")])
 
@@ -239,7 +239,7 @@ Congress would never agree, but the Attorney General thinks that the President c
 ], frm=week(1940, 9, 1), to=week(1941, 2, 1), when=[war("DEU", "GBR"), peace("USA", "DEU")])
 
 ev("jpn_tripartite", "JPN", "The Tripartite Pact", """
-Germany has beaten France and the Netherlands, and their colonies in Asia have lost their mothers. Berlin and Rome offer a pact: whoever attacks one of us will have to fight all three.
+Germany has beaten France and the Netherlands, and their colonies in Asia have lost their mother countries. Berlin and Rome offer a pact: whoever attacks one of us will have to fight all three.
 It is meant for the United States. Admiral Yamamoto warns that it will bring the war it is supposed to prevent.""", [
     opt("Sign in Berlin", 94, fx("pact", a="AXIS", b="SPHERE"), support(4), flag("tripartite"), after="The three flags hang side by side in the Reich Chancellery and all over Tokyo."),
     opt("Keep our hands free", 6, stability(-3), after="The army is furious, the navy is relieved."),
@@ -265,7 +265,7 @@ The generals in Tirana ask for twenty divisions and have eight. The rains in the
 
 ev("esp_hendaye", "ESP", "The train at Hendaye", """
 Hitler has come to the French border to win us for the war. He wants to take Gibraltar and offers little else. The country is starving after three years of civil war,
-and half of our wheat comes over the sea that the British control.""", [
+and the wheat we are short of comes over a sea that the British control.""", [
     opt("Ask for so much that he gives up", 97, stability(4), supply(300), after="After nine hours Hitler says that he would rather have several teeth pulled than go through that again."),
     opt("Join the Axis", 3, fx("enter", to="AXIS"), stability(-12), fx("industry", add=-0.1), after="Spanish guns open fire on Gibraltar, and the grain ships turn around."),
 ], frm=week(1940, 10, 4), to=week(1941, 3, 1), when=[war("DEU", "GBR"), has("fallen_FRA"), bloc("ESP", "")])
@@ -273,7 +273,7 @@ and half of our wheat comes over the sea that the British control.""", [
 for c, name, when, text in [
     ("HUN", "Hungary", week(1940, 11, 3), """Northern Transylvania had its price, and Berlin has named it: Hungary is to join the Tripartite Pact. Prime Minister Teleki fears that we are chaining ourselves to a madman.
 Refusing would mean standing alone between Germany and Romania."""),
-    ("ROU", "Romania", week(1940, 11, 4), """General Antonescu rules since the King had to flee. We have lost a third of the country in one summer and only Germany can protect the rest, or get it back.
+    ("ROU", "Romania", week(1940, 11, 4), """General Antonescu has ruled since the King had to flee. We have lost a third of the country in one summer and only Germany can protect the rest, or get it back.
 In return Berlin wants the oil of Ploiesti and, one day, our army."""),
     ("BGR", "Bulgaria", week(1941, 3, 1), """The Wehrmacht wants to march through to Greece. Tsar Boris has avoided every commitment for a year, but the pontoon bridges over the Danube are already in place.
 Thrace and Macedonia are the prize, and no Bulgarian soldier would have to fight in Russia."""),
@@ -299,7 +299,7 @@ The Lend-Lease bill would let him send arms to any country whose defence is vita
 ], frm=week(1941, 3, 2), to=week(1941, 9, 1), when=[war("DEU", "GBR"), peace("USA", "DEU")])
 
 ev("yug_coup", "YUG", "Better war than the pact", """
-The Regent has signed the Tripartite Pact in Vienna. Air force officers want to overthrow him tonight and put the seventeen-year-old King Peter on the throne.
+The Regent has let his ministers sign the Tripartite Pact in Vienna. Air force officers want to overthrow him tonight and put the seventeen-year-old King Peter on the throne.
 In Belgrade people are already in the streets and shout "better war than the pact". German armour stands in Bulgaria, within reach of the border.""", [
     opt("Join the officers", 90, flag("yug_coup"), support(25), stability(-8), then("deu_yugoslavia"), after="Belgrade celebrates. In Berlin Hitler orders the destruction of Yugoslavia as a state that same evening."),
     opt("Keep to the pact", 10, fx("enter", to="AXIS"), stability(-15), after="The Regent stays, and the crowds are dispersed."),
@@ -315,7 +315,7 @@ It would also open the way to Greece, where the Italians have been stuck since t
 ], chain=True, when=[alive("YUG"), bloc("YUG", "")])
 
 ev("sov_jpn_pact", "SOV", "Matsuoka in Moscow", """
-The Japanese foreign minister is on his way home from Berlin and offers a pact of neutrality. Tokyo wants its back free for the south. We would like the same for the west.
+The Japanese foreign minister is on his way home from Berlin and offers a pact of neutrality. Tokyo wants its back covered while it looks south. We want the same while we look west.
 Stalin comes to the station himself to see him off, which he has never done for anybody.""", [
     opt("Sign the pact of neutrality", 97, fx("truce", a="JPN", b="SOV", turns=205), stability(2), flag("neutrality"), after="Stalin embraces the minister on the platform and tells him that they are both Asians."),
     opt("Send him home without a treaty", 3, after="The divisions in the Far East stay where they are."),
@@ -335,14 +335,14 @@ Vichy has let German aircraft use the airfields of Syria. General de Gaulle is s
 ], frm=week(1941, 6, 1), to=week(1942, 3, 1), when=[alive("VIC"), holds("damascus", "VIC"), war("DEU", "GBR")])
 
 ev("gbr_bismarck", "GBR", "Sink the Bismarck", """
-Germany's newest battleship has broken out into the Atlantic. In the Denmark Strait it needed eight minutes to blow up the Hood, the pride of the Navy. Three of her 1,418 men survived.
+Germany's new battleship Bismarck has broken out into the Atlantic. In the Denmark Strait it needed eight minutes to blow up the Hood, the pride of the Navy. Three of her 1,418 men survived.
 Now the Bismarck runs for Brest with an oil leak, and every ship between Gibraltar and Iceland is looking for it.""", [
     opt("Strip the convoys of their escorts and hunt it down", 90, fx("fleet", add=-4), fx("fleet", of="DEU", add=-4), support(6), after="An old Swordfish biplane hits the rudder. The Bismarck can only turn in circles until the battleships come in the morning."),
     opt("Protect the convoys first", 10, fx("fleet", add=-3), support(-5), after="The Bismarck reaches Brest."),
 ], frm=week(1941, 5, 3), to=week(1941, 8, 1), when=[war("DEU", "GBR")])
 
 ev("gbr_compass", "GBR", "A raid for five days", """
-The Italians have dug themselves in at Sidi Barrani with ten times as many men as we can feed in the desert. General O'Connor has 36,000 men and found a gap between their camps.
+The Italians have dug themselves in at Sidi Barrani with more than twice as many men as we can feed in the desert. General O'Connor has 36,000 men and found a gap between their camps.
 He proposes a raid of five days. If it goes well, nobody has told him where to stop.""", [
     opt("Let O'Connor go", 92, fx("edge", mult=1.5, turns=12, in_=["LBY", "EGY", "ETH", "ERI", "SOM"], why="Operation Compass"), fx("edge", of="ITA", mult=0.55, turns=12, in_=["LBY", "EGY", "ETH", "ERI", "SOM"], why="Surprised in their camps"),
         fx("shock", of="ITA", add=-0.3, in_=["LBY", "EGY"]), support(4), after="In ten weeks two divisions take 130,000 prisoners. Anthony Eden says that never has so much been surrendered by so many to so few."),

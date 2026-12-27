@@ -4,7 +4,7 @@ from common import *
 WARRING = [{"stat": "war_support", "op": ">=", "value": 0}]
 for id, title, text, options, k in [
     ("any_bonds", "War bonds", """The treasury needs money and does not want to raise taxes again. Film stars and singers would tour the country and sell war bonds. People who lend the state their savings also want it to win.""", [
-        opt("Send the stars on tour", 60, supply(450), stat("debt", 2), support(2), after="The halls are full, and the queues at the bank counters too."),
+        opt("Send the stars on tour", 60, supply(450), stat("debt", 2), support(2), after="The halls are full, and there are queues at the bank counters too."),
         opt("Raise the taxes", 40, supply(650), stability(-4), after="The money comes in, together with a lot of letters.")], {}),
     ("any_scrap", "Pots and pans", """Schoolchildren are collecting scrap metal: pots, garden fences, the bell of the old school. The engineers say that most of it cannot be used. The teachers say that this is not the point.""", [
         opt("Praise the children", 70, support(4), stability(1), after="The mayor hands out badges."),

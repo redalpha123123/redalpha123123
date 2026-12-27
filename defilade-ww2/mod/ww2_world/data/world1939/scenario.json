@@ -367,7 +367,7 @@
    "adjective": "Tibetan"
   },
   "THA": {
-   "name": "Siam",
+   "name": "Thailand",
    "color": "#8fa6c9",
    "capital": "bangkok",
    "alliance": "",
@@ -376,7 +376,7 @@
     "supply": 360,
     "manpower": 320
    },
-   "adjective": "Siamese",
+   "adjective": "Thai",
    "fleet": 2.0,
    "yard": 0.01,
    "stations": {

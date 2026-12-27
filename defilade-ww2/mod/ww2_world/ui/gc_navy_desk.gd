@@ -58,6 +58,8 @@ func _n(x: float) -> String:
 
 func _summary() -> String:
 	var sea = _sea()
+	if not campaign.world.factions[player]["alive"]:
+		return "Our government is in exile without land of its own. The ships that got away lie in the ports of our allies and sail under our flag again when the homeland is free."
 	if not sea.has_coast(player) and sea.fleet(player) <= 0.0:
 		return "Our country has no coast and no fleet."
 	var mine: float = sea.fleet(player)
@@ -90,7 +92,7 @@ func _water(list: Control, x: Dictionary) -> void:
 		who.sort_custom(func(a, b): return float(x["by"][a]) > float(x["by"][b]))
 		var most := 5 if group[0] != "Neutral" else 3
 		_text(v, "%s: %s%s" % [group[0], ", ".join(who.slice(0, most).map(func(g): return "%s %s" % [_country(g), _n(float(x["by"][g]))])), " and %d more" % (who.size() - most) if who.size() > most else ""], 13, group[2])
-	if sea.fleet(player) <= 0.0:
+	if sea.fleet(player) <= 0.0 or not w.factions[player]["alive"]:
 		return
 	var row := _flow(v)
 	for m in MOVES:
@@ -124,7 +126,7 @@ func _yards(list: Control) -> void:
 	var v := _v(_panel(list, CARD, EDGE, 10), 5)
 	_text(v, "The shipyards", 17, GOLD)
 	if not sea.has_coast(player):
-		_text(v, "Our country has no coast and builds no warships.", 14, DIM)
+		_text(v, "Our country has no coast and builds no warships." if campaign.world.factions[player]["alive"] else "The shipyards are in the hands of the enemy.", 14, DIM)
 		return
 	var stock := float(campaign.world.factions[player]["stock"]["supply"])
 	var free: float = sea.slips(player)
@@ -139,7 +141,7 @@ func _yards(list: Control) -> void:
 		if most >= 0.1 and not most in sizes:
 			sizes.append(most)
 		for n in sizes:
-			_button(row, "Build %s for %d supplies" % [_n(n), roundi(n * float(x["cost"]))], func(): _do(sea.order_ships(player, x["id"], n)), GOOD)
+			_button(row, "Build %s for %d supplies" % [("%.1f" % n).trim_suffix(".0"), roundi(n * float(x["cost"]))], func(): _do(sea.order_ships(player, x["id"], n)), GOOD)
 		if sizes.is_empty():
 			_text(v, "The slips are full." if free < 0.1 else "The depots hold only %d supplies." % int(stock), 13, BAD)
 

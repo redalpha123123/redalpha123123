@@ -13,11 +13,11 @@ Every night more trains roll east. The troops are told that they are resting for
 ], frm=week(1940, 12, 3), to=week(1941, 5, 1), when=[peace("DEU", "SOV"), alive("SOV"), has("fallen_FRA")])
 
 ev("deu_barbarossa", "DEU", "Operation Barbarossa", """
-Three million men stand between the Baltic and the Black Sea. The plan expects the Red Army to be destroyed west of the Dnieper in ten weeks, and nobody has prepared winter clothing.
+Three million men stand between the Baltic and the Black Sea. The plan expects the Red Army to be destroyed west of the Dnieper in ten weeks, and winter clothing is planned only for the troops that will stay as occupiers.
 Stalin has been warned from London, from Tokyo and by his own spies, and does not believe a word of it. Once it starts there will be a war on two fronts, unless it is over before the snow.""", [
     opt("Attack the Soviet Union", 98, fx("wars", a=["DEU", "ITA", "ROU", "HUN", "SVK"], b="SOV"), fx("shock", of="SOV", add=-0.45, in_=["SOV", "POL", "ROU", "EST", "LVA", "LTU"]), support(25, "SOV"), supply(3500), fx("edge", of="SOV", mult=0.75, turns=23, why="Surprised and without orders"), fx("edge", of="SOV", mult=0.75, turns=66, why="Most of the experienced officers were shot in 1937 and 1938"), fx("edge", mult=1.2, turns=16, in_=["SOV", "POL", "EST", "LVA", "LTU", "ROU"], why="Two years of victories"),
         fx("pact", a="ALLIES", b="COMINTERN"), flag("grand_alliance"), flag("barbarossa"), then("fin_continuation"), then("sov_patriotic"), then("sov_urals", 3), then("gbr_soviet_ally"),
-        after="On the first day 1,200 Soviet aircraft are destroyed, most of them on the ground. Churchill promises the Russians every help he can give."),
+        after="On the first day 1,200 Soviet aircraft are destroyed, most of them on the ground. Behind the front special units begin to murder the Jews of every town they reach, and the plans for the occupied land count on the starvation of millions. Churchill promises the Russians every help he can give."),
     opt("Finish Britain first", 2, stability(-4), fx("yard", add=0.25), fx("truce", a="DEU", b="SOV", turns=40), after="The divisions stay where they are, and the grain trains from Russia keep running."),
 ], frm=week(1941, 6, 4), to=week(1942, 7, 1), when=[peace("DEU", "SOV"), alive("SOV"), has("fallen_FRA")])
 
@@ -37,10 +37,10 @@ Five million reservists are waiting for rifles.""", [
 ], chain=True, when=[war("SOV", "DEU")])
 
 ev("sov_urals", "SOV", "The factories go east", """
-Kharkov, Leningrad, Zaporozhye and the Donets basin build most of our tanks and aircraft, and the Germans are coming closer every day.
+Kharkov, Leningrad, Zaporozhye and the Donets basin make most of our tanks and much of our steel and aluminium, and the Germans are coming closer every day.
 1,500 factories could be taken apart and loaded on trains, together with their workers. For months they would produce nothing.""", [
     opt("Move them behind the Urals", 95, supply(-1500), fx("industry", add=0.18), fx("armies", n=2, kind="inf", regions=["moscow"]),
-        after="In Chelyabinsk and Sverdlovsk the machines run before the halls have roofs. People call the city Tankograd."),
+        after="In Chelyabinsk and Sverdlovsk the machines run before the halls have roofs. People call Chelyabinsk Tankograd."),
     opt("Keep them working where they are", 5, supply(1500), stability(-3), after="The tanks drive from the factory gates straight to the front."),
 ], chain=True, when=[war("SOV", "DEU")])
 
@@ -61,7 +61,7 @@ Southern Indochina, with the harbour of Saigon, is the way there. Washington has
 ], frm=week(1941, 7, 3), to=week(1942, 3, 1), when=[peace("JPN", "USA"), alive("JPN"), either(holds("saigon", "VIC"), holds("saigon", "FRA"))])
 
 ev("usa_embargo", "USA", "The oil", """
-Japan has taken southern Indochina. Four fifths of the oil that its fleet burns comes from California. If we freeze Japan's money and stop the tankers, Tokyo can give up its war in China or
+Japan has taken southern Indochina. Four fifths of its oil comes from the United States. If we freeze Japan's money and stop the tankers, Tokyo can give up its war in China or
 take the oil of the Dutch by force before its tanks run dry.""", [
     opt("Freeze their money and stop the oil", 96, fx("industry", of="JPN", add=-0.08), support(6), flag("embargo"), after="In Tokyo the clock is ticking. The navy burns four hundred tons of oil an hour."),
     opt("Protest and keep selling", 4, support(-4), after="The tankers keep leaving San Pedro."),
@@ -83,7 +83,7 @@ whatever is decided.""", [
 ], frm=week(1941, 10, 3), to=week(1942, 3, 1), when=[peace("JPN", "USA")])
 
 ev("sov_moscow_reserve", "SOV", "The Siberian divisions", """
-German officers can see the towers of Moscow through their binoculars. It is minus thirty degrees and their engines do not start. Our man in Tokyo, Richard Sorge, reported before his arrest that Japan will go south.
+German officers report that they can see the towers of Moscow through their binoculars. It is minus thirty degrees and their engines do not start. Our man in Tokyo, Richard Sorge, reported before his arrest that Japan will go south.
 The divisions of the Far East, trained and dressed for this winter, are already on the trains.""", [
     opt("Counterattack in front of Moscow", 92, fx("armies", n=6, kind="big", regions=["moscow", "kalinin", "tula", "ryazan"]), fx("shock", of="DEU", add=-0.35, in_=["SOV"]), support(12),
         fx("edge", of="DEU", mult=0.78, turns=10, in_=["SOV"], why="Minus thirty degrees in summer uniforms"), fx("edge", of="ROU", mult=0.7, turns=13, in_=["SOV"], why="Winter"), fx("edge", of="HUN", mult=0.7, turns=13, in_=["SOV"], why="Winter"), fx("edge", mult=1.15, turns=9, why="The divisions from Siberia"), after="On 5 December the snow in front of the capital begins to move."),
@@ -91,7 +91,7 @@ The divisions of the Far East, trained and dressed for this winter, are already 
 ], frm=week(1941, 12, 1), to=week(1942, 2, 1), when=[war("SOV", "DEU"), peace("SOV", "JPN"), share("SOV", "<", 0.97)])
 
 ev("jpn_pearl_harbor", "JPN", "Climb Mount Niitaka", """
-The oil will last for a year of war. Six carriers under Admiral Nagumo are north of Hawaii, and the American battleships lie side by side in Pearl Harbor. Admiral Yamamoto has said that he can run wild for six months,
+The oil will last for a year and a half. Six carriers under Admiral Nagumo are north of Hawaii, and the American battleships lie side by side in Pearl Harbor. Admiral Yamamoto has said that he can run wild for six months,
 and that he has no confidence in what comes after. At the same hour the army would land in Malaya and in the Philippines.""", [
     opt("Attack Pearl Harbor", 93, fx("fleet", of="USA", add=-14), fx("wars", a="JPN", b="USA"), fx("wars", a="JPN", b="GBR"), flag("pearl_harbor"), support(8), support(45, "USA"), supply(1500), fx("fleet", of="GBR", add=-3),
         fx("ashore", of="JPN", regions=["kota_bharu", "lingayen", "davao", "guam", "wake_island", "hong_kong", "tarawa"], kind="inf"), fx("shock", of="GBR", add=-0.3, in_=["MYS", "MMR", "HKG", "BOR"]), fx("shock", of="USA", add=-0.3, in_=["PHL"]),
@@ -120,7 +120,7 @@ Britain cannot win this alone, and everyone in the War Department knows it.""", 
 ], frm=week(1942, 6, 1), when=[bloc("USA", "AMERICA"), peace("USA", "DEU"), alive("DEU"), war("DEU", "GBR"), hasnt("pearl_harbor")], chance=0.2)
 
 ev("usa_production", "USA", "A ship every day", """
-The last private car has left the line at Ford, and now the factories build tanks. Henry Kaiser, who has never built a ship before, promises to weld one together in weeks instead of months.
+The last private car has left the line at Ford, and now the factories build tanks. Henry Kaiser, who had never built a ship before the war, promises to weld one together in weeks instead of months.
 The President wants 60,000 aircraft this year. His own experts think that he has lost his mind.""", [
     opt("Ships first", 45, fx("yard", add=0.75), fx("industry", add=0.10), after="Liberty ships slide into the water faster than the submarines can sink them."),
     opt("Tanks, aircraft and trucks first", 45, fx("yard", add=0.5), fx("industry", add=0.18), after="Willow Run builds a bomber every hour."),
@@ -128,7 +128,7 @@ The President wants 60,000 aircraft this year. His own experts think that he has
 ], chain=True, when=[has("usa_in")])
 
 ev("usa_aid_russia", "USA", "Boots, trucks and Spam", """
-Marshal Zhukov's armies walk, and the German armies do too, but we can build enough trucks for one of them. The Soviet purchasing commission in Washington has a list of 1,200 pages.""", [
+General Zhukov's armies walk, and the German armies do too, but we can build enough trucks for one of them. The Soviet purchasing commission in Washington has a very long list.""", [
     opt("Extend Lend-Lease to the Soviet Union", 95, {"do": "aid", "to": "SOV", "supply": 700, "manpower": 0}, fx("industry", add=0.04), after="Trucks, boots, radios, rails and canned meat go to Persia, Murmansk and Vladivostok."),
     opt("Our own army first", 5, supply(800), after="Moscow says thank you for the good wishes."),
 ], frm=week(1941, 11, 1), to=week(1943, 6, 1), when=[has("lend_lease"), war("SOV", "DEU"), alive("SOV")])
@@ -155,7 +155,7 @@ President Vargas has kept friends on both sides so far, and he wants a steel mil
 ], chain=True, when=[bloc("BRA", ""), has("usa_in")])
 
 ev("mex_joins", "MEX", "The tankers", """
-German submarines have sunk the tankers Potrero del Llano and Faja de Oro. The country has not forgotten its quarrels with the gringos, but this time it was somebody else.""", [
+German submarines have sunk the tankers Potrero del Llano and Faja de Oro. The country has not forgotten its quarrels with Washington, but this time it was somebody else.""", [
     opt("Declare war", 90, fx("enter", to="ALLIES"), support(8), after="Fighter pilots of the Aztec Eagles start their training in Texas."),
     opt("Send a protest", 10, stability(2), after="Berlin does not answer."),
 ], frm=week(1942, 5, 4), to=week(1943, 6, 1), when=[bloc("MEX", ""), has("usa_in"), alive("DEU")])
@@ -184,7 +184,7 @@ whoever retreats without an order will be shot or sent to a penal battalion.""",
 ], frm=week(1942, 7, 4), to=week(1943, 3, 1), when=[war("SOV", "DEU"), share("SOV", "<", 0.9)])
 
 ev("ind_quit", "IND", "Quit India", """
-Gandhi calls on the British to leave India now, with two words for every Indian: do or die. Two and a half million Indian volunteers serve in Africa and Burma, and the Japanese stand at the border of Assam.""", [
+Gandhi calls on the British to leave India now, with three words for every Indian: do or die. More than a million Indian volunteers are under arms, from Libya to Bengal, and the Japanese stand at the border of Assam.""", [
     opt("Arrest the leaders of Congress", 75, stability(-12), support(-5), after="Gandhi, Nehru and a hundred thousand others go to prison. Railways and telegraph lines are cut all over the Ganges plain."),
     opt("Promise independence after the war", 25, stability(5), support(6), after="The movement waits, and holds London to its word."),
 ], frm=week(1942, 8, 2), to=week(1943, 3, 1), when=[bloc("IND", "ALLIES"), war("IND", "JPN")])
@@ -192,7 +192,7 @@ Gandhi calls on the British to leave India now, with two words for every Indian:
 ev("gbr_bombers", "GBR", "A thousand bombers", """
 Air Marshal Harris wants to send everything that can fly over one German city in one night. He is convinced that bombers can win the war without a landing.
 Others would rather see those aircraft hunt submarines over the Atlantic.""", [
-    opt("Bomb Germany by night", 65, supply(-900), fx("industry", of="DEU", add=-0.09), stability(-4, "DEU"), after="1,047 aircraft fly to Cologne. The cathedral stands, and the city around it does not."),
+    opt("Bomb Germany by night", 65, supply(-900), fx("industry", of="DEU", add=-0.09), stability(-4, "DEU"), after="1,047 aircraft fly to Cologne. The cathedral stands, and thousands of houses around it do not."),
     opt("Give the long-range bombers to the Navy", 35, fx("fleet", add=6), fx("fleet", of="DEU", add=-3), after="The gap in the middle of the Atlantic, where no aircraft could reach the submarines, closes."),
 ], frm=week(1942, 5, 4), to=week(1943, 6, 1), when=[war("GBR", "DEU")])
 
@@ -212,7 +212,7 @@ they can now read the orders of the German submarines. They write to the Prime M
 
 ev("deu_black_may", "DEU", "Black May", """
 Forty-one submarines did not come back this month. Allied aircraft find them at night and in fog with a radar that our receivers do not hear. Doenitz's own son was on one of the boats.""", [
-    opt("Pull the boats out of the North Atlantic", 85, fx("fleet", add=-5), fx("yard", add=-0.1), support(-3), after="The Admiral writes in his log that we have lost the Battle of the Atlantic."),
+    opt("Pull the boats out of the North Atlantic", 85, fx("fleet", add=-5), fx("yard", add=-0.1), support(-3), after="The Admiral will write in his memoirs that this was when the Battle of the Atlantic was lost."),
     opt("Fight on", 15, fx("fleet", add=-8), fx("fleet", of="GBR", add=-2), after="The boats keep leaving Brest and Lorient. Fewer and fewer return."),
 ], frm=week(1943, 5, 3), to=week(1944, 1, 1), when=[war("DEU", "USA"), war("DEU", "GBR")])
 
@@ -235,12 +235,12 @@ Algiers is free. General Giraud commands the old army of Africa, and General de 
 ev("deu_total_war", "DEU", "Do you want total war?", """
 The Sixth Army is lost. In the Berlin Sportpalast Goebbels asks a chosen audience ten questions, and it roars yes to every one of them. Albert Speer has a more sober plan:
 fewer types, longer shifts, and women in the factories.""", [
-    opt("Speer's plan", 85, {"do": "posture", "to": "war"}, fx("industry", add=0.18), stability(-4), men(900), after="Production doubles while the bombs fall."),
+    opt("Speer's plan", 85, {"do": "posture", "to": "war"}, fx("industry", add=0.18), stability(-4), men(900), after="Production rises while the bombs fall, and millions of forced labourers from all over Europe pay for it."),
     opt("Spare the people", 15, stability(3), after="The shops stay open, and the fronts wait for guns."),
 ], frm=week(1943, 2, 3), to=week(1944, 6, 1), when=[war("DEU", "SOV")])
 
 ev("sov_summer", "SOV", "The Red Army of 1943", """
-The factories behind the Urals now send more tanks to the front in a month than the Germans build in three. The officers have learned their trade in the hardest school there is.
+The factories behind the Urals now build twice as many tanks as the Germans. The officers have learned their trade in the hardest school there is.
 The high command can choose: wait for the German summer attack in deep trenches, or strike first.""", [
     opt("Dig in and wait for them", 60, fx("industry", add=0.10), fx("edge", mult=1.05, turns=400, why="Two years of war have taught them"), men(1500), fx("armies", n=8, kind="big", regions=["voronezh", "lipetsk", "orel", "kursk", "tula", "tambov", "stalingrad"]), {"do": "fort", "region": "kursk", "add": 1}, after="A million mines go into the ground."),
     opt("Strike first", 40, fx("industry", add=0.10), fx("edge", mult=1.05, turns=400, why="Two years of war have taught them"), men(1200), fx("armies", n=8, kind="arm", regions=["voronezh", "lipetsk", "orel", "tula", "stalingrad", "moscow"]), after="The armoured armies roll west."),
@@ -261,14 +261,14 @@ An ambulance with carabinieri is waiting behind the house. Marshal Badoglio coul
 
 ev("second_front", "USA", "The second front", """
 At Tehran the President and the Prime Minister gave Stalin their word: in the spring of 1944 the Allies will land in France. General Eisenhower takes command in London.
-A million and a half Americans already live in southern England, and people joke that only the barrage balloons keep the island from sinking.""", [
+Three quarters of a million Americans already live in Britain, and people joke that only the barrage balloons keep the island from sinking.""", [
     opt("France in 1944", 96, flag("second_front"), fx("fleet", add=4), fx("armies", n=6, kind="inf", regions=["southampton", "plymouth", "bristol", "kent"]), fx("armies", of="GBR", n=3, kind="inf", regions=["southampton", "london", "kent"]),
         then("overlord", 25), after="Two artificial harbours are being built, and nobody is allowed to say what they are for."),
     opt("Through Italy and the Balkans", 4, flag("second_front"), fx("armies", n=5, kind="inf", regions=["naples", "palermo", "tunis", "algiers"]), after="Churchill is satisfied and Stalin is not."),
 ], frm=week(1943, 12, 1), to=week(1944, 12, 1), when=[has("usa_in"), war("USA", "DEU"), alive("GBR"), either(holds("paris", "DEU"), dead("FRA"), holds("lille", "DEU"))])
 
 ev("overlord", "USA", "Tomorrow, or in two weeks", """
-The meteorologist promises a gap of thirty-six hours in the storm. 156,000 men are on the ships and have been seasick for a day. If they do not go tonight, the tide will not be right again for two weeks.
+The meteorologist promises a gap of thirty-six hours in the storm. 156,000 men wait on the ships and the airfields, and many have been seasick for a day. If they do not go tonight, the tide will not be right again for two weeks.
 The Germans believe that an army under General Patton will land at Calais. General Eisenhower has a note in his pocket that takes all the blame, in case it fails.""", [
     opt("Normandy, tomorrow", 82, fx("ashore", of="USA", regions=["cherbourg", "normandy"], kind="inf"), fx("ashore", of="GBR", regions=["normandy"], kind="arm"), fx("ashore", of="CAN", regions=["normandy"], kind="inf"),
         fx("shock", of="DEU", add=-0.35, in_=["FRA", "BEL"]), fx("edge", of="DEU", mult=0.75, turns=14, in_=["FRA", "BEL", "NLD", "LUX"], why="No aircraft, no fuel, and orders not to retreat"), fx("armies", of="USA", n=5, kind="arm", regions=["normandy", "cherbourg", "southampton"]), fx("armies", of="GBR", n=2, kind="arm", regions=["normandy", "southampton"]), support(8), flag("overlord"), then("dragoon", 10),
@@ -320,7 +320,7 @@ Pilotless aircraft with a ton of explosives stand ready on ramps along the Frenc
 
 ev("rou_michael", "ROU", "The King's coup", """
 The Red Army has broken through and the Germans fight for our oil fields, not for us. The King is twenty-two years old. He has invited Marshal Antonescu to the palace and will ask him to sign an armistice today.
-If the Marshal refuses, a safe behind the study door is big enough for two people. Until now it has held the King's stamp collection.""", [
+If the Marshal refuses, a safe behind the study door is big enough for two people. Until now it has held the stamp collection of King Carol, his father.""", [
     opt("Arrest Antonescu and change sides", 90, fx("switch", by="SOV"), support(10), after="The Romanian army turns its guns around. Germany loses its oil and an entire army."),
     opt("Stay with Germany", 10, stability(-15), after="The King says nothing more, and the Marshal goes back to the front."),
 ], frm=week(1943, 6, 1), when=[bloc("ROU", "AXIS"), war("ROU", "SOV"), either(share("ROU", "<", 0.98), holds("chisinau", "SOV"), holds("iasi", "SOV")), either(holds("odessa", "SOV"), holds("iasi", "SOV"))], chance=0.4)
@@ -342,7 +342,7 @@ Moscow wants the border of 1940, Petsamo, and the German troops out of Lapland."
 ev("hun_szalasi", "HUN", "Budapest", """
 Regent Horthy has announced on the radio that he asked Moscow for an armistice. A German commando has kidnapped his son, and the Arrow Cross is ready to take over.
 The Red Army is on the Hungarian plain.""", [
-    opt("Horthy gives in, the Arrow Cross rules", 80, stability(-15), fx("head", name="Ferenc Szalasi", title="Leader of the Nation"), men(300), after="Budapest becomes a fortress, and its Jews are marched to the Danube and to the camps. Swedish and Swiss diplomats hand out as many passports as they can print."),
+    opt("Horthy gives in, the Arrow Cross rules", 80, stability(-15), fx("head", name="Ferenc Szalasi", title="Leader of the Nation"), men(300), after="Budapest becomes a fortress. The Arrow Cross shoots thousands of Jews on the bank of the Danube and drives tens of thousands on foot towards Austria. Swedish and Swiss diplomats hand out as many passports as they can print."),
     opt("The army follows the Regent", 20, fx("switch", by="SOV"), after="Hungarian regiments open their lines to the Russians."),
 ], frm=week(1944, 6, 1), when=[bloc("HUN", "AXIS"), war("HUN", "SOV"), alive("DEU"), either(share("HUN", "<", 0.99), dead("ROU"), bloc("ROU", "COMINTERN"))], chance=0.4)
 
@@ -361,8 +361,8 @@ The Japanese fleet will throw everything it has left at the landing, whichever i
 ], frm=week(1944, 10, 3), to=week(1945, 8, 1), when=[war("USA", "JPN"), holds("leyte", "JPN"), alive("JPN")])
 
 ev("usa_iwo_jima", "USA", "Eight square miles of ash", """
-The bombers that fly from the Marianas to Japan need a place to land halfway. 21,000 Japanese sit in caves and tunnels under Mount Suribachi and have orders to take ten Americans with them, each.""", [
-    opt("Take Iwo Jima and Okinawa", 85, men(-300), fx("ashore", of="USA", regions=["iwo_jima", "okinawa"], kind="inf"), fx("armies", n=2, kind="inf", regions=["okinawa", "iwo_jima"]), fx("fleet", add=-4), fx("industry", of="JPN", add=-0.2), after="Five marines and a sailor raise a flag on the mountain. The battle goes on for another month."),
+The bombers that fly from the Marianas to Japan need a place to land halfway. 21,000 Japanese sit in caves and tunnels all over the island, and each has orders to kill ten Americans before he dies.""", [
+    opt("Take Iwo Jima and Okinawa", 85, men(-300), fx("ashore", of="USA", regions=["iwo_jima", "okinawa"], kind="inf"), fx("armies", n=2, kind="inf", regions=["okinawa", "iwo_jima"]), fx("fleet", add=-4), fx("industry", of="JPN", add=-0.2), after="Six marines raise a flag on Mount Suribachi. The battle goes on for another month."),
     opt("Starve them out", 15, fx("industry", of="JPN", add=-0.12), after="Submarines and mines close the last harbours of Japan."),
 ], frm=week(1945, 2, 3), to=week(1945, 8, 1), when=[war("USA", "JPN"), holds("iwo_jima", "JPN"), either(holds("saipan", "USA"), holds("leyte", "USA"), holds("manila", "USA"))])
 
@@ -374,20 +374,20 @@ Only after his oath is he told about the work in New Mexico.""", [
 
 ev("gbr_camps", "GBR", "The gates of Bergen-Belsen", """
 British soldiers have opened a camp on the heath north of Hanover. There are 60,000 people behind the wire, starving and sick with typhus, and thousands of dead lie unburied between the huts.
-The Red Army found Auschwitz in January. Six million Jews have been murdered, and with them Sinti and Roma, prisoners of war, the disabled and everyone who stood in the way.""", [
+The Red Army found Auschwitz in January. Six million Jews have been murdered, and millions of others with them: Soviet prisoners of war, Poles, Sinti and Roma, disabled people and opponents of the regime.""", [
     opt("Send doctors, food and cameras", 100, supply(-150), support(5), after="Richard Dimbleby's report is so terrible that the BBC does not want to believe it at first. The world must know, and remember."),
 ], frm=week(1945, 4, 3), to=week(1946, 12, 1), when=[either(holds("hanover", "GBR"), holds("hanover", "USA"), dead("DEU"))])
 
 ev("sov_manchuria", "SOV", "Three months after Berlin", """
-Stalin promised it at Yalta: three months after Germany's defeat the Red Army will attack Japan. A million and a half men have crossed Siberia by train.
+Stalin promised it at Yalta: three months after Germany's defeat the Red Army will attack Japan. A million and a half men stand ready, about half of them brought across Siberia by train.
 In Manchuria stands what is left of the Kwantung Army, most of it on paper.""", [
     opt("March into Manchuria", 95, fx("wars", a="SOV", b="JPN"), fx("wars", a="SOV", b="MAN"), fx("armies", n=6, kind="arm", regions=["vladivostok", "khabarovsk", "chita", "blagoveshchensk"]), fx("shock", of="JPN", add=-0.3, in_=["MAN", "KOR", "CHI"]), fx("shock", of="MAN", add=-0.4), after="The tanks come over the mountains of the Greater Khingan, where nobody expected them."),
     opt("Let the Americans finish it", 5, stability(3), after="The trains bring the soldiers home."),
 ], frm=week(1945, 8, 2), when=[dead("DEU"), peace("SOV", "JPN"), war("JPN", "USA"), alive("JPN")])
 
 ev("usa_atomic_bomb", "USA", "The work in New Mexico", """
-The test in the desert turned the sand to glass. There are two more bombs. The army expects hundreds of thousands of dead if it has to land in Japan, and the Japanese government does not answer the call for surrender.
-Some of the scientists who built the bomb have written to the President and ask him not to use it on a city.""", [
+The test in the desert turned the sand to glass. There are two more bombs. The army fears hundreds of thousands of dead and wounded if it has to land in Japan, and the Japanese government does not answer the call for surrender.
+Some of the scientists who built the bomb have signed a petition to the President: Japan should first hear the terms and have the chance to surrender.""", [
     opt("Use it", 72, fx("fall", of="JPN", by="USA"), then("vj_day"), after="Hiroshima on 6 August, Nagasaki on 9 August. More than a hundred thousand people die, almost all of them civilians, and many more in the years after. On 15 August the Japanese hear the voice of their Emperor for the first time."),
     opt("Show it to them over the open sea", 14, odds=[
         (0.5, "Observers from five countries see the flash on the horizon. A week later the Emperor decides against his generals.", fx("fall", of="JPN", by="USA"), then("vj_day")),
@@ -425,25 +425,25 @@ Two goals are on the table, Stalingrad and the oil fields, and the plan was to t
 
 ev("sov_uranus", "SOV", "Operation Uranus", """
 The Germans are fighting for single staircases in Stalingrad. Their long flanks on the Don are held by Romanians, Italians and Hungarians with horses and old guns.
-Zhukov and Vasilevsky have gathered a million men behind the river without the Germans noticing. It must happen before the city falls and before the ground thaws.""", [
+Zhukov and Vasilevsky have gathered a million men behind the river without the Germans noticing. It must happen before the city falls, and as soon as the ground is frozen hard.""", [
     opt("Attack the flanks", 94, fx("edge", mult=1.15, turns=14, why="Operation Uranus"), fx("edge", of="DEU", mult=0.75, turns=14, in_=["SOV"], why="An army encircled"), fx("edge", of="ROU", mult=0.5, turns=40, in_=["SOV"], why="Overrun on the Don"),
         fx("edge", of="ITA", mult=0.5, turns=40, in_=["SOV"], why="Overrun on the Don"), fx("edge", of="HUN", mult=0.5, turns=40, in_=["SOV"], why="Overrun on the Don"), fx("shock", of="DEU", add=-0.3, in_=["SOV"]), fx("armies", n=4, kind="arm", regions=["saratov", "uryupinsk", "tambov", "voronezh"]), support(12),
-        after="After four days the spearheads meet at Kalach. Of the quarter of a million men in the pocket, about 6,000 will see their homes again."),
+        after="After four days the spearheads meet at Kalach. Of the 91,000 men who surrender there in the end, about 6,000 will see their homes again."),
     opt("Relieve the city from the front", 6, fx("edge", mult=1.1, turns=10, why="Everything for Stalingrad"), fx("armies", n=4, kind="big", regions=["stalingrad", "saratov"]), support(6), after="It becomes a battle of attrition over every factory hall."),
 ], chain=True, when=[war("SOV", "DEU"), alive("SOV")])
 
 ev("usa_watchtower", "USA", "Operation Shoestring", """
 The Japanese are building an airfield on an island that nobody has heard of. From Guadalcanal their bombers could cut the way to Australia. The marines could land in five weeks,
-with half of their ammunition and no idea of the maps. They already call the plan Operation Shoestring.""", [
+with half of their ammunition and hardly any maps. They already call the plan Operation Shoestring.""", [
     opt("Land on Guadalcanal", 92, fx("ashore", of="USA", regions=["guadalcanal"], kind="inf"), fx("fleet", add=-5), fx("fleet", of="JPN", add=-6), fx("edge", of="JPN", mult=0.85, turns=400, why="Too many islands, too few ships"),
-        after="The marines finish the airfield with Japanese bulldozers. Six months later the last Japanese leave the island at night. They call it the island of death."),
+        after="The marines finish the airfield with Japanese road rollers. Six months later the last Japanese leave the island at night. They call it the island of death."),
     opt("Hold Australia first", 8, fx("armies", n=2, kind="inf", regions=["brisbane", "townsville"]), after="The airfield is finished, and the first bombers land on it."),
 ], frm=week(1942, 8, 2), to=week(1943, 6, 1), when=[war("USA", "JPN"), alive("JPN")])
 
 ev("usa_pointblank", "USA", "The factories and the oil", """
 The new long-range fighters can go with the bombers all the way to Berlin and back. General Spaatz wants to destroy the German aircraft factories and then the plants that make petrol out of coal.
-Air Marshal Harris would rather go on with the cities.""", [
-    opt("Aircraft factories, then the oil", 82, supply(-800), fx("industry", of="DEU", add=-0.12), fx("edge", of="DEU", mult=0.88, turns=400, why="No petrol and no aircraft"), after="In the summer German tanks are pulled to the front by oxen, and pilots go into battle after thirty hours in the air."),
+Air Chief Marshal Harris would rather go on with the cities.""", [
+    opt("Aircraft factories, then the oil", 82, supply(-800), fx("industry", of="DEU", add=-0.12), fx("edge", of="DEU", mult=0.88, turns=400, why="No petrol and no trained pilots"), after="In the last winter German tanks are pulled to the front by oxen, and pilots go into battle after forty hours in the air."),
     opt("Railways and bridges in France", 18, supply(-600), fx("edge", of="DEU", mult=0.75, turns=60, in_=["FRA", "BEL", "NLD"], why="Every bridge over the Seine is down"), after="Not one bridge over the Seine below Paris is left."),
 ], frm=week(1944, 2, 3), to=week(1944, 12, 1), when=[war("USA", "DEU"), alive("DEU")])
 
@@ -459,7 +459,7 @@ ev("usa_marianas", "USA", "The Great Marianas Turkey Shoot", """
 From Saipan the new Superfortresses could reach Tokyo. Every Japanese officer knows it, and nine carriers are on their way to stop the landing. Their pilots have had three months of training.
 Ours have had two years, and a new fighter that was built to beat theirs.""", [
     opt("Land on Saipan and Guam", 94, fx("fleet", of="JPN", add=-12), fx("fleet", add=-1), fx("ashore", of="USA", regions=["saipan", "guam"], kind="inf"), fx("armies", n=2, kind="inf", regions=["saipan", "guam"]), fx("industry", of="JPN", add=-0.10),
-        fx("edge", of="JPN", mult=0.85, turns=400, why="No pilots, no fuel, no food"), after="Almost four hundred Japanese aircraft fall into the sea on a single day. On Saipan thousands of civilians jump from the cliffs, because they were told that the Americans would kill them. General Tojo resigns."),
+        fx("edge", of="JPN", mult=0.85, turns=400, why="No pilots, no fuel, no food"), after="About three hundred and fifty Japanese aircraft fall into the sea on a single day. On Saipan hundreds of civilians jump from the cliffs, because they were told that the Americans would kill them. General Tojo resigns."),
     opt("Go round by New Guinea", 6, fx("fleet", of="JPN", add=-4), fx("armies", n=2, kind="inf", regions=["port_moresby", "milne_bay"]), after="General MacArthur is pleased."),
 ], frm=week(1944, 6, 3), to=week(1945, 6, 1), when=[war("USA", "JPN"), holds("saipan", "JPN")])
 
@@ -467,19 +467,19 @@ ev("deu_bulge", "DEU", "Watch on the Rhine", """
 Hitler has collected a quarter of a million men and the last thousand tanks, not against the Russians, but for the Ardennes once more. The goal is Antwerp. The petrol lasts for half of the way, and the rest is to be captured.
 Field Marshal Rundstedt says that he would go down on his knees and thank God if they got as far as the Meuse.""", [
     opt("Attack in the fog", 78, fx("edge", mult=1.3, turns=5, in_=["BEL", "LUX", "FRA", "NLD", "DEU"], why="Fog over the Ardennes"), fx("shock", of="USA", add=-0.25, in_=["BEL", "LUX", "FRA", "DEU"]), fx("armies", n=3, kind="pz", regions=["rhineland", "saar", "ruhr"]), men(-600),
-        after="At Bastogne the American commander answers the demand for surrender with one word: Nuts! After Christmas the sky clears and the fighter-bombers come."),
+        after="At Bastogne the American commander answers the demand for surrender with one word: Nuts! Two days before Christmas the sky clears and the fighter-bombers come."),
     opt("Send the tanks to the Vistula", 22, fx("armies", n=4, kind="pz", regions=["posen_march", "breslau", "warsaw", "upper_silesia"]), after="General Guderian gets his reserves for the first time in a year."),
 ], frm=week(1944, 12, 3), to=week(1945, 3, 1), when=[war("DEU", "USA"), has("overlord"), alive("DEU")])
 
 ev("sov_arming", "SOV", "Three years, or two", """
-The army has grown from one and a half million men to more than four since 1939, and most of the officers have been in their posts for less than a year. Marshal Timoshenko has read the reports from Finland and from France
+The army has grown from two million men to more than four since 1939, and most of the officers have been in their posts for less than a year. Marshal Timoshenko has read the reports from Finland and from Poland
 and wants new uniforms, new tanks and an end to the political commissars' orders.""", [
     opt("Rebuild the army", 95, flag("arming_SOV"), fx("industry", add=0.06), stability(-2), after="The first T-34 leaves the works in Kharkov. There are still far too few of them."),
     opt("Butter as well as guns", 5, stability(5), after="The people get a little more to eat, for one year."),
 ], frm=week(1940, 4, 3), to=week(1941, 4, 1), when=[peace("SOV", "DEU")])
 
 ev("usa_two_ocean", "USA", "A navy for two oceans", """
-France has fallen and Congress votes 316 to nothing for a navy that can fight in both oceans at once: eighteen carriers, seven battleships, a hundred and fifteen destroyers. In September the first peacetime draft in our history follows.""", [
+France has fallen and Congress votes 316 to nothing for a navy that can fight in both oceans at once: eight carriers, seven battleships, a hundred and fifteen destroyers. In September the first peacetime draft in our history follows.""", [
     opt("Sign both", 95, fx("yard", add=0.22), flag("arming_USA"), men(400), fx("industry", add=0.04), after="The ships will be ready in 1943. The recruits drill with broomsticks until the rifles come."),
     opt("The ships, but no draft", 5, fx("yard", add=0.22), stability(3), after="Mothers send thankful letters to the White House."),
 ], frm=week(1940, 7, 3), to=week(1941, 6, 1), when=[peace("USA", "DEU"), peace("USA", "JPN")])

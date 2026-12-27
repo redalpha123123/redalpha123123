@@ -321,8 +321,8 @@
   {
    "id": "jpn_quagmire",
    "country": "JPN",
-   "title": "A war of three months",
-   "text": "The army told the Emperor that China would be beaten in three months. That was more than two years ago. We hold the ports, the railways and the big cities. Behind them the country goes on for ever, and every village can hide a man with a rifle. Chungking sits behind the gorges of the Yangtze and does not negotiate.",
+   "title": "A war of one month",
+   "text": "The army told the Emperor that China would be beaten in one month. That was more than two years ago. We hold the ports, the railways and the big cities. Behind them the country goes on for ever, and every village can hide a man with a rifle. Chungking sits behind the gorges of the Yangtze and does not negotiate.",
    "options": [
     {
      "text": "Hold what we have and save our strength",
@@ -441,7 +441,7 @@
        "of": "THIS"
       }
      ],
-     "after": "All three sign. Soviet garrisons move into Tallinn, Liepaja and the airfields around them."
+     "after": "All three sign. Soviet garrisons move into Paldiski, Liepaja and the airfields around them."
     },
     {
      "text": "Leave them alone for now",
@@ -512,7 +512,7 @@
         "FIN",
         "SOV"
        ],
-       "why": "No winter clothing, no skis, no plan"
+       "why": "Not trained for the forest and the snow"
       },
       {
        "do": "edge",
@@ -656,7 +656,7 @@
    "id": "sov_mannerheim_line",
    "country": "SOV",
    "title": "The Mannerheim Line",
-   "text": "The promised two weeks are over. Whole divisions are cut off in the forests, tanks burn from bottles filled with petrol, and it is forty degrees below zero. Marshal Voroshilov throws a plate of roast pig on the table and blames Stalin for shooting the good generals. General Timoshenko wants to stop, bring up heavy guns and train the infantry on a copy of the Finnish bunkers.",
+   "text": "The promised two weeks are over. Whole divisions are cut off in the forests, tanks burn from bottles filled with petrol, and it is forty degrees below zero. Khrushchev will remember a dinner at which Marshal Voroshilov smashes a dish of roast pig and blames Stalin for shooting the good generals. General Timoshenko wants to stop, bring up heavy guns and train the infantry on a copy of the Finnish bunkers.",
    "options": [
     {
      "text": "Stop and prepare properly",
@@ -786,7 +786,7 @@
    "id": "fin_moscow_peace",
    "country": "FIN",
    "title": "The terms of Moscow",
-   "text": "Moscow wants the Karelian isthmus with Viipuri, the land around Lake Ladoga and a base at Hanko. 400,000 people would have to leave their homes. The army still holds, but it has no reserves left. Mannerheim advises to sign while there is an army to sign for.",
+   "text": "Moscow wants the Karelian isthmus with Viipuri, the land around Lake Ladoga and a base at Hanko. 400,000 people would have to leave their homes. The army still holds, but it has no reserves left. Mannerheim advises us to sign while there is an army to sign for.",
    "options": [
     {
      "text": "Sign the peace",
@@ -1147,7 +1147,7 @@
        "add": 1
       }
      ],
-     "after": "Royal Marines land at Reykjavik. The government protests and then offers coffee."
+     "after": "Royal Marines land at Reykjavik. The government protests, and then asks the people to treat the soldiers as guests."
     },
     {
      "text": "Respect their neutrality",
@@ -1558,7 +1558,7 @@
    "id": "gbr_churchill",
    "country": "GBR",
    "title": "A new Prime Minister",
-   "text": "Chamberlain has lost the confidence of the House on the day the Germans march into the Low Countries. Lord Halifax would be the choice of the King and of most Conservatives. He would like to hear what terms Hitler would offer. Winston Churchill, First Lord of the Admiralty, would not.",
+   "text": "Chamberlain has lost the confidence of the House and resigns on the day the Germans march into the Low Countries. Lord Halifax would be the choice of the King and of most Conservatives. He would like to hear what terms Hitler would offer. Winston Churchill, First Lord of the Admiralty, would not.",
    "options": [
     {
      "text": "Churchill",
@@ -1862,7 +1862,7 @@
    "id": "sov_baltic_annex",
    "country": "SOV",
    "title": "The Baltic states",
-   "text": "While the world looks at Paris, our garrisons in the Baltic states are three times as strong as the armies of these countries. New governments with the right names have been prepared. They would ask to be taken into the Soviet Union, and nobody in Berlin will object.",
+   "text": "While the world looks at Paris, our garrisons stand inside the Baltic states and almost half a million more men wait at their borders. New governments with the right names have been prepared. They would ask to be taken into the Soviet Union, and nobody in Berlin will object.",
    "options": [
     {
      "text": "Take in Estonia, Latvia and Lithuania",
@@ -2090,7 +2090,7 @@
    "id": "hun_vienna",
    "country": "HUN",
    "title": "The Vienna award",
-   "text": "Transylvania was Hungarian for a thousand years until the treaty of Trianon. Romania is weak and isolated, and Ribbentrop and Ciano offer to draw a new border in the Belvedere palace in Vienna. We would get the northern half with Kolozsvar. Everyone knows that Berlin will ask for something in return.",
+   "text": "Transylvania belonged to the crown of Hungary for most of a thousand years, until the treaty of Trianon. Romania is weak and isolated, and Ribbentrop and Ciano offer to draw a new border in the Belvedere palace in Vienna. We would get the northern half with Kolozsvar. Everyone knows that Berlin will ask for something in return.",
    "options": [
     {
      "text": "Take northern Transylvania",
@@ -2202,7 +2202,7 @@
        "of": "THIS"
       }
      ],
-     "after": "It is the only border change of these years that both sides still respect after the war."
+     "after": "It is the only border change arranged by Berlin that outlives the war."
     },
     {
      "text": "Wait",
@@ -2427,7 +2427,7 @@
    "id": "jpn_tripartite",
    "country": "JPN",
    "title": "The Tripartite Pact",
-   "text": "Germany has beaten France and the Netherlands, and their colonies in Asia have lost their mothers. Berlin and Rome offer a pact: whoever attacks one of us will have to fight all three. It is meant for the United States. Admiral Yamamoto warns that it will bring the war it is supposed to prevent.",
+   "text": "Germany has beaten France and the Netherlands, and their colonies in Asia have lost their mother countries. Berlin and Rome offer a pact: whoever attacks one of us will have to fight all three. It is meant for the United States. Admiral Yamamoto warns that it will bring the war it is supposed to prevent.",
    "options": [
     {
      "text": "Sign in Berlin",
@@ -2671,7 +2671,7 @@
    "id": "esp_hendaye",
    "country": "ESP",
    "title": "The train at Hendaye",
-   "text": "Hitler has come to the French border to win us for the war. He wants to take Gibraltar and offers little else. The country is starving after three years of civil war, and half of our wheat comes over the sea that the British control.",
+   "text": "Hitler has come to the French border to win us for the war. He wants to take Gibraltar and offers little else. The country is starving after three years of civil war, and the wheat we are short of comes over a sea that the British control.",
    "options": [
     {
      "text": "Ask for so much that he gives up",
@@ -2825,7 +2825,7 @@
    "id": "rou_joins",
    "country": "ROU",
    "title": "The Tripartite Pact",
-   "text": "General Antonescu rules since the King had to flee. We have lost a third of the country in one summer and only Germany can protect the rest, or get it back. In return Berlin wants the oil of Ploiesti and, one day, our army.",
+   "text": "General Antonescu has ruled since the King had to flee. We have lost a third of the country in one summer and only Germany can protect the rest, or get it back. In return Berlin wants the oil of Ploiesti and, one day, our army.",
    "options": [
     {
      "text": "Join the Axis",
@@ -3170,7 +3170,7 @@
    "id": "yug_coup",
    "country": "YUG",
    "title": "Better war than the pact",
-   "text": "The Regent has signed the Tripartite Pact in Vienna. Air force officers want to overthrow him tonight and put the seventeen-year-old King Peter on the throne. In Belgrade people are already in the streets and shout \"better war than the pact\". German armour stands in Bulgaria, within reach of the border.",
+   "text": "The Regent has let his ministers sign the Tripartite Pact in Vienna. Air force officers want to overthrow him tonight and put the seventeen-year-old King Peter on the throne. In Belgrade people are already in the streets and shout \"better war than the pact\". German armour stands in Bulgaria, within reach of the border.",
    "options": [
     {
      "text": "Join the officers",
@@ -3360,7 +3360,7 @@
    "id": "sov_jpn_pact",
    "country": "SOV",
    "title": "Matsuoka in Moscow",
-   "text": "The Japanese foreign minister is on his way home from Berlin and offers a pact of neutrality. Tokyo wants its back free for the south. We would like the same for the west. Stalin comes to the station himself to see him off, which he has never done for anybody.",
+   "text": "The Japanese foreign minister is on his way home from Berlin and offers a pact of neutrality. Tokyo wants its back covered while it looks south. We want the same while we look west. Stalin comes to the station himself to see him off, which he has never done for anybody.",
    "options": [
     {
      "text": "Sign the pact of neutrality",
@@ -3580,7 +3580,7 @@
    "id": "gbr_bismarck",
    "country": "GBR",
    "title": "Sink the Bismarck",
-   "text": "Germany's newest battleship has broken out into the Atlantic. In the Denmark Strait it needed eight minutes to blow up the Hood, the pride of the Navy. Three of her 1,418 men survived. Now the Bismarck runs for Brest with an oil leak, and every ship between Gibraltar and Iceland is looking for it.",
+   "text": "Germany's new battleship Bismarck has broken out into the Atlantic. In the Denmark Strait it needed eight minutes to blow up the Hood, the pride of the Navy. Three of her 1,418 men survived. Now the Bismarck runs for Brest with an oil leak, and every ship between Gibraltar and Iceland is looking for it.",
    "options": [
     {
      "text": "Strip the convoys of their escorts and hunt it down",
@@ -3644,7 +3644,7 @@
    "id": "gbr_compass",
    "country": "GBR",
    "title": "A raid for five days",
-   "text": "The Italians have dug themselves in at Sidi Barrani with ten times as many men as we can feed in the desert. General O'Connor has 36,000 men and found a gap between their camps. He proposes a raid of five days. If it goes well, nobody has told him where to stop.",
+   "text": "The Italians have dug themselves in at Sidi Barrani with more than twice as many men as we can feed in the desert. General O'Connor has 36,000 men and found a gap between their camps. He proposes a raid of five days. If it goes well, nobody has told him where to stop.",
    "options": [
     {
      "text": "Let O'Connor go",
@@ -3815,7 +3815,7 @@
    "id": "deu_barbarossa",
    "country": "DEU",
    "title": "Operation Barbarossa",
-   "text": "Three million men stand between the Baltic and the Black Sea. The plan expects the Red Army to be destroyed west of the Dnieper in ten weeks, and nobody has prepared winter clothing. Stalin has been warned from London, from Tokyo and by his own spies, and does not believe a word of it. Once it starts there will be a war on two fronts, unless it is over before the snow.",
+   "text": "Three million men stand between the Baltic and the Black Sea. The plan expects the Red Army to be destroyed west of the Dnieper in ten weeks, and winter clothing is planned only for the troops that will stay as occupiers. Stalin has been warned from London, from Tokyo and by his own spies, and does not believe a word of it. Once it starts there will be a war on two fronts, unless it is over before the snow.",
    "options": [
     {
      "text": "Attack the Soviet Union",
@@ -3919,7 +3919,7 @@
        "in": 1
       }
      ],
-     "after": "On the first day 1,200 Soviet aircraft are destroyed, most of them on the ground. Churchill promises the Russians every help he can give."
+     "after": "On the first day 1,200 Soviet aircraft are destroyed, most of them on the ground. Behind the front special units begin to murder the Jews of every town they reach, and the plans for the occupied land count on the starvation of millions. Churchill promises the Russians every help he can give."
     },
     {
      "text": "Finish Britain first",
@@ -4136,7 +4136,7 @@
    "id": "sov_urals",
    "country": "SOV",
    "title": "The factories go east",
-   "text": "Kharkov, Leningrad, Zaporozhye and the Donets basin build most of our tanks and aircraft, and the Germans are coming closer every day. 1,500 factories could be taken apart and loaded on trains, together with their workers. For months they would produce nothing.",
+   "text": "Kharkov, Leningrad, Zaporozhye and the Donets basin make most of our tanks and much of our steel and aluminium, and the Germans are coming closer every day. 1,500 factories could be taken apart and loaded on trains, together with their workers. For months they would produce nothing.",
    "options": [
     {
      "text": "Move them behind the Urals",
@@ -4161,7 +4161,7 @@
        ]
       }
      ],
-     "after": "In Chelyabinsk and Sverdlovsk the machines run before the halls have roofs. People call the city Tankograd."
+     "after": "In Chelyabinsk and Sverdlovsk the machines run before the halls have roofs. People call Chelyabinsk Tankograd."
     },
     {
      "text": "Keep them working where they are",
@@ -4375,7 +4375,7 @@
    "id": "usa_embargo",
    "country": "USA",
    "title": "The oil",
-   "text": "Japan has taken southern Indochina. Four fifths of the oil that its fleet burns comes from California. If we freeze Japan's money and stop the tankers, Tokyo can give up its war in China or take the oil of the Dutch by force before its tanks run dry.",
+   "text": "Japan has taken southern Indochina. Four fifths of its oil comes from the United States. If we freeze Japan's money and stop the tankers, Tokyo can give up its war in China or take the oil of the Dutch by force before its tanks run dry.",
    "options": [
     {
      "text": "Freeze their money and stop the oil",
@@ -4568,7 +4568,7 @@
    "id": "sov_moscow_reserve",
    "country": "SOV",
    "title": "The Siberian divisions",
-   "text": "German officers can see the towers of Moscow through their binoculars. It is minus thirty degrees and their engines do not start. Our man in Tokyo, Richard Sorge, reported before his arrest that Japan will go south. The divisions of the Far East, trained and dressed for this winter, are already on the trains.",
+   "text": "German officers report that they can see the towers of Moscow through their binoculars. It is minus thirty degrees and their engines do not start. Our man in Tokyo, Richard Sorge, reported before his arrest that Japan will go south. The divisions of the Far East, trained and dressed for this winter, are already on the trains.",
    "options": [
     {
      "text": "Counterattack in front of Moscow",
@@ -4705,7 +4705,7 @@
    "id": "jpn_pearl_harbor",
    "country": "JPN",
    "title": "Climb Mount Niitaka",
-   "text": "The oil will last for a year of war. Six carriers under Admiral Nagumo are north of Hawaii, and the American battleships lie side by side in Pearl Harbor. Admiral Yamamoto has said that he can run wild for six months, and that he has no confidence in what comes after. At the same hour the army would land in Malaya and in the Philippines.",
+   "text": "The oil will last for a year and a half. Six carriers under Admiral Nagumo are north of Hawaii, and the American battleships lie side by side in Pearl Harbor. Admiral Yamamoto has said that he can run wild for six months, and that he has no confidence in what comes after. At the same hour the army would land in Malaya and in the Philippines.",
    "options": [
     {
      "text": "Attack Pearl Harbor",
@@ -5131,7 +5131,7 @@
    "id": "usa_production",
    "country": "USA",
    "title": "A ship every day",
-   "text": "The last private car has left the line at Ford, and now the factories build tanks. Henry Kaiser, who has never built a ship before, promises to weld one together in weeks instead of months. The President wants 60,000 aircraft this year. His own experts think that he has lost his mind.",
+   "text": "The last private car has left the line at Ford, and now the factories build tanks. Henry Kaiser, who had never built a ship before the war, promises to weld one together in weeks instead of months. The President wants 60,000 aircraft this year. His own experts think that he has lost his mind.",
    "options": [
     {
      "text": "Ships first",
@@ -5203,7 +5203,7 @@
    "id": "usa_aid_russia",
    "country": "USA",
    "title": "Boots, trucks and Spam",
-   "text": "Marshal Zhukov's armies walk, and the German armies do too, but we can build enough trucks for one of them. The Soviet purchasing commission in Washington has a list of 1,200 pages.",
+   "text": "General Zhukov's armies walk, and the German armies do too, but we can build enough trucks for one of them. The Soviet purchasing commission in Washington has a very long list.",
    "options": [
     {
      "text": "Extend Lend-Lease to the Soviet Union",
@@ -5442,7 +5442,7 @@
    "id": "mex_joins",
    "country": "MEX",
    "title": "The tankers",
-   "text": "German submarines have sunk the tankers Potrero del Llano and Faja de Oro. The country has not forgotten its quarrels with the gringos, but this time it was somebody else.",
+   "text": "German submarines have sunk the tankers Potrero del Llano and Faja de Oro. The country has not forgotten its quarrels with Washington, but this time it was somebody else.",
    "options": [
     {
      "text": "Declare war",
@@ -5775,7 +5775,7 @@
    "id": "ind_quit",
    "country": "IND",
    "title": "Quit India",
-   "text": "Gandhi calls on the British to leave India now, with two words for every Indian: do or die. Two and a half million Indian volunteers serve in Africa and Burma, and the Japanese stand at the border of Assam.",
+   "text": "Gandhi calls on the British to leave India now, with three words for every Indian: do or die. More than a million Indian volunteers are under arms, from Libya to Bengal, and the Japanese stand at the border of Assam.",
    "options": [
     {
      "text": "Arrest the leaders of Congress",
@@ -5866,7 +5866,7 @@
        "of": "DEU"
       }
      ],
-     "after": "1,047 aircraft fly to Cologne. The cathedral stands, and the city around it does not."
+     "after": "1,047 aircraft fly to Cologne. The cathedral stands, and thousands of houses around it do not."
     },
     {
      "text": "Give the long-range bombers to the Navy",
@@ -6045,7 +6045,7 @@
        "of": "THIS"
       }
      ],
-     "after": "The Admiral writes in his log that we have lost the Battle of the Atlantic."
+     "after": "The Admiral will write in his memoirs that this was when the Battle of the Atlantic was lost."
     },
     {
      "text": "Fight on",
@@ -6305,7 +6305,7 @@
        "of": "THIS"
       }
      ],
-     "after": "Production doubles while the bombs fall."
+     "after": "Production rises while the bombs fall, and millions of forced labourers from all over Europe pay for it."
     },
     {
      "text": "Spare the people",
@@ -6343,7 +6343,7 @@
    "id": "sov_summer",
    "country": "SOV",
    "title": "The Red Army of 1943",
-   "text": "The factories behind the Urals now send more tanks to the front in a month than the Germans build in three. The officers have learned their trade in the hardest school there is. The high command can choose: wait for the German summer attack in deep trenches, or strike first.",
+   "text": "The factories behind the Urals now build twice as many tanks as the Germans. The officers have learned their trade in the hardest school there is. The high command can choose: wait for the German summer attack in deep trenches, or strike first.",
    "options": [
     {
      "text": "Dig in and wait for them",
@@ -6635,7 +6635,7 @@
    "id": "second_front",
    "country": "USA",
    "title": "The second front",
-   "text": "At Tehran the President and the Prime Minister gave Stalin their word: in the spring of 1944 the Allies will land in France. General Eisenhower takes command in London. A million and a half Americans already live in southern England, and people joke that only the barrage balloons keep the island from sinking.",
+   "text": "At Tehran the President and the Prime Minister gave Stalin their word: in the spring of 1944 the Allies will land in France. General Eisenhower takes command in London. Three quarters of a million Americans already live in Britain, and people joke that only the barrage balloons keep the island from sinking.",
    "options": [
     {
      "text": "France in 1944",
@@ -6745,7 +6745,7 @@
    "id": "overlord",
    "country": "USA",
    "title": "Tomorrow, or in two weeks",
-   "text": "The meteorologist promises a gap of thirty-six hours in the storm. 156,000 men are on the ships and have been seasick for a day. If they do not go tonight, the tide will not be right again for two weeks. The Germans believe that an army under General Patton will land at Calais. General Eisenhower has a note in his pocket that takes all the blame, in case it fails.",
+   "text": "The meteorologist promises a gap of thirty-six hours in the storm. 156,000 men wait on the ships and the airfields, and many have been seasick for a day. If they do not go tonight, the tide will not be right again for two weeks. The Germans believe that an army under General Patton will land at Calais. General Eisenhower has a note in his pocket that takes all the blame, in case it fails.",
    "options": [
     {
      "text": "Normandy, tomorrow",
@@ -7439,7 +7439,7 @@
    "id": "rou_michael",
    "country": "ROU",
    "title": "The King's coup",
-   "text": "The Red Army has broken through and the Germans fight for our oil fields, not for us. The King is twenty-two years old. He has invited Marshal Antonescu to the palace and will ask him to sign an armistice today. If the Marshal refuses, a safe behind the study door is big enough for two people. Until now it has held the King's stamp collection.",
+   "text": "The Red Army has broken through and the Germans fight for our oil fields, not for us. The King is twenty-two years old. He has invited Marshal Antonescu to the palace and will ask him to sign an armistice today. If the Marshal refuses, a safe behind the study door is big enough for two people. Until now it has held the stamp collection of King Carol, his father.",
    "options": [
     {
      "text": "Arrest Antonescu and change sides",
@@ -7719,7 +7719,7 @@
        "of": "THIS"
       }
      ],
-     "after": "Budapest becomes a fortress, and its Jews are marched to the Danube and to the camps. Swedish and Swiss diplomats hand out as many passports as they can print."
+     "after": "Budapest becomes a fortress. The Arrow Cross shoots thousands of Jews on the bank of the Danube and drives tens of thousands on foot towards Austria. Swedish and Swiss diplomats hand out as many passports as they can print."
     },
     {
      "text": "The army follows the Regent",
@@ -7943,7 +7943,7 @@
    "id": "usa_iwo_jima",
    "country": "USA",
    "title": "Eight square miles of ash",
-   "text": "The bombers that fly from the Marianas to Japan need a place to land halfway. 21,000 Japanese sit in caves and tunnels under Mount Suribachi and have orders to take ten Americans with them, each.",
+   "text": "The bombers that fly from the Marianas to Japan need a place to land halfway. 21,000 Japanese sit in caves and tunnels all over the island, and each has orders to kill ten Americans before he dies.",
    "options": [
     {
      "text": "Take Iwo Jima and Okinawa",
@@ -7983,7 +7983,7 @@
        "add": -0.2
       }
      ],
-     "after": "Five marines and a sailor raise a flag on the mountain. The battle goes on for another month."
+     "after": "Six marines raise a flag on Mount Suribachi. The battle goes on for another month."
     },
     {
      "text": "Starve them out",
@@ -8081,7 +8081,7 @@
    "id": "gbr_camps",
    "country": "GBR",
    "title": "The gates of Bergen-Belsen",
-   "text": "British soldiers have opened a camp on the heath north of Hanover. There are 60,000 people behind the wire, starving and sick with typhus, and thousands of dead lie unburied between the huts. The Red Army found Auschwitz in January. Six million Jews have been murdered, and with them Sinti and Roma, prisoners of war, the disabled and everyone who stood in the way.",
+   "text": "British soldiers have opened a camp on the heath north of Hanover. There are 60,000 people behind the wire, starving and sick with typhus, and thousands of dead lie unburied between the huts. The Red Army found Auschwitz in January. Six million Jews have been murdered, and millions of others with them: Soviet prisoners of war, Poles, Sinti and Roma, disabled people and opponents of the regime.",
    "options": [
     {
      "text": "Send doctors, food and cameras",
@@ -8134,7 +8134,7 @@
    "id": "sov_manchuria",
    "country": "SOV",
    "title": "Three months after Berlin",
-   "text": "Stalin promised it at Yalta: three months after Germany's defeat the Red Army will attack Japan. A million and a half men have crossed Siberia by train. In Manchuria stands what is left of the Kwantung Army, most of it on paper.",
+   "text": "Stalin promised it at Yalta: three months after Germany's defeat the Red Army will attack Japan. A million and a half men stand ready, about half of them brought across Siberia by train. In Manchuria stands what is left of the Kwantung Army, most of it on paper.",
    "options": [
     {
      "text": "March into Manchuria",
@@ -8223,7 +8223,7 @@
    "id": "usa_atomic_bomb",
    "country": "USA",
    "title": "The work in New Mexico",
-   "text": "The test in the desert turned the sand to glass. There are two more bombs. The army expects hundreds of thousands of dead if it has to land in Japan, and the Japanese government does not answer the call for surrender. Some of the scientists who built the bomb have written to the President and ask him not to use it on a city.",
+   "text": "The test in the desert turned the sand to glass. There are two more bombs. The army fears hundreds of thousands of dead and wounded if it has to land in Japan, and the Japanese government does not answer the call for surrender. Some of the scientists who built the bomb have signed a petition to the President: Japan should first hear the terms and have the chance to surrender.",
    "options": [
     {
      "text": "Use it",
@@ -8579,7 +8579,7 @@
    "id": "sov_uranus",
    "country": "SOV",
    "title": "Operation Uranus",
-   "text": "The Germans are fighting for single staircases in Stalingrad. Their long flanks on the Don are held by Romanians, Italians and Hungarians with horses and old guns. Zhukov and Vasilevsky have gathered a million men behind the river without the Germans noticing. It must happen before the city falls and before the ground thaws.",
+   "text": "The Germans are fighting for single staircases in Stalingrad. Their long flanks on the Don are held by Romanians, Italians and Hungarians with horses and old guns. Zhukov and Vasilevsky have gathered a million men behind the river without the Germans noticing. It must happen before the city falls, and as soon as the ground is frozen hard.",
    "options": [
     {
      "text": "Attack the flanks",
@@ -8657,7 +8657,7 @@
        "of": "THIS"
       }
      ],
-     "after": "After four days the spearheads meet at Kalach. Of the quarter of a million men in the pocket, about 6,000 will see their homes again."
+     "after": "After four days the spearheads meet at Kalach. Of the 91,000 men who surrender there in the end, about 6,000 will see their homes again."
     },
     {
      "text": "Relieve the city from the front",
@@ -8706,7 +8706,7 @@
    "id": "usa_watchtower",
    "country": "USA",
    "title": "Operation Shoestring",
-   "text": "The Japanese are building an airfield on an island that nobody has heard of. From Guadalcanal their bombers could cut the way to Australia. The marines could land in five weeks, with half of their ammunition and no idea of the maps. They already call the plan Operation Shoestring.",
+   "text": "The Japanese are building an airfield on an island that nobody has heard of. From Guadalcanal their bombers could cut the way to Australia. The marines could land in five weeks, with half of their ammunition and hardly any maps. They already call the plan Operation Shoestring.",
    "options": [
     {
      "text": "Land on Guadalcanal",
@@ -8737,7 +8737,7 @@
        "why": "Too many islands, too few ships"
       }
      ],
-     "after": "The marines finish the airfield with Japanese bulldozers. Six months later the last Japanese leave the island at night. They call it the island of death."
+     "after": "The marines finish the airfield with Japanese road rollers. Six months later the last Japanese leave the island at night. They call it the island of death."
     },
     {
      "text": "Hold Australia first",
@@ -8781,7 +8781,7 @@
    "id": "usa_pointblank",
    "country": "USA",
    "title": "The factories and the oil",
-   "text": "The new long-range fighters can go with the bombers all the way to Berlin and back. General Spaatz wants to destroy the German aircraft factories and then the plants that make petrol out of coal. Air Marshal Harris would rather go on with the cities.",
+   "text": "The new long-range fighters can go with the bombers all the way to Berlin and back. General Spaatz wants to destroy the German aircraft factories and then the plants that make petrol out of coal. Air Chief Marshal Harris would rather go on with the cities.",
    "options": [
     {
      "text": "Aircraft factories, then the oil",
@@ -8803,10 +8803,10 @@
        "of": "DEU",
        "mult": 0.88,
        "turns": 400,
-       "why": "No petrol and no aircraft"
+       "why": "No petrol and no trained pilots"
       }
      ],
-     "after": "In the summer German tanks are pulled to the front by oxen, and pilots go into battle after thirty hours in the air."
+     "after": "In the last winter German tanks are pulled to the front by oxen, and pilots go into battle after forty hours in the air."
     },
     {
      "text": "Railways and bridges in France",
@@ -9065,7 +9065,7 @@
        "why": "No pilots, no fuel, no food"
       }
      ],
-     "after": "Almost four hundred Japanese aircraft fall into the sea on a single day. On Saipan thousands of civilians jump from the cliffs, because they were told that the Americans would kill them. General Tojo resigns."
+     "after": "About three hundred and fifty Japanese aircraft fall into the sea on a single day. On Saipan hundreds of civilians jump from the cliffs, because they were told that the Americans would kill them. General Tojo resigns."
     },
     {
      "text": "Go round by New Guinea",
@@ -9162,7 +9162,7 @@
        "of": "THIS"
       }
      ],
-     "after": "At Bastogne the American commander answers the demand for surrender with one word: Nuts! After Christmas the sky clears and the fighter-bombers come."
+     "after": "At Bastogne the American commander answers the demand for surrender with one word: Nuts! Two days before Christmas the sky clears and the fighter-bombers come."
     },
     {
      "text": "Send the tanks to the Vistula",
@@ -9211,7 +9211,7 @@
    "id": "sov_arming",
    "country": "SOV",
    "title": "Three years, or two",
-   "text": "The army has grown from one and a half million men to more than four since 1939, and most of the officers have been in their posts for less than a year. Marshal Timoshenko has read the reports from Finland and from France and wants new uniforms, new tanks and an end to the political commissars' orders.",
+   "text": "The army has grown from two million men to more than four since 1939, and most of the officers have been in their posts for less than a year. Marshal Timoshenko has read the reports from Finland and from Poland and wants new uniforms, new tanks and an end to the political commissars' orders.",
    "options": [
     {
      "text": "Rebuild the army",
@@ -9270,7 +9270,7 @@
    "id": "usa_two_ocean",
    "country": "USA",
    "title": "A navy for two oceans",
-   "text": "France has fallen and Congress votes 316 to nothing for a navy that can fight in both oceans at once: eighteen carriers, seven battleships, a hundred and fifteen destroyers. In September the first peacetime draft in our history follows.",
+   "text": "France has fallen and Congress votes 316 to nothing for a navy that can fight in both oceans at once: eight carriers, seven battleships, a hundred and fifteen destroyers. In September the first peacetime draft in our history follows.",
    "options": [
     {
      "text": "Sign both",
@@ -9368,7 +9368,7 @@
        "of": "THIS"
       }
      ],
-     "after": "The halls are full, and the queues at the bank counters too."
+     "after": "The halls are full, and there are queues at the bank counters too."
     },
     {
      "text": "Raise the taxes",

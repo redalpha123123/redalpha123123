@@ -19,11 +19,11 @@ IRQ|Iraq|Iraqi|#a89a5a|baghdad|ALLIES|hybrid|Regent|Abd al-Ilah|80|3|peace|45|25
 SOV|Soviet Union|Soviet|#a83a32|moscow|COMINTERN|authoritarian|General Secretary|Joseph Stalin|2400|165|peace|70|66|10|rus
 MNG|Mongolia|Mongolian|#b9784a|ulan_bator|COMINTERN|authoritarian|Prime Minister|Khorloogiin Choibalsan|27|1|mobilised|60|60|10|mng
 USA|United States|American|#4f79a8|washington|AMERICA|full_democracy|President|Franklin D. Roosevelt|3600|72|peace|80|22|50|usa
-CHI|China|Chinese|#7d9bc9|chungking|CHINA|authoritarian|Chairman|Chiang Kai-shek|1720|115|war|52|84|80|chn
+CHI|China|Chinese|#7d9bc9|chungking|CHINA|authoritarian|Generalissimo|Chiang Kai-shek|1720|115|war|52|84|80|chn
 CCP|Chinese Communists|Chinese Communist|#c4544f|yenan|CHINA|authoritarian|Chairman|Mao Zedong|1400|16|war|70|92|0|chn
 SIK|Sinkiang|Sinkiang|#93a56a|tihwa||authoritarian|Governor|Sheng Shicai|32|3|peace|50|40|10|chn
 TIB|Tibet|Tibetan|#c2a86b|lhasa||authoritarian|Regent|Reting Rinpoche|15|1|peace|60|40|0|mng
-THA|Siam|Siamese|#8fa6c9|bangkok||authoritarian|Prime Minister|Plaek Phibunsongkhram|120|8|peace|66|45|30|tha
+THA|Thailand|Thai|#8fa6c9|bangkok||authoritarian|Prime Minister|Plaek Phibunsongkhram|120|8|peace|66|45|30|tha
 NLD|Netherlands|Dutch|#d79a4e|amsterdam||full_democracy|Prime Minister|Dirk Jan de Geer|420|9|peace|82|30|70|nld
 BEL|Belgium|Belgian|#c9b04a|brussels||full_democracy|Prime Minister|Hubert Pierlot|420|9|mobilised|70|35|90|bel
 LUX|Luxembourg|Luxembourg|#7fc0c9|luxembourg||full_democracy|Prime Minister|Pierre Dupong|15|1|peace|80|20|20|bel

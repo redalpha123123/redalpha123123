@@ -179,7 +179,7 @@ func _by_sea(a: Dictionary, to: String, landing: bool) -> Dictionary:
 		if str(c["text"]) == sim.Tx.t("Needs %.0f supply") % need:
 			return _no("The crossing costs %d supplies, and the depots hold only %d" % [int(need), int(w.factions[f]["stock"]["supply"])])
 		return _no(str(c["text"]))
-	var free: float = float(w.factions[f]["stock"]["supply"]) - promised(f, a["id"])
+	var free: float = float(w.factions[f]["stock"]["supply"]) - promised(f, [a["id"]])
 	if free < float(c["cost"]):
 		return _no("The crossing costs %d supplies, and the other crossings of this week leave us only %d" % [int(c["cost"]), maxi(0, int(free))])
 	var out := {"kind": "land" if landing else "sail", "weeks": 1 if landing else int(c["weeks"]), "danger": float(c["danger"]), "cost": float(c["cost"]),
@@ -192,7 +192,7 @@ func sea_terms(x: Dictionary) -> String:
 
 func port_near(a: Dictionary) -> Dictionary:
 	## The nearest coast an army can march to: {to, weeks}, {} when there is none.
-	var state := "%d|%d|%s|%s" % [w.turn, w.changes, a["faction"], a["region"]]
+	var state := "%d|%d|%d|%s|%s" % [w.turn, w.changes, w.log.size(), a["faction"], a["region"]]
 	if state != _port_key:
 		_port_key = state
 		_port = {}
@@ -208,18 +208,18 @@ func port_near(a: Dictionary) -> Dictionary:
 var _port_key := ""
 var _port := {}
 
-func promised(f: String, but := "") -> float:
-	## Supplies that the crossings and landings ordered this week will take.
+func promised(f: String, but := []) -> float:
+	## Supplies that the crossings and landings ordered this week will take, without those of the armies in `but`.
 	var n := 0.0
 	for a in w.armies_of(f):
-		if a["id"] == but or at_sea(a):
+		if a["id"] in but or at_sea(a):
 			continue
 		if str(a.get("goal", {}).get("by", "")) == "sail":
 			n += sim.SAIL_COST * w.army_size(a)
 	for op in w.offensives:
 		if op["faction"] == f and bool(op.get("sea", false)):
 			for id in op["armies"]:
-				if id != but and w.armies.has(id) and w.armies[id]["region"] != op["target"]:
+				if not id in but and w.armies.has(id) and w.armies[id]["region"] != op["target"]:
 					n += 2.0 * sim.SAIL_COST * w.army_size(w.armies[id])
 	return n
 
@@ -254,7 +254,7 @@ func way_for(ids: Array, to: String) -> Dictionary:
 		if kind == "march":
 			words = Words.weeks(sum["weeks"])
 		elif kind in ["sail", "land"]:
-			var free: float = float(w.factions[w.armies[ids[0]]["faction"]]["stock"]["supply"]) - promised(w.armies[ids[0]]["faction"])
+			var free: float = float(w.factions[w.armies[ids[0]]["faction"]]["stock"]["supply"]) - promised(w.armies[ids[0]]["faction"], ids)
 			words = ("by sea, %s" % Words.weeks(sum["weeks"]) if kind == "sail" else "a landing from the sea at the end of the week") + sea_terms(sum)
 			if free < sum["cost"]:
 				words += ". The depots hold only %d, so not all of them can go" % maxi(0, int(free))
@@ -362,7 +362,7 @@ func attack(ids: Array, target: String) -> Dictionary:
 	if not sea:
 		able = able.filter(func(id): return not can_attack(id, target)["sea"])
 	else:                                      # as many as the depots can bring over
-		var free: float = float(w.factions[f]["stock"]["supply"]) - promised(f)
+		var free: float = float(w.factions[f]["stock"]["supply"]) - promised(f, able)
 		var go := []
 		for id in able:
 			free -= 2.0 * sim.SAIL_COST * w.army_size(w.armies[id])
@@ -530,8 +530,8 @@ func fronts(f: String) -> Array:
 		var power := 0.0
 		var bare := []
 		for id in by[k]:
-			power += w.power_in(id, f)
-			if w.armies_in(id, f).is_empty():
+			power += _holding(id, f)
+			if w.armies_in(id, f).all(at_sea):
 				bare.append(id)
 			for n in [id] + Array(w.regions[id]["neighbors"]):
 				for a in w.armies_in(n):
@@ -541,6 +541,10 @@ func fronts(f: String) -> Array:
 			"armies": w.armies_of(f).filter(func(a): return str(a.get("front", "")) == k).map(func(a): return a["id"])})
 	out.sort_custom(func(a, b): return a["threat"] - a["power"] > b["threat"] - b["power"] if a["threat"] - a["power"] != b["threat"] - b["power"] else a["key"] < b["key"])
 	return out
+
+func _holding(id: String, f: String) -> float:
+	## What holds a district. An army that has put to sea is still counted in its port by gc_world.power_in, but it holds nothing there.
+	return w.armies_in(id, f).reduce(func(s, a): return s if at_sea(a) else s + w.army_power(a), 0.0)
 
 func _name_front(key: String, districts: Array) -> String:
 	## A front is called after the biggest town that stands on it.
@@ -585,7 +589,7 @@ func _spread(f: String) -> void:
 	var held := {}
 	for x in line:
 		for id in x["districts"]:
-			held[id] = w.power_in(id, f)
+			held[id] = _holding(id, f)
 	var mine: Array = w.armies_of(f).filter(func(a): return str(a.get("front", "")) != "" and duty(a)["kind"] == "front" and str(a.get("move_to", "")) == "")
 	mine.sort_custom(func(a, b): return w.army_power(a) > w.army_power(b) if w.army_power(a) != w.army_power(b) else str(a["id"]) < str(b["id"]))
 	for a in mine:
@@ -636,9 +640,23 @@ func before_moves() -> void:
 			if at_sea(a):                 # no plan of the headquarters can count on it
 				a.erase("goal")
 				_leave(a["id"])
+				if not w.allied(f, w.regions[a["voyage"]["to"]]["owner"]):         # gc_sim._voyages brings it home
+					_say(a, "The %s turns back to %s: the port of %s is no longer open to us" % [title(a), _place(a["region"]), _place(a["voyage"]["to"])])
 			elif a.has("goal"):
 				_go(a)
+		_landings(f)
 		_spread(f)
+
+func _landings(f: String) -> void:
+	## A landing that has become impossible since the order (gc_offensive sets out right after this) does not pass in silence.
+	for op in w.offensives:
+		if op["faction"] != f or not bool(op.get("sea", false)) or int(op.get("assault_turns", 0)) > 0:
+			continue
+		for id in op["armies"]:
+			if w.armies.has(id) and w.armies[id]["region"] != op["target"]:
+				var c: Dictionary = sim.can_land(id, op["target"])
+				if not c["ok"]:
+					_say(w.armies[id], "The %s has not sailed for the landing in %s. %s." % [title(w.armies[id]), _place(op["target"]), str(c["text"])])
 
 func _go(a: Dictionary) -> void:
 	var goal: Dictionary = a["goal"]

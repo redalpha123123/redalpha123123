@@ -525,7 +525,7 @@
     "name_en": "Chiang Kai-shek"
    },
    "leader": "head_of_state",
-   "leader_title": "Chairman",
+   "leader_title": "Generalissimo",
    "alliances": [
     "CHINA"
    ],
@@ -616,8 +616,8 @@
    }
   },
   "THA": {
-   "name_en": "Siam",
-   "adjective": "Siamese",
+   "name_en": "Thailand",
+   "adjective": "Thai",
    "government": {
     "regime": "authoritarian"
    },
@@ -2241,7 +2241,7 @@
   },
   {
    "country": "GBR",
-   "name_en": "John Vere, Lord Gort",
+   "name_en": "John Vereker, Lord Gort",
    "game": {
     "level": 3,
     "trait": "line"
