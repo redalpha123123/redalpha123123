@@ -2,6 +2,7 @@ extends Node3D
 ## Stand-in for Defilade's game object, as far as main.gd looks at it.
 
 const Sys := preload("mission/mission_system.gd")
+const Menu := preload("ui/tester_menu.gd")
 
 class Cfg extends RefCounted:
 	var mission := ""
@@ -26,9 +27,6 @@ class Front extends Node3D:
 		full = on
 	func save() -> void:
 		pass
-
-class Menu extends RefCounted:
-	var visible := true
 
 class Hud extends RefCounted:
 	var ui_on := false
@@ -62,6 +60,8 @@ func load_game(saved) -> bool:
 		return false
 	if campaign != null:
 		campaign.queue_free()
+	if tester_menu != null:
+		tester_menu.visible = false         # the node stays, as in the game: whoever shows it again lays it over the battle
 	tester_menu = null
 	campaign = Front.new()
 	add_child(campaign)
@@ -75,7 +75,11 @@ func quit_to_menu() -> void:
 	## The player leaves by Defilade's own pause menu.
 	campaign.queue_free()
 	campaign = null
+	open_menu()
+
+func open_menu() -> void:
 	tester_menu = Menu.new()
+	add_child(tester_menu)
 
 func sys():
 	return campaign.war.systems[0] if campaign != null else null

@@ -1,6 +1,6 @@
 extends RefCounted
 ## The look of every window: a folder on the desk, sheets of paper, ink, photographs, stamps, red string on cork.
-## Everything is drawn here in code; the only pictures are the portraits (data/world2026/portraits, photos).
+## Everything is drawn here in code; a photograph is shown when the data has one (gc_faces.gd).
 ## Colours are inks: they are made to be read on SHEET and FOLDER, never on black.
 
 const HEAD := Color(0.34, 0.17, 0.07)        # titles, the chosen thing
@@ -174,7 +174,10 @@ static func theme() -> Theme:
 
 class Photo extends Control:
 	## A photograph with a white border, a little crooked. What is thought of the man is written on the print itself.
+	## Without a picture (`tex`) the studio print of a man nobody could name is drawn: an officer, or a civilian (`civil`); `who` varies hair and build.
 	var tex: Texture2D = null
+	var who := ""
+	var civil := false
 	var tilt := 0.0
 	var mood := ""            # "" | cold (he is slipping away) | gone (behind glass, grey)
 	var mark := ""            # "" | ring (red pencil round the face) | cross | tick
@@ -182,6 +185,60 @@ class Photo extends Control:
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _shape(p: Rect2, pts: Array, col: Color, both := false) -> void:
+		## A shape of the print: x from the middle in widths, y from the top in heights. both: its mirror image as well.
+		for side in ([1.0, -1.0] if both else [1.0]):
+			var v := PackedVector2Array()
+			for q in pts:
+				v.append(p.position + Vector2((0.5 + side * float(q[0])) * p.size.x, minf(float(q[1]), 1.0) * p.size.y))
+			draw_colored_polygon(v, col)
+			v.append(v[0])
+			draw_polyline(v, col, 1.0, true)
+
+	static func _round(x: float, y: float, rx: float, ry: float, from := 0.0, to := TAU) -> Array:
+		var out := []
+		for i in 25:
+			var a := lerpf(from, to, i / 24.0)
+			out.append([x + rx * cos(a), y + ry * sin(a)])
+		return out
+
+	func _stranger(p: Rect2) -> void:
+		## Sepia, soft light from the left, no face to recognise and no badge to read.
+		var n := absi(hash(who))
+		var wide := 0.150 + 0.006 * (n % 4)
+		var hair: Color = [Color(0.27, 0.22, 0.17), Color(0.36, 0.29, 0.21), Color(0.52, 0.48, 0.41), Color(0.22, 0.18, 0.15)][(n / 4) % 4]
+		var skin := Color(0.78, 0.69, 0.56)
+		var coat := Color(0.30, 0.27, 0.22) if civil else Color(0.42, 0.38, 0.29)
+		draw_rect(p, Color(0.56, 0.51, 0.42))
+		for i in 6:        # the lamp behind him
+			_shape(p, _round(-0.04, 0.42, 0.46 - 0.05 * i, 0.40 - 0.05 * i), Color(0.80, 0.74, 0.62, 0.16))
+		_shape(p, [[-0.5, 1.0], [-0.49, 0.89], [-0.42, 0.81], [-0.30, 0.76], [-0.13, 0.71], [0.13, 0.71], [0.30, 0.76], [0.42, 0.81], [0.49, 0.89], [0.5, 1.0]], coat)
+		_shape(p, [[0.13, 0.71], [0.30, 0.76], [0.42, 0.81], [0.49, 0.89], [0.5, 1.0], [0.22, 1.0]], Color(0.0, 0.0, 0.0, 0.14))
+		_shape(p, [[-0.085, 0.54], [0.085, 0.54], [0.105, 0.72], [0.0, 0.78], [-0.105, 0.72]], skin.darkened(0.22))
+		if civil:
+			_shape(p, [[-0.115, 0.695], [0.0, 0.775], [0.115, 0.695], [0.09, 0.84], [0.0, 1.0], [-0.09, 0.84]], Color(0.90, 0.86, 0.77))
+			_shape(p, [[-0.03, 0.775], [0.03, 0.775], [0.022, 0.81], [0.042, 0.96], [0.0, 1.0], [-0.042, 0.96], [-0.022, 0.81]], [Color(0.24, 0.20, 0.17), Color(0.42, 0.30, 0.22), Color(0.33, 0.32, 0.29)][(n / 16) % 3])
+			_shape(p, [[0.12, 0.69], [0.20, 0.735], [0.175, 0.83], [0.215, 0.85], [0.03, 1.0], [0.0, 1.0]], coat.lightened(0.10), true)
+		else:
+			_shape(p, [[0.0, 0.775], [0.115, 0.69], [0.15, 0.735], [0.055, 0.83], [0.0, 0.80]], coat.lightened(0.14), true)
+			_shape(p, [[0.20, 0.755], [0.37, 0.80], [0.36, 0.835], [0.19, 0.785]], coat.lightened(0.18), true)
+			for y in [0.86, 0.94]:
+				_shape(p, _round(0.0, y, 0.016, 0.012), Color(0.76, 0.70, 0.55))
+		_shape(p, _round(wide + 0.004, 0.43, 0.024, 0.036), skin.darkened(0.12), true)
+		_shape(p, _round(0.0, 0.41, wide, 0.172), skin)
+		_shape(p, _round(0.0, 0.41, wide, 0.172, -PI * 0.5, PI * 0.5) + [[0.045, 0.52], [0.06, 0.40], [0.035, 0.30]], Color(0.25, 0.17, 0.10, 0.20))
+		_shape(p, _round(0.062, 0.395, 0.034, 0.016), Color(0.25, 0.17, 0.10, 0.34), true)
+		_shape(p, [[0.030, 0.366], [0.098, 0.362], [0.096, 0.374], [0.032, 0.379]], hair, true)
+		_shape(p, [[0.004, 0.40], [0.022, 0.462], [-0.012, 0.466]], Color(0.25, 0.17, 0.10, 0.22))
+		_shape(p, [[-0.042, 0.513], [0.042, 0.513], [0.0, 0.524]], Color(0.30, 0.17, 0.11, 0.55))
+		if civil:
+			_shape(p, [[-wide - 0.004, 0.40], [-wide - 0.012, 0.31], [-0.11, 0.235], [0.0, 0.215], [0.11, 0.235], [wide + 0.012, 0.31], [wide + 0.004, 0.40], [wide - 0.022, 0.345], [0.07, 0.285], [-0.06, 0.300], [-wide + 0.024, 0.345]], hair)
+		else:
+			_shape(p, [[wide + 0.004, 0.42], [wide - 0.020, 0.42], [wide - 0.016, 0.33], [wide + 0.008, 0.33]], hair, true)
+			_shape(p, [[-wide - 0.055, 0.245], [-0.10, 0.165], [0.0, 0.145], [0.10, 0.165], [wide + 0.055, 0.245], [wide + 0.010, 0.300], [-wide - 0.010, 0.300]], coat.lightened(0.06))
+			_shape(p, [[-wide - 0.010, 0.290], [wide + 0.010, 0.290], [wide + 0.012, 0.335], [-wide - 0.012, 0.335]], coat.darkened(0.30))
+			_shape(p, [[-wide - 0.006, 0.330], [wide + 0.006, 0.330], [0.09, 0.372], [0.0, 0.380], [-0.09, 0.372]], Color(0.16, 0.13, 0.11))
 
 	func _draw() -> void:
 		draw_set_transform(size * 0.5, deg_to_rad(tilt), Vector2.ONE)
@@ -191,9 +248,7 @@ class Photo extends Control:
 		var b := maxf(3.0, size.x * 0.045)
 		var p := r.grow(-b)
 		if tex == null:
-			draw_rect(p, Color(0.62, 0.60, 0.54))
-			draw_circle(p.get_center() - Vector2(0, p.size.y * 0.12), p.size.y * 0.17, Color(0.44, 0.42, 0.38))
-			draw_rect(Rect2(p.position + Vector2(p.size.x * 0.16, p.size.y * 0.70), Vector2(p.size.x * 0.68, p.size.y * 0.30)), Color(0.44, 0.42, 0.38))
+			_stranger(p)
 		else:
 			var ts := tex.get_size()
 			var k := minf(ts.x / p.size.x, ts.y / p.size.y)
@@ -220,9 +275,11 @@ class Photo extends Control:
 				draw_polyline(PackedVector2Array([o + Vector2(0, 20), o, o + Vector2(3, -3), o + Vector2(8, -3), o + Vector2(11, 0), o + Vector2(11, 26), o + Vector2(8, 29), o + Vector2(5, 26), o + Vector2(5, 7)]), w[1], w[0], true)
 		draw_set_transform(Vector2.ZERO)
 
-static func photo(parent: Control, tex: Texture2D, h: float, tilt := 0.0) -> Photo:
+static func photo(parent: Control, tex: Texture2D, h: float, tilt := 0.0, who := "", civil := false) -> Photo:
 	var p := Photo.new()
 	p.tex = tex
+	p.who = who
+	p.civil = civil
 	p.tilt = tilt
 	p.custom_minimum_size = Vector2(roundf(h * 0.8), h)
 	p.size_flags_vertical = Control.SIZE_SHRINK_BEGIN

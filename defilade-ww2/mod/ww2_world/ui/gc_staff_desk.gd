@@ -405,7 +405,7 @@ func _diary(list: Control, n: int) -> void:
 	_text(v, Tx.t("Events of the week"), 15, GOLD)
 	for i in mini(n, log.size()):
 		var e: Dictionary = log[-1 - i]
-		_text(v, "%s  %s" % [Tx.t("w.%d") % int(e["turn"]), Retell.say(str(e["text"]), campaign.world)], 12, [DIM, GOOD, BAD][int(e["good"])])
+		_text(v, "%s  %s" % [Tx.t("w.%d") % int(e["turn"]), str(e["text"])], 12, [DIM, GOOD, BAD][int(e["good"])])
 
 # ------------------------------------------------------------------ the money and the way out
 

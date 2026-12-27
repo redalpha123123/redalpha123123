@@ -16,7 +16,8 @@ const LIMIT := {"FRA": 0.58, "NLD": 0.6, "BEL": 0.5, "LUX": 0.9, "DNK": 0.9, "NO
 const LIMIT_ANY := 0.4
 const PUPPETS := {"DEU": ["SVK"], "JPN": ["MAN", "MEN"]}
 ## How much harder than others a people defends its own land: guerrillas, depth, home guards.
-const GUARD := {"CHI": 2.2, "CCP": 3.0, "YUG": 1.6, "SOV": 1.3, "GBR": 2.0, "JPN": 2.0, "DEU": 1.3, "FIN": 1.7, "CHE": 3.0, "USA": 2.0, "TUR": 1.5}
+const GUARD := {"CHI": 2.2, "CCP": 3.0, "YUG": 1.6, "SOV": 1.3, "GBR": 2.0, "JPN": 2.0, "DEU": 1.3, "FIN": 2.4, "CHE": 3.0, "USA": 2.0, "TUR": 1.5}
+const Machines := preload("gc_machines.gd")
 const RESTORE_FROM := 60        # before this week nobody brings a fallen country back
 const HEIRS := {"SVK": "CZE", "MAN": "CHI", "MEN": "CHI"}       # whose land a puppet's is when it is gone
 
@@ -26,6 +27,7 @@ var sim = null
 func _init(world, simulation) -> void:
 	w = world
 	sim = simulation
+	w.leaning = course
 
 func start() -> void:
 	## Once, for a new campaign: what a homeland is worth at the beginning.
@@ -91,6 +93,88 @@ func home_share(f: String) -> float:
 			n += float(w.regions[id].get("vp", 1))
 	return n / float(fd["home_vp"])
 
+# ------------------------------------------------------------------ the course of the real war
+
+## Between countries the computer leads, the great fronts lean toward what really happened: "by" and its friends held this share of the
+## homelands in "home" (key points) in these weeks. Whoever is ahead of that fights a little worse on the land named in "on", whoever is
+## behind a little better. A front the player's country fights for itself is left alone, one it only takes part in leans half as much.
+## Flag "free_history": nothing leans.
+const SOUTH_SEAS := ["PHL", "MYS", "IDN", "MMR", "PNG", "SLB", "GUM", "FSM", "MNP", "MHL", "PLW", "HKG", "BOR", "KIR"]
+const COURSE := [
+	{"home": ["SOV"], "by": "SOV", "foe": "DEU", "on": ["SOV", "POL", "EST", "LVA", "LTU", "ROU", "FIN", "HUN"], "points": [[88, 1.0], [92, 0.95], [97, 0.87],
+		[101, 0.83], [109, 0.765], [116, 0.77], [137, 0.76], [141, 0.72], [148, 0.695], [153, 0.695], [160, 0.73], [166, 0.76], [172, 0.78], [186, 0.78], [194, 0.83],
+		[204, 0.89], [216, 0.93], [224, 0.965], [234, 0.985], [242, 1.0]]},
+	{"home": ["FIN"], "by": "FIN", "foe": "SOV", "on": ["FIN"], "points": [[89, 1.0], [240, 1.0]]},
+	{"home": ["ROU"], "by": "ROU", "foe": "SOV", "on": ["ROU"], "points": [[89, 1.0], [226, 1.0]]},
+	{"home": ["FRA"], "by": "GBR", "foe": "DEU", "on": ["FRA", "BEL", "NLD", "LUX"], "points": [[48, 0.0], [228, 0.0], [233, 0.12], [237, 0.35], [241, 0.8], [245, 0.92], [262, 1.0]]},
+	{"home": ["ITA"], "by": "GBR", "foe": "DEU", "on": ["ITA"], "points": [[88, 0.0], [184, 0.0], [189, 0.1], [196, 0.3], [204, 0.38], [228, 0.42], [232, 0.55], [242, 0.68], [268, 0.72], [274, 1.0]]},
+	{"home": ["DEU"], "by": "DEU", "foe": "SOV", "on": ["DEU", "CZE", "HUN"], "points": [[89, 1.0], [250, 1.0], [258, 0.96], [264, 0.8], [270, 0.5], [274, 0.2]]},
+	{"home": ["CHI"], "by": "JPN", "foe": "CHI", "on": ["CHI"], "points": [[1, 0.416], [220, 0.416], [232, 0.47], [256, 0.49], [285, 0.46]]},
+	{"home": SOUTH_SEAS, "by": "JPN", "foe": "USA", "on": SOUTH_SEAS + ["THA", "IDC"], "points": [[109, 0.1], [112, 0.25], [116, 0.5], [122, 0.75], [128, 0.9], [154, 0.89], [172, 0.87], [196, 0.84],
+		[206, 0.82], [212, 0.8], [228, 0.75], [232, 0.72], [246, 0.69], [252, 0.66], [258, 0.6], [264, 0.54], [270, 0.47], [285, 0.44]]},
+]
+const LEAN := 4.0                # how hard: 10 points off the course are worth half as much power again
+const LEAN_MAX := 0.45
+
+var _course_turn := -1
+var _course := []                # [{"by", "on", "x"}]: this week's lean, x > 0 when "by" is ahead of its history
+var _lean := {}                  # country -> {homeland: factor}, for this week
+
+func course(f: String, region: String) -> float:
+	if w.turn != _course_turn:
+		_course_turn = w.turn
+		_course = []
+		_lean = {}
+		if not w.flags.has("free_history"):
+			for c in COURSE:
+				_read_course(c)
+	if _course.is_empty():
+		return 1.0
+	if not _lean.has(f):
+		var mine := {}
+		for c in _course:
+			var k := 1.0
+			if f == c["by"] or w.allied(f, c["by"]):
+				k = exp(-c["x"])
+			elif w.at_war(f, c["by"]):
+				k = exp(c["x"])
+			for land in c["on"]:
+				mine[land] = float(mine.get(land, 1.0)) * k
+		_lean[f] = mine
+	return float(_lean[f].get(str(w.regions[region].get("country", "")), 1.0))
+
+func held(lands: Array, by: String) -> float:
+	## The share of the key points of these homelands in the hands of a country and its friends.
+	var n := 0.0
+	var all := 0.0
+	var friend := {}
+	for id in w.regions:
+		if str(w.regions[id].get("country", "")) in lands:
+			var o: String = w.regions[id]["owner"]
+			if not friend.has(o):
+				friend[o] = o == by or w.allied(by, o)
+			all += float(w.regions[id].get("vp", 1))
+			if friend[o]:
+				n += float(w.regions[id].get("vp", 1))
+	return n / all if all > 0.0 else 0.0
+
+func _read_course(c: Dictionary) -> void:
+	var points: Array = c["points"]
+	if w.turn < int(points[0][0]) or w.turn > int(points[-1][0]) or not w.at_war(c["by"], c["foe"]):
+		return
+	var human := sim_player()
+	if human in [c["by"], c["foe"]] or human in c["home"]:
+		return
+	var due := float(points[-1][1])
+	for i in points.size() - 1:
+		if w.turn <= int(points[i + 1][0]):
+			due = remap(w.turn, points[i][0], points[i + 1][0], points[i][1], points[i + 1][1])
+			break
+	var x := clampf((held(c["home"], c["by"]) - due) * LEAN, -LEAN_MAX, LEAN_MAX)
+	if human != "" and (w.at_war(human, c["by"]) or w.at_war(human, c["foe"])):
+		x *= 0.5
+	_course.append({"by": c["by"], "on": c["on"], "x": x})
+
 # ------------------------------------------------------------------ sides
 
 func members(bloc: String) -> Array:
@@ -149,9 +233,18 @@ func pact(a: String, b: String) -> void:
 
 func sleep(a: String, b: String, turns: int) -> void:
 	w.quiet[w.war_key(a, b)] = w.turn + turns
+	for op in w.operations.duplicate():      # what the computer's staffs were preparing there stays in the drawer
+		if [op["faction"], op["enemy"]] in [[a, b], [b, a]] and w.factions[op["faction"]].get("ai", true):
+			sim.offensives.cancel(op["id"])
 
 func wake(a: String, b: String) -> void:
 	w.quiet.erase(w.war_key(a, b))
+
+func rests(f: String, region: String) -> bool:
+	## Nobody led by the computer attacks this region: the front sleeps between the two, or between its holder and the people whose home it is.
+	var o: String = w.regions[region]["owner"]
+	var c := str(w.regions[region].get("country", ""))
+	return asleep(f, o) or c != o and w.factions.has(c) and w.allied(f, c) and asleep(c, o)
 
 func asleep(a: String, b: String) -> bool:
 	return int(w.quiet.get(w.war_key(a, b), -1)) > w.turn
@@ -439,11 +532,49 @@ func vichy(by: String) -> void:
 			for a in w.armies_in(id):
 				if a["faction"] != "VIC":
 					send_home(a)
+	# The last British and Commonwealth troops leave from Brittany and the Gironde, and what they held falls to the victor.
+	var friends: Array = w.factions.keys().filter(func(f): return f != "FRA" and w.alliance_of(f) == "ALLIES" and w.factions[f].get("ai", true))
+	evacuate(friends, ["FRA", "BEL", "NLD", "LUX"], {"men": 0.1, "arms": 0.4})
+	for id in w.regions.keys():
+		if str(w.regions[id].get("country", "")) in ["FRA", "BEL", "NLD", "LUX"] and id != "corsica" and w.regions[id]["owner"] in friends + ["FRA"] and w.armies_in(id).is_empty():
+			w.set_owner(id, by)
 	v["capital0"] = v["capital"]
 	v["home_vp"] = maxf(1.0, home_vp_now("VIC"))
 	v["home_vp"] = 1.0
 	_new_capital("FRA") if not w.regions_of("FRA").is_empty() else null
 	w.note("exile", "Marshal Pétain signs an armistice. His government in Vichy keeps the south and most of the empire; de Gaulle calls on the French to fight on", {"faction": "VIC"})
+
+func evacuate(of: Array, lands: Array, lose := {"men": 0.15, "arms": 0.6}) -> int:
+	## The armies of these countries leave these lands by sea for home; the heavy weapons stay on the beach. Returns how many came home.
+	var n := 0
+	for a in w.armies.values():
+		if not a["faction"] in of or not str(w.regions[a["region"]].get("country", "")) in lands or w.factions[a["faction"]]["capital"] == a["region"]:
+			continue
+		var home := harbour(a["faction"])
+		if home == "":
+			continue
+		for op in w.offensives.duplicate():
+			if a["id"] in op.get("armies", []) and w.factions[op["faction"]].get("ai", true):
+				sim.offensives.cancel(op["id"])
+		var had: Dictionary = Machines.of(a).duplicate()
+		for k in had:
+			sim.machines.write_off([a["id"]], k, int(int(had[k]) * float(lose["arms"])))
+		sim.machines.write_off_people([a["id"]], int(Machines.men_of(a) * float(lose["men"])))
+		if not w.armies.has(a["id"]):
+			continue
+		a["org"] = minf(float(a["org"]), 0.35)
+		a.erase("voyage")
+		w.move_army(a, home)
+		n += 1
+	return n
+
+func harbour(f: String) -> String:
+	## Where the troops of a country come ashore: the capital, or for the Commonwealth and the exiles in Europe the British one.
+	var c: String = w.factions[f]["capital"]
+	if w.alliance_of(f) == "ALLIES" and w.factions.has("GBR") and w.factions["GBR"]["alive"] and w.regions.has(w.factions["GBR"]["capital"]) \
+			and w.regions[w.factions["GBR"]["capital"]]["owner"] == "GBR":
+		return w.factions["GBR"]["capital"]
+	return c if w.regions.has(c) and w.regions[c]["owner"] == f else ""
 
 func send_home(a: Dictionary) -> void:
 	## An army on land that is no longer open to it goes to the nearest land of its own side; without a way there, to its capital.
@@ -511,7 +642,7 @@ func template(f: String, kind: String) -> Dictionary:
 # ------------------------------------------------------------------ what events can do in a world war (called by gc_events)
 
 const EFFECTS := ["enter", "leave", "cede", "annex", "return", "pact", "quiet", "wake", "truce", "fleet", "yard", "industry", "fall", "switch", "vichy", "torch",
-	"shock", "head", "armies", "ashore", "wars", "bring_back"]
+	"shock", "edge", "gather", "evacuate", "head", "armies", "ashore", "wars", "bring_back"]
 
 func _lands(ef: Dictionary) -> Array:
 	## The regions an effect speaks of: "regions", or all with the core / of the country named, held by one of "from" when given.
@@ -578,6 +709,17 @@ func effect(ef: Dictionary, this: String) -> void:
 			for a in w.armies_of(of):
 				if not ef.has("in") or str(w.regions[a["region"]].get("country", "")) in ef["in"]:
 					a["org"] = clampf(float(a["org"]) + float(ef["add"]), 0.1, 1.0)
+		"edge":                    # the armies fight better or worse for some weeks, everywhere or on the land of the countries in "in"
+			if w.factions.has(of):
+				var list: Array = w.factions[of].get("edges", []).filter(func(e): return int(e["until"]) > w.turn)
+				list.append({"mult": float(ef["mult"]), "until": w.turn + int(ef["turns"]), "in": ef.get("in", []), "why": str(ef.get("why", ""))})
+				w.factions[of]["edges"] = list
+		"evacuate":                # by sea out of a lost land
+			var who_goes: Array = ef["who"] if ef["who"] is Array else [ef["who"]]
+			evacuate(who_goes, ef["lands"], {"men": float(ef.get("men", 0.15)), "arms": float(ef.get("arms", 0.6))})
+		"gather":                  # the computer's generals move everybody they can spare to these regions; a player does it himself
+			if w.factions.has(of):
+				w.factions[of]["gather"] = {"regions": ef["regions"], "until": w.turn + int(ef["turns"])}
 		"head":
 			if w.factions.has(of):
 				w.factions[of]["leader"] = {"name": str(ef["name"]), "name_en": str(ef["name"]), "title": str(ef["title"]), "photo": ""}
@@ -690,6 +832,13 @@ func describe(ef: Dictionary, this: String) -> String:
 			return "French Africa goes over to the Allies, Germany occupies the south of France"
 		"shock":
 			return "armies of %s: organisation %+d%%" % [name, roundi(add * 100.0)]
+		"edge":
+			var much := roundi(absf(float(ef["mult"]) - 1.0) * 100.0)
+			return "armies of %s fight %d%% %s%s%s" % [name, much, "better" if float(ef["mult"]) > 1.0 else "worse", " there" if ef.has("in") else "",
+				" for %d weeks" % int(ef["turns"]) if int(ef["turns"]) < 200 else " from now on"]
+		"evacuate":
+			var lands: Array = ef["lands"].map(func(c): return w._fname(c))
+			return "the armies in %s go home by sea and leave %d%% of their heavy weapons" % [", ".join(lands), roundi(100.0 * float(ef.get("arms", 0.6)))]
 		"head":
 			return "%s leads %s" % [ef["name"], name]
 		"armies":

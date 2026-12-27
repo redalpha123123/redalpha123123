@@ -1,10 +1,9 @@
 extends RefCounted
 ## Countries as states: economy posture, debt, stability, war support, governments and generals.
-## Follows docs/design/world2026-MODEL.md (a deliberately small take on Millennium Dawn): four numbers per
-## country (supply, debt, stability, war support) and one switch (economy posture).
+## A deliberately small model: four numbers per country (supply, debt, stability, war support) and one switch (economy posture).
 ##
 ## Everything here is active only for factions that carry country data ("base_supply" etc., merged from
-## data/world2026/world2026.json). The old two-bloc scenario keeps the region-based economy of gc_sim.
+## data/world1939/world1939.json). The old two-bloc scenario keeps the region-based economy of gc_sim.
 ##
 ## State per faction (in world.factions[f], saved with the world):
 ##   base_supply, base_manpower   income at the starting posture, whole country, fully supplied
@@ -21,6 +20,7 @@ const Lang := preload("gc_lang.gd")
 const Politics := preload("gc_politics.gd")
 const Difficulty := preload("gc_difficulty.gd")
 const Words := preload("gc_staff_words.gd")
+const Names := preload("gc_names.gd")
 const POSTURE := {
 	"peace": {"supply": 1.0, "stability": 0.5, "stability_cap": 70.0, "debt": -0.02},
 	"mobilised": {"supply": 1.5, "stability": 0.0, "stability_cap": 100.0, "debt": 0.05},
@@ -43,28 +43,17 @@ const AID_MAX := 0.20              # MODEL.md: an ally may give up to 20% of its
 const AID_LEVELS := [0.0, 0.06, 0.12, 0.20]
 const AID_MANPOWER := 4.0          # our addition: each 4 supply of aid also bring a man (training, volunteers)
 const MEN := 10.0                  # men of the map in one manpower of the country data
-const AID_DEFAULT := 0.06          # AI donors; tuned so Western aid to Ukraine starts near half its own supply
+const AID_DEFAULT := 0.06          # what a computer donor gives
 const GENERAL_STEP := 0.03         # +3% power per level
 const TRAIT_BONUS := 0.10
 const WINS_PER_LEVEL := 3
 const MAX_LEVEL := 5
 const GENERAL_LOST := 0.25
-## Invented generals for armies without a real one, with their Russian spelling; some countries have names of their own.
-const FICTIONAL := {"Adler": "Адлер", "Costa": "Коста", "Dumitru": "Думитру", "Eriksen": "Эриксен", "Fischer": "Фишер", "Gallo": "Галло",
-	"Horvat": "Хорват", "Jansen": "Янсен", "Kowalski": "Ковальский", "Laurent": "Лоран", "Moreau": "Моро", "Novak": "Новак", "Quinn": "Куинн",
-	"Rossi": "Росси", "Taylor": "Тейлор", "Urban": "Урбан", "Varga": "Варга", "Weber": "Вебер", "Yilmaz": "Йылмаз", "Zielinski": "Зелиньский",
-	"Haddad": "Хаддад", "Mansour": "Мансур", "Karimi": "Карими", "Levi": "Леви", "Aziz": "Азиз",
-	"Khalil": "Халиль", "Saleh": "Салех", "Rahman": "Рахман", "Farouk": "Фарук", "Demir": "Демир", "Kaya": "Кая", "Aydin": "Айдын", "Arslan": "Арслан",
-	"Hosseini": "Хосейни", "Moradi": "Моради", "Rezaei": "Резаи", "Cohen": "Коэн", "Barak": "Барак", "Mizrahi": "Мизрахи",
-	"Baranov": "Баранов", "Ivanov": "Иванов", "Orlov": "Орлов", "Petrov": "Петров", "Sokolov": "Соколов", "Volkov": "Волков", "Zaitsev": "Зайцев",
-	"Bondar": "Бондарь", "Kravchuk": "Кравчук", "Lysenko": "Лысенко", "Melnyk": "Мельник", "Moroz": "Мороз", "Savchenko": "Савченко", "Tkachenko": "Ткаченко"}
-const ARAB := ["Haddad", "Mansour", "Aziz", "Khalil", "Saleh", "Rahman", "Farouk"]
-const OWN_NAMES := {"TUR": ["Yilmaz", "Demir", "Kaya", "Aydin", "Arslan"], "AZE": ["Yilmaz", "Demir", "Kaya", "Aydin", "Arslan"],
-	"IRN": ["Karimi", "Hosseini", "Moradi", "Rezaei"], "ISR": ["Levi", "Cohen", "Barak", "Mizrahi"],
-	"PSE": ARAB, "LBN": ARAB, "SYR": ARAB, "JOR": ARAB, "IRQ": ARAB, "SAU": ARAB, "EGY": ARAB, "LBY": ARAB, "TUN": ARAB, "DZA": ARAB, "MAR": ARAB,
-	"RUS": ["Baranov", "Ivanov", "Orlov", "Petrov", "Sokolov", "Volkov", "Zaitsev"],
-	"BLR": ["Baranov", "Ivanov", "Orlov", "Kravchuk", "Moroz"],
-	"UKR": ["Bondar", "Kravchuk", "Lysenko", "Melnyk", "Moroz", "Savchenko", "Tkachenko"]}
+## Invented generals for armies without a real one come from the "names" lists of world1939.json, by the country's own list
+## (factions[f].officers). FICTIONAL is for whoever has none; gc_campaign asks it for a second spelling.
+const FICTIONAL := {"Adler": "", "Berg": "", "Costa": "", "Fischer": "", "Horvat": "", "Jansen": "", "Lambert": "", "Marek": "", "Martin": "", "Miller": "",
+	"Moreau": "", "Novak": "", "Romano": "", "Silva": "", "Taylor": "", "Varga": "", "Weber": ""}
+const INITIALS := ["A.", "B.", "C.", "D.", "E.", "F.", "G.", "H.", "J.", "K.", "L.", "M.", "N.", "P.", "R.", "S.", "T.", "V."]
 
 var w = null
 
@@ -77,7 +66,7 @@ func active(f: String) -> bool:
 # ------------------------------------------------------------------ setup from data
 
 func load_data(data: Dictionary) -> int:
-	## Applies world2026.json: per-country game numbers, leaders, alliances, commanders. Returns countries set.
+	## Applies world1939.json: per-country game numbers, leaders, alliances, commanders. Returns countries set.
 	var countries: Dictionary = data.get("countries", {})
 	var pacts := {}
 	for a in data.get("alliances", {}):
@@ -90,6 +79,7 @@ func load_data(data: Dictionary) -> int:
 		var c: Dictionary = countries[id]
 		var fd: Dictionary = w.factions[id]
 		fd["info"] = c
+		fd["officers"] = data.get("names", {}).get(str(c.get("names", "")), []).duplicate()
 		var g: Dictionary = c.get("game", {})
 		if g.has("supply_per_turn"):
 			fd["base_supply"] = _num(g["supply_per_turn"], 50.0)
@@ -104,13 +94,11 @@ func load_data(data: Dictionary) -> int:
 		var eco = c.get("economy", {})
 		fd["debt"] = _num(eco.get("debt_pct_gdp_2025") if eco is Dictionary else null, 50.0)
 		fd["leader"] = _leader_of(c)
-		# Our core knows one alliance per country: the first defence pact it belongs to (NATO, CSTO...).
+		# Our core knows one alliance per country: the first defence pact it belongs to.
 		var pact := ""
 		for a in c.get("alliances", []):
 			if pacts.has(a) and pact == "":
 				pact = a
-		if pact == "UNION_STATE":
-			pact = "CSTO"  # Russia and Belarus are both in CSTO; one bloc in our model
 		fd["alliance"] = pact
 		fd["blocs"] = c.get("alliances", []).duplicate()
 		n += 1
@@ -132,7 +120,7 @@ func _leader_of(c: Dictionary) -> Dictionary:
 		return {"name": "", "title": role}
 	var photo = c.get("leader_photo", null)
 	return {"name": str(p.get("name_en", "")), "name_ru": str(p.get("name_ru", "")),
-		"title": role.replace("_", " "), "photo": photo if photo != null else ""}
+		"title": str(c.get("leader_title", role.replace("_", " "))), "photo": photo if photo != null else ""}
 
 func _spread_income() -> void:
 	## Each region carries its share of its country's income: supply by industry, manpower by population.
@@ -194,7 +182,7 @@ func income(f: String) -> Dictionary:
 	s *= posture_mult(f) * stability_mult(f) * debt_mult(f) * float(w.factions[f].get("bonus_supply", 1.0))
 	m *= float(w.factions[f].get("bonus_manpower", 1.0)) * Politics.mult(w.factions[f], "men")
 	s *= Politics.mult(w.factions[f], "works")
-	# Call-up policy on top of the data (scenario "manpower_rate": Ukraine's general mobilisation, Russia's contracts).
+	# Call-up policy on top of the data (scenario "manpower_rate").
 	m *= float(w.factions[f].get("manpower_rate", 1.0))
 	var level := Difficulty.income(w, f)
 	return {"supply": s * level, "manpower": m * level}
@@ -476,16 +464,31 @@ func assign_generals(f: String) -> void:
 		a["general"] = best["id"]
 	w.factions[f]["generals"] = pool
 
+func _surnames(f: String) -> Array:
+	## The country's own list; a rising (gc_names.home_of) has the names of the country it rose in.
+	for id in [f, Names.home_of(f)]:
+		var own: Array = w.factions.get(id, {}).get("officers", [])
+		if not own.is_empty():
+			return own
+	return FICTIONAL.keys()
+
 func _fictional(f: String) -> Dictionary:
 	var traits := ["assault", "line", "armor", "line", "assault"]
 	var n: int = w.factions[f].get("generals", []).size() + 1
-	var names: Array = OWN_NAMES.get(f, FICTIONAL.keys().slice(0, 20))
+	var names: Array = _surnames(f)
 	var taken: Array = w.factions[f].get("generals", []).map(func(g): return g["name"])
 	var free: Array = names.filter(func(x): return not x in taken)
+	if free.is_empty():          # more armies than names: a second general Weber gets an initial
+		free = []
+		for x in names:
+			for i in INITIALS:
+				if not "%s %s" % [i, x] in taken:
+					free.append("%s %s" % [i, x])
+					break
 	if not free.is_empty():
 		names = free
 	var gname: String = names[w.rng.randi() % names.size()]
-	return {"id": "%s-G%d" % [f, n], "name": gname, "name_ru": FICTIONAL[gname],
+	return {"id": "%s-G%d" % [f, n], "name": gname, "name_ru": gname,
 		"post": "", "photo": "", "level": 1 + w.rng.randi() % 2, "trait": traits[w.rng.randi() % traits.size()],
 		"wins": 0, "army": "", "fictional": true}
 

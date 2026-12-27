@@ -1,20 +1,118 @@
 {
-  "_note": "How a country's rear works (core/gc_logistics.gd): the AI's side of supply is these numbers. A country takes 'default', then its regime's block, then its own. reach: price of distance and bad roads (lower = supplies travel further); capacity: how many troops its roads can feed in one region; repair: share of a broken route mended a week; cushion: how slowly its armies run dry (their own stores and depots); interdict: how much the AI values the enemy's supply junctions when it picks targets for strikes.",
-  "default": {"reach": 1.0, "capacity": 1.0, "repair": 0.3, "cushion": 1.0, "interdict": 0.5},
-  "regimes": {
-    "full_democracy": {"reach": 0.85, "capacity": 1.1, "repair": 0.35, "cushion": 1.1},
-    "flawed_democracy": {"reach": 0.95, "repair": 0.32},
-    "authoritarian": {"reach": 1.05, "repair": 0.27}
+ "_note": "How a country's rear works (core/gc_logistics.gd): the AI's side of supply is these numbers. A country takes 'default', then its regime's block, then its own. reach: price of distance and bad roads (lower = supplies travel further); capacity: how many troops its roads can feed in one region; repair: share of a broken route mended a week; cushion: how slowly its armies run dry (their own stores and depots); interdict: how much the AI values the enemy's supply junctions when it picks targets for strikes. The regions of the world map are larger than those of the Europe campaign, hence the higher capacity and the longer reach. forage: what armies find on their own land when nothing comes from the capital.",
+ "default": {
+  "reach": 0.65,
+  "capacity": 2.0,
+  "repair": 0.3,
+  "cushion": 1.0,
+  "interdict": 0.5,
+  "forage": 0.0
+ },
+ "regimes": {},
+ "countries": {
+  "USA": {
+   "reach": 0.42,
+   "capacity": 2.6,
+   "repair": 0.45,
+   "cushion": 1.3,
+   "interdict": 0.9
   },
-  "countries": {
-    "RUS": {"reach": 1.05, "capacity": 1.25, "repair": 0.34, "cushion": 1.15, "interdict": 0.6},
-    "UKR": {"reach": 0.95, "capacity": 1.15, "repair": 0.4, "cushion": 1.1, "interdict": 0.9},
-    "POL": {"capacity": 1.2, "repair": 0.36},
-    "DEU": {"capacity": 1.2, "cushion": 0.9},
-    "GBR": {"reach": 0.8, "cushion": 1.2, "interdict": 0.9},
-    "FRA": {"reach": 0.8, "cushion": 1.1, "interdict": 0.7},
-    "FIN": {"cushion": 1.4, "repair": 0.4},
-    "ISR": {"reach": 0.8, "repair": 0.45, "cushion": 1.2, "interdict": 1.0},
-    "TUR": {"capacity": 1.1, "interdict": 0.7}
+  "GBR": {
+   "reach": 0.5,
+   "capacity": 2.2,
+   "repair": 0.36,
+   "cushion": 1.2,
+   "interdict": 0.8
+  },
+  "CAN": {
+   "reach": 0.5,
+   "capacity": 2.2,
+   "cushion": 1.2
+  },
+  "AUS": {
+   "reach": 0.5,
+   "cushion": 1.1
+  },
+  "NZL": {
+   "reach": 0.5,
+   "cushion": 1.1
+  },
+  "IND": {
+   "reach": 0.55
+  },
+  "ZAF": {
+   "reach": 0.5
+  },
+  "FRA": {
+   "reach": 0.55,
+   "capacity": 2.0,
+   "cushion": 1.0,
+   "interdict": 0.4
+  },
+  "DEU": {
+   "reach": 0.42,
+   "capacity": 2.6,
+   "repair": 0.42,
+   "cushion": 0.9,
+   "interdict": 0.7
+  },
+  "ITA": {
+   "reach": 0.7,
+   "capacity": 1.7,
+   "repair": 0.25,
+   "cushion": 0.8
+  },
+  "SOV": {
+   "reach": 0.6,
+   "capacity": 2.3,
+   "repair": 0.34,
+   "cushion": 1.15,
+   "interdict": 0.5
+  },
+  "JPN": {
+   "reach": 0.6,
+   "capacity": 1.9,
+   "repair": 0.28,
+   "cushion": 1.2
+  },
+  "CHI": {
+   "reach": 0.6,
+   "capacity": 1.7,
+   "repair": 0.22,
+   "cushion": 1.3,
+   "interdict": 0.3,
+   "forage": 0.55
+  },
+  "CCP": {
+   "reach": 0.6,
+   "capacity": 1.6,
+   "repair": 0.3,
+   "cushion": 1.5,
+   "interdict": 0.8,
+   "forage": 0.65
+  },
+  "FIN": {
+   "reach": 0.6,
+   "cushion": 1.4,
+   "repair": 0.4,
+   "forage": 0.4
+  },
+  "POL": {
+   "capacity": 2.0,
+   "repair": 0.3,
+   "forage": 0.0
+  },
+  "MAN": {
+   "forage": 0.3
+  },
+  "YUG": {
+   "forage": 0.35
+  },
+  "GRC": {
+   "forage": 0.3
+  },
+  "ETH": {
+   "forage": 0.6
   }
+ }
 }

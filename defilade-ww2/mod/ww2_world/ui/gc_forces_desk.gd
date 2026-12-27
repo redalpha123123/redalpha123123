@@ -30,7 +30,7 @@ func _armies() -> Array:
 	return out
 
 static func kind_name(k: String) -> String:
-	return {"people": Say.pick("Люди", "Men"), "tank": Say.pick("Танки", "Tanks"), "ifv": Say.pick("БМП", "IFVs"), "artillery": Say.pick("Орудия", "Guns")}[k]
+	return {"people": Say.pick("Люди", "Men"), "tank": Say.pick("Танки", "Tanks"), "ifv": Say.pick("БМП", "Carriers"), "artillery": Say.pick("Орудия", "Guns")}[k]
 
 static func num(n: float) -> String:
 	## 12 480: thousands apart.
@@ -231,15 +231,15 @@ func _send(k: String, step: int) -> void:
 
 ## [ledger key of the men, ledger tail of the machines, ru, en, +1 came / -1 gone / 0 plain]
 const LINES := [
-	["men_call", "works", "Призыв, с заводов", "Called up, from the works", 1],
+	["men_call", "works", "Призыв, с заводов", "Called up and built", 1],
 	["men_aid", "allies", "От союзников", "From the allies", 1],
 	["", "stores", "Со старых складов", "Out of the old stores", 1],
-	["men_healed", "repair", "Из госпиталей и ремонта", "Hospitals and workshops", 1],
+	["men_healed", "repair", "Из госпиталей и ремонта", "Healed and repaired", 1],
 	["men_away", "", "Вышли из разбитых армий", "Escaped broken armies", 1],
 	["men_gift", "gift", "Новые соединения", "New formations", 1],
 	["men_other", "", "Решения правительства", "Government decisions", 1],
 	["men_lost", "lost", "Потеряно", "Lost", -1],
-	["men_shop", "shop", "Из них вернутся позже", "Of them, will return later", 0]]
+	["men_shop", "shop", "Из них вернутся позже", "Will return later", 0]]
 
 func _week(list: Control) -> void:
 	var weeks: Array = _m().park(player)["weeks"]
@@ -286,9 +286,9 @@ func _next(list: Control) -> void:
 			for s in plan[i]:
 				n += float(plan[i][s].get(k, 0))
 			_cell(g, "+" + num(n) if n >= 0.5 else "·", GOOD if n >= 0.5 else DIM)
-	_text(v, Say.pick("Это прогноз при нынешних условиях. Удары по заводам, беспорядки и потеря городов уменьшат поступления, помощь союзников увеличит их.", "This is a forecast under present conditions. Strikes on factories, unrest and the loss of cities will reduce deliveries; help from the allies will increase them."), 13, DIM)
+	_text(v, Say.pick("Это прогноз при нынешних условиях. Удары по заводам, беспорядки и потеря городов уменьшат поступления, помощь союзников увеличит их.", "This is a forecast under present conditions. Raids on factories, unrest and the loss of cities will reduce deliveries; help from the allies will increase them."), 13, DIM)
 	if _m().running(player) < 0.999:
-		_text(v, Say.pick("Часть заводов стоит после ударов.", "Some of the works stand still after strikes."), 14, BAD)
+		_text(v, Say.pick("Часть заводов стоит после ударов.", "Some of the works stand still after air raids."), 14, BAD)
 	var s := _v(_panel(list, CARD, EDGE, 10), 5)
 	_text(s, Say.pick("Где ещё есть люди и машины", "Where else there are men and machines"), 16, GOLD)
 	var gs := _grid(s, 5)
@@ -296,7 +296,7 @@ func _next(list: Control) -> void:
 	var later := {}
 	for r in p["repair"]:
 		later[r["kind"]] = int(later.get(r["kind"], 0)) + int(r["n"])
-	for x in [[Say.pick("Лечатся и в ремонте", "In hospitals and workshops"), later], [Say.pick("На старых складах", "In the old stores"), p["reserve"]]]:
+	for x in [[Say.pick("Лечатся и в ремонте", "Healing or in repair"), later], [Say.pick("На старых складах", "In the old stores"), p["reserve"]]]:
 		_cell(gs, x[0], PALE, 14, true)
 		for k in ALL:
 			var n := int(x[1].get(k, 0))
@@ -317,5 +317,5 @@ static func brief(c, f: String) -> String:
 				came += float(n.get(l[0], 0.0)) if k == "people" else float(n.get("%s_%s" % [k, l[1]], 0.0))
 		var lost := float(n.get("men_lost" if k == "people" else k + "_lost", 0.0))
 		if came >= 0.5 or lost >= 0.5:
-			out.append("%s %s" % [kind_name(k).to_lower() if k != "ifv" else kind_name(k), " ".join(([("+" + num(came))] if came >= 0.5 else []) + ([("−" + num(lost))] if lost >= 0.5 else []))])
+			out.append("%s %s" % [kind_name(k).to_lower(), " ".join(([("+" + num(came))] if came >= 0.5 else []) + ([("−" + num(lost))] if lost >= 0.5 else []))])
 	return ", ".join(out)

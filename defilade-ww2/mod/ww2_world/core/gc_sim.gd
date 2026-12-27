@@ -697,7 +697,8 @@ func resolve_auto(b: Dictionary) -> void:
 func apply_battle(b: Dictionary) -> void:
 	## Apply loss shares (from auto-resolve or a tactical BattleResult) and retreat the loser.
 	offensives.on_battle(b)
-	total.wake(b["attacker"], b["defender"])
+	if not w.factions.get(b["attacker"], {}).get("ai", true):     # the player has broken the silence
+		total.wake(b["attacker"], b["defender"])
 	for side in ["attacker", "defender"]:
 		# Infantry waves (gc_offensive): the vehicles stay behind.
 		machines.battle(b, side, clampf(float(b[side + "_loss"]) * Politics.mult(w.factions.get(b[side], {}), "losses", 0.5), 0.0, 1.0),
@@ -1064,7 +1065,7 @@ func attrition() -> void:
 		var sup: float = logistics.feed(a)
 		if logistics.army_level(a) > 0.0:
 			replenish(a, REPLENISH if r["owner"] == a["faction"] else STRENGTH_RECOVERY)
-			a["org"] = minf(1.0, float(a["org"]) + ORG_RECOVERY * (0.4 + 0.6 * sup) * (1.0 + nation.staff_bonus(a["faction"])))
+			a["org"] = minf(1.0, float(a["org"]) + ORG_RECOVERY * (0.4 + 0.6 * sup) * (1.0 + nation.staff_bonus(a["faction"])) * clampf(w.edge(a["faction"], a["region"]), 0.7, 1.5))
 		else:
 			# In a pocket: the army lives on its own stores, then melts away. Poor roads make it
 			# starve faster (infrastructure 3 = the base rate).

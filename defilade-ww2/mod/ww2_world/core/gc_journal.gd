@@ -1,5 +1,5 @@
 extends RefCounted
-## The journal of one session: a plain text file in user://gc_campaign/journal/, written line by line, so that it survives a crash.
+## The journal of one session: a plain text file in user://ww2_world/journal/, written line by line, so that it survives a crash.
 ## Nothing is sent anywhere. The last KEEP sessions stay.
 
 const KEEP := 30

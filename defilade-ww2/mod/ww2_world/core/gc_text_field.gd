@@ -1,7 +1,6 @@
 extends RefCounted
 ## The words of a battle in the language of the campaign: the radio, the notes on the briefing map and the task card.
 ## gc_mission.gd writes them in English, as Defilade's own missions are; mission() turns a finished mission into the player's language.
-## Defilade builds the sentences of its task card itself, only in English: ui/gc_task_card.gd writes ours in the same place.
 
 const Tx := preload("gc_text.gd")
 const FLANKS := {"the east": "востока", "the south": "юга", "the west": "запада", "the north": "севера"}
@@ -32,13 +31,14 @@ const RU := {
 	" They do not know we are here.": " Они не знают, что мы здесь.",
 	"Their camp. Destroy it and come home.": "Их лагерь. Уничтожить и вернуться.",
 	"They halt here. Wait, then hit them.": "Здесь они остановятся. Ждать, потом бить.",
-	"Drones have mapped it: %d squads, %d trench lines.": "Данные с дронов: отрядов %d, линий окопов %d.",
+	"Our airmen have photographed it: %d squads, %d trench lines.": "Данные с дронов: отрядов %d, линий окопов %d.",
 	"Their mortars.": "Их миномёты.",
 	"Nobody has seen what is in there.": "Что там внутри, никто не видел.",
 	"Reconnaissance: the second wave comes from the east.": "Разведка: вторая волна придёт с востока.",
 	"Hold them up here, then everybody back.": "Задержать их здесь, потом всем отходить.",
 	"Ours. Hold it.": "Наша позиция. Удержать.",
 	"Other targets are marked on your map. A team can go for them.": "На карте отмечены другие цели. К ним можно послать группу.",
+	"Other targets are marked on your map. You can send men at them.": "На карте отмечены другие цели. К ним можно послать людей.",
 	"Their outpost.": "Их передовой пост.",
 	"Take out the outpost, then straight back. Their reserve is minutes away.": "Возьмите передовой пост и сразу назад. Их резерв в нескольких минутах отсюда.",
 	"Get in among the guns and silence them, then straight back. Their reserve is minutes away.": "Прорвитесь к орудиям, заставьте их замолчать и сразу назад. Их резерв в нескольких минутах отсюда.",

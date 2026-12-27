@@ -10,10 +10,14 @@ const CLEAR := 8.0
 const AROUND := 45.0            # metres around the zone in which its garrison stands at the first second
 const KIND := {"rifles": 0, "mg": 1, "at": 2, "atgm": 2, "mortar": 3, "tanks": 5, "ifv": 6, "artillery": 8, "grad": 9, "apc": 14}      # campaign_unit.gd Kind
 const TANK := 5
+const SOFT := "ammo_truck"      # a parked truck is no garrison: whoever has the guards has the dump
+const ARMED_HULLS := [5, 6, 8, 9, 14]
 const GUN_GROUPS := ["OUR GUNS", "OUR MORTARS", "OUR MORTAR"]
 
 var mission := {}
-var all := []                   # the entries of Targets.list with "state": open | done | lost, "sent": our groups on their way, "shelled": our guns on it
+var all := []                   # the entries of Targets.list with "state": open | done | lost, "sent": our groups on their way,
+								# "shelled": our guns the player has put on it, "cover": those that fire at it by the officers' plan, "manned": somebody of ours is in our post,
+								# "hidden": nobody has scouted it yet
 var _most := {}                 # unit id -> [most men, most machines] seen of it
 var _looked := false
 
@@ -21,7 +25,7 @@ func _init(m: Dictionary, airfield := "") -> void:
 	mission = m
 	all = Targets.list(m, airfield)
 	for x in all:
-		x.merge({"state": "open", "sent": [], "shelled": [], "ids": [], "seen": false, "since": -1.0})
+		x.merge({"state": "open", "sent": [], "shelled": [], "cover": [], "ids": [], "seen": false, "manned": true, "since": -1.0})
 
 func keep() -> Dictionary:
 	## For a battle that waits (gc_hold.gd).
@@ -39,12 +43,20 @@ func gone(name: String) -> bool:
 	## Is this group of theirs a target that has fallen? Some of its men may have run away alive; for the officers' plan it is dead.
 	return all.any(func(x): return x["group"] == name and x["state"] == "done")
 
-func sent(name: String, place: String) -> void:
-	## This group of ours goes to this place now, and to no other.
+func sent(name: String, order: Dictionary) -> void:
+	## This group of ours has this order now, and no other: it is on its way to the target the order names, or its guns fire at it.
+	var place := str(order.get("place", ""))
+	var whom := str(order.get("target", ""))
 	for x in all:
-		x["sent"].erase(name)
-		if x["place"] == place and x["state"] == "open":
-			x["sent"].append(name)
+		for k in ["sent", "shelled", "cover"]:
+			x[k].erase(name)
+		if x["state"] == "open" and (place != "" and x["place"] == place or whom != "" and whom in x.get("groups", [x["group"]])):
+			x["cover" if name in GUN_GROUPS else "sent"].append(name)
+
+func forget() -> void:
+	## The player leads his squads himself from now on: nobody knows where he sends them.
+	for x in all:
+		x["sent"].clear()
 
 func tick(units: Array, t: float, alive: Callable) -> Array:
 	## units: [{id, side, kind, men, hulls, pos: Vector2 | null}]; alive(group) -> how many of a group still fight. Returns the entries that changed now.
@@ -59,6 +71,7 @@ func tick(units: Array, t: float, alive: Callable) -> Array:
 		_find(units)
 	var out := []
 	for x in open():
+		x["sent"] = x["sent"].filter(func(g): return int(alive.call(g)) > 0)
 		if _over(x, now, units, t, alive):
 			x["state"] = "lost" if x["kind"] == "post" else "done"
 			out.append(x)
@@ -73,10 +86,12 @@ func _find(units: Array) -> void:
 		var side := 0 if x["kind"] == "post" else 1
 		var at := Vector2(x["at"][0], x["at"][1])
 		for id in x["units"]:
+			if id == SOFT:
+				continue
 			var best := -1
 			var far := float(x["r"]) + AROUND
 			for u in units:
-				if int(u["side"]) != side or taken.has(int(u["id"])) or not u.get("pos") is Vector2 or (KIND.has(id) and int(u["kind"]) != KIND[id]):
+				if int(u["side"]) != side or taken.has(int(u["id"])) or not u.get("pos") is Vector2 or (KIND.has(id) and int(u["kind"]) != KIND[id]) or (not KIND.has(id) and int(u["hulls"]) > 0):
 					continue
 				if at.distance_to(u["pos"]) < far:
 					far = at.distance_to(u["pos"])
@@ -99,22 +114,28 @@ func _over(x: Dictionary, now: Dictionary, units: Array, t: float, alive: Callab
 	if x["kind"] != "post":
 		if x["seen"] and here == 0:
 			return true
-		if not x["ids"].is_empty() and x["ids"].size() >= x["units"].size() and x["ids"].all(func(id): return _gone(id, now)):
+		if not x["ids"].is_empty() and x["ids"].size() >= x["units"].size() - x["units"].count(SOFT) and x["ids"].all(func(id): return _gone(id, now)):
 			return true
 	# Whose is the place?
 	var mine := 1 if x["kind"] == "post" else 0         # the side that would take it
 	var at := Vector2(x["at"][0], x["at"][1]) if not x["at"].is_empty() else Vector2.INF
 	var there := [0, 0]
 	for u in units:
-		if u.get("pos") is Vector2 and int(u["side"]) in [0, 1] and at.distance_to(u["pos"]) <= float(x["r"]) + (10.0 if int(u["side"]) != mine else 0.0) \
+		if u.get("pos") is Vector2 and int(u["side"]) in [0, 1] and not _parked(u) and at.distance_to(u["pos"]) <= float(x["r"]) + (10.0 if int(u["side"]) != mine else 0.0) \
 				and (int(u["men"]) > 0 or int(u["hulls"]) > 0):
 			there[int(u["side"])] += 1
+	if x["kind"] == "post":
+		x["manned"] = here > 0 or there[0] > 0
 	if there[mine] > 0 and there[1 - mine] == 0:
 		if float(x["since"]) < 0.0:
 			x["since"] = t
 		return t - float(x["since"]) >= CLEAR
 	x["since"] = -1.0
 	return false
+
+static func _parked(u: Dictionary) -> bool:
+	## A supply truck of theirs, with its driver or without.
+	return int(u["side"]) == 1 and int(u["hulls"]) > 0 and not int(u["kind"]) in ARMED_HULLS
 
 func burnt(units: Array) -> int:
 	## Their tanks lost so far.
@@ -135,14 +156,20 @@ static func wanted(x: Dictionary) -> int:
 
 func close(won: bool, units: Array) -> Array:
 	## The battle is over: [{kind, state: done | missed | kept | lost, name, place}]. On a field without an enemy whatever he left is ours.
-	var empty := won and Finish.strength(units, 1) == 0
+	var empty := won and Finish.strength(units.filter(func(u): return not _parked(u)), 1) == 0
 	return all.map(func(x):
 		var s := str(x["state"])
 		if x["kind"] == "post":
-			s = "kept" if s == "open" and won else "lost"
+			s = "kept" if s == "open" and won and x["manned"] else "lost"
 		elif s != "done":
-			s = "done" if empty and x["kind"] != "armour" else "missed"
+			s = "done" if empty and x["kind"] != "armour" and not (x["kind"] == "battery" and _serving(x, units)) else "missed"
 		return {"kind": x["kind"], "state": s, "name": x["name"], "place": x["place"]})
+
+func _serving(x: Dictionary, units: Array) -> bool:
+	## Guns count for nothing in the strength of a field, and a battery nobody has touched is not silent: only in an attack, where the position
+	## before it is ours, are the guns left behind there ours too.
+	return str(mission["objectives"][0]["do"]) != "TAKE" and units.any(func(u): return int(u["side"]) == 1 and int(u["kind"]) in Finish.GUNS and int(u["men"]) > 0 \
+		and (x["ids"].is_empty() or int(u["id"]) in x["ids"]))
 
 # ------------------------------------------------------------------ our men
 
@@ -192,8 +219,14 @@ func back(name: String, taken: bool) -> Dictionary:
 	var goal := str(mission["objectives"][0].get("place", ""))
 	if g.has("post"):
 		return {"do": "HOLD", "place": g["post"]}
+	var task := str(mission["objectives"][0]["do"])
 	if name in GUN_GROUPS:
-		return {"do": "HOLD", "place": str(g["at"])} if taken or not g.get("auto", {}).is_empty() else {"do": "FIRE MISSION", "place": goal}
-	if str(mission["objectives"][0]["do"]) == "RAID":
+		# On the main position while it is theirs; on the way they come when we hold it. Never on a place where our own men are.
+		if not taken and task == "TAKE":
+			return {"do": "FIRE MISSION", "place": goal}
+		if not taken and task in ["DEFEND", "DELAY"] and mission["names"].has("APPROACH"):
+			return {"do": "FIRE MISSION", "place": "APPROACH"}
+		return {"do": "HOLD", "place": str(g["at"])}
+	if task == "RAID":
 		return {"do": "WITHDRAW", "place": str(mission["objectives"][0]["to"])}
 	return {"do": "DEFEND AN AREA" if taken else "ATTACK", "place": goal}

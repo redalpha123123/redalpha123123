@@ -188,7 +188,18 @@ func army_power(a: Dictionary) -> float:
 	for k in a["units"]:
 		p += float(units.get(k, {}).get("power", 1.0)) * (Machines.units(a, k) if Machines.PER.has(k) else float(a["units"][k]) * float(a["strength"]))
 	return p * (0.5 + 0.5 * float(a["org"])) * (1.0 + 0.25 * float(a["xp"])) \
-		* lerpf(EMPTY_FIGHTS, 1.0, float(a.get("sup", 1.0)))     # its own stores (gc_logistics)
+		* lerpf(EMPTY_FIGHTS, 1.0, float(a.get("sup", 1.0))) * edge(a["faction"], a["region"])     # its own stores (gc_logistics); the hour (events)
+
+func edge(f: String, region := "") -> float:
+	## What the events have done to the fighting power of a country's armies: surprise, winter clothing, worn-out officers.
+	## factions[f].edges: [{"mult", "until" (week), "in": [countries whose land it counts on, empty = everywhere], "why"}]
+	var m := 1.0
+	for e in factions.get(f, {}).get("edges", []):
+		if turn < int(e["until"]) and (e["in"].is_empty() or region != "" and str(regions[region].get("country", "")) in e["in"]):
+			m *= float(e["mult"])
+	return m * (leaning.call(f, region) if region != "" and leaning.is_valid() else 1.0)
+
+var leaning := Callable()        # gc_total.course, set by the simulation
 
 func army_size(a: Dictionary) -> int:
 	var n := 0
@@ -498,7 +509,7 @@ func roads(from: String, faction: String, limit := INF) -> Dictionary:
 	return out
 
 const STEPS := 12
-const ROAD := [12, 12, 8, 5, 4, 3]     # parts of a week to cross a region, by its infrastructure
+const ROAD := [12, 10, 6, 4, 3, 2]     # parts of a week to cross a region, by its infrastructure
 const MARCH := 1.0               # a week on the road
 
 func week_march(from: String, to: String, faction: String, way := {}) -> String:

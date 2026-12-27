@@ -92,7 +92,7 @@
    "alliance": "SPHERE",
    "ai": true,
    "stock": {
-    "supply": 105,
+    "supply": 156,
     "manpower": 80
    },
    "adjective": "Inner Mongolian"
@@ -143,7 +143,7 @@
    "alliance": "ALLIES",
    "ai": true,
    "stock": {
-    "supply": 1440,
+    "supply": 1800,
     "manpower": 1360
    },
    "adjective": "Polish",
@@ -290,7 +290,7 @@
    "alliance": "COMINTERN",
    "ai": true,
    "stock": {
-    "supply": 45,
+    "supply": 81,
     "manpower": 40
    },
    "adjective": "Mongolian"
@@ -320,7 +320,7 @@
    "alliance": "CHINA",
    "ai": true,
    "stock": {
-    "supply": 2400,
+    "supply": 5160,
     "manpower": 4600
    },
    "adjective": "Chinese",
@@ -337,7 +337,7 @@
    "alliance": "CHINA",
    "ai": true,
    "stock": {
-    "supply": 270,
+    "supply": 4200,
     "manpower": 640
    },
    "adjective": "Chinese Communist"
@@ -349,7 +349,7 @@
    "alliance": "",
    "ai": true,
    "stock": {
-    "supply": 60,
+    "supply": 96,
     "manpower": 120
    },
    "adjective": "Sinkiang"
@@ -361,7 +361,7 @@
    "alliance": "",
    "ai": true,
    "stock": {
-    "supply": 18,
+    "supply": 45,
     "manpower": 40
    },
    "adjective": "Tibetan"
@@ -735,7 +735,7 @@
    "alliance": "",
    "ai": true,
    "stock": {
-    "supply": 75,
+    "supply": 114,
     "manpower": 160
    },
    "adjective": "Afghan"
@@ -747,7 +747,7 @@
    "alliance": "",
    "ai": true,
    "stock": {
-    "supply": 30,
+    "supply": 42,
     "manpower": 120
    },
    "adjective": "Nepalese"
@@ -759,7 +759,7 @@
    "alliance": "",
    "ai": true,
    "stock": {
-    "supply": 6,
+    "supply": 18,
     "manpower": 40
    },
    "adjective": "Bhutanese"
@@ -771,7 +771,7 @@
    "alliance": "",
    "ai": true,
    "stock": {
-    "supply": 15,
+    "supply": 24,
     "manpower": 40
    },
    "adjective": "Liberian"
@@ -855,7 +855,7 @@
    "alliance": "",
    "ai": true,
    "stock": {
-    "supply": 36,
+    "supply": 54,
     "manpower": 40
    },
    "adjective": "Panamanian"
@@ -879,7 +879,7 @@
    "alliance": "",
    "ai": true,
    "stock": {
-    "supply": 18,
+    "supply": 30,
     "manpower": 80
    },
    "adjective": "Haitian"
@@ -3523,6 +3523,31 @@
   ],
   [
    "JPN",
+   "CHI",
+   8
+  ],
+  [
+   "JPN",
+   "CCP",
+   8
+  ],
+  [
+   "MAN",
+   "CHI",
+   8
+  ],
+  [
+   "MAN",
+   "CCP",
+   8
+  ],
+  [
+   "MEN",
+   "CHI",
+   8
+  ],
+  [
+   "MEN",
    "CCP",
    8
   ]

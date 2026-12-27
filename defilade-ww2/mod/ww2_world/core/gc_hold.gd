@@ -132,7 +132,7 @@ static func same_units(roster: Dictionary, units: Array) -> bool:
 		if int(x["side"]) != int(u["side"]) or int(x["kind"]) != int(u["kind"]):
 			return false
 		known += 1
-	return units.is_empty() or known * 2 >= units.size()
+	return units.is_empty() or roster.is_empty() or known * 2 >= units.size()
 
 static func recount(roster: Dictionary, units: Array) -> Dictionary:
 	## The roster when the numbers are new: whoever was there and is not on the field now has fallen; he stays on it under a number nobody has.

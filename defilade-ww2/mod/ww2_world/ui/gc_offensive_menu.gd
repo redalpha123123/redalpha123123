@@ -12,10 +12,10 @@ signal strike_launched(entry: Dictionary)
 
 const Tx := preload("../core/gc_text.gd")
 const Offensive := preload("../core/gc_offensive.gd")
-const Retell := preload("../core/gc_retell.gd")
 const Look := preload("gc_style.gd")
 const Say := preload("gc_say.gd")
 const Lang := preload("../core/gc_lang.gd")
+const MapView := preload("gc_map_view.gd")
 const Faces := preload("gc_faces.gd")
 const GOLD := Look.HEAD
 const PALE := Look.INK
@@ -29,7 +29,7 @@ const EDGE := Look.EDGE
 
 var campaign = null
 var player := ""
-var geo := {}                    # the map view's geometry (lon/lat polygons), for the sketches
+var geo := {}                    # the map view's geometry (gc_map_view._geo, Mercator), for the sketches
 var texture: Callable = Callable()   # path -> Texture2D
 var tab := "ours"
 var troops := []                 # armies the player had in hand when he opened the desk
@@ -178,7 +178,7 @@ func _ours() -> void:
 		var v := _v(row, 6)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var h := _h(v, 8)
-		_text(h, "«%s»" % Tx.t(op["name"]), 20, GOLD)
+		_text(h, "“%s”" % Tx.t(op["name"]), 20, GOLD)
 		_text(h, "%s · %s" % [Tx.t(ops.PLANS[op["plan"]]["name"]), _name(op["target"])], 15, PALE)
 		var left: int = int(op["due"]) - campaign.world.turn
 		var stage: String = Tx.t("Assault, week %d: %d attacks beaten off") % [int(op["assault_turns"]) + 1, int(op["failed"])] if op["stage"] == "assault" \
@@ -199,7 +199,7 @@ func _ours() -> void:
 		if op["stage"] != "assault":
 			_bar(v, Tx.t("Exposed to the enemy (staff's guess)"), ex / 100.0, Tx.t("hidden") if ex < 30 else (Tx.t("troops noticed") if ex < 60 else (Tx.t("direction guessed") if ex < 90 else Tx.t("plan uncovered"))), BAD if ex >= 60 else BLUE)
 		if float(op["damage"]) > 0.5:
-			_text(v, Say.pick("Удары противника задержали подготовку.", "Enemy strikes have delayed the preparations."), 13, BAD)
+			_text(v, Say.pick("Удары противника задержали подготовку.", "Enemy shelling and air raids have delayed the preparations."), 13, BAD)
 		if float(op["own_loss"]) + float(op["enemy_loss"]) > 0.0:
 			_text(v, _price(op), 13, DIM)
 		_weather(v, op["target"])
@@ -256,6 +256,8 @@ func _planning() -> void:
 	ob.item_selected.connect(func(i):
 		_begin(ts[i])
 		_build())
+	ob.fit_to_longest_item = false
+	ob.clip_text = true
 	left.add_child(ob)
 	var est: Dictionary = ops.preview(pick)
 	_sketch(left, pick["target"], est["staging"], est["depot"], pick["armies"], Vector2(440, 230), str(pick["decoy"]))
@@ -349,6 +351,8 @@ func _planning() -> void:
 		go.item_selected.connect(func(i):
 			pick["commander"] = gens[i]["id"]
 			_build())
+		go.fit_to_longest_item = false         # "one of the country's best generals" must not push the column out of a small window
+		go.clip_text = true
 		right.add_child(go)
 	_person(right, player, str(pick["commander"]), 64)
 	_text(right, Tx.t("5. Date and deception"), 16, GOLD)
@@ -504,7 +508,7 @@ func _archive() -> void:
 		var res: String = {"success": Tx.t("success"), "failed": Tx.t("failed"), "cancelled": Tx.t("called off")}[d["result"]]
 		var good: bool = (d["result"] == "success") == (d["faction"] == player)
 		var h := _h(_panel(list, CARD, EDGE, 8), 12)
-		_text(h, Tx.t("«%s» · %s · %s · %s") % [Tx.t(d["name"]), _country(d["faction"]), _name(d["target"]), Tx.t(_o().PLANS[d["plan"]]["name"])], 14, PALE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_text(h, Tx.t("“%s” · %s · %s · %s") % [Tx.t(d["name"]), _country(d["faction"]), _name(d["target"]), Tx.t(_o().PLANS[d["plan"]]["name"])], 14, PALE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_text(h, _price(d), 13, DIM).autowrap_mode = TextServer.AUTOWRAP_OFF
 		_text(h, res, 14, GOOD if good else BAD).autowrap_mode = TextServer.AUTOWRAP_OFF
 		if not d.get("log", []).is_empty():
@@ -539,7 +543,7 @@ func open_decision(op: Dictionary) -> void:
 	else:
 		_bar(box, Tx.t("Readiness"), ready / 120.0, Say.ready(ready), GOOD if ready >= 65 else (GOLD if ready >= 40 else BAD))
 		if float(op["damage"]) > 0.5:
-			_text(box, Say.pick("Удары противника задержали подготовку.", "Enemy strikes have delayed the preparations."), 14, BAD)
+			_text(box, Say.pick("Удары противника задержали подготовку.", "Enemy shelling and air raids have delayed the preparations."), 14, BAD)
 	_text(box, Tx.t("The staff advises: %s") % {"go": Tx.t("attack"), "wait": Tx.t("carry on with the preparation"), "waves": Tx.t("attack with infantry without armour"),
 		"postpone": Tx.t("postpone"), "cancel": Tx.t("call it off")}[ops.advice(op)], 14, BLUE)
 	var end := func(f: Callable): return func():
@@ -821,7 +825,7 @@ func _person(box: Control, f: String, gid: String, h: int) -> void:
 	if g == null:
 		return
 	var row := _h(box, 10)
-	Look.photo(row, _face(g, f), h * 1.25, -2.0).clip = h >= 60
+	Look.photo(row, _face(g, f), h * 1.25, -2.0, _gname(g)).clip = h >= 60
 	var v := _v(row, 0)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_text(v, _gname(g), 15, PALE)
@@ -833,7 +837,7 @@ func _weather(box: Control, region: String) -> void:
 	s.ahead = campaign.sim.weather.forecast(region, 4)
 	s.kinds = campaign.sim.weather.KINDS
 	s.custom_minimum_size = Vector2(280, 52)
-	s.tooltip_text = Tx.t("Weather decides much: armour drowns in mud, fog hides small groups, storms ground the drones. The further ahead, the less sure the forecast.")
+	s.tooltip_text = Tx.t("Weather decides much: armour drowns in mud, fog hides small groups, storms keep the aircraft on the ground. The further ahead, the less sure the forecast.")
 	box.add_child(s)
 
 func _sketch(box: Control, target: String, staging: String, depot: String, armies: Array, s: Vector2, decoy := "", unknown := false) -> void:
@@ -906,7 +910,7 @@ func _chronicle(box: Control, entries: Array, height: int) -> void:
 		v = _v(sc, 1)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for e in (entries if height > 0 else entries.slice(-6)):
-		_text(v, Tx.t("turn %d: %s") % [int(e[0]), Retell.say(str(e[2]), campaign.world)], 13, {"good": GOOD, "bad": BAD, "order": GOLD}.get(e[1], DIM))
+		_text(v, Tx.t("turn %d: %s") % [int(e[0]), str(e[2])], 13, {"good": GOOD, "bad": BAD, "order": GOLD}.get(e[1], DIM))
 
 func _timeline(box: Control, op: Dictionary) -> void:
 	var t := Timeline.new()
@@ -1022,7 +1026,6 @@ class WeatherStrip extends Control:
 
 class Sketch extends Control:
 	## A staff map: the regions around the target, trenches, the gathering force, the depot and the arrows.
-	const SQUASH := 0.66
 	var world = null
 	var sim = null
 	var geo := {}
@@ -1038,12 +1041,17 @@ class Sketch extends Control:
 	func _init() -> void:
 		clip_contents = true
 
-	func _px(ll: Vector2) -> Vector2:
-		return size * 0.5 + Vector2((ll.x - _at.x) * SQUASH, _at.y - ll.y) * _k
+	func _px(m: Vector2) -> Vector2:
+		return size * 0.5 + Vector2(m.x - _at.x, _at.y - m.y) * _k
+
+	func _m(id: String) -> Vector2:
+		## Where the region lies on the Mercator map, on the target's side of the date line.
+		var p = world.regions[id].get("lonlat", [0, 0])
+		var mid = world.regions[target].get("lonlat", [0, 0])
+		return MapView.place(float(mid[0]) + wrapf(float(p[0]) - float(mid[0]), -180.0, 180.0), float(p[1]))
 
 	func _c(id: String) -> Vector2:
-		var p = world.regions[id].get("lonlat", [0, 0])
-		return _px(Vector2(float(p[0]), float(p[1])))
+		return _px(_m(id))
 
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.74, 0.80, 0.80))
@@ -1055,36 +1063,13 @@ class Sketch extends Control:
 			return           # a report from an older save whose staging area was lost
 		var box := Rect2()
 		for i in key.size():
-			var p = world.regions[key[i]].get("lonlat", [0, 0])
-			var v := Vector2(float(p[0]) * SQUASH, float(p[1]))
+			var v := _m(key[i])
 			box = Rect2(v, Vector2.ZERO) if i == 0 else box.expand(v)
-		box = box.grow(1.0)
+		box = box.grow(maxf(1.0, 0.12 * maxf(box.size.x, box.size.y)))
 		_k = minf(size.x / box.size.x, size.y / box.size.y)
-		_at = Vector2(box.get_center().x / SQUASH, box.get_center().y)
+		_at = box.get_center()
 		var f := get_theme_default_font()
-		var polys: Dictionary = geo.get("polys", {})
-		var view := Rect2(Vector2(_at.x - size.x / _k / SQUASH * 0.5, _at.y - size.y / _k * 0.5), Vector2(size.x / _k / SQUASH, size.y / _k))
-		for id in polys:
-			if not world.regions.has(id) or not geo["boxes"][id].intersects(view):
-				continue
-			var col := Color(str(world.factions.get(world.regions[id]["owner"], {}).get("color", "#9b9b8b"))).lerp(Color(0.90, 0.85, 0.72), 0.62)
-			if id == target and not unknown:
-				col = col.lightened(0.22)
-			var zero := _px(Vector2.ZERO)
-			draw_mesh(geo["meshes"][id], null, Transform2D(_px(Vector2.RIGHT) - zero, _px(Vector2.DOWN) - zero, zero), col)
-			for poly in polys[id]:
-				# The outline is thinned to the scale of the sketch.
-				var pts := PackedVector2Array()
-				for p in poly:
-					var q := _px(p)
-					if pts.is_empty() or q.distance_squared_to(pts[-1]) > 2.0:
-						pts.append(q)
-				if pts.size() < 3:
-					continue
-				pts.append(pts[0])
-				draw_polyline(pts, Color(0, 0, 0, 0.5), 1.0, true)
-				if id == target and not unknown:
-					draw_polyline(pts, Color(0.72, 0.12, 0.08), 2.5, true)
+		_land()
 		if not unknown:
 			_arrow(_c(staging), _c(target), Color(0.72, 0.12, 0.08), 9.0)
 			# Trenches in front of the target: a toothed line for every level.
@@ -1122,6 +1107,38 @@ class Sketch extends Control:
 		else:
 			_name(f, target, -14 if below else 24)
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.42, 0.40, 0.27), false, 2.0)
+
+	func _land() -> void:
+		## The regions in their owners' colours, pale as on a printed map, their borders, and the target in red.
+		if geo.is_empty():
+			return
+		var lod: Dictionary = geo["lods"][0 if _k >= 14.0 else mini(1, geo["lods"].size() - 1)]
+		var view := Rect2(_at - size * 0.5 / _k, size / _k)
+		var red := Color(0.72, 0.12, 0.08)
+		for turn in [-360.0, 0.0, 360.0]:           # the same land again beyond the date line
+			var here := Rect2(view.position - Vector2(turn, 0), view.size)
+			var ids: Array = lod["boxes"].keys().filter(func(id): return world.regions.has(id) and here.intersects(lod["boxes"][id]))
+			if ids.is_empty():
+				continue
+			draw_set_transform_matrix(Transform2D(Vector2(_k, 0), Vector2(0, -_k), _px(Vector2(turn, 0))))
+			for id in ids:
+				var col := Color(str(world.factions.get(world.regions[id]["owner"], {}).get("color", "#9b9b8b"))).lerp(Color(0.90, 0.85, 0.72), 0.62)
+				draw_mesh(lod["meshes"][id], null, Transform2D.IDENTITY, col.lightened(0.22) if id == target and not unknown else col)
+			for id in ids:
+				if lod["coast"].has(id) and not lod["coast"][id].is_empty():
+					draw_multiline(lod["coast"][id], Color(0, 0, 0, 0.45), 1.0 / _k)
+				for n in world.regions[id]["neighbors"]:
+					var e: String = id + "|" + n
+					if lod["edges"].has(e) and not lod["edges"][e].is_empty():
+						draw_multiline(lod["edges"][e], Color(0, 0, 0, 0.6 if world.regions[id]["owner"] != world.regions[n]["owner"] else 0.3), (1.8 if world.regions[id]["owner"] != world.regions[n]["owner"] else 1.0) / _k)
+			if target in ids and not unknown:
+				if lod["coast"].has(target) and not lod["coast"][target].is_empty():
+					draw_multiline(lod["coast"][target], red, 2.5 / _k)
+				for n in world.regions[target]["neighbors"]:
+					var e: String = target + "|" + n if target < n else n + "|" + target
+					if lod["edges"].has(e) and not lod["edges"][e].is_empty():
+						draw_multiline(lod["edges"][e], red, 2.5 / _k)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
 
 	func _name(f: Font, id: String, dy: float) -> void:
 		var s := str(world.regions[id]["name"])

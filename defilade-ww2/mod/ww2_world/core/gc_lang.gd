@@ -1,8 +1,8 @@
 extends RefCounted
 ## The second language of the texts in the data files (events, stories, cards, captions, names of movements).
-## The files hold Russian; data/world2026/lang/en/<name of the file>.json holds {"the Russian text exactly as in the file": "the English one"}.
-## State and saves keep the Russian text, it is translated when it is shown: the language switches with the interface.
-## A text without a translation is shown as it is; tests/test_lang.gd does not let one through.
+## The files of 1939 are written in English and need none of it: a text without a translation is shown as it is.
+## A scenario in another language brings lang/en/<name of the file>.json with {"the text exactly as in the file": "the English one"}.
+## State and saves keep the text of the file, it is translated when it is shown.
 
 const Tx := preload("gc_text.gd")
 
@@ -70,7 +70,7 @@ static func month(m: int) -> String:
 	return Tx.t(MONTHS[clampi(m, 1, 12) - 1])
 
 static func date(d: Dictionary) -> String:
-	## {month, year}: "March 2027".
+	## {month, year}: "March 1940".
 	return "%s %d" % [month(int(d["month"])), int(d["year"])]
 
 static func names(faction: Dictionary, ru: String, en := "") -> void:

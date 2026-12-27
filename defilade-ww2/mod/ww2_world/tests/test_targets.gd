@@ -5,6 +5,7 @@ const Targets := preload("res://core/gc_targets.gd")
 const Watch := preload("res://core/gc_target_watch.gd")
 const Lead := preload("res://core/gc_lead.gd")
 const Tx := preload("res://core/gc_text.gd")
+const Aims := preload("res://ui/gc_aims.gd")
 
 const OURS := ["rifles", "rifles", "rifles", "rifles", "rifles", "rifles", "mg", "mg", "at", "at", "tanks", "tanks", "ifv", "mortar"]
 const THEIRS := ["rifles", "rifles", "rifles", "rifles", "mg", "mg", "at", "at", "tanks", "tanks", "mortar", "mortar"]
@@ -271,7 +272,7 @@ func test_whom_to_send() -> void:
 		var here := _alive(units)
 		var x: Dictionary = w.all[0]
 		eq(w.who(x, here), Targets.TEAM, "the team first")
-		w.sent(Targets.TEAM, x["place"])
+		w.sent(Targets.TEAM, w.order(x, here))
 		check(w.who(x, here) != Targets.TEAM, "they are on their way already")
 		if w.all.size() > 1:
 			var other: String = w.who(w.all[1], here)
@@ -282,6 +283,231 @@ func test_whom_to_send() -> void:
 		eq(w.back(Targets.TEAM, false), {"do": "ATTACK", "place": "CAEN"})
 		if failed():
 			return
+
+func test_the_other_strongpoint_may_fall_first() -> void:
+	for seed in 400:
+		var m := Mission.from_order(_take(seed))
+		var near := Targets.first_steps(Targets.list(m))
+		if near.size() < 2:
+			continue
+		var dead := {}
+		var here := func(g): return 0 if dead.has(g) else 9
+		var plan := Lead.plan(m)
+		var mine := func(list: Array) -> Array: return list.filter(func(s): return s["group"] == Targets.TEAM).map(func(s): return s["order"]["place"])
+		eq(mine.call(Lead.due(plan, 6.0, here)), [near[0]["place"]])
+		dead[near[1]["group"]] = true
+		eq(mine.call(Lead.due(plan, 20.0, here)), [], "the team stays at the first one while it stands")
+		dead[near[0]["group"]] = true
+		eq(mine.call(Lead.due(plan, 40.0, here)), ["CAEN"], "and does not go to an empty nest")
+		return
+	check(false, "no battle with two strongpoints")
+
+func test_our_guns_never_fire_on_our_own_men() -> void:
+	var hold := {"name": "h", "type": "hold", "place": "Caen", "defenders": OURS + ["rifles", "rifles"], "attackers": [["rifles", "rifles", "mg", "mortar"], ["rifles", "tanks", "tanks", "tanks"]],
+		"field": {"dug": 2, "barrage": true, "weather": "clear", "aims": Targets.facts(3, false)}}
+	var w = Watch.new(Mission.from_order(hold))
+	eq(w.back("OUR MORTARS", false), {"do": "FIRE MISSION", "place": "APPROACH"}, "in a defence on the way they come, not on our trench")
+	var pit := str(Targets.group(w.mission, "OUR MORTARS")["at"])
+	eq(w.back("OUR MORTARS", true), {"do": "HOLD", "place": pit})
+	hold["type"] = "delay"
+	eq(Watch.new(Mission.from_order(hold)).back("OUR MORTARS", false), {"do": "FIRE MISSION", "place": "APPROACH"})
+	w = Watch.new(Mission.from_order(_take(0)))
+	eq(w.back("OUR GUNS", false), {"do": "FIRE MISSION", "place": "CAEN"}, "in an attack on their position")
+	eq(w.back("OUR GUNS", true)["do"], "HOLD", "until it is ours")
+
+func test_a_parked_truck_holds_nothing() -> void:
+	for seed in 300:
+		var m := Mission.from_order(_take(seed))
+		if Targets.group(m, "THEIR SUPPLY GUARD").is_empty():
+			continue
+		var w = Watch.new(m)
+		var units := _units(m)
+		w.tick(units, 1.0, _alive(units))
+		for u in units:
+			if u["group"] == "THEIR SUPPLY GUARD" and u["hulls"] == 0:
+				u["men"] = 0
+		eq(w.tick(units, 5.0, _alive(units)).map(func(x): return x["kind"]), ["depot"], "the guards are dead, the truck stands there whole")
+		# And at the end of a won battle a driver somewhere does not keep the targets from us.
+		w = Watch.new(m)
+		for u in units:
+			if u["side"] == 1 and u["kind"] != 12:
+				u["men"] = 0
+				u["hulls"] = 0
+		check(w.close(true, units).all(func(x): return x["state"] == "done"), "only a truck is left")
+		return
+	check(false, "no dump in 300 battles")
+
+func test_an_empty_post_is_not_held() -> void:
+	var hold := {"name": "h", "type": "hold", "place": "Caen", "defenders": OURS + ["rifles", "rifles"], "attackers": [["rifles", "rifles"], ["rifles"]],
+		"field": {"dug": 2, "weather": "clear", "aims": Targets.facts(3, false)}}
+	var m := Mission.from_order(hold)
+	var w = Watch.new(m)
+	var units := _units(m)
+	w.tick(units, 1.0, _alive(units))
+	check(w.all[0]["manned"])
+	for u in units:
+		if u["group"] == "OUR FORWARD POST":
+			u["men"] = 0
+	eq(w.tick(units, 100.0, _alive(units)), [], "nobody has taken it yet")
+	check(not w.all[0]["manned"], "nobody is left there")
+	eq(w.close(true, units)[0]["state"], "lost")
+	units.append({"id": 991, "side": 0, "kind": 0, "men": 5, "hulls": 0, "pos": Vector2(w.all[0]["at"][0], w.all[0]["at"][1]), "group": "OUR POSITION 2"})
+	w.tick(units, 101.0, _alive(units))
+	eq(w.close(true, units)[0]["state"], "kept", "help has come")
+
+func test_a_battery_nobody_touched_is_not_silent() -> void:
+	var hold := {"name": "h", "type": "hold", "place": "Caen", "defenders": ["rifles", "rifles", "mg"], "attackers": [["rifles", "rifles", "mortar"], ["rifles"]],
+		"field": {"dug": 2, "barrage": true, "weather": "clear", "aims": Targets.facts(3, false)}}
+	var m := Mission.from_order(hold)
+	var w = Watch.new(m)
+	eq(w.all.map(func(x): return x["kind"]), ["battery"])
+	var units := _units(m)
+	for u in units:
+		if u["side"] == 1:
+			u["kind"] = 3
+	w.tick(units, 1.0, _alive(units))
+	eq(w.close(true, units)[0]["state"], "missed", "the waves are dead, their guns are not")
+
+func test_nobody_shows_what_nobody_has_seen() -> void:
+	var some := 0
+	for seed in 60:
+		var o := _take(seed)
+		o["field"]["recon"] = 0.0
+		var m := Mission.from_order(o)
+		var all := Targets.list(m)
+		check(all.any(func(x): return x["kind"] == "battery" and x["hidden"]), "their mortars are not known")
+		check(not Targets.card(m).any(func(x): return x["kind"] == "battery"), "nor on the card")
+		var radio: bool = m["triggers"].any(func(t): return t["name"] == "SIDE TARGETS")
+		eq(radio, all.any(func(x): return not x["hidden"]), "the radio speaks of marks when there are any")
+		o["field"]["recon"] = 0.6
+		m = Mission.from_order(o)
+		check(Targets.list(m).all(func(x): return not x["hidden"]), "scouted")
+		var note: String = m["briefing"].filter(func(b): return str(b.get("objective", "")).begins_with("TAKE"))[0]["note"]
+		var there: int = Targets.group(m, "ENEMY HOLDING FORCE")["units"].size()
+		check(note.contains(" %d," % there), "the note counts who is there: %d in %s" % [there, note])
+		some += 1
+		if failed():
+			return
+	check(some > 0)
+
+func test_longer_only_with_a_team() -> void:
+	for seed in 200:
+		for ours in [["rifles", "mg", "at"], OURS]:
+			var m := Mission.from_order(_take(seed, {"player": ours}))
+			var long: bool = m["objectives"].any(func(o): return o["do"] == "HOLD" and o["for"] == Targets.LONG_HOLD)
+			check(not long or not Targets.group(m, Targets.TEAM).is_empty(), "three minutes for nobody")
+			if failed():
+				return
+
+func test_the_post_is_not_on_the_road_of_the_armour() -> void:
+	for seed in 60:
+		var hold := {"name": "h", "type": "hold", "place": "Caen", "defenders": OURS + ["rifles", "rifles"], "attackers": [["rifles", "rifles"], ["rifles", "tanks", "tanks"]],
+			"field": {"dug": 2, "weather": "clear", "aims": Targets.facts(seed, false)}}
+		var m := Mission.from_order(hold)
+		var from = m["names"].get("EAST ENTRY", {}).get("point", [])
+		if from.is_empty():
+			continue
+		var to: Array = m["names"]["CAEN"]["zone"]
+		var at: Array = m["names"]["FORWARD POST"]["zone"]
+		var p := Geometry2D.get_closest_point_to_segment(Vector2(at[0], at[1]), Vector2(from[0], from[1]), Vector2(to[0], to[1]))
+		check(p.distance_to(Vector2(at[0], at[1])) > 60.0, "on the road, seed %d" % seed)
+		if failed():
+			return
+
+func test_nobody_is_called_who_sank_in_the_mud() -> void:
+	for seed in 40:
+		var o := _take(seed)
+		o["field"].merge({"weather": "mud", "reserve": true}, true)
+		var m := Mission.from_order(o)
+		for t in m["triggers"]:
+			for x in t["then"]:
+				var g := str(x.get("reinforce", x.get("send", "")))
+				check(g == "" or not Targets.group(m, g).is_empty(), "no group " + g)
+		if failed():
+			return
+
+# ------------------------------------------------------------------ the list in the battle
+
+func _panel(m: Dictionary, units: Array) -> Array:
+	## [list, orders given: [[group, order, by the player]]]
+	var said := []
+	var p = Aims.start(Node.new(), m, "", func(g, o, own): said.append([g, o, own]), _alive(units), Callable())
+	p._ready()
+	return [p, said]
+
+func test_the_mortar_of_a_raid_stops_when_the_target_falls() -> void:
+	var o := {"name": "r", "type": "raid", "aim": "outpost", "player": ["rifles", "rifles", "mg", "at", "rifles"], "cover": ["mortar"], "enemy": ["rifles", "mg"], "prize": [], "late": ["rifles"], "airfield": ""}
+	var m := Mission.from_order(o)
+	var units := _units(m)
+	var x := _panel(m, units)
+	var p = x[0]
+	p.tick(units, 1.0, false, false)
+	for s in Lead.due(Lead.plan(m), 6.0, _alive(units)):
+		p.watch.sent(s["group"], s["order"])
+	p.refresh()
+	eq(p.watch.all[0]["sent"], [], "the mortar is no team on its way")
+	eq(p.watch.all[0]["cover"], ["OUR MORTAR"])
+	p.watch.sent("OUR RAIDERS", {"do": "PURSUE", "target": "GUARDS"})
+	eq(p.watch.all[0]["sent"], ["OUR RAIDERS"], "whoever hunts the garrison goes for the target")
+	for u in units:
+		if u["group"] == "GUARDS":
+			u["men"] = 0
+	p.tick(units, 90.0, false, false)
+	eq(x[1], [["OUR MORTAR", {"do": "HOLD", "place": "MORTAR PIT"}, false], ["OUR RAIDERS", {"do": "WITHDRAW", "place": "HOME"}, false]])
+	p.get_parent().free()
+
+func test_the_list_forgets_the_dead_and_the_officers_teams() -> void:
+	var m := Mission.from_order(_take(0))
+	var units := _units(m)
+	var x := _panel(m, units)
+	var p = x[0]
+	p.tick(units, 1.0, true, false)
+	var t: Dictionary = p.watch.all[0]
+	check(p.send(t))
+	eq(t["sent"], [Targets.TEAM])
+	eq(x[1][-1][2], true, "the player's word")
+	for u in units:
+		if u["group"] == Targets.TEAM:
+			u["men"] = 0
+	p.tick(units, 5.0, true, false)
+	eq(t["sent"], [], "they are dead")
+	check(p.send(t))
+	p.watch.forget()
+	eq(t["sent"], [])
+	p.shell(t)
+	eq(t["shelled"], ["OUR GUNS"])
+	eq(t["cover"], [])
+	p.watch.sent("OUR GUNS", {"do": "FIRE MISSION", "place": "CAEN"})
+	eq(t["shelled"], [], "the guns have another target now")
+	p.get_parent().free()
+
+func test_hidden_mortars_come_up_when_they_fire() -> void:
+	var o := _take(0)
+	o["field"]["recon"] = 0.0
+	var m := Mission.from_order(o)
+	var units := _units(m)
+	var p = _panel(m, units)[0]
+	var rows: int = p._rows.get_child_count()
+	eq(rows, p.watch.all.size() - 1)
+	p.tick(units, 1.0, true, false)
+	eq(p._rows.get_child_count(), rows)
+	var said: Array = p.tick(units, 200.0, true, true)
+	eq(said.size(), 1, "the player is told")
+	eq(p._rows.get_child_count(), rows + 1, "the position is ours, and their mortars open up")
+	p.get_parent().free()
+
+func test_tanks_are_hunted_by_one_entry() -> void:
+	var hold := {"name": "h", "type": "hold", "place": "Caen", "defenders": OURS + ["rifles", "rifles"], "attackers": [["tanks", "tanks"], ["rifles", "tanks", "tanks", "tanks"]],
+		"field": {"dug": 2, "weather": "clear", "aims": Targets.facts(3, false)}}
+	var m := Mission.from_order(hold)
+	var units := _units(m)
+	units.append({"id": 700, "side": 1, "kind": 5, "men": 3, "hulls": 1, "pos": Vector2(1417, 1300), "group": "ENEMY WAVE 1"})
+	var p = _panel(m, units)[0]
+	p.tick(units, 1.0, true, false)
+	var t: Dictionary = p.watch.all.filter(func(x): return x["kind"] == "armour")[0]
+	check(p.send(t))
+	eq(t["sent"].size(), 1, "one group, one entry")
+	p.get_parent().free()
 
 func test_words_in_both_languages() -> void:
 	for lang in ["ru", "en"]:

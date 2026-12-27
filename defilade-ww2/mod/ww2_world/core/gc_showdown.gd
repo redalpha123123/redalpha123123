@@ -30,6 +30,8 @@ const GRADES := {
 	"covered": {"name": "FIGHTING WITHDRAWAL", "text": "The positions have been given up, but the army is intact. The enemy suffered losses as he advanced.", "good": true},
 	"sortie": {"name": "THE PARTY IS BACK", "text": "The group carried out its task and returned.", "good": true},
 	"sortie_lost": {"name": "THE SORTIE FAILED", "text": "The enemy spotted the group, and the task was not carried out.", "good": false},
+	"sortie_cost": {"name": "THE TARGET IS DESTROYED", "text": "The task is done, but the way back went wrong.", "good": true},
+	"sortie_empty": {"name": "BACK WITHOUT SUCCESS", "text": "The party is home, but the target still stands.", "good": false},
 	"withdrawal": {"name": "WITHDRAWAL", "text": "The ground is given up without a battle.", "good": false},
 }
 
@@ -258,9 +260,10 @@ func _aims(b: Dictionary, f: String, d: Dictionary) -> void:
 	var id: String = b["region"]
 	var att: bool = b["attacker"] == f
 	var name := Airfields.named(w, id)
-	var flies: bool = att and str(w.regions[id]["owner"]) == str(b["defender"]) and Airfields.here(w, id) and not Airfields.out(w, id)
+	var owner := str(w.regions[id]["owner"])          # the land may belong to one ally and the troops on it to another
+	var flies: bool = att and w.factions.has(owner) and w.at_war(f, owner) and Airfields.here(w, id) and not Airfields.out(w, id)
 	var stores = w.regions[id].get("depot")
-	d["aims"] = Targets.facts(hash("%s|%d|%d" % [id, int(b["turn"]), w.seed]), att, name, flies, stores is Dictionary and str(stores.get("owner", "")) == str(b["defender"]),
+	d["aims"] = Targets.facts(hash("%s|%d|%d" % [id, int(b["turn"]), w.seed]), att, name, flies, stores is Dictionary and w.factions.has(str(stores.get("owner", ""))) and w.at_war(f, str(stores["owner"])),
 		not side(b["defenders"])["generals"].is_empty())
 	d["targets"] = Targets.card(Mission.from_order(b["order"]), name)
 
@@ -311,11 +314,12 @@ func after(b: Dictionary) -> void:
 	if att and b["winner"] == f:
 		if big and can_storm(b):
 			r["stormed"] = f
-			r.erase("dug_t")
+			if w.at_war(f, str(r["owner"])):         # relieving a town of our own leaves our own trenches as they are
+				r.erase("dug_t")
 			r["siege_left"] = 0
 			_org(ours, -TIRED)
 			news.append(Tx.t("%s is taken by storm") % r["name"])
-		elif g != "costly":
+		elif g != "costly" and w.at_war(f, str(r["owner"])):
 			var lines := 2 if big else 1
 			r["dug_t"] = maxi(0, int(r.get("dug_t", 0)) - lines * sim.DUG_EVERY)
 			if str(r.get("siege", "")) == f:
@@ -330,7 +334,7 @@ func after(b: Dictionary) -> void:
 		news.append(Words.pick("Атака отбита, бригаде противника нужны недели, чтобы восстановиться", "The attack has been beaten off, and the enemy's brigade needs weeks to recover") if b.get("local", false)
 			else Tx.t("The enemy's offensive is wrecked: their troops need weeks to recover"))
 	elif not att and b["winner"] != f and b.get("local", false):
-		news.append(Words.pick("Противник занял передовые траншеи, из боя никто не вернулся", "The enemy has taken the forward trenches, and nobody came back from the battle") if _nobody_back(b, att)
+		news.append(Words.pick("Противник занял передовые траншеи, из боя никто не вернулся", "The enemy has taken the forward trenches, and nobody came back from the battle") if nobody_back(b, att)
 			else Words.pick("Противник занял передовые траншеи, наши войска отошли на вторую линию", "The enemy has taken the forward trenches, and our troops have fallen back to the second line"))
 	elif g == "covered":
 		_org(ours, 0.1)
@@ -341,7 +345,7 @@ func after(b: Dictionary) -> void:
 		news.append(Tx.t("The troops are out in good order; the enemy lost time and stores"))
 	elif g == "rout":
 		_org(ours, -0.2)
-		news.append(Words.pick("Из боя никто не вернулся", "Nobody came back from the battle") if _nobody_back(b, att)
+		news.append(Words.pick("Из боя никто не вернулся", "Nobody came back from the battle") if nobody_back(b, att)
 			else Tx.t("The troops that got away are not fit to fight for now"))
 	if GRADES[g]["good"]:
 		sim.nation._support(f, {"heroic": 3.0, "decisive": 2.0, "victory": 0.5}.get(g, 0.0))
@@ -362,7 +366,7 @@ func after(b: Dictionary) -> void:
 	w.note("showdown", Tx.t("%s, %s: %s") % [r["name"], Tx.t(GRADES[g]["name"]).to_lower(), "; ".join(news) if not news.is_empty() else Tx.t(GRADES[g]["text"])],
 		{"region": b["region"], "faction": f, "grade": g})
 
-func _nobody_back(b: Dictionary, att: bool) -> bool:
+func nobody_back(b: Dictionary, att: bool) -> bool:
 	## Of those the player sent; an army may still have men who were not in the battle.
 	var x: Dictionary = _men(b, att)[0]
 	return not x.is_empty() and int(x["came"]) > 0 and int(x["came"]) <= int(x["dead"]) + int(x["wounded"]) + int(x["caught"])
@@ -374,7 +378,9 @@ func _men(b: Dictionary, att: bool) -> Array:
 
 func after_sortie(b: Dictionary, r: Dictionary) -> void:
 	## The card after a raid or an ambush.
-	last = {"targets": b.get("result", {}).get("targets", []), "turn": w.turn, "region": b["region"], "grade": "sortie" if r["won"] else "sortie_lost", "attack": true, "enemy": b["defender"],
+	var home: bool = b["winner"] == b["attacker"]
+	var g := ("sortie" if home else "sortie_cost") if r["won"] else ("sortie_empty" if home else "sortie_lost")
+	last = {"targets": b.get("result", {}).get("targets", []), "turn": w.turn, "region": b["region"], "grade": g, "attack": true, "enemy": b["defender"],
 		"news": r["news"], "odds": 0.5, "men": _men(b, true), "own_loss": float(b["attacker_loss"]), "enemy_loss": float(b["defender_loss"])}
 
 func _org(ids: Array, d: float) -> void:

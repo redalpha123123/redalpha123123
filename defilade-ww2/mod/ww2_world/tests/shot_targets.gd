@@ -64,7 +64,7 @@ func _run() -> void:
 			game.add_child(b)
 	var layer := CanvasLayer.new()
 	root.add_child(layer)
-	var aims = Aims.start(layer, m, "Carpiquet", func(g, o): sy.give(g, o), func(g): return sy.alive(g), func(_at): pass)
+	var aims = Aims.start(layer, m, "Carpiquet", func(g, o, _own): sy.give(g, o), func(g): return sy.alive(g), func(_at): pass)
 	aims.mark(game.campaign, func(p: Vector2): return Vector3(p.x - 1400.0, 0.0, p.y - 1400.0), ["CAEN"])
 	aims.send(aims.watch.all[0])
 	if args.size() > 2:

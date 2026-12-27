@@ -1,21 +1,23 @@
 extends RefCounted
-## What the player fights for and how the campaign ends. The aim is chosen from the country's situation at the start:
-## Land of the enemy held at the end is exchanged for the lost regions (liberate); a campaign book sets the price ("trade": regions for one).
-##   liberate  at war, more of the homeland is lost than foreign land is held: take all of it back
-##   conquer   at war and holding foreign land: hold the homeland and take TAKE regions more
-##   endure    at peace: come through the years of the crisis without losing the homeland
-## The end comes with the aim reached, the fall of the country, the end of the war or the last week (WEEKS).
-## With a campaign book (gc_home, "hold") the first aim is to stand: reach the last week with a stable country that keeps most of its
-## homeland. Land taken back on top makes it a victory. The third fall of the government ends everything.
-## Verdicts: victory, stood (the state came through), hollow (it did, but the country behind the front is broken), peace (a draw: no worse than at the start), lost (land lost for good), defeat (the country fell).
-## The player may go on after the verdict; then only a victory or the fall of the country brings a second one.
-## State: w.factions[player].aim = {kind, start, own, need, until, verdict, card, fights}, saved with the world.
+## What the player fights for and how the campaign ends. The aim belongs to the side the country stands on and follows it:
+##   world    in a bloc: the war is won when every great power (gc_total.GREAT) that fights our side has fallen and the homeland is held
+##   endure   in no bloc: come through to the end of the campaign with the homeland whole. Who joins a bloc shares its aim from then on
+## A great power that has signed a peace is no longer an enemy, but a war that ended with a signature is no victory yet: the end decides.
+## Defeat is the fall of the player's own country (gc_total: state "beaten", or not alive). A government in exile plays on and can win.
+## The last week is the end of 1947 (LAST_WEEK); then the verdict goes by who still stands and who holds what.
+## Verdicts: victory, stood (we came through on the better side), peace (nobody has won), lost (the homeland is not ours), defeat (the country fell).
+## The player may go on after a verdict; then a victory or the fall of the country brings another one, and a new great enemy opens the aim again.
+## State: w.factions[player].aim = {kind, start, own, need, until, verdict, card, fights, foes, lost, rivals}, saved with the world.
+## A campaign with a book of its own (gc_home, gc_giant, gc_staff) keeps its own ends.
 
-const WEEKS := 72        # a year and a half: from July 2027 to January 2029
-const TAKE := 3
+const Words := preload("gc_staff_words.gd")
+const LAST_WEEK := 400   # the last week of December 1947
+const WHOLE := 0.8       # share of the homeland (by its key points) that counts as holding it
+const CAME_THROUGH := 0.9
 const FALLS := 3         # the state does not survive this many falls of its government (campaigns with "hold")
-const STAND := 0.6       # share of the homeland a state must keep to say that it stood
-const FALL := 0.25       # a country left with less of its homeland than this has fallen
+const STAND := 0.6       # share of the homeland a state must keep to say that it stood (the same campaigns)
+const FALL := 0.25       # a country left with less of its homeland than this has fallen (the same campaigns)
+const FOR_GOOD := ["DEU", "ITA", "JPN"]      # whose fall no liberation undoes: they surrender or change sides
 
 var w
 var sim
@@ -41,14 +43,6 @@ func hubs(ids: Array) -> Array:
 func _held(f: String) -> int:
 	return hubs(home(f)).filter(func(id): return w.regions[id]["owner"] == f).size()
 
-func _take(f: String) -> int:
-	## TAKE regions of the enemy, or as many key points as they have on average.
-	var most := 1.0
-	for e in wars(f):
-		var land: Array = w.regions_of(e)
-		most = maxf(most, hubs(land).size() / maxf(1.0, w.land_in(land)))
-	return roundi(TAKE * most)
-
 func begin(f: String) -> void:
 	if w.factions.has(f) and w.factions.size() > 2:
 		sim.home.begin(f)
@@ -59,48 +53,100 @@ func begin(f: String) -> void:
 		return
 	var own := home(f)
 	var held := _held(f)
-	var all: int = hubs(w.regions_of(f)).size()
-	var points := hubs(own).size()
-	var a := {"kind": "endure", "start": held, "own": points, "need": points, "until": w.turn + WEEKS, "verdict": "", "card": {}, "fights": {}, "foes": wars(f),
-		"lost": own.filter(func(id): return w.regions[id]["owner"] != f)}
-	if not wars(f).is_empty() and points - held > all - held:
-		a["kind"] = "liberate"
-	elif not wars(f).is_empty():
-		a["kind"] = "conquer"
-		a["own"] = held
-		a["start"] = all
-		a["need"] = all + _take(f)
-	else:
-		a["need"] = held
+	var a := {"kind": "world" if w.alliance_of(f) != "" else "endure", "start": held, "own": hubs(own).size(), "need": held, "until": LAST_WEEK + 1, "verdict": "", "card": {}, "fights": {},
+		"foes": wars(f), "lost": own.filter(func(id): return w.regions[id]["owner"] != f), "rivals": []}
 	if sim.home.active(f):
 		_book(a)
 	w.factions[f]["aim"] = a
+	follow(f)
 	sim.giant.begin()
 
 func _book(a: Dictionary) -> void:
 	a["hold"] = int(sim.home.book.get("hold", 0))
 	a["trade"] = maxi(1, int(sim.home.book.get("trade", 1)))
 
+func follow(f: String) -> void:
+	## The aim follows the country into a bloc and out of it, and remembers whom it has fought.
+	var a := aim(f)
+	if a.is_empty() or sim.home.active(f):
+		return
+	for e in wars(f):
+		if not e in a["foes"]:
+			a["foes"].append(e)
+	var known: Array = a.get_or_add("rivals", [])
+	for g in sim.total.GREAT:
+		if not g in known and hostile(f, g):
+			known.append(g)
+	var kind := "world" if w.alliance_of(f) != "" else "endure"
+	if kind != str(a["kind"]):
+		a["kind"] = kind
+		a.erase("told")          # the screen tells the new aim
+
+# ------------------------------------------------------------------ the great powers
+
+func hostile(f: String, g: String) -> bool:
+	## A great power that fights us, or the leader or another great power of our bloc.
+	if g == f or not w.factions.has(g) or w.allied(f, g):
+		return false
+	if w.at_war(f, g):
+		return true
+	var al: String = w.alliance_of(f)
+	return al != "" and sim.total.GREAT.any(func(x): return x != f and w.factions.has(x) and w.alliance_of(x) == al and w.at_war(x, g))
+
+func down(g: String) -> bool:
+	## It has fallen: gone, in exile, beaten, or not yet back on its feet. A country freed by its allies stands again.
+	var fd: Dictionary = w.factions[g]
+	if not fd["alive"] or sim.total.state(g) in ["exile", "beaten"]:
+		return true
+	return w.flags.has("fallen_" + g) and (g in FOR_GOOD or sim.total.home_share(g) < 0.6)
+
+func powers(f: String) -> Dictionary:
+	## Our great enemies of this war: {standing: they still fight us, beaten, left: they have made peace}.
+	var out := {"standing": [], "beaten": [], "left": []}
+	for g in aim(f).get("rivals", []):
+		if down(g):
+			out["beaten"].append(g)
+		elif hostile(f, g):
+			out["standing"].append(g)
+		elif not w.allied(f, g):
+			out["left"].append(g)
+	return out
+
+func home_share(f: String) -> float:
+	## How much of the homeland, by its key points, is in the hands of our side.
+	var n := 0.0
+	var all := 0.0
+	for id in w.regions:
+		var r: Dictionary = w.regions[id]
+		if str(r.get("core", "")) == f:
+			var v := float(r.get("vp", 1))
+			all += v
+			if r["owner"] == f or w.allied(f, r["owner"]):
+				n += v
+	return n / all if all > 0.0 else 0.0
+
+func home_held(f: String) -> bool:
+	var cap := str(w.factions[f].get("capital0", w.factions[f]["capital"]))
+	return (not w.regions.has(cap) or w.allied(f, w.regions[cap]["owner"])) and home_share(f) >= WHOLE
+
+# ------------------------------------------------------------------ what other files read
+
 func have(f: String) -> int:
-	## Regions that count toward the aim.
-	if str(aim(f).get("kind", "")) == "conquer":
-		return hubs(w.regions_of(f)).size()
+	## Key points of the homeland in our hands; "need" is how many they were at the start.
 	return _held(f)
 
-func traded(f: String) -> int:
-	## Land for land: regions held of a country it began the war with buy back its own when the guns fall silent.
-	if sim.giant.hero() == f and sim.giant.fate() == "retirement":
-		return 0                  # that peace is signed on the line where the troops stand
-	var foes: Array = aim(f).get("foes", [])
-	var theirs: Array = w.regions_of(f).filter(func(id): return str(w.regions[id].get("core", "")) in foes)
-	var own := home(f)            # key town for key town; a whole region of theirs is worth as many as a region of ours has on average
-	var worth: float = maxf(hubs(theirs).size(), w.land_in(theirs) * hubs(own).size() / maxf(1.0, w.land_in(own)))
-	return mini(int(worth / int(aim(f).get("trade", 1)) + 0.001), maxi(0, int(aim(f)["need"]) - have(f)))
+func traded(_f: String) -> int:
+	return 0          # land for land was a rule of the campaign of 2027
 
 func empty_front(f: String) -> Array:
-	## Regions of its own with enemy troops next door and nobody inside.
-	return w.regions_of(f).filter(func(id): return w.armies_in(id, f).is_empty() \
-		and w.regions[id]["neighbors"].any(func(n): return w.regions[n]["owner"] in wars(f) and w.hostile_power_in(n, f) > 0.0))
+	## Regions of its own with enemy troops next door and nobody inside; an army that is at sea does not hold its port.
+	var foes := {}
+	for e in wars(f):
+		foes[e] = true
+	if foes.is_empty():
+		return []
+	return w.regions_of(f).filter(func(id): return w.regions[id]["neighbors"].any(func(n): return foes.has(w.regions[n]["owner"]) and w.hostile_power_in(n, f) > 0.0) \
+		and w.armies_in(id, f).all(func(a): return a.has("voyage")))
 
 func fought(f: String, grade: String) -> void:
 	var a := aim(f)
@@ -117,9 +163,17 @@ func falls_left(f: String) -> int:
 	return maxi(0, FALLS - int(w.factions[f].get("falls", 0)))
 
 func fallen(f: String) -> bool:
-	## The country can no longer go on: beaten in the field, or its government fell for the last time.
+	## The country can no longer go on. A government in exile can.
 	var fd: Dictionary = w.factions[f]
-	return not fd["alive"] or int(fd.get("capitulated", 0)) > 0 or _held(f) < FALL * int(aim(f)["own"]) or (int(aim(f).get("hold", 0)) > 0 and falls_left(f) == 0)
+	if int(aim(f).get("hold", 0)) > 0:
+		return not fd["alive"] or int(fd.get("capitulated", 0)) > 0 or _held(f) < FALL * int(aim(f)["own"]) or falls_left(f) == 0
+	var state: String = sim.total.state(f)
+	return state == "beaten" or (not fd["alive"] and state != "exile")
+
+func weeks_left(f: String) -> int:
+	return maxi(0, int(aim(f).get("until", 0)) - w.turn)
+
+# ------------------------------------------------------------------ the verdict
 
 func verdict(f: String) -> String:
 	## "" while the war goes on.
@@ -130,23 +184,24 @@ func verdict(f: String) -> String:
 		return sim.staff.verdict()          # the General Staff has its own ends
 	if sim.giant.hero() == f and sim.giant.verdict() != "-":
 		return sim.giant.verdict()
-	var own := _held(f)
 	if fallen(f):
 		return "defeat"
-	var n := have(f)
-	if str(a["kind"]) != "endure" and n >= int(a["need"]) and (str(a["kind"]) == "liberate" or own >= int(a["own"])) and stable(f):
-		return "victory"
 	var over: bool = w.turn >= int(a["until"])
 	if str(a["kind"]) == "endure":
-		return "" if not over else ("victory" if n >= int(a["need"]) else "lost")
-	if over or wars(f).is_empty():
-		var with_trade := n + (traded(f) if str(a["kind"]) == "liberate" else 0)
-		if int(a.get("hold", 0)) > 0 and (over or with_trade >= int(a["need"])):
-			if with_trade < stand_at(f):
-				return "lost"
-			return "hollow" if not stable(f) else ("victory" if with_trade >= int(a["need"]) else "stood")
-		return "victory" if with_trade >= int(a["need"]) else ("peace" if with_trade >= int(a["start"]) else "lost")
-	return ""
+		if not over:
+			return ""
+		return "victory" if float(_held(f)) >= CAME_THROUGH * float(a["need"]) and w.factions[f]["alive"] else ("peace" if home_held(f) else "lost")
+	var p := powers(f)
+	var held := home_held(f)
+	if held and not p["beaten"].is_empty() and p["standing"].is_empty() and (over or p["left"].is_empty()):
+		return "victory"
+	if not over:
+		return ""
+	if not held:
+		return "lost"
+	if a["rivals"].is_empty() or (not p["beaten"].is_empty() and p["beaten"].size() >= p["standing"].size()):
+		return "stood"
+	return "peace"
 
 func check(f: String) -> void:
 	## After every turn. A new verdict leaves its card for the screen.
@@ -154,8 +209,14 @@ func check(f: String) -> void:
 	var a := aim(f)
 	if a.is_empty():
 		return
+	follow(f)
 	var v := verdict(f)
-	if v == "" or v == str(a["verdict"]) or (str(a["verdict"]) != "" and not v in ["victory", "stood", "defeat"]) or str(a["verdict"]) in ["victory", "defeat"]:
+	var old := str(a["verdict"])
+	if v == "" and old == "victory" and not powers(f)["standing"].is_empty():
+		a["verdict"] = ""        # a war that was won is followed by another one
+		a.erase("told")
+		return
+	if v == "" or v == old or old == "defeat" or (old != "" and not v in ["victory", "defeat"]):
 		return
 	a["verdict"] = v
 	var foe := {}
@@ -163,11 +224,46 @@ func check(f: String) -> void:
 		_sum(foe, w.factions.get(e, {}).get("losses", {}))
 	var own := {}
 	_sum(own, w.factions[f].get("losses", {}))
-	a["card"] = {"verdict": v, "have": have(f), "traded": traded(f) if str(a["kind"]) == "liberate" and v != "defeat" else 0, "turn": w.turn, "ours": own, "theirs": foe}
+	a["card"] = {"verdict": v, "have": have(f), "traded": 0, "turn": w.turn, "ours": own, "theirs": foe, "home": home_share(f)}
+	a["card"].merge(powers(f))
 
 func _sum(into: Dictionary, losses: Dictionary) -> void:
 	for k in losses:
 		into[k] = float(into.get(k, 0.0)) + float(losses[k])
 
-func weeks_left(f: String) -> int:
-	return maxi(0, int(aim(f).get("until", 0)) - w.turn)
+# ------------------------------------------------------------------ in words (the side panel, the card of the aim, the card of the end)
+
+func words(f: String) -> Dictionary:
+	## {title, goal: what has to be done, now: how far we are, time}.
+	var a := aim(f)
+	var D = sim.diplomacy
+	var p := powers(f)
+	var out := {"title": "", "goal": "", "now": "", "time": ""}
+	var exile: bool = sim.total.state(f) == "exile"
+	var share := home_share(f)
+	var land := "The homeland is whole." if share >= 0.995 else ("Our side holds %d%% of the homeland." % roundi(100.0 * share) if share >= 0.005 else "The whole homeland is occupied.")
+	if str(a.get("kind", "")) == "endure":
+		out["title"] = "Come through the world war"
+		out["goal"] = "%s belongs to no bloc. Keep the homeland whole until the end of 1947 and the campaign is won. If the country joins a bloc, the aim of that bloc becomes ours." % D.upper(D.the(f))
+		out["now"] = ("At war with %s. " % D.several(wars(f), 3) if not wars(f).is_empty() else "We are at peace. ") + land
+	elif a.get("rivals", []).is_empty():
+		out["title"] = "Be ready for the great war"
+		out["goal"] = "No great power is our enemy yet, and until the end of 1947 the homeland must stay in our hands. When the great war reaches us, it is won when every great power that fights us has fallen."
+		out["now"] = "No great power fights us. " + land
+	else:
+		out["title"] = "Free the homeland and win the war" if exile or not home_held(f) else "Win the world war"
+		out["goal"] = "The war is won when every great power that fights us has fallen and our homeland is in the hands of our side."
+		if exile:
+			out["goal"] = "The homeland is lost, but the government carries on from abroad and can still win. " + out["goal"]
+		var parts := []
+		if not p["standing"].is_empty():
+			parts.append("Still to be beaten: %s." % D.several(p["standing"], 8))
+		if not p["beaten"].is_empty():
+			parts.append("Fallen: %s." % D.several(p["beaten"], 8))
+		if not p["left"].is_empty():
+			parts.append("At peace with us: %s." % D.several(p["left"], 8))
+		out["now"] = " ".join(parts + [land])
+	var left := weeks_left(f)
+	out["time"] = "The campaign ends in December 1947, %s from now." % Words.weeks(left) if left > 0 else "The time of the campaign is over, and you may play on."
+	return out
+

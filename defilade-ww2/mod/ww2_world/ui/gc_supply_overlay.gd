@@ -12,6 +12,8 @@ var map = null                       # gc_map_view.gd
 var campaign = null
 var country := ""                    # whose supply is shown
 var _t := 0.0
+var _legs := {}                      # "from|to" -> the zones a leg over the sea crosses and their danger, for this week and country
+var _legs_of := ""
 
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -35,7 +37,11 @@ func _draw() -> void:
 	var land: Array = w.regions_of(country)
 	for id in land:
 		var from := str(L.parent.get(id, ""))
-		if from == "" or float(L.traffic[id]) <= 0.0:
+		if from != "" and float(L.traffic[id]) > 0.0 and not from in w.regions[id]["neighbors"]:
+			_sea_leg(from, id, clampf(1.5 + float(L.traffic[id]) / 90.0, 1.5, 4.0), colour(L.share(float(L._way.get(id, 0.0)))))
+	for id in land:
+		var from := str(L.parent.get(id, ""))
+		if from == "" or float(L.traffic[id]) <= 0.0 or not from in w.regions[id]["neighbors"]:
 			continue
 		var a: Vector2 = map.pos_of(from)
 		var b: Vector2 = map.pos_of(id)
@@ -87,6 +93,25 @@ func _draw() -> void:
 	var front := str(w.factions[country].get("supply_front", ""))
 	if w.regions.has(front):
 		draw_arc(map.pos_of(front), RING + 7.0, 0, TAU, 36, FAIR, 2.0, true)
+
+func _sea_leg(from: String, to: String, wide: float, c: Color) -> void:
+	## Supplies on ships: the line runs through the sea zones, with a steamer in the middle, red where the enemy is about.
+	var now := "%s|%d" % [country, campaign.world.turn]
+	if _legs_of != now:
+		_legs_of = now
+		_legs = {}
+	var key := from + "|" + to
+	if not _legs.has(key):
+		_legs[key] = campaign.sim.sea.way(country, from, to)
+	var line: PackedVector2Array = map.sea_line(from, to, _legs[key]["zones"])
+	var seen := Rect2(Vector2.ZERO, size).grow(20.0)
+	for turn in map._copies(line):
+		var pts: PackedVector2Array = map._xform(turn) * line
+		draw_polyline(pts, Color(DARK, 0.35), wide + 2.0, true)
+		draw_polyline(pts, Color(c, 0.7), wide, true)
+		var p := pts[pts.size() / 2]
+		if seen.has_point(p):
+			map.ship(self, p, 8.0, GOOD if float(_legs[key]["danger"]) < campaign.sim.sea.SAFE else (FAIR if float(_legs[key]["danger"]) < 0.5 else BAD))
 
 func _label(font: Font, p: Vector2, s: String, c: Color) -> void:
 	draw_string_outline(font, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, DARK)

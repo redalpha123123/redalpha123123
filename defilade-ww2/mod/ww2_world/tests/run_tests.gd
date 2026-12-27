@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless test runner: godot --headless --path mod/gc_campaign --script res://tests/run_tests.gd
+## Headless test runner: godot --headless --path mod/ww2_world --script res://tests/run_tests.gd
 ## One file only: add  -- test_sim.gd  (tools/run_core_tests.py runs the files side by side).
 ## Runs every test_* method of every tests/test_*.gd file. Exit code 0 when all pass.
 

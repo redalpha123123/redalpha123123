@@ -3,7 +3,7 @@ extends RefCounted
 ##   outpost  mg  tank  at     strongpoints around the enemy's trench
 ##   battery  depot  hq  airfield     what lies behind it
 ##   armour  post     when we defend: burn their tanks, keep our forward post
-##   park             tanks without their crews: only in a raid (gc_raids.gd)
+##   park             tanks at rest, their crews beside them: only in a raid (gc_raids.gd)
 ## facts()  what the map knows about this battle (into order["field"]["aims"], gc_showdown.dress)
 ## lay()    puts the targets into a mission (gc_mission.gd). Every target is a group of the enemy's own force, drawn out of his trench:
 ##          the count of men and machines stays what the map sent. Only fields of a mission that are in use already.
@@ -37,6 +37,7 @@ const LONG_HOLD := "3:00"       # time for the team to get at what lies behind t
 const HULLS := ["tanks", "ifv", "apc"]
 const GUNS := ["mortar", "artillery", "grad"]
 const TANK_KILLERS := ["at", "atgm"]
+const MAPPED := "Our airmen have photographed it: "       # gc_battlefield.gd
 const HIDES := ["fog", "snow", "storm"]     # gc_sky.gd: the attackers start nearer
 const CLOSER := 35
 
@@ -57,17 +58,18 @@ static func name_of(kind: String, airfield := "") -> String:
 		"post": return Words.pick("Наш передовой пост", "Our forward post")
 	return kind
 
-static func task(kind: String) -> String:
-	## What is to be done, for the card before the battle.
+static func task(kind: String, attack := false) -> String:
+	## What is to be done, for the card before the battle. attack: we are the ones who attack here.
 	return {
 		"outpost": Words.pick("взять его, и их траншея останется без прикрытия", "take it out, and the trench behind it lies open"),
 		"mg": Words.pick("подавить его, чтобы пехота прошла по флангу", "take it out, and our infantry can use that flank"),
-		"at": Words.pick("уничтожить её, пока не подошли наши танки", "take it out before our tanks come up"),
+		"at": Words.pick("уничтожить его, пока не подошли наши танки", "take it out before our tanks come up"),
 		"tank": Words.pick("сжечь его, он стоит у самой траншеи", "destroy it, it sits right beside their trench"),
 		"hq": Words.pick("захватить его, и их войска потеряют управление", "take it, and the troops here lose their orders"),
 		"depot": Words.pick("сжечь его, и армиям рядом не хватит припасов", "burn it, and the armies around it go short"),
 		"airfield": Words.pick("вывести его из строя, и авиаударов у них станет меньше", "wreck it, and they can fly fewer air strikes"),
-		"battery": Words.pick("заставить её замолчать, и их наступлению не хватит снарядов", "silence it, and their offensive runs short of shells"),
+		"battery": Words.pick("заставить её замолчать, и она не накроет нас на занятой позиции", "silence it, and it no longer fires on the position we take") if attack
+			else Words.pick("заставить её замолчать, и их наступлению не хватит снарядов", "silence it, and their offensive runs short of shells"),
 		"armour": Words.pick("сжечь не меньше половины танков", "destroy at least half of their tanks"),
 		"park": Words.pick("сжечь танки на стоянке", "burn the tanks where they stand"),
 		"post": Words.pick("не отдать его до конца боя", "hold it until the battle is over")}.get(kind, "")
@@ -124,11 +126,18 @@ static func _attack(m: Dictionary, aims: Dictionary, rng: RandomNumberGenerator,
 	if laid.is_empty():
 		return
 	_team(m, laid, close)
-	if laid.any(func(x): return x["kind"] in DEEP and x["kind"] != "battery"):
+	var team := not group(m, TEAM).is_empty()
+	if team and laid.any(func(x): return x["kind"] in DEEP and x["kind"] != "battery"):
 		for o in m["objectives"]:
 			if o["do"] == "HOLD" and _seconds(str(o["for"])) < _seconds(LONG_HOLD):
 				o["for"] = LONG_HOLD
-	m["triggers"].append({"name": "SIDE TARGETS", "when": {"after": "0:25"}, "then": [{"radio": "Other targets are marked on your map. A team can go for them."}]})
+	if laid.any(func(x): return not x["hidden"]):
+		m["triggers"].append({"name": "SIDE TARGETS", "when": {"after": "0:25"},
+			"then": [{"radio": "Other targets are marked on your map. " + ("A team can go for them." if team else "You can send men at them.")}]})
+	# The note on the main position was written before some of the garrison went to the side targets.
+	for b in m.get("briefing", []):
+		if str(b.get("note", "")).begins_with(MAPPED):
+			b["note"] = MAPPED + str(units.size()) + str(b["note"]).trim_prefix(MAPPED).lstrip("0123456789")
 
 static func choose(units: Array, quota: int, aims: Dictionary, rng: RandomNumberGenerator) -> Array:
 	## Kinds of targets for this garrison: at most one behind the position and one strongpoint, or two strongpoints.
@@ -255,7 +264,9 @@ static func _defence(m: Dictionary, order: Dictionary, rng: RandomNumberGenerato
 	var g: Dictionary = some[some.size() / 2]
 	var k: Dictionary = KINDS["post"]
 	m["names"].erase(g["post"])
-	m["names"][k["zone"]] = {"zone": [MIDDLE + (1 if rng.randf() < 0.5 else -1) * int(k["off"]), k["y"]], "r": k["r"]}
+	# Not on the road of the wave that comes in from the east: all their machines are in it.
+	var side := -1 if m["groups"].any(func(x): return x["side"] == "ENEMY" and str(x.get("arrive", {}).get("from", "")) == "EAST ENTRY") or rng.randf() < 0.5 else 1
+	m["names"][k["zone"]] = {"zone": [MIDDLE + side * int(k["off"]), k["y"]], "r": k["r"]}
 	g["name"] = k["group"]
 	g["at"] = k["zone"]
 	g["post"] = k["zone"]
@@ -269,7 +280,8 @@ static func _seconds(t: String) -> int:
 # ------------------------------------------------------------------ out of the mission
 
 static func list(m: Dictionary, airfield := "") -> Array:
-	## [{kind, group, place, at [x, y] | [], r, units, name}], the strongpoints first. "armour" is one entry for all their tanks, place "".
+	## [{kind, group, place, at [x, y] | [], r, units, name, hidden}], the strongpoints first. "armour" is one entry for all their tanks, place "".
+	## hidden: mortars nobody has scouted; the player hears of them when they open fire on the position he has taken.
 	var out := []
 	var tanks := {}
 	for g in m.get("groups", []):
@@ -278,26 +290,30 @@ static func list(m: Dictionary, airfield := "") -> Array:
 			continue
 		if kind == "armour":
 			if tanks.is_empty():
-				tanks = {"kind": kind, "group": g["name"], "groups": [], "place": "", "at": [], "r": 0, "units": [], "name": name_of(kind)}
+				tanks = {"kind": kind, "group": g["name"], "groups": [], "place": "", "at": [], "r": 0, "units": [], "name": name_of(kind), "hidden": false}
 			tanks["groups"].append(g["name"])
 			tanks["units"].append_array(g["units"].filter(func(u): return u == "tanks"))
 			continue
 		var zone: Dictionary = m["names"].get(str(g.get("post", g["at"])), {})
-		out.append({"kind": kind, "group": g["name"], "place": str(g.get("post", g["at"])), "at": zone.get("zone", []), "r": int(zone.get("r", 25)), "units": g["units"].duplicate(),
-			"name": name_of(kind, airfield)})
+		var place := str(g.get("post", g["at"]))
+		out.append({"kind": kind, "group": g["name"], "place": place, "at": zone.get("zone", []), "r": int(zone.get("r", 25)), "units": g["units"].duplicate(),
+			"name": name_of(kind, airfield), "hidden": kind == "battery" and g["name"] == "THEIR MORTARS" and not _drawn(m, place)})
 	if not tanks.is_empty():
 		out.append(tanks)
 	out.sort_custom(func(a, b): return _rank(a["kind"]) < _rank(b["kind"]))
 	return out
 
+static func _drawn(m: Dictionary, place: String) -> bool:
+	return m.get("briefing", []).any(func(b): return b.get("draw", "") == "circle" and b.get("on", "") == place)
+
 static func _rank(kind: String) -> int:
 	return KINDS.keys().find(kind)
 
 static func card(m: Dictionary, airfield := "") -> Array:
-	## For the battle card and the save: [{kind, name}], every kind once.
+	## For the battle card and the save: [{kind, name}], every kind once, and only what somebody has seen.
 	var out := []
 	for x in list(m, airfield):
-		if not out.any(func(o): return o["kind"] == x["kind"]):
+		if not x["hidden"] and not out.any(func(o): return o["kind"] == x["kind"]):
 			out.append({"kind": x["kind"], "name": x["name"]})
 	return out
 
@@ -311,18 +327,20 @@ static func steps(m: Dictionary) -> Array:
 	var goal := {"do": "ATTACK", "place": str(m["objectives"][0]["place"])}
 	var out := []
 	var before := ""
+	var near := []
 	for x in first_steps(all):
-		var s := {"group": TEAM, "order": {"do": "ATTACK", "place": x["place"]}, "open": true}
+		var s := {"group": TEAM, "order": {"do": "ATTACK", "place": x["place"]}, "open": true, "aim": x["group"]}
 		if before == "":
 			s["at"] = 5.0
 		else:
 			s["or_dead"] = before
 		out.append(s)
 		before = x["group"]
-	out.append({"group": TEAM, "order": goal, "open": true, "at": 5.0} if before == "" else {"group": TEAM, "order": goal, "open": true, "or_dead": before})
+		near.append(before)
+	out.append({"group": TEAM, "order": goal, "open": true, "at": 5.0} if near.is_empty() else {"group": TEAM, "order": goal, "open": true, "or_dead": near})
 	before = ""
 	for x in all.filter(func(x): return x["kind"] in DEEP):
-		var s := {"group": TEAM, "order": {"do": "ATTACK", "place": x["place"]}, "taken": true}
+		var s := {"group": TEAM, "order": {"do": "ATTACK", "place": x["place"]}, "taken": true, "aim": x["group"]}
 		if before != "":
 			s["or_dead"] = before
 		out.append(s)

@@ -6,6 +6,7 @@ extends SceneTree
 const Main := preload("res://main.gd")
 const Game := preload("res://tests/fake/game.gd")
 const Raids := preload("res://core/gc_raids.gd")
+const Targets := preload("res://core/gc_targets.gd")
 
 class Api extends RefCounted:
 	var game = null
@@ -58,11 +59,11 @@ func _run() -> void:
 
 func _campaign(player: String) -> void:
 	print("--- " + player)
-	DirAccess.make_dir_recursive_absolute("user://gc_campaign")
+	DirAccess.make_dir_recursive_absolute("user://ww2_world")
 	for f in ["campaign.json", "settings.json", "auto.json"]:
-		if FileAccess.file_exists("user://gc_campaign/" + f):
-			DirAccess.remove_absolute("user://gc_campaign/" + f)
-	var f := FileAccess.open("user://gc_campaign/settings.json", FileAccess.WRITE)
+		if FileAccess.file_exists("user://ww2_world/" + f):
+			DirAccess.remove_absolute("user://ww2_world/" + f)
+	var f := FileAccess.open("user://ww2_world/settings.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify({"player": player, "tactical": true}))
 	f.close()
 	var api := Api.new()
@@ -148,7 +149,8 @@ func _fight(main, api, what: String, week: int) -> void:
 	check(i < 1500, name + " comes to an end")
 	check(sy.bad.is_empty(), "%s: %s" % [name, str(sy.bad.slice(0, 3))])
 	var res: Dictionary = main._battle.get("result", {})
-	var expect: bool = b.has("order") and (Raids.has(b.get("sortie", "")) or not b["order"].get("field", {}).get("targets", []).is_empty())
+	var expect: bool = b.has("order") and not Targets.list(main._battle["mission"]).is_empty()
+	check(not Raids.has(b.get("sortie", "")) or expect, name + ": a raid has its target")
 	check(aims_seen == expect, name + ": the list of targets is there when the battle has any")
 	if aims_seen:
 		check(res.get("targets", []).size() == main._aims.watch.all.size(), name + ": every target has its result")

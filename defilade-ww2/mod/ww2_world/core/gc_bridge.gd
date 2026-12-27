@@ -66,7 +66,7 @@ func battle_order(b: Dictionary, player: String) -> Dictionary:
 	var foes: Dictionary = who["defender" if player_attacks else "attacker"]
 	var mine := _list(ours)
 	var theirs := _list(foes)
-	var name := "gc_t%d_%s" % [int(b["turn"]), b["region"]]
+	var name := "ww2_t%d_%s" % [int(b["turn"]), b["region"]]
 	var order := {"name": name, "map": r.get("mapgen", DEFAULT_MAP),
 		"region": b["region"], "place": str(r["name"]), "turn": b["turn"],
 		"sent": {"player": mine.size(), "enemy": theirs.size()},
@@ -130,7 +130,7 @@ func sortie_order(b: Dictionary) -> Dictionary:
 		mine.append("rifles")
 	if not "at" in mine:
 		mine[mine.size() - 1] = "at"       # somebody has to stop the vehicles
-	if b["sortie"] in ["ambush", "tanks"] and mine.count("at") < 2 and "rifles" in mine:
+	while mine.count("at") < int({"ambush": 2, "tanks": Raids.KILLERS}.get(str(b["sortie"]), 0)) and "rifles" in mine:
 		mine[mine.rfind("rifles")] = "at"       # a truck and a carrier: one rocket team got only one of them (Bakhmut)
 	var theirs := ["apc", "ammo_truck", "rifles"]
 	var late := []
@@ -139,7 +139,7 @@ func sortie_order(b: Dictionary) -> Dictionary:
 		if theirs.size() < 2:
 			theirs.append("rifles")
 		late = ["rifles", "rifles"]
-	var order := {"name": "gc_t%d_%s_%s" % [int(b["turn"]), b["region"], b["sortie"]], "region": b["region"], "turn": b["turn"],
+	var order := {"name": "ww2_t%d_%s_%s" % [int(b["turn"]), b["region"], b["sortie"]], "region": b["region"], "turn": b["turn"],
 		"type": "raid" if aimed else b["sortie"], "title": "%s: %s" % [Words.pick({"raid": "РЕЙД", "ambush": "ЗАСАДА"}.get(str(b["sortie"]), ""), str(b["sortie"]).to_upper()) if not aimed else Words.pick(Raids.TITLES[b["sortie"]][0], Raids.TITLES[b["sortie"]][1]), str(r["name"]).to_upper()],
 		"player": mine, "cover": ["mortar"] if raid else [], "enemy": theirs, "late": late, "sent": {"player": mine.size() + (1 if raid else 0), "enemy": theirs.size() + late.size()},
 		"state": [], "look": battle_look(b["region"]), "map": map_code(b["region"]), "ground": r.get("ground", {}).duplicate(true),
@@ -167,7 +167,7 @@ func side_of(b: Dictionary) -> int:
 			best = x
 	return Layout.side_of(here.get("lonlat", []), w.regions[best].get("lonlat", [])) if best != "" else 0
 
-const SOVIET := ["RUS", "UKR", "BLR", "MDA", "GEO", "ARM", "AZE", "KAZ", "EST", "LVA", "LTU"]
+const SOVIET := ["SOV", "MNG"]        # countries whose towns are drawn as Soviet ones
 const STYLE := {"winter": 1, "spring": 0, "summer": 0, "autumn": 0}   # Defilade's match "style" (1 = snow)
 
 const STYLE_LETTER := {"winter": "W", "spring": "S", "summer": "S", "autumn": "S", "desert": "D"}

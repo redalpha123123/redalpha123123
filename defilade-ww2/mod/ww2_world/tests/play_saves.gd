@@ -1,40 +1,42 @@
 extends "res://tests/play_battles.gd"
 ## Leaves battles in the middle and takes them up again, through main.gd and the stand-in for the game (tests/fake): Defilade's save keeps the
 ## field, core/gc_hold.gd the rest. godot --headless --path . --script res://tests/play_saves.gd
+## In parts, side by side: -- player | officers | other
 ## What it cannot show: whether Defilade itself offers SAVE GAME in one of our missions, and what exactly its save brings back.
 
 const Hold := preload("res://core/gc_hold.gd")
 const Saves := preload("res://core/gc_saves.gd")
-const HELD := "user://gc_campaign/held"
+const HELD := "user://ww2_world/held"
 
 var main = null
 var api = null
 
 func _run() -> void:
 	await process_frame
+	var parts := OS.get_cmdline_user_args()
 	for mine in [true, false]:
+		if not parts.is_empty() and not ("player" if mine else "officers") in parts:
+			continue
 		var straight: Dictionary = await _story("no break", mine, "")
 		for how in ["menu", "restart", "reload"]:
 			var broken: Dictionary = await _story(how, mine, how)
-			if mine:          # nobody is told anything twice under the player's command: the same battle, man for man
-				check(JSON.stringify(broken) == JSON.stringify(straight), "%s: the same result as without a break\n  %s\n  %s" % [how, straight, broken])
-			else:
-				check(broken["men_start"] == straight["men_start"], "%s under the officers: everybody who came is counted once, %s and %s" % [how, straight["men_start"], broken["men_start"]])
-	await _new_numbers()
-	await _left_for_good()
+			check(JSON.stringify(broken) == JSON.stringify(straight), "%s: the same result as without a break\n  %s\n  %s" % [how, straight, broken])
+	if parts.is_empty() or "other" in parts:
+		await _new_numbers()
+		await _left_for_good()
 	for e in errors.seen.slice(0, 12):
 		check(false, "script error: " + e)
 	print("%d checks, %d failed" % [n, failures])
 	quit(1 if failures > 0 else 0)
 
 func _wipe() -> void:
-	DirAccess.make_dir_recursive_absolute("user://gc_campaign")
+	DirAccess.make_dir_recursive_absolute("user://ww2_world")
 	for x in Hold.names(HELD):
 		Hold.drop(HELD, x)
 	for f in ["campaign.json", "campaign.json.bak", "auto.json"]:
-		if FileAccess.file_exists("user://gc_campaign/" + f):
-			DirAccess.remove_absolute("user://gc_campaign/" + f)
-	var f := FileAccess.open("user://gc_campaign/settings.json", FileAccess.WRITE)
+		if FileAccess.file_exists("user://ww2_world/" + f):
+			DirAccess.remove_absolute("user://ww2_world/" + f)
+	var f := FileAccess.open("user://ww2_world/settings.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify({"player": "POL", "tactical": true}))
 	f.close()
 
@@ -42,8 +44,8 @@ func _start(new: bool) -> void:
 	## The game is started: with new == false the campaign comes from the disk.
 	api = Api.new()
 	api.game = Game.new()
-	api.game.tester_menu = Game.Menu.new()
 	root.add_child(api.game)
+	api.game.open_menu()
 	main = Main.new()
 	main.MOD_DIR = "res://"
 	root.add_child(main)
@@ -79,7 +81,7 @@ func _play(seconds: int) -> void:
 		if float(main._battle.get("ended_at", 0.0)) >= 0.0:
 			return
 		api.game.sys().step(1.0)
-		main._tick()
+		main._watch_battle()
 
 func _wait(seconds: int) -> void:
 	for i in seconds:
@@ -98,7 +100,7 @@ func _back_on_the_map() -> void:
 	while main._phase != "menu":
 		await process_frame
 	Engine.time_scale = 1.0
-	api.game.tester_menu = Game.Menu.new()
+	api.game.open_menu()
 
 func _story(what: String, mine: bool, how: String) -> Dictionary:
 	## One battle; `how` it is broken off after 150 s. Returns its result without what differs by the clock on the wall.
@@ -136,6 +138,7 @@ func _story(what: String, mine: bool, how: String) -> Dictionary:
 		check(main._phase == "battle" and Saves.note == "", what + ": the battle goes on")
 		check(main._lead.visible and main._quit.visible and main._aims != null, what + ": with everything on the screen")
 		check(bool(main._battle.get("mine")) == mine, what + ": under the same command")
+		check(main._menu_nodes().all(func(x): return not x.visible), what + ": the main menu does not lie over the battle")
 	var res := _to_the_end().duplicate(true)
 	check(main.campaign.world.pending_battles.size() < waiting or main.campaign.world.turn > turn, what + ": the map has its result")
 	check(Hold.names(HELD).is_empty(), what + ": nothing waits any more")

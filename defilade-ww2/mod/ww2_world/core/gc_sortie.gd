@@ -10,6 +10,7 @@ const Tx := preload("gc_text.gd")
 const Words := preload("gc_staff_words.gd")
 const BattleState := preload("gc_battle_state.gd")
 const Raids := preload("gc_raids.gd")
+const Machines := preload("gc_machines.gd")
 const SUPPLY := 15.0
 const SQUADS := 4
 const RISK := 0.12            # a wiped-out party costs the army behind it this share
@@ -22,12 +23,12 @@ const KINDS := {
 		"stake": "Success cuts the road, starves the armies behind it and brings trophies"},
 	"outpost": {"name": "Take out an outpost", "supply": SUPPLY, "title": "Outpost at %s",
 		"text": "Five squads go for an outpost with a machine gun, take it out and come home. You lead them in Defilade; once a week.",
-		"stake": "Success undoes weeks of their digging here and shakes the troops"},
+		"stake": "Success shakes the troops here, and where they have dug in it undoes weeks of their work"},
 	"battery": {"name": "Silence a battery", "supply": SUPPLY, "title": "Battery at %s",
 		"text": "Six squads slip through to their guns, silence them and come home. You lead them in Defilade; once a week.",
-		"stake": "Success destroys guns of theirs, and the attack they prepare here loses shells"},
+		"stake": "Success destroys guns of theirs; if they prepare an attack here, it loses shells"},
 	"tanks": {"name": "Hunt their tanks", "supply": SUPPLY, "title": "Tank hunt at %s",
-		"text": "Six squads with anti-tank weapons creep up to a tank park at night. You lead them in Defilade; once a week.",
+		"text": "Six squads with anti-tank weapons creep up to a tank park at night. The crews sleep beside their tanks and will fight. You lead them in Defilade; once a week.",
 		"stake": "Every tank burnt here is missing from their army"},
 	"airfield": {"name": "Wreck the airfield", "supply": SUPPLY, "title": "Airfield raid: %s",
 		"text": "Six squads get onto the airfield, burn what stands there and come home. You lead them in Defilade; once a week.",
@@ -110,7 +111,13 @@ func by_commander(b: Dictionary) -> void:
 	b["winner"] = b["attacker"] if won else b["defender"]
 	b["attacker_loss"] = 0.35 if won else 0.7
 	b["defender_loss"] = 0.6 if won else 0.2
-	apply(b, 0.5)
+	# The party's own men, one for one as after a battle in Defilade: they went on foot, and no tank of the army behind them is lost.
+	var came: int = b.get("order", {}).get("player", []).reduce(func(n, u): return n + int(Machines.SQUAD.get(u, Machines.SQUAD_ANY)), 0)
+	if came > 0:
+		b["attacker_people_came"] = came
+		b["attacker_people_lost"] = roundi(came * float(b["attacker_loss"]))
+		b["attacker_people_wounded"] = int(b["attacker_people_lost"]) / 2
+	sim.showdown.after_sortie(b, apply(b, 0.5))
 
 func apply(b: Dictionary, k := 1.0) -> Dictionary:
 	## The sortie is over; k scales what it achieved. Returns {won, news}.
@@ -119,6 +126,10 @@ func apply(b: Dictionary, k := 1.0) -> Dictionary:
 	var won: bool = Raids.hit(b) if aimed else b["winner"] == f
 	var r: Dictionary = w.regions[b["region"]]
 	var news := []
+	# A raid ends a quiet front like any battle does (gc_total.gd): whoever was hit there answers.
+	for x in [str(b["defender"]), str(r["owner"])]:
+		if w.factions.has(x) and w.at_war(f, x):
+			sim.total.wake(f, x)
 	BattleState.shoot(w, b["attackers"], 0.0)
 	if b.has("attacker_people_lost"):
 		sim.machines.write_off_people(b["attackers"], int(b["attacker_people_lost"]), int(b["attacker_people_wounded"]))
@@ -126,15 +137,17 @@ func apply(b: Dictionary, k := 1.0) -> Dictionary:
 		sim._apply_loss(b["attackers"], RISK * float(b["attacker_loss"]))
 	if b.has("defender_people_lost"):
 		sim.machines.write_off_people(b["defenders"], int(b["defender_people_lost"]), int(b["defender_people_wounded"]))
-	if not won:
+	if not won or b["winner"] != f:
 		for id in b["attackers"]:
 			if w.armies.has(id):
 				w.armies[id]["org"] = maxf(0.05, float(w.armies[id]["org"]) - 0.1)
+	if not won:
 		news.append(Tx.t("The enemy was ready for the raid, and our group suffered losses") if b["winner"] != f else Words.pick("Группа вернулась, но цель уцелела", "The party is back, but the target still stands"))
 	elif aimed:
 		news.append_array(Raids.reward(w, sim, b, k))
 		if b["winner"] != f:
-			news.append(Words.pick("Цель уничтожена, хотя рейд прошёл не по плану", "The target is destroyed, although the raid did not go to plan"))
+			news.append(Words.pick("Из группы никто не вернулся", "Nobody of the party came back") if sim.showdown.nobody_back(b, true)
+				else Words.pick("Цель уничтожена, хотя рейд прошёл не по плану", "The target is destroyed, although the raid did not go to plan"))
 	elif b["sortie"] == "raid":
 		if not b.has("defender_people_lost"):
 			sim._apply_loss(b["defenders"], 0.08 * k * float(b["defender_loss"]))
@@ -162,7 +175,7 @@ func apply(b: Dictionary, k := 1.0) -> Dictionary:
 		news.append(Tx.t("Trophies: +%d supply") % int(45.0 * k))
 	if aimed:
 		news.append_array(Raids.burnt(sim, b, k))
-	if won:
+	if won and b["winner"] == f:
 		for id in b["attackers"]:
 			if w.armies.has(id):
 				w.armies[id]["xp"] = minf(1.0, float(w.armies[id]["xp"]) + 0.05 * k)

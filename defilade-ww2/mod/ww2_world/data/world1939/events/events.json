@@ -326,7 +326,7 @@
    "options": [
     {
      "text": "Hold what we have and save our strength",
-     "ai": 92,
+     "ai": 97,
      "effects": [
       {
        "do": "quiet",
@@ -337,6 +337,30 @@
       {
        "do": "quiet",
        "a": "JPN",
+       "b": "CCP",
+       "turns": 215
+      },
+      {
+       "do": "quiet",
+       "a": "MAN",
+       "b": "CHI",
+       "turns": 215
+      },
+      {
+       "do": "quiet",
+       "a": "MAN",
+       "b": "CCP",
+       "turns": 215
+      },
+      {
+       "do": "quiet",
+       "a": "MEN",
+       "b": "CHI",
+       "turns": 215
+      },
+      {
+       "do": "quiet",
+       "a": "MEN",
        "b": "CCP",
        "turns": 215
       },
@@ -357,7 +381,7 @@
     },
     {
      "text": "March on Chungking",
-     "ai": 8,
+     "ai": 3,
      "effects": [
       {
        "do": "stat",
@@ -381,7 +405,7 @@
      "op": "<="
     },
     {
-     "turn": 7
+     "turn": 5
     },
     {
      "war": [
@@ -480,9 +504,32 @@
        "of": "THIS"
       },
       {
+       "do": "edge",
+       "of": "SOV",
+       "mult": 0.45,
+       "turns": 15,
+       "in": [
+        "FIN",
+        "SOV"
+       ],
+       "why": "No winter clothing, no skis, no plan"
+      },
+      {
+       "do": "edge",
+       "of": "FIN",
+       "mult": 1.3,
+       "turns": 16,
+       "why": "At home in the snow"
+      },
+      {
        "do": "event",
        "id": "fin_winter_war",
        "in": 1
+      },
+      {
+       "do": "event",
+       "id": "sov_mannerheim_line",
+       "in": 4
       }
      ],
      "after": "Shells fall on Finnish villages and bombs on Helsinki. The League of Nations expels the Soviet Union."
@@ -602,6 +649,74 @@
     }
    ],
    "when": [],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "sov_mannerheim_line",
+   "country": "SOV",
+   "title": "The Mannerheim Line",
+   "text": "The promised two weeks are over. Whole divisions are cut off in the forests, tanks burn from bottles filled with petrol, and it is forty degrees below zero. Marshal Voroshilov throws a plate of roast pig on the table and blames Stalin for shooting the good generals. General Timoshenko wants to stop, bring up heavy guns and train the infantry on a copy of the Finnish bunkers.",
+   "options": [
+    {
+     "text": "Stop and prepare properly",
+     "ai": 92,
+     "effects": [
+      {
+       "do": "quiet",
+       "a": "SOV",
+       "b": "FIN",
+       "turns": 8
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -600,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 600,
+       "of": "THIS"
+      }
+     ],
+     "after": "For a month only patrols and guns are busy. In February the shelling of the Karelian isthmus can be heard in Leningrad."
+    },
+    {
+     "text": "Go on attacking",
+     "ai": 8,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -4,
+       "of": "THIS"
+      },
+      {
+       "do": "shock",
+       "of": "SOV",
+       "add": -0.1,
+       "in": [
+        "FIN",
+        "SOV"
+       ]
+      }
+     ],
+     "after": "The next division marches down the same road between the same trees."
+    }
+   ],
+   "when": [
+    {
+     "war": [
+      "SOV",
+      "FIN"
+     ]
+    },
+    {
+     "alive": "FIN"
+    }
+   ],
    "chain_only": true,
    "chance": 1.0
   },
@@ -1070,7 +1185,7 @@
    "options": [
     {
      "text": "Through the Ardennes to the Channel",
-     "ai": 88,
+     "ai": 98,
      "effects": [
       {
        "do": "wake",
@@ -1131,6 +1246,46 @@
        "add": -0.4
       },
       {
+       "do": "edge",
+       "of": "FRA",
+       "mult": 0.55,
+       "turns": 12,
+       "why": "The front is broken and the best divisions are cut off"
+      },
+      {
+       "do": "edge",
+       "of": "GBR",
+       "mult": 0.65,
+       "turns": 12,
+       "in": [
+        "FRA",
+        "BEL",
+        "NLD",
+        "LUX"
+       ],
+       "why": "Cut off in Flanders"
+      },
+      {
+       "do": "edge",
+       "of": "NLD",
+       "mult": 0.6,
+       "turns": 8,
+       "why": "Taken by surprise"
+      },
+      {
+       "do": "edge",
+       "of": "BEL",
+       "mult": 0.7,
+       "turns": 8,
+       "why": "Taken by surprise"
+      },
+      {
+       "do": "edge",
+       "mult": 1.2,
+       "turns": 12,
+       "why": "The initiative is ours"
+      },
+      {
        "do": "stat",
        "stat": "supply",
        "add": 2500,
@@ -1150,7 +1305,7 @@
     },
     {
      "text": "The old plan: the main blow through Belgium",
-     "ai": 8,
+     "ai": 2,
      "effects": [
       {
        "do": "wake",
@@ -1200,7 +1355,7 @@
     },
     {
      "text": "Not this year",
-     "ai": 4,
+     "ai": 0,
      "effects": [
       {
        "do": "stat",
@@ -1285,6 +1440,115 @@
     },
     {
      "dead": "POL"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "gbr_dunkirk",
+   "country": "GBR",
+   "title": "Operation Dynamo",
+   "text": "The German tanks have reached the Channel behind our backs. 400,000 British, French and Belgian soldiers are standing with their backs to the sea around Dunkirk, and the harbour is burning. Admiral Ramsay has destroyers, ferries, fishing boats and pleasure steamers. The Admiralty hopes to save 45,000 men in two days.",
+   "options": [
+    {
+     "text": "Send everything that floats",
+     "ai": 92,
+     "effects": [
+      {
+       "do": "evacuate",
+       "who": [
+        "GBR",
+        "CAN",
+        "AUS",
+        "NZL",
+        "IND",
+        "ZAF"
+       ],
+       "lands": [
+        "FRA",
+        "BEL",
+        "NLD",
+        "LUX"
+       ],
+       "men": 0.15,
+       "arms": 0.7
+      },
+      {
+       "do": "fleet",
+       "add": -2
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 10,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -400,
+       "of": "THIS"
+      }
+     ],
+     "after": "In nine days 338,000 men come home, a third of them French, without their guns and trucks. Churchill reminds the House of Commons that wars are not won by evacuations."
+    },
+    {
+     "text": "Hold the bridgehead",
+     "ai": 8,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 4,
+       "of": "THIS"
+      },
+      {
+       "do": "shock",
+       "of": "GBR",
+       "add": 0.15,
+       "in": [
+        "FRA",
+        "BEL"
+       ]
+      }
+     ],
+     "after": "The harbour is under fire day and night, and the ring closes a little every day."
+    }
+   ],
+   "when": [
+    {
+     "turn": 42,
+     "op": "<="
+    },
+    {
+     "turn": 35
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    },
+    {
+     "any": [
+      {
+       "owner": "lille",
+       "is": "DEU"
+      },
+      {
+       "owner": "amiens",
+       "is": "DEU"
+      },
+      {
+       "owner": "rouen",
+       "is": "DEU"
+      },
+      {
+       "owner": "paris",
+       "is": "DEU"
+      }
+     ]
     }
    ],
    "spine": true,
@@ -2336,6 +2600,24 @@
        "stat": "manpower",
        "add": 200,
        "of": "GRC"
+      },
+      {
+       "do": "edge",
+       "of": "ITA",
+       "mult": 0.6,
+       "turns": 26,
+       "in": [
+        "GRC",
+        "ALB"
+       ],
+       "why": "Rain, mud and mountains"
+      },
+      {
+       "do": "edge",
+       "of": "GRC",
+       "mult": 1.25,
+       "turns": 24,
+       "why": "The whole country is behind the army"
       }
      ],
      "after": "Prime Minister Metaxas is woken at three in the morning, reads the ultimatum and says no."
@@ -2729,6 +3011,28 @@
        "stat": "war_support",
        "add": 4,
        "of": "ITA"
+      },
+      {
+       "do": "edge",
+       "of": "DEU",
+       "mult": 1.25,
+       "turns": 70,
+       "in": [
+        "LBY",
+        "EGY"
+       ],
+       "why": "The Desert Fox"
+      },
+      {
+       "do": "edge",
+       "of": "ITA",
+       "mult": 1.25,
+       "turns": 70,
+       "in": [
+        "LBY",
+        "EGY"
+       ],
+       "why": "Fighting beside the Afrika Korps"
       }
      ],
      "after": "The story goes that his tanks drive around the block in Tripoli several times, so that the British agents count more of them."
@@ -2981,6 +3285,30 @@
        "do": "shock",
        "of": "GRC",
        "add": -0.15
+      },
+      {
+       "do": "edge",
+       "of": "YUG",
+       "mult": 0.5,
+       "turns": 8,
+       "why": "Half mobilised and bombed on the first day"
+      },
+      {
+       "do": "edge",
+       "of": "GRC",
+       "mult": 0.7,
+       "turns": 10,
+       "why": "Attacked in the back"
+      },
+      {
+       "do": "edge",
+       "mult": 1.15,
+       "turns": 8,
+       "in": [
+        "YUG",
+        "GRC"
+       ],
+       "why": "Surprise"
       },
       {
        "do": "armies",
@@ -3313,14 +3641,185 @@
    "chance": 1.0
   },
   {
-   "id": "deu_barbarossa",
+   "id": "gbr_compass",
+   "country": "GBR",
+   "title": "A raid for five days",
+   "text": "The Italians have dug themselves in at Sidi Barrani with ten times as many men as we can feed in the desert. General O'Connor has 36,000 men and found a gap between their camps. He proposes a raid of five days. If it goes well, nobody has told him where to stop.",
+   "options": [
+    {
+     "text": "Let O'Connor go",
+     "ai": 92,
+     "effects": [
+      {
+       "do": "edge",
+       "mult": 1.5,
+       "turns": 12,
+       "in": [
+        "LBY",
+        "EGY",
+        "ETH",
+        "ERI",
+        "SOM"
+       ],
+       "why": "Operation Compass"
+      },
+      {
+       "do": "edge",
+       "of": "ITA",
+       "mult": 0.55,
+       "turns": 12,
+       "in": [
+        "LBY",
+        "EGY",
+        "ETH",
+        "ERI",
+        "SOM"
+       ],
+       "why": "Surprised in their camps"
+      },
+      {
+       "do": "shock",
+       "of": "ITA",
+       "add": -0.3,
+       "in": [
+        "LBY",
+        "EGY"
+       ]
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 4,
+       "of": "THIS"
+      }
+     ],
+     "after": "In ten weeks two divisions take 130,000 prisoners. Anthony Eden says that never has so much been surrendered by so many to so few."
+    },
+    {
+     "text": "Keep the army at the Nile",
+     "ai": 8,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 400,
+       "of": "THIS"
+      }
+     ],
+     "after": "The tanks stay near Cairo, and the Italians build a road."
+    }
+   ],
+   "when": [
+    {
+     "turn": 85,
+     "op": "<="
+    },
+    {
+     "turn": 62
+    },
+    {
+     "war": [
+      "ITA",
+      "GBR"
+     ]
+    },
+    {
+     "any": [
+      {
+       "owner": "tobruk",
+       "is": "ITA"
+      },
+      {
+       "owner": "sidi_barrani",
+       "is": "ITA"
+      }
+     ]
+    },
+    {
+     "alive": "ITA"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "deu_directive_21",
    "country": "DEU",
    "title": "Directive No. 21",
+   "text": "There are nine copies of the order. \"The German armed forces must be prepared to crush Soviet Russia in a quick campaign even before the end of the war against England.\" The preparations are to be finished by the middle of May. Every night more trains roll east. The troops are told that they are resting for the landing in England.",
+   "options": [
+    {
+     "text": "Move the army east",
+     "ai": 99,
+     "effects": [
+      {
+       "do": "gather",
+       "regions": [
+        "konigsberg",
+        "suwalki",
+        "warsaw",
+        "lublin",
+        "przemysl",
+        "krakow"
+       ],
+       "turns": 34
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -600,
+       "of": "THIS"
+      }
+     ],
+     "after": "By June there are 153 divisions behind the border, and the forests of Poland are full of tanks."
+    },
+    {
+     "text": "Keep it in the west",
+     "ai": 1,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -2,
+       "of": "THIS"
+      }
+     ],
+     "after": "The plan goes back into the safe."
+    }
+   ],
+   "when": [
+    {
+     "turn": 81,
+     "op": "<="
+    },
+    {
+     "turn": 63
+    },
+    {
+     "peace": [
+      "DEU",
+      "SOV"
+     ]
+    },
+    {
+     "alive": "SOV"
+    },
+    {
+     "flag": "fallen_FRA"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "deu_barbarossa",
+   "country": "DEU",
+   "title": "Operation Barbarossa",
    "text": "Three million men stand between the Baltic and the Black Sea. The plan expects the Red Army to be destroyed west of the Dnieper in ten weeks, and nobody has prepared winter clothing. Stalin has been warned from London, from Tokyo and by his own spies, and does not believe a word of it. Once it starts there will be a war on two fronts, unless it is over before the snow.",
    "options": [
     {
      "text": "Attack the Soviet Union",
-     "ai": 95,
+     "ai": 98,
      "effects": [
       {
        "do": "wars",
@@ -3357,6 +3856,34 @@
        "stat": "supply",
        "add": 3500,
        "of": "THIS"
+      },
+      {
+       "do": "edge",
+       "of": "SOV",
+       "mult": 0.75,
+       "turns": 23,
+       "why": "Surprised and without orders"
+      },
+      {
+       "do": "edge",
+       "of": "SOV",
+       "mult": 0.75,
+       "turns": 66,
+       "why": "Most of the experienced officers were shot in 1937 and 1938"
+      },
+      {
+       "do": "edge",
+       "mult": 1.2,
+       "turns": 16,
+       "in": [
+        "SOV",
+        "POL",
+        "EST",
+        "LVA",
+        "LTU",
+        "ROU"
+       ],
+       "why": "Two years of victories"
       },
       {
        "do": "pact",
@@ -3396,7 +3923,7 @@
     },
     {
      "text": "Finish Britain first",
-     "ai": 5,
+     "ai": 2,
      "effects": [
       {
        "do": "stat",
@@ -3530,6 +4057,12 @@
        "of": "THIS"
       },
       {
+       "do": "edge",
+       "mult": 0.92,
+       "turns": 22,
+       "why": "New divisions with a week of training"
+      },
+      {
        "do": "armies",
        "n": 8,
        "kind": "inf",
@@ -3566,6 +4099,12 @@
        "stat": "manpower",
        "add": 2600,
        "of": "THIS"
+      },
+      {
+       "do": "edge",
+       "mult": 0.98,
+       "turns": 22,
+       "why": "The army is being built anew"
       },
       {
        "do": "armies",
@@ -4059,6 +4598,42 @@
        "stat": "war_support",
        "add": 12,
        "of": "THIS"
+      },
+      {
+       "do": "edge",
+       "of": "DEU",
+       "mult": 0.78,
+       "turns": 10,
+       "in": [
+        "SOV"
+       ],
+       "why": "Minus thirty degrees in summer uniforms"
+      },
+      {
+       "do": "edge",
+       "of": "ROU",
+       "mult": 0.7,
+       "turns": 13,
+       "in": [
+        "SOV"
+       ],
+       "why": "Winter"
+      },
+      {
+       "do": "edge",
+       "of": "HUN",
+       "mult": 0.7,
+       "turns": 13,
+       "in": [
+        "SOV"
+       ],
+       "why": "Winter"
+      },
+      {
+       "do": "edge",
+       "mult": 1.15,
+       "turns": 9,
+       "why": "The divisions from Siberia"
       }
      ],
      "after": "On 5 December the snow in front of the capital begins to move."
@@ -4082,6 +4657,16 @@
        "stat": "war_support",
        "add": 8,
        "of": "THIS"
+      },
+      {
+       "do": "edge",
+       "of": "DEU",
+       "mult": 0.75,
+       "turns": 13,
+       "in": [
+        "SOV"
+       ],
+       "why": "Minus thirty degrees in summer uniforms"
       }
      ],
      "after": "The ring around the city gets thinner."
@@ -4200,6 +4785,45 @@
        "in": [
         "PHL"
        ]
+      },
+      {
+       "do": "edge",
+       "mult": 1.3,
+       "turns": 26,
+       "why": "Six months to run wild"
+      },
+      {
+       "do": "edge",
+       "of": "GBR",
+       "mult": 0.6,
+       "turns": 26,
+       "in": [
+        "MYS",
+        "MMR",
+        "HKG",
+        "BOR"
+       ],
+       "why": "Nobody expected them through the jungle"
+      },
+      {
+       "do": "edge",
+       "of": "USA",
+       "mult": 0.6,
+       "turns": 26,
+       "in": [
+        "PHL"
+       ],
+       "why": "Cut off from home"
+      },
+      {
+       "do": "edge",
+       "of": "NLD",
+       "mult": 0.6,
+       "turns": 26,
+       "in": [
+        "IDN"
+       ],
+       "why": "Cut off from home"
       },
       {
        "do": "event",
@@ -5085,6 +5709,11 @@
         "astrakhan",
         "grozny"
        ]
+      },
+      {
+       "do": "event",
+       "id": "sov_uranus",
+       "in": 16
       }
      ],
      "after": "The line at the Volga gets harder every day."
@@ -5109,6 +5738,11 @@
         "kuibyshev",
         "moscow"
        ]
+      },
+      {
+       "do": "event",
+       "id": "sov_uranus",
+       "in": 16
       }
      ],
      "after": "The armies withdraw in order and the reserves gather behind the Volga."
@@ -5720,6 +6354,12 @@
        "add": 0.1
       },
       {
+       "do": "edge",
+       "mult": 1.05,
+       "turns": 400,
+       "why": "Two years of war have taught them"
+      },
+      {
        "do": "stat",
        "stat": "manpower",
        "add": 1500,
@@ -5754,6 +6394,12 @@
       {
        "do": "industry",
        "add": 0.1
+      },
+      {
+       "do": "edge",
+       "mult": 1.05,
+       "turns": 400,
+       "why": "Two years of war have taught them"
       },
       {
        "do": "stat",
@@ -5842,6 +6488,28 @@
         "SOV",
         "POL"
        ]
+      },
+      {
+       "do": "edge",
+       "mult": 1.1,
+       "turns": 400,
+       "why": "More of everything"
+      },
+      {
+       "do": "edge",
+       "of": "DEU",
+       "mult": 0.88,
+       "turns": 400,
+       "in": [
+        "SOV",
+        "POL",
+        "ROU",
+        "HUN",
+        "EST",
+        "LVA",
+        "LTU"
+       ],
+       "why": "The reserves are gone"
       }
      ],
      "after": "The trains run only at night, and all the radios are silent."
@@ -6118,6 +6786,19 @@
        ]
       },
       {
+       "do": "edge",
+       "of": "DEU",
+       "mult": 0.75,
+       "turns": 14,
+       "in": [
+        "FRA",
+        "BEL",
+        "NLD",
+        "LUX"
+       ],
+       "why": "No aircraft, no fuel, and orders not to retreat"
+      },
+      {
        "do": "armies",
        "of": "USA",
        "n": 5,
@@ -6274,6 +6955,19 @@
         "FRA",
         "BEL"
        ]
+      },
+      {
+       "do": "edge",
+       "of": "DEU",
+       "mult": 0.8,
+       "turns": 14,
+       "in": [
+        "FRA",
+        "BEL",
+        "NLD",
+        "LUX"
+       ],
+       "why": "No aircraft, no fuel, and orders not to retreat"
       },
       {
        "do": "armies",
@@ -6442,6 +7136,22 @@
        "do": "shock",
        "of": "CHI",
        "add": -0.25
+      },
+      {
+       "do": "edge",
+       "mult": 1.25,
+       "turns": 30,
+       "in": [
+        "CHI"
+       ],
+       "why": "The last great offensive"
+      },
+      {
+       "do": "edge",
+       "of": "CHI",
+       "mult": 0.75,
+       "turns": 24,
+       "why": "Seven years of war"
       }
      ],
      "after": "The Chinese armies in Honan collapse in three weeks. The Americans lose their airfields, and the front in the Pacific gets no help."
@@ -7756,6 +8466,874 @@
      "share": "DEU",
      "op": "<",
      "value": 0.9
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "deu_blue",
+   "country": "DEU",
+   "title": "Case Blue",
+   "text": "The army in the east has survived the winter, but it has lost a million men and there are only reserves for one offensive on one half of the front. Without the oil of the Caucasus, Hitler says, he must end the war. Two goals are on the table, Stalingrad and the oil fields, and the plan was to take one after the other. Now he wants both at once.",
+   "options": [
+    {
+     "text": "To the Volga and to the Caucasus",
+     "ai": 82,
+     "effects": [
+      {
+       "do": "edge",
+       "mult": 1.25,
+       "turns": 16,
+       "in": [
+        "SOV"
+       ],
+       "why": "Case Blue"
+      },
+      {
+       "do": "edge",
+       "of": "SOV",
+       "mult": 0.8,
+       "turns": 14,
+       "why": "The reserves stand in front of Moscow"
+      },
+      {
+       "do": "shock",
+       "of": "SOV",
+       "add": -0.25,
+       "in": [
+        "SOV"
+       ]
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 2200,
+       "of": "THIS"
+      }
+     ],
+     "after": "The steppe is empty to the horizon, and the columns drive east through clouds of dust. The distance between the two army groups grows every day."
+    },
+    {
+     "text": "Moscow, once more",
+     "ai": 12,
+     "effects": [
+      {
+       "do": "edge",
+       "mult": 1.15,
+       "turns": 12,
+       "in": [
+        "SOV"
+       ],
+       "why": "The second march on Moscow"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 2200,
+       "of": "THIS"
+      }
+     ],
+     "after": "Exactly where Stalin expects it."
+    },
+    {
+     "text": "Hold and build tanks",
+     "ai": 6,
+     "effects": [
+      {
+       "do": "industry",
+       "add": 0.05
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 500,
+       "of": "THIS"
+      }
+     ],
+     "after": "The generals build a line from Leningrad to the Black Sea, and behind it a second one."
+    }
+   ],
+   "when": [
+    {
+     "turn": 145,
+     "op": "<="
+    },
+    {
+     "turn": 136
+    },
+    {
+     "war": [
+      "DEU",
+      "SOV"
+     ]
+    },
+    {
+     "alive": "SOV"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "sov_uranus",
+   "country": "SOV",
+   "title": "Operation Uranus",
+   "text": "The Germans are fighting for single staircases in Stalingrad. Their long flanks on the Don are held by Romanians, Italians and Hungarians with horses and old guns. Zhukov and Vasilevsky have gathered a million men behind the river without the Germans noticing. It must happen before the city falls and before the ground thaws.",
+   "options": [
+    {
+     "text": "Attack the flanks",
+     "ai": 94,
+     "effects": [
+      {
+       "do": "edge",
+       "mult": 1.15,
+       "turns": 14,
+       "why": "Operation Uranus"
+      },
+      {
+       "do": "edge",
+       "of": "DEU",
+       "mult": 0.75,
+       "turns": 14,
+       "in": [
+        "SOV"
+       ],
+       "why": "An army encircled"
+      },
+      {
+       "do": "edge",
+       "of": "ROU",
+       "mult": 0.5,
+       "turns": 40,
+       "in": [
+        "SOV"
+       ],
+       "why": "Overrun on the Don"
+      },
+      {
+       "do": "edge",
+       "of": "ITA",
+       "mult": 0.5,
+       "turns": 40,
+       "in": [
+        "SOV"
+       ],
+       "why": "Overrun on the Don"
+      },
+      {
+       "do": "edge",
+       "of": "HUN",
+       "mult": 0.5,
+       "turns": 40,
+       "in": [
+        "SOV"
+       ],
+       "why": "Overrun on the Don"
+      },
+      {
+       "do": "shock",
+       "of": "DEU",
+       "add": -0.3,
+       "in": [
+        "SOV"
+       ]
+      },
+      {
+       "do": "armies",
+       "n": 4,
+       "kind": "arm",
+       "regions": [
+        "saratov",
+        "uryupinsk",
+        "tambov",
+        "voronezh"
+       ]
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 12,
+       "of": "THIS"
+      }
+     ],
+     "after": "After four days the spearheads meet at Kalach. Of the quarter of a million men in the pocket, about 6,000 will see their homes again."
+    },
+    {
+     "text": "Relieve the city from the front",
+     "ai": 6,
+     "effects": [
+      {
+       "do": "edge",
+       "mult": 1.1,
+       "turns": 10,
+       "why": "Everything for Stalingrad"
+      },
+      {
+       "do": "armies",
+       "n": 4,
+       "kind": "big",
+       "regions": [
+        "stalingrad",
+        "saratov"
+       ]
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 6,
+       "of": "THIS"
+      }
+     ],
+     "after": "It becomes a battle of attrition over every factory hall."
+    }
+   ],
+   "when": [
+    {
+     "war": [
+      "SOV",
+      "DEU"
+     ]
+    },
+    {
+     "alive": "SOV"
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "usa_watchtower",
+   "country": "USA",
+   "title": "Operation Shoestring",
+   "text": "The Japanese are building an airfield on an island that nobody has heard of. From Guadalcanal their bombers could cut the way to Australia. The marines could land in five weeks, with half of their ammunition and no idea of the maps. They already call the plan Operation Shoestring.",
+   "options": [
+    {
+     "text": "Land on Guadalcanal",
+     "ai": 92,
+     "effects": [
+      {
+       "do": "ashore",
+       "of": "USA",
+       "regions": [
+        "guadalcanal"
+       ],
+       "kind": "inf"
+      },
+      {
+       "do": "fleet",
+       "add": -5
+      },
+      {
+       "do": "fleet",
+       "of": "JPN",
+       "add": -6
+      },
+      {
+       "do": "edge",
+       "of": "JPN",
+       "mult": 0.85,
+       "turns": 400,
+       "why": "Too many islands, too few ships"
+      }
+     ],
+     "after": "The marines finish the airfield with Japanese bulldozers. Six months later the last Japanese leave the island at night. They call it the island of death."
+    },
+    {
+     "text": "Hold Australia first",
+     "ai": 8,
+     "effects": [
+      {
+       "do": "armies",
+       "n": 2,
+       "kind": "inf",
+       "regions": [
+        "brisbane",
+        "townsville"
+       ]
+      }
+     ],
+     "after": "The airfield is finished, and the first bombers land on it."
+    }
+   ],
+   "when": [
+    {
+     "turn": 181,
+     "op": "<="
+    },
+    {
+     "turn": 142
+    },
+    {
+     "war": [
+      "USA",
+      "JPN"
+     ]
+    },
+    {
+     "alive": "JPN"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "usa_pointblank",
+   "country": "USA",
+   "title": "The factories and the oil",
+   "text": "The new long-range fighters can go with the bombers all the way to Berlin and back. General Spaatz wants to destroy the German aircraft factories and then the plants that make petrol out of coal. Air Marshal Harris would rather go on with the cities.",
+   "options": [
+    {
+     "text": "Aircraft factories, then the oil",
+     "ai": 82,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -800,
+       "of": "THIS"
+      },
+      {
+       "do": "industry",
+       "of": "DEU",
+       "add": -0.12
+      },
+      {
+       "do": "edge",
+       "of": "DEU",
+       "mult": 0.88,
+       "turns": 400,
+       "why": "No petrol and no aircraft"
+      }
+     ],
+     "after": "In the summer German tanks are pulled to the front by oxen, and pilots go into battle after thirty hours in the air."
+    },
+    {
+     "text": "Railways and bridges in France",
+     "ai": 18,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -600,
+       "of": "THIS"
+      },
+      {
+       "do": "edge",
+       "of": "DEU",
+       "mult": 0.75,
+       "turns": 60,
+       "in": [
+        "FRA",
+        "BEL",
+        "NLD"
+       ],
+       "why": "Every bridge over the Seine is down"
+      }
+     ],
+     "after": "Not one bridge over the Seine below Paris is left."
+    }
+   ],
+   "when": [
+    {
+     "turn": 253,
+     "op": "<="
+    },
+    {
+     "turn": 215
+    },
+    {
+     "war": [
+      "USA",
+      "DEU"
+     ]
+    },
+    {
+     "alive": "DEU"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "gbr_husky",
+   "country": "GBR",
+   "title": "The man who never was",
+   "text": "Off the coast of Spain fishermen found a dead British officer with a briefcase chained to his belt. The letters in it speak of landings in Greece and Sardinia, and they have already been read in Berlin. There never was a Major Martin. The real target is Sicily, with 160,000 men, and the Germans have just moved a tank division to Greece.",
+   "options": [
+    {
+     "text": "Land in Sicily",
+     "ai": 94,
+     "effects": [
+      {
+       "do": "ashore",
+       "of": "GBR",
+       "regions": [
+        "messina"
+       ],
+       "kind": "inf"
+      },
+      {
+       "do": "ashore",
+       "of": "USA",
+       "regions": [
+        "palermo"
+       ],
+       "kind": "inf"
+      },
+      {
+       "do": "armies",
+       "of": "GBR",
+       "n": 2,
+       "kind": "inf",
+       "regions": [
+        "messina",
+        "malta",
+        "tunis"
+       ]
+      },
+      {
+       "do": "armies",
+       "of": "USA",
+       "n": 2,
+       "kind": "arm",
+       "regions": [
+        "palermo",
+        "tunis",
+        "algiers"
+       ]
+      },
+      {
+       "do": "edge",
+       "of": "ITA",
+       "mult": 0.45,
+       "turns": 80,
+       "why": "Nobody wants to die for the Duce any more"
+      }
+     ],
+     "after": "Italian soldiers help to unload the landing craft. The Germans hold the slopes of Mount Etna for five weeks."
+    },
+    {
+     "text": "Land in Sardinia",
+     "ai": 6,
+     "effects": [
+      {
+       "do": "ashore",
+       "of": "GBR",
+       "regions": [
+        "sardinia"
+       ],
+       "kind": "inf"
+      },
+      {
+       "do": "armies",
+       "of": "USA",
+       "n": 2,
+       "kind": "inf",
+       "regions": [
+        "sardinia",
+        "tunis",
+        "algiers"
+       ]
+      },
+      {
+       "do": "edge",
+       "of": "ITA",
+       "mult": 0.5,
+       "turns": 80,
+       "why": "Nobody wants to die for the Duce any more"
+      }
+     ],
+     "after": "Rome is only one night away by ship."
+    }
+   ],
+   "when": [
+    {
+     "turn": 229,
+     "op": "<="
+    },
+    {
+     "turn": 185
+    },
+    {
+     "flag": "usa_in"
+    },
+    {
+     "war": [
+      "GBR",
+      "ITA"
+     ]
+    },
+    {
+     "alive": "ITA"
+    },
+    {
+     "any": [
+      {
+       "owner": "palermo",
+       "is": "ITA"
+      },
+      {
+       "owner": "messina",
+       "is": "ITA"
+      }
+     ]
+    },
+    {
+     "any": [
+      {
+       "owner": "tunis",
+       "is": "GBR"
+      },
+      {
+       "owner": "tunis",
+       "is": "USA"
+      },
+      {
+       "owner": "tunis",
+       "is": "FRA"
+      },
+      {
+       "owner": "tripoli",
+       "is": "GBR"
+      },
+      {
+       "owner": "tripoli",
+       "is": "FRA"
+      },
+      {
+       "owner": "tripoli",
+       "is": "USA"
+      },
+      {
+       "owner": "malta",
+       "is": "GBR"
+      }
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "usa_marianas",
+   "country": "USA",
+   "title": "The Great Marianas Turkey Shoot",
+   "text": "From Saipan the new Superfortresses could reach Tokyo. Every Japanese officer knows it, and nine carriers are on their way to stop the landing. Their pilots have had three months of training. Ours have had two years, and a new fighter that was built to beat theirs.",
+   "options": [
+    {
+     "text": "Land on Saipan and Guam",
+     "ai": 94,
+     "effects": [
+      {
+       "do": "fleet",
+       "of": "JPN",
+       "add": -12
+      },
+      {
+       "do": "fleet",
+       "add": -1
+      },
+      {
+       "do": "ashore",
+       "of": "USA",
+       "regions": [
+        "saipan",
+        "guam"
+       ],
+       "kind": "inf"
+      },
+      {
+       "do": "armies",
+       "n": 2,
+       "kind": "inf",
+       "regions": [
+        "saipan",
+        "guam"
+       ]
+      },
+      {
+       "do": "industry",
+       "of": "JPN",
+       "add": -0.1
+      },
+      {
+       "do": "edge",
+       "of": "JPN",
+       "mult": 0.85,
+       "turns": 400,
+       "why": "No pilots, no fuel, no food"
+      }
+     ],
+     "after": "Almost four hundred Japanese aircraft fall into the sea on a single day. On Saipan thousands of civilians jump from the cliffs, because they were told that the Americans would kill them. General Tojo resigns."
+    },
+    {
+     "text": "Go round by New Guinea",
+     "ai": 6,
+     "effects": [
+      {
+       "do": "fleet",
+       "of": "JPN",
+       "add": -4
+      },
+      {
+       "do": "armies",
+       "n": 2,
+       "kind": "inf",
+       "regions": [
+        "port_moresby",
+        "milne_bay"
+       ]
+      }
+     ],
+     "after": "General MacArthur is pleased."
+    }
+   ],
+   "when": [
+    {
+     "turn": 277,
+     "op": "<="
+    },
+    {
+     "turn": 231
+    },
+    {
+     "war": [
+      "USA",
+      "JPN"
+     ]
+    },
+    {
+     "owner": "saipan",
+     "is": "JPN"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "deu_bulge",
+   "country": "DEU",
+   "title": "Watch on the Rhine",
+   "text": "Hitler has collected a quarter of a million men and the last thousand tanks, not against the Russians, but for the Ardennes once more. The goal is Antwerp. The petrol lasts for half of the way, and the rest is to be captured. Field Marshal Rundstedt says that he would go down on his knees and thank God if they got as far as the Meuse.",
+   "options": [
+    {
+     "text": "Attack in the fog",
+     "ai": 78,
+     "effects": [
+      {
+       "do": "edge",
+       "mult": 1.3,
+       "turns": 5,
+       "in": [
+        "BEL",
+        "LUX",
+        "FRA",
+        "NLD",
+        "DEU"
+       ],
+       "why": "Fog over the Ardennes"
+      },
+      {
+       "do": "shock",
+       "of": "USA",
+       "add": -0.25,
+       "in": [
+        "BEL",
+        "LUX",
+        "FRA",
+        "DEU"
+       ]
+      },
+      {
+       "do": "armies",
+       "n": 3,
+       "kind": "pz",
+       "regions": [
+        "rhineland",
+        "saar",
+        "ruhr"
+       ]
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": -600,
+       "of": "THIS"
+      }
+     ],
+     "after": "At Bastogne the American commander answers the demand for surrender with one word: Nuts! After Christmas the sky clears and the fighter-bombers come."
+    },
+    {
+     "text": "Send the tanks to the Vistula",
+     "ai": 22,
+     "effects": [
+      {
+       "do": "armies",
+       "n": 4,
+       "kind": "pz",
+       "regions": [
+        "posen_march",
+        "breslau",
+        "warsaw",
+        "upper_silesia"
+       ]
+      }
+     ],
+     "after": "General Guderian gets his reserves for the first time in a year."
+    }
+   ],
+   "when": [
+    {
+     "turn": 265,
+     "op": "<="
+    },
+    {
+     "turn": 255
+    },
+    {
+     "war": [
+      "DEU",
+      "USA"
+     ]
+    },
+    {
+     "flag": "overlord"
+    },
+    {
+     "alive": "DEU"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "sov_arming",
+   "country": "SOV",
+   "title": "Three years, or two",
+   "text": "The army has grown from one and a half million men to more than four since 1939, and most of the officers have been in their posts for less than a year. Marshal Timoshenko has read the reports from Finland and from France and wants new uniforms, new tanks and an end to the political commissars' orders.",
+   "options": [
+    {
+     "text": "Rebuild the army",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "flag",
+       "set": "arming_SOV"
+      },
+      {
+       "do": "industry",
+       "add": 0.06
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -2,
+       "of": "THIS"
+      }
+     ],
+     "after": "The first T-34 leaves the works in Kharkov. There are still far too few of them."
+    },
+    {
+     "text": "Butter as well as guns",
+     "ai": 5,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 5,
+       "of": "THIS"
+      }
+     ],
+     "after": "The people get a little more to eat, for one year."
+    }
+   ],
+   "when": [
+    {
+     "turn": 77,
+     "op": "<="
+    },
+    {
+     "turn": 31
+    },
+    {
+     "peace": [
+      "SOV",
+      "DEU"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "usa_two_ocean",
+   "country": "USA",
+   "title": "A navy for two oceans",
+   "text": "France has fallen and Congress votes 316 to nothing for a navy that can fight in both oceans at once: eighteen carriers, seven battleships, a hundred and fifteen destroyers. In September the first peacetime draft in our history follows.",
+   "options": [
+    {
+     "text": "Sign both",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "yard",
+       "add": 0.22
+      },
+      {
+       "do": "flag",
+       "set": "arming_USA"
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 400,
+       "of": "THIS"
+      },
+      {
+       "do": "industry",
+       "add": 0.04
+      }
+     ],
+     "after": "The ships will be ready in 1943. The recruits drill with broomsticks until the rifles come."
+    },
+    {
+     "text": "The ships, but no draft",
+     "ai": 5,
+     "effects": [
+      {
+       "do": "yard",
+       "add": 0.22
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 3,
+       "of": "THIS"
+      }
+     ],
+     "after": "Mothers send thankful letters to the White House."
+    }
+   ],
+   "when": [
+    {
+     "turn": 85,
+     "op": "<="
+    },
+    {
+     "turn": 43
+    },
+    {
+     "peace": [
+      "USA",
+      "DEU"
+     ]
+    },
+    {
+     "peace": [
+      "USA",
+      "JPN"
+     ]
     }
    ],
    "spine": true,
