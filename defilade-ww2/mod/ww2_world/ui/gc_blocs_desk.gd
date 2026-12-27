@@ -6,7 +6,7 @@ extends "gc_offensive_menu.gd"
 
 const VERDICTS := {
 	"victory": ["Victory", "Every great power that fought against us has fallen, and the homeland is in the hands of our side. The war is won."],
-	"stood": ["The country has come through", "The great war has not beaten our country. At the end of 1947 the homeland is ours, and we stand on the better side of the peace."],
+	"stood": ["The country has come through", "The homeland is ours, and we stand on the better side of the peace."],
 	"peace": ["A war without a winner", "At the end of 1947 the homeland is ours, but the great powers that fought against us still stand. The war ends where the armies are."],
 	"lost": ["A bitter end", "At the end of 1947 the homeland is not in the hands of our side. Others decide about its future."],
 	"defeat": ["Defeat", "Our country has fallen. Its government has surrendered, and the victors set the terms."]}
@@ -200,7 +200,7 @@ func _talk(list: Control) -> void:
 	var al: String = w.alliance_of(target)
 	_text(t, "Belongs to %s" % campaign.sim.total.name_of(al) if al != "" else "Belongs to no bloc", 13, DIM)
 	if not fd["alive"]:
-		_text(v, "The government is in exile. Its country will be back on the map when its homeland is free." if campaign.sim.total.state(target) == "exile" else "This country is not on the map any more.", 14, DIM)
+		_text(v, "The government is in exile. Its country will be back on the map when its homeland is free." if campaign.sim.total.state(target) == "exile" else "This country is not on the map %s." % ("yet" if campaign.sim.total.state(target) == "dormant" else "any more"), 14, DIM)
 		_back(list)
 		return
 	if fd.has("stability"):
@@ -268,7 +268,7 @@ func _ourselves(list: Control) -> void:
 	_text(v, "At home", 17, GOLD)
 	var fd: Dictionary = w.factions[player]
 	if not fd["alive"]:
-		_text(v, "The country is occupied, and its government can only wait abroad for the victory of its friends." if campaign.sim.total.state(player) == "exile" else "Our state does not exist any more.", 14, DIM)
+		_text(v, "The country is occupied, and its government can only wait abroad for the victory of its friends." if campaign.sim.total.state(player) == "exile" else ("Our state does not exist yet." if campaign.sim.total.state(player) == "dormant" else "Our state does not exist any more."), 14, DIM)
 		_text(list, "Click a country on the left to see how it stands.", 14, DIM)
 		return
 	_bar(v, "The country", float(fd["stability"]) / 100.0, Say.steady(float(fd["stability"])), GOOD if float(fd["stability"]) >= 55.0 else (GOLD if float(fd["stability"]) >= 35.0 else BAD))
@@ -328,12 +328,16 @@ func _report() -> Array:
 	var D = _d()
 	var out := []
 	var foes: Array = campaign.sim.outcome.wars(player)
+	if not w.factions[player]["alive"] and campaign.sim.total.state(player) != "exile":
+		return ["Our state has no land and no army now."]
 	if foes.is_empty():
 		out.append("We are at peace. Use the time: build roads, choose a programme and keep the army ready.")
 	else:
 		out.append("We are at war with %s. An offensive takes several weeks to prepare, and troops without supplies do not advance." % D.several(foes, 4))
 	var sea = campaign.sim.sea
-	if sea.has_coast(player):
+	if not w.factions[player]["alive"]:
+		out.append("Our government has no land and no army of its own now. The soldiers who got away fight under the flags of our friends.")
+	elif sea.has_coast(player):
 		var bad: Array = sea.waters(player).filter(func(x): return x["rule"] == "foe")
 		out.append("Our fleet has a strength of %.0f. %s" % [sea.fleet(player), "The enemy rules these waters: %s." % ", ".join(bad.map(func(x): return x["name"])) if not bad.is_empty() else "Our convoys can sail."])
 	else:

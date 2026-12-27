@@ -84,6 +84,8 @@ func follow(f: String) -> void:
 	var side: String = w.alliance_of(f)
 	if side != str(a.get("side", side)):
 		a.erase("told")          # the screen tells the new aim
+		if side != "" and str(a["side"]) != "" and int(w.factions[f].get("capitulated", 0)) > 0 and w.factions[f]["alive"]:
+			a["turned"] = true   # beaten, and gone over to the victors by an armistice
 	a["side"] = side
 	a["kind"] = "world" if side != "" else "endure"
 
@@ -109,11 +111,13 @@ func powers(f: String) -> Dictionary:
 	## Our great enemies of this war: {standing: they still fight us, beaten, left: they have made peace}.
 	var out := {"standing": [], "beaten": [], "left": []}
 	for g in aim(f).get("rivals", []):
+		if w.allied(f, g) and not (g in FOR_GOOD and w.flags.has("fallen_" + g)):
+			continue             # an enemy of yesterday on whose side we stand now; one that has changed over to us counts as fallen
 		if down(g):
 			out["beaten"].append(g)
 		elif hostile(f, g):
 			out["standing"].append(g)
-		elif not w.allied(f, g):
+		else:
 			out["left"].append(g)
 	return out
 
@@ -135,6 +139,22 @@ func home_share(f: String) -> float:
 func _capital_held(f: String) -> bool:
 	var cap := str(w.factions[f].get("capital0", w.factions[f]["capital"]))
 	return not w.regions.has(cap) or w.allied(f, w.regions[cap]["owner"])
+
+func holder(f: String) -> String:
+	## Who has most of the homeland that is not in the hands of our side, "" when nobody has.
+	var by := {}
+	for id in w.regions:
+		var r: Dictionary = w.regions[id]
+		if str(r.get("country", "")) == f and str(r.get("core", "")) == f and r["owner"] != "" and not w.allied(f, r["owner"]) and not id in aim(f).get("apart", []):
+			by[r["owner"]] = float(by.get(r["owner"], 0.0)) + float(r.get("vp", 1))
+	var cap := str(w.factions[f].get("capital0", ""))
+	if by.is_empty() and w.regions.has(cap) and not w.allied(f, w.regions[cap]["owner"]):
+		return w.regions[cap]["owner"]
+	var best := ""
+	for o in by:
+		if best == "" or by[o] > by[best] or by[o] == by[best] and o < best:
+			best = o
+	return best
 
 func home_held(f: String) -> bool:
 	return _capital_held(f) and home_share(f) >= WHOLE
@@ -204,7 +224,7 @@ func verdict(f: String) -> String:
 	var p := powers(f)
 	var held := home_held(f)
 	if held and not p["beaten"].is_empty() and p["standing"].is_empty() and (over or p["left"].is_empty()):
-		return "victory"
+		return "stood" if a.get("turned", false) else "victory"      # who has lost his own war does not win that of the others
 	if not over:
 		return ""
 	if not held:
@@ -255,8 +275,14 @@ func words(f: String) -> Dictionary:
 	var out := {"title": "", "goal": "", "now": "", "time": ""}
 	var exile: bool = sim.total.state(f) == "exile"
 	var share := home_share(f)
-	var land := "The homeland is whole." if share >= 0.995 else ("Our side holds %d%% of the homeland." % roundi(100.0 * share) if share >= 0.005 else "The whole homeland is occupied.")
-	if str(a.get("verdict", "")) == "defeat":
+	var by := holder(f) if share < 0.995 else ""
+	var land := "The homeland is whole." if share >= 0.995 else (("Our side holds %d%% of the homeland." % roundi(100.0 * share) + (" Most of the rest is held by %s." % D.the(by) if by != "" else "")) if share >= 0.005 \
+		else "The whole homeland is occupied" + (" by %s." % D.the(by) if by != "" else "."))
+	if sim.total.state(f) == "dormant":
+		out["title"] = "Wait for the hour of the country"
+		out["goal"] = "%s is not on the map yet. It comes into being when France is beaten and signs an armistice. From then on its homeland must stay whole until the end of 1947." % D.upper(D.the(f))
+		out["now"] = "Until then you watch how the war goes."
+	elif str(a.get("verdict", "")) == "defeat":
 		out["title"] = "Our country has fallen"
 		out["goal"] = "The war goes on without us, and the campaign is lost. You may watch how it ends or begin a new campaign."
 		out["now"] = "Our government has surrendered." + (" " + land if share < 0.995 else "")
@@ -275,6 +301,8 @@ func words(f: String) -> Dictionary:
 	else:
 		out["title"] = "Free the homeland and win the war" if exile or not home_held(f) else "Win the world war"
 		out["goal"] = "The war is won when every great power that fights us has fallen and our side holds the capital and at least four fifths of our homeland."
+		if a.get("turned", false):
+			out["goal"] = "Our country was beaten and has changed sides. When every great power that fights us now has fallen and the homeland is ours, it has come through on the better side."
 		if exile:
 			out["goal"] = "The government carries on from abroad and can still win. " + out["goal"]
 		var parts := []
