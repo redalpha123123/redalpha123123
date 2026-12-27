@@ -14,7 +14,7 @@ const COAST_GUARD := 6.0        # troops on an important coast the enemy could l
 const FRONTS := 16              # stretches of front looked after in a week
 const PEACE_UPKEEP := 0.13
 ## Share of its income a country at war spends on its army; the others need theirs for ships and aircraft, or are not mobilised that far.
-const UPKEEP := {"GBR": 0.36, "USA": 0.46, "FRA": 0.55, "ITA": 0.55, "DEU": 0.64, "SOV": 0.66, "JPN": 0.58, "CHI": 0.75, "CAN": 0.45}
+const UPKEEP := {"GBR": 0.36, "USA": 0.34, "FRA": 0.55, "ITA": 0.55, "DEU": 0.64, "SOV": 0.66, "JPN": 0.58, "CHI": 0.75, "CAN": 0.45}
 const ARMING := {"SOV": 0.42, "USA": 0.17}      # ... in peace, once an event has told it to arm
 const MASS_GOALS := 8           # stretches of front an offensive gathers at
 const MASS_FULL := 1.15         # ... until the roads there feed no more
@@ -22,7 +22,7 @@ const MASS_FULL := 1.15         # ... until the roads there feed no more
 const HOME := {"GBR": 0.42, "USA": 0.25, "JPN": 0.2, "AUS": 0.45, "NZL": 0.4, "CAN": 0.35, "IND": 0.5, "ZAF": 0.4, "ITA": 0.5}
 const HOME_ANY := 0.4
 const EXPEDITION := 34.0         # troops the Western Allies ship together to a partner's land before the second front (NOT_BEFORE)
-const EXPEDITIONS := {"FRA": 110.0, "BEL": 40.0, "NOR": 24.0, "NLD": 10.0, "POL": 0.0, "FIN": 0.0, "SOV": 0.0}
+const EXPEDITIONS := {"FRA": 110.0, "BEL": 40.0, "NOR": 24.0, "NLD": 10.0, "POL": 0.0, "FIN": 0.0, "SOV": 0.0, "CHI": 8.0, "MMR": 90.0, "MYS": 40.0, "IDN": 45.0, "PHL": 70.0}
 const ADVISER_KEEPS := 2000.0
 const WAR_UPKEEP := 0.62
 const RAISE_MAX := 4            # new armies a week
@@ -30,8 +30,14 @@ const RAISE := {"USA": 2, "GBR": 2, "FRA": 2}
 const CROWD := 25.0
 const LANDING_EVERY := 6
 const LANDING_PATIENCE := 12
-## Coasts the Western Allies leave alone until that week, unless the second front is agreed earlier (flag second_front): they do not have the ships and the men yet.
-const NOT_BEFORE := {"FRA": 228, "BEL": 228, "NLD": 228, "DEU": 240, "DNK": 240, "NOR": 240, "ITA": 185, "GRC": 205, "YUG": 205, "ROU": 230, "BGR": 230, "HUN": 240, "POL": 240, "CZE": 240, "SVK": 240, "EST": 240, "LVA": 240, "LTU": 240, "FIN": 240, "SOV": 240, "ALB": 205, "SWE": 240, "JPN": 291, "KOR": 291, "MAN": 291}
+## Coasts and partners' lands the Western Allies leave alone until that week: they do not have the ships and the men yet. By the homeland.
+const NOT_BEFORE := {"FRA": 228, "BEL": 228, "NLD": 228, "LUX": 228, "DEU": 246, "DNK": 260, "NOR": 260, "ITA": 185, "GRC": 246, "YUG": 246, "ROU": 246, "BGR": 246, "HUN": 246,
+	"POL": 260, "CZE": 260, "SVK": 260, "EST": 260, "LVA": 260, "LTU": 260, "FIN": 260, "SOV": 260, "ALB": 246, "SWE": 260,
+	"SLB": 146, "PNG": 150, "KIR": 204, "MHL": 210, "MNP": 226, "GUM": 226, "PLW": 240, "PHL": 246, "FSM": 255, "MMR": 258, "IDN": 262, "BOR": 270, "TWN": 285, "CHI": 285,
+	"MYS": 286, "HKG": 286, "THA": 290, "IDC": 290, "JPN": 291, "KOR": 291, "MAN": 291, "MEN": 291}
+## Countries whose armies go overseas at all; the others guard their homes.
+const SEAGOING := ["GBR", "USA", "JPN", "DEU", "ITA", "FRA", "CAN", "AUS", "NZL", "IND", "ZAF", "NLD"]
+const WESTERN := ["ALLIES", "AMERICA"]
 
 ## How much more than the defence a country wants before it attacks.
 const RATIO := {"DEU": 1.12, "JPN": 1.2, "SOV": 1.7, "FIN": 1.5, "ITA": 1.4, "GBR": 1.4, "USA": 1.3, "FRA": 2.0, "POL": 1.6, "CHI": 1.9, "CCP": 1.9}
@@ -242,8 +248,18 @@ func move_orders(f: String) -> Array:
 			free.append(a)
 	_merge(f, free, out)
 	var fronts := {}                 # region of our side -> enemy regions next to it
+	var guest := {}                  # partner's land -> whether we have a place in its front line
+	var stands := {}
+	for a in w.armies_of(f):
+		stands[str(w.regions[a["region"]].get("country", ""))] = true
 	for id in _touch:
 		if _ours(f, w.regions[id]["owner"]):
+			var c := str(w.regions[id].get("country", ""))
+			if w.regions[id]["owner"] != f:
+				if not guest.has(c):
+					guest[c] = stands.has(c) or _expedition(f, c) > 0.0
+				if not guest[c]:
+					continue
 			var ts: Array = _touch[id].filter(func(n): return w.at_war(f, w.regions[n]["owner"]))
 			if not ts.is_empty():
 				fronts[id] = ts
@@ -287,7 +303,7 @@ func _attacks(f: String, free: Array, fronts: Dictionary, used: Dictionary, out:
 	var list := []
 	var strong := []                 # too well defended to be taken off the march: an operation
 	for t in beside:
-		if sim.total.asleep(f, w.regions[t]["owner"]):
+		if sim.total.rests(f, t):
 			continue
 		var need := defence_at(t, f)
 		var have := 0.0
@@ -337,7 +353,7 @@ func _hold(f: String, free: Array, fronts: Dictionary, out: Array) -> Array:
 		var awake := false
 		for n in fronts[id]:
 			threat += _hostile(n, f)
-			awake = awake or not sim.total.asleep(f, w.regions[n]["owner"])
+			awake = awake or not sim.total.rests(f, n)
 		var have := _friendly(id, f)
 		var need := maxf(threat * HOLD * (1.0 if awake else 0.8), 3.0 if mine else 0.0)
 		# What makes a stretch worth more than its safety: the target behind it.
@@ -424,7 +440,7 @@ func _mass_up(f: String, spare: Array, fronts: Dictionary, out: Array) -> Array:
 	for id in fronts:
 		var lure := 0.0
 		for n in fronts[id]:
-			if not sim.total.asleep(f, w.regions[n]["owner"]):
+			if not sim.total.rests(f, n):
 				lure = maxf(lure, target_value(n, f))
 		if lure > 0.0:
 			goals.append([lure * (1.0 if w.regions[id]["owner"] == f else 0.8), id])
@@ -497,7 +513,7 @@ func lift(f: String) -> int:
 
 func _overseas(f: String, spare: Array, fronts: Dictionary, out: Array) -> void:
 	var fd: Dictionary = w.factions[f]
-	if sim.sea.fleet(f) < 1.0 or spare.is_empty() and not fd.has("landing"):
+	if not f in SEAGOING or sim.sea.fleet(f) < 1.0 or spare.is_empty() and not fd.has("landing"):
 		return
 	var room := lift(f)
 	for a in w.armies_of(f):
@@ -511,7 +527,7 @@ func _overseas(f: String, spare: Array, fronts: Dictionary, out: Array) -> void:
 	for id in fronts:
 		var gap := 0.0
 		for n in fronts[id]:
-			if not sim.total.asleep(f, w.regions[n]["owner"]):
+			if not sim.total.rests(f, n):
 				gap += _hostile(n, f) * HOLD
 				gap += 0.3 * target_value(n, f)
 		gap -= _friendly(id, f)
@@ -560,11 +576,11 @@ func _can_leave(a: Dictionary, keep: Array) -> bool:
 
 func _expedition(f: String, c: String) -> float:
 	## How much more the Western Allies would ship together to the land of this country.
-	if w.alliance_of(f) != "ALLIES" or c == f or w.turn >= int(NOT_BEFORE.get(c, 0)) or w.flags.has("second_front"):
+	if not w.alliance_of(f) in WESTERN or c == f or w.turn >= int(NOT_BEFORE.get(c, 0)):
 		return INF
 	var p := 0.0
 	for a in w.armies.values():
-		if a["faction"] != c and w.alliance_of(a["faction"]) == "ALLIES" and (str(w.regions[a["region"]].get("country", "")) == c \
+		if a["faction"] != c and w.alliance_of(a["faction"]) in WESTERN and (str(w.regions[a["region"]].get("country", "")) == c \
 				or a.has("voyage") and str(w.regions.get(str(a["voyage"].get("to", "")), {}).get("country", "")) == c):
 			p += _power[a["id"]]
 	return float(EXPEDITIONS.get(c, EXPEDITION)) - p
@@ -612,12 +628,12 @@ func _coast_near(f: String, from: String) -> String:
 
 func _may_land(f: String, t: String) -> bool:
 	var r: Dictionary = w.regions[t]
-	if sim.total.asleep(f, r["owner"]):
+	if sim.total.rests(f, t):
 		return false
-	if w.alliance_of(f) != "ALLIES" or sim.total.home_share(r["owner"]) < 0.4:
+	if not w.alliance_of(f) in WESTERN or r["owner"] != "JPN" and sim.total.home_share(r["owner"]) < 0.4:
 		return true
 	var c := str(r.get("country", ""))
-	return w.turn >= int(NOT_BEFORE.get(c, 0)) or w.flags.has("second_front") and not c in ["JPN", "KOR", "MAN"]
+	return w.turn >= int(NOT_BEFORE.get(c, 0))
 
 func _shore_defence(f: String, t: String) -> float:
 	var p := defence_at(t, f)

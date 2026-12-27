@@ -95,21 +95,29 @@ func home_share(f: String) -> float:
 
 # ------------------------------------------------------------------ the course of the real war
 
-## Between countries the computer leads, the great fronts lean toward what really happened: "of" held this share of its homeland (key points)
-## in these weeks. Whoever is ahead of that fights a little worse on the land named in "on", whoever is behind a little better.
-## A front the player's country fights for itself is left alone, one it only takes part in leans half as much. Flag "free_history": nothing leans.
+## Between countries the computer leads, the great fronts lean toward what really happened: "by" and its friends held this share of the
+## homelands in "home" (key points) in these weeks. Whoever is ahead of that fights a little worse on the land named in "on", whoever is
+## behind a little better. A front the player's country fights for itself is left alone, one it only takes part in leans half as much.
+## Flag "free_history": nothing leans.
+const SOUTH_SEAS := ["PHL", "MYS", "IDN", "MMR", "PNG", "SLB", "GUM", "FSM", "MNP", "MHL", "PLW", "HKG", "BOR", "KIR"]
 const COURSE := [
-	{"of": "SOV", "foe": "DEU", "on": ["SOV", "POL", "EST", "LVA", "LTU", "ROU", "FIN", "HUN"], "points": [[88, 1.0], [92, 0.95], [97, 0.87], [101, 0.83], [109, 0.765],
-		[116, 0.77], [137, 0.76], [141, 0.72], [148, 0.695], [153, 0.695], [160, 0.73], [166, 0.76], [172, 0.78], [186, 0.78], [194, 0.83], [204, 0.89], [216, 0.93],
-		[224, 0.965], [234, 0.985], [242, 1.0]]},
-	{"of": "FRA", "foe": "DEU", "on": ["FRA", "BEL", "NLD", "LUX"], "points": [[229, 0.03], [233, 0.12], [237, 0.35], [241, 0.8], [245, 0.92], [262, 1.0]]},
-	{"of": "DEU", "foe": "SOV", "on": ["DEU", "POL", "HUN", "CZE", "SVK", "ROU"], "points": [[250, 1.0], [258, 0.96], [264, 0.8], [270, 0.5], [274, 0.2]]},
+	{"home": ["SOV"], "by": "SOV", "foe": "DEU", "on": ["SOV", "POL", "EST", "LVA", "LTU", "ROU", "FIN", "HUN"], "points": [[88, 1.0], [92, 0.95], [97, 0.87],
+		[101, 0.83], [109, 0.765], [116, 0.77], [137, 0.76], [141, 0.72], [148, 0.695], [153, 0.695], [160, 0.73], [166, 0.76], [172, 0.78], [186, 0.78], [194, 0.83],
+		[204, 0.89], [216, 0.93], [224, 0.965], [234, 0.985], [242, 1.0]]},
+	{"home": ["FIN"], "by": "FIN", "foe": "SOV", "on": ["FIN"], "points": [[89, 1.0], [240, 1.0]]},
+	{"home": ["ROU"], "by": "ROU", "foe": "SOV", "on": ["ROU"], "points": [[89, 1.0], [226, 1.0]]},
+	{"home": ["FRA"], "by": "GBR", "foe": "DEU", "on": ["FRA", "BEL", "NLD", "LUX"], "points": [[48, 0.0], [228, 0.0], [233, 0.12], [237, 0.35], [241, 0.8], [245, 0.92], [262, 1.0]]},
+	{"home": ["ITA"], "by": "GBR", "foe": "DEU", "on": ["ITA"], "points": [[88, 0.0], [184, 0.0], [189, 0.1], [196, 0.3], [204, 0.38], [228, 0.42], [232, 0.55], [242, 0.68], [268, 0.72], [274, 1.0]]},
+	{"home": ["DEU"], "by": "DEU", "foe": "SOV", "on": ["DEU", "CZE", "HUN"], "points": [[89, 1.0], [250, 1.0], [258, 0.96], [264, 0.8], [270, 0.5], [274, 0.2]]},
+	{"home": ["CHI"], "by": "JPN", "foe": "CHI", "on": ["CHI"], "points": [[1, 0.416], [220, 0.416], [232, 0.47], [256, 0.49], [285, 0.46]]},
+	{"home": SOUTH_SEAS, "by": "JPN", "foe": "USA", "on": SOUTH_SEAS + ["THA", "IDC"], "points": [[109, 0.1], [112, 0.25], [116, 0.5], [122, 0.75], [128, 0.9], [154, 0.89], [172, 0.87], [196, 0.84],
+		[206, 0.82], [212, 0.8], [228, 0.75], [232, 0.72], [246, 0.69], [252, 0.66], [258, 0.6], [264, 0.54], [270, 0.47], [285, 0.44]]},
 ]
 const LEAN := 4.0                # how hard: 10 points off the course are worth half as much power again
 const LEAN_MAX := 0.45
 
 var _course_key := ""
-var _course := []                # [{"of", "on", "x"}]: this week's lean, x > 0 when "of" is ahead of its history
+var _course := []                # [{"by", "on", "x"}]: this week's lean, x > 0 when "by" is ahead of its history
 
 func course(f: String, region: String) -> float:
 	var key := "%d|%d" % [w.turn, w.changes]
@@ -123,28 +131,43 @@ func course(f: String, region: String) -> float:
 	for c in _course:
 		if not str(w.regions[region].get("country", "")) in c["on"]:
 			continue
-		if f == c["of"] or w.allied(f, c["of"]):
+		if f == c["by"] or w.allied(f, c["by"]):
 			m *= exp(-c["x"])
-		elif w.at_war(f, c["of"]):
+		elif w.at_war(f, c["by"]):
 			m *= exp(c["x"])
 	return m
 
+func held(lands: Array, by: String) -> float:
+	## The share of the key points of these homelands in the hands of a country and its friends.
+	var n := 0.0
+	var all := 0.0
+	var friend := {}
+	for id in w.regions:
+		if str(w.regions[id].get("country", "")) in lands:
+			var o: String = w.regions[id]["owner"]
+			if not friend.has(o):
+				friend[o] = o == by or w.allied(by, o)
+			all += float(w.regions[id].get("vp", 1))
+			if friend[o]:
+				n += float(w.regions[id].get("vp", 1))
+	return n / all if all > 0.0 else 0.0
+
 func _read_course(c: Dictionary) -> void:
 	var points: Array = c["points"]
-	if w.turn < int(points[0][0]) or w.turn > int(points[-1][0]) or not w.at_war(c["of"], c["foe"]):
+	if w.turn < int(points[0][0]) or w.turn > int(points[-1][0]) or not w.at_war(c["by"], c["foe"]):
 		return
 	var human := sim_player()
-	if human in [c["of"], c["foe"]]:
+	if human in [c["by"], c["foe"]] or human in c["home"]:
 		return
 	var due := float(points[-1][1])
 	for i in points.size() - 1:
 		if w.turn <= int(points[i + 1][0]):
 			due = remap(w.turn, points[i][0], points[i + 1][0], points[i][1], points[i + 1][1])
 			break
-	var x := clampf((home_share(c["of"]) - due) * LEAN, -LEAN_MAX, LEAN_MAX)
-	if human != "" and (w.at_war(human, c["of"]) or w.at_war(human, c["foe"])):
+	var x := clampf((held(c["home"], c["by"]) - due) * LEAN, -LEAN_MAX, LEAN_MAX)
+	if human != "" and (w.at_war(human, c["by"]) or w.at_war(human, c["foe"])):
 		x *= 0.5
-	_course.append({"of": c["of"], "on": c["on"], "x": x})
+	_course.append({"by": c["by"], "on": c["on"], "x": x})
 
 # ------------------------------------------------------------------ sides
 
@@ -210,6 +233,12 @@ func sleep(a: String, b: String, turns: int) -> void:
 
 func wake(a: String, b: String) -> void:
 	w.quiet.erase(w.war_key(a, b))
+
+func rests(f: String, region: String) -> bool:
+	## Nobody led by the computer attacks this region: the front sleeps between the two, or between its holder and the people whose home it is.
+	var o: String = w.regions[region]["owner"]
+	var c := str(w.regions[region].get("country", ""))
+	return asleep(f, o) or c != o and w.factions.has(c) and w.allied(f, c) and asleep(c, o)
 
 func asleep(a: String, b: String) -> bool:
 	return int(w.quiet.get(w.war_key(a, b), -1)) > w.turn

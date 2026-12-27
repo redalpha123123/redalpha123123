@@ -38,10 +38,10 @@ func _init() -> void:
 						p += w.army_power(a)
 					s += " %s %d/%d/%d" % [f, w.regions_of(f).size(), w.armies_of(f).size(), int(p)]
 			print("%s %4d ms armies %d took %s |%s" % [when, ms, w.armies.size(), took, s])
-			var held := "      home land held:"
-			for f in ["SOV", "FRA", "DEU", "ITA", "JPN", "CHI", "GBR", "PHL", "IDN", "MYS", "MMR"]:
-				if w.factions.has(f):
-					held += " %s %d%%" % [f, roundi(100.0 * c.sim.total.home_share(f))]
+			var T = c.sim.total
+			var held := "      held: SOV %d%% FIN %d%% ROU %d%% | West FRA %d%% ITA %d%% | DEU %d%% | JPN in CHI %d%% South Seas %d%% home %d%%" % ([T.held(["SOV"], "SOV"), T.held(["FIN"], "FIN"),
+				T.held(["ROU"], "ROU"), T.held(["FRA"], "GBR"), T.held(["ITA"], "GBR"), T.held(["DEU"], "DEU"), T.held(["CHI"], "JPN"), T.held(T.SOUTH_SEAS, "JPN"), T.held(["JPN"], "JPN")].map(
+				func(x): return roundi(100.0 * x)))
 			print(held)
 			for pair in str(o.get("front", "")).split(",", false):      # --front DEU:SOV : what stands opposite each other there
 				print("      ", _front(w, pair.split(":")[0], pair.split(":")[1]))
