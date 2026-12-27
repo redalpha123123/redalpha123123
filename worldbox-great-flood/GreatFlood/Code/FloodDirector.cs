@@ -1,0 +1,769 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine;
+
+namespace GreatFlood
+{
+    internal enum FloodPhase
+    {
+        None = 0,
+        Omen = 1,
+        Rising = 2,
+        Prevail = 3,
+        Receding = 4,
+        Renewal = 5,
+        Manual = 6
+    }
+
+    /// <summary>Runs the flood from the first dark clouds to the rainbow, in game time.</summary>
+    internal static class FloodDirector
+    {
+        public const string StormAge = "age_great_flood_storm";
+        public const string CalmAge = "age_great_flood_calm";
+        private const string StateKey = "great_flood_state";
+        private const string MapKey = "great_flood_map";
+        private const float HandStep = 0.12f;
+
+        private static float _phaseTime;
+        private static float _length = 1f;
+        private static float _target;
+        private static float _drainSpeed;
+        private static float _shoreTimer;
+        private static float _depthTimer;
+        private static float _unitTimer;
+        private static float _mercilessTimer;
+        private static float _soundTimer;
+        private static int _unitAt;
+        private static int _landing = -1;
+        private static int _livingBefore;
+        private static string _ageBefore;
+        private static bool _agesPausedBefore;
+        private static bool _agesTaken;
+        private static int _errors;
+
+        public static FloodPhase Phase { get; private set; }
+        public static FloodWater Water { get; private set; }
+
+        public static bool Active => Phase != FloodPhase.None;
+
+        /// <summary>From the storm until the Ark opens again nothing may harm it.</summary>
+        public static bool ArkIsSafe => Active && Phase != FloodPhase.Manual;
+
+        public static bool WorldReady => World.world != null && Config.game_loaded && !SmoothLoader.isLoading()
+            && World.world.tiles_list != null && World.world.tiles_list.Length > 0;
+
+        public static void AddAssets()
+        {
+            var storm = new WorldAgeAsset
+            {
+                id = StormAge,
+                particles_rain = true,
+                overlay_rain = true,
+                overlay_rain_darkness = true,
+                era_effect_overlay_alpha = 0.45f,
+                cloud_interval = 6f,
+                special_effect_interval = 4f,
+                global_unfreeze_world = true,
+                global_unfreeze_world_mountains = true,
+                flag_crops_grow = false,
+                grow_vegetation = false,
+                bonus_loyalty = -10,
+                title_color = Toolbox.makeColor("#5C86C4"),
+                path_icon = "ui/Icons/ages/iconAgeTears",
+                path_background = "ui/AgeWheel/backgrounds/age_tears_background",
+                biomes = new HashSet<string>(),
+                clouds = Toolbox.splitStringIntoList("cloud_rain#5", "cloud_lightning#1")
+            };
+            storm.special_effect_action = (WorldAgeAction)Delegate.Combine(
+                new WorldAgeAction(AssetManager.era_library.globalRainAction),
+                new WorldAgeAction(AssetManager.era_library.trySpawnThunder));
+            var calm = new WorldAgeAsset
+            {
+                id = CalmAge,
+                era_effect_overlay_alpha = 0.2f,
+                cloud_interval = 25f,
+                global_unfreeze_world = true,
+                flag_crops_grow = false,
+                title_color = Toolbox.makeColor("#8FC3E8"),
+                path_icon = "ui/Icons/ages/iconAgeTears",
+                path_background = "ui/AgeWheel/backgrounds/age_tears_background",
+                biomes = new HashSet<string>(),
+                clouds = Toolbox.splitStringIntoList("cloud_normal#3", "cloud_rain#1")
+            };
+            // Only findable by id: the game never picks them on its own, and the ages window does not list them.
+            AssetManager.era_library.dict[StormAge] = storm;
+            AssetManager.era_library.dict[CalmAge] = calm;
+        }
+
+        // ---- What the player can do ----
+
+        public static bool Begin()
+        {
+            if (!WorldReady)
+            {
+                return false;
+            }
+            if (Phase == FloodPhase.Manual || Phase == FloodPhase.Renewal)
+            {
+                Texts.Tip("great_flood_tip_wait_water");
+                return false;
+            }
+            if (Active)
+            {
+                Texts.Tip("great_flood_tip_running");
+                return false;
+            }
+            Tsunami.RestoreNow();
+            _length = Settings.LengthFactor;
+            Water = FloodWater.Capture();
+            if (Water.Model.Order.Length == 0)
+            {
+                Water = null;
+                Texts.Tip("great_flood_tip_no_land");
+                return false;
+            }
+            _target = Water.Model.TargetFor(Settings.Height);
+            _livingBefore = CountLiving();
+            _drainSpeed = 0f;
+            _landing = -1;
+            TakeAge(StormAge);
+            Vector3? place = null;
+            if (Settings.UseArk)
+            {
+                Actor ark = Ark.PlaceNearLife(Water);
+                if (ark != null)
+                {
+                    place = ark.current_tile.posV3;
+                    _landing = ChooseLanding(ark.current_tile);
+                    Ark.Invite(Settings.Pairs);
+                }
+            }
+            Go(FloodPhase.Omen);
+            MusicBox.playSoundUI("event:/SFX/NATURE/EarthQuake");
+            World.world.startShake(0.6f, 0.02f, 1f);
+            if (place.HasValue)
+            {
+                Texts.News("great_flood_news_omen_ark", false, place, Ark.InvitedCount);
+            }
+            else
+            {
+                Texts.News("great_flood_news_omen", false, null);
+            }
+            return true;
+        }
+
+        /// <summary>Lets the water go down, at the normal pace or in a few seconds.</summary>
+        public static void Recede(bool quick)
+        {
+            switch (Phase)
+            {
+                case FloodPhase.None:
+                    Texts.Tip("great_flood_tip_no_flood");
+                    return;
+                case FloodPhase.Renewal:
+                    Texts.Tip("great_flood_tip_gone");
+                    return;
+                case FloodPhase.Omen:
+                    Ark.LetAllOut();
+                    Texts.News("great_flood_news_called_off", true, null);
+                    Finish();
+                    return;
+                case FloodPhase.Receding:
+                    if (!quick)
+                    {
+                        Texts.Tip("great_flood_tip_receding");
+                        return;
+                    }
+                    break;
+            }
+            if (Phase == FloodPhase.Manual)
+            {
+                _target = 0f;
+                _drainSpeed = quick ? Water.Model.Level / 8f : 0f;
+                Texts.Tip(quick ? "great_flood_tip_drain" : "great_flood_tip_receding");
+                return;
+            }
+            if (Phase != FloodPhase.Receding)
+            {
+                StartReceding();
+            }
+            if (quick)
+            {
+                _drainSpeed = Mathf.Max(_drainSpeed, Water.Model.Level / 8f);
+                Texts.Tip("great_flood_tip_drain");
+            }
+        }
+
+        /// <summary>Moves the sea level a step by hand. Works with and without a running flood.</summary>
+        public static void ChangeLevel(int direction)
+        {
+            if (!WorldReady)
+            {
+                return;
+            }
+            if (Phase == FloodPhase.Omen)
+            {
+                Texts.Tip("great_flood_tip_wait");
+                return;
+            }
+            if (Phase == FloodPhase.None || Phase == FloodPhase.Renewal)
+            {
+                if (direction < 0)
+                {
+                    Texts.Tip("great_flood_tip_lowest");
+                    return;
+                }
+                if (Phase == FloodPhase.Renewal)
+                {
+                    Texts.Tip("great_flood_tip_wait_water");
+                    return;
+                }
+                Tsunami.RestoreNow();
+                Water = FloodWater.Capture();
+                if (Water.Model.Order.Length == 0)
+                {
+                    Water = null;
+                    Texts.Tip("great_flood_tip_no_land");
+                    return;
+                }
+                _length = 1f;
+                _target = 0f;
+                _drainSpeed = 0f;
+                _landing = -1;
+                Go(FloodPhase.Manual);
+            }
+            else if (Phase == FloodPhase.Receding)
+            {
+                if (direction < 0)
+                {
+                    _drainSpeed = Mathf.Max(_drainSpeed, RecedeSpeed) * 1.6f;
+                    Texts.Tip("great_flood_tip_receding");
+                    return;
+                }
+                _target = Water.Model.Level;
+                Go(FloodPhase.Prevail);
+            }
+            _drainSpeed = 0f;
+            _target = Mathf.Clamp(_target + direction * HandStep, 0f, FloodModel.FullLevel);
+            if (_target <= 0f && Phase != FloodPhase.Manual)
+            {
+                StartReceding();
+                return;
+            }
+            MusicBox.playSoundUI(direction > 0 ? "event:/SFX/POWERS/Bucket" : "event:/SFX/POWERS/Sponge");
+            Texts.Tip(direction > 0 ? "great_flood_tip_raise" : "great_flood_tip_lower",
+                Mathf.RoundToInt(Mathf.Min(1f, _target) * 100f));
+        }
+
+        public static void FindArk()
+        {
+            Actor ark = Ark.Actor;
+            if (ark == null)
+            {
+                Ark.Find(-1L);
+                ark = Ark.Actor;
+            }
+            if (ark == null)
+            {
+                Texts.Tip("great_flood_tip_no_ark");
+                return;
+            }
+            World.world.locateAndFollow(ark, null, null);
+            Texts.Tip("great_flood_tip_ark", Ark.CountPassengers());
+        }
+
+        // ---- The course of the flood ----
+
+        /// <summary>Called by the game loop after every step of the simulation.</summary>
+        public static void Tick(float elapsed)
+        {
+            if (_errors > 5 || elapsed <= 0f || World.world.isPaused() || !WorldReady)
+            {
+                return;
+            }
+            try
+            {
+                Tsunami.Update(elapsed);
+                Rainbow.Update(elapsed);
+                if (Active)
+                {
+                    Step(elapsed);
+                }
+            }
+            catch (Exception e)
+            {
+                _errors++;
+                GreatFloodMod.LogError("The flood stumbled in phase " + Phase + ": " + e);
+                if (_errors > 5)
+                {
+                    GreatFloodMod.LogError("Too many errors, the flood stops here until another world is loaded.");
+                }
+            }
+        }
+
+        private static void Step(float elapsed)
+        {
+            _phaseTime += elapsed;
+            Water.UpdateRegrowth(elapsed);
+            MoveWater(elapsed);
+            Ark.CareForPassengers(elapsed);
+            switch (Phase)
+            {
+                case FloodPhase.Omen:
+                    Ark.UpdateBoarding(elapsed);
+                    if (_phaseTime >= Mathf.Max(24f, 40f * _length))
+                    {
+                        Ark.CloseDoor();
+                        Go(FloodPhase.Rising);
+                        Texts.News("great_flood_news_rising", false, null);
+                        MusicBox.playSoundUI("event:/SFX/NATURE/RainCloudSpawn");
+                    }
+                    break;
+                case FloodPhase.Rising:
+                    Rumble(elapsed);
+                    if (Water.Model.Level >= _target && Water.Model.Settled)
+                    {
+                        Go(FloodPhase.Prevail);
+                        SwitchAge(CalmAge);
+                        Texts.News("great_flood_news_prevail", false, null, CountLiving());
+                    }
+                    break;
+                case FloodPhase.Prevail:
+                    if (_phaseTime >= 40f * _length && Settings.AutoRecede && Mathf.Approximately(Water.Model.Level, _target))
+                    {
+                        StartReceding();
+                    }
+                    break;
+                case FloodPhase.Receding:
+                    if (Water.Model.Level <= 0f && Water.Model.Settled)
+                    {
+                        Go(FloodPhase.Renewal);
+                        SwitchAge(null);
+                        Actor ark = Ark.Actor;
+                        Vector3 place = ark != null ? ark.current_tile.posV3
+                            : new Vector3(MapBox.width / 2f, MapBox.height / 2f);
+                        Rainbow.Show(place, 45f);
+                        MusicBox.playSoundUI("event:/SFX/POWERS/DivineLight");
+                        Texts.News("great_flood_news_rainbow", true, place);
+                    }
+                    break;
+                case FloodPhase.Renewal:
+                    bool empty = Ark.LetOneOut(elapsed);
+                    if (_phaseTime >= 20f && empty && !Water.Regrowing)
+                    {
+                        Texts.News("great_flood_news_end", true, null, CountLiving(), _livingBefore);
+                        Finish();
+                    }
+                    break;
+                case FloodPhase.Manual:
+                    if (_target <= 0f && Water.Gone)
+                    {
+                        Texts.Tip("great_flood_tip_gone");
+                        Finish();
+                    }
+                    break;
+            }
+            if (Active && Water.Model.Level > 0f)
+            {
+                WatchUnits(elapsed);
+            }
+        }
+
+        private static float RiseSpeed => Mathf.Max(0.0015f, _target / (100f * _length));
+
+        private static float RecedeSpeed => Mathf.Max(0.0025f, _target / (100f * _length));
+
+        private static void MoveWater(float elapsed)
+        {
+            FloodModel model = Water.Model;
+            float goal = model.Level;
+            float speed = 0f;
+            switch (Phase)
+            {
+                case FloodPhase.Rising:
+                    goal = _target;
+                    speed = RiseSpeed;
+                    break;
+                case FloodPhase.Prevail:
+                    goal = _target;
+                    speed = 0.02f;
+                    break;
+                case FloodPhase.Manual:
+                    goal = _target;
+                    speed = Mathf.Max(0.02f, _drainSpeed);
+                    break;
+                case FloodPhase.Receding:
+                    goal = 0f;
+                    speed = Mathf.Max(RecedeSpeed, _drainSpeed);
+                    break;
+            }
+            // Wait for the shore line when a big map cannot keep up, so that the sea level never runs ahead of it.
+            if (speed > 0f && !Water.Behind)
+            {
+                model.Level = Mathf.MoveTowards(model.Level, goal, speed * elapsed);
+            }
+            _depthTimer -= elapsed;
+            if (_depthTimer <= 0f)
+            {
+                _depthTimer = 0.1f;
+                Water.MoveDepth();
+            }
+            // New shore lines make the game work out its islands again, so big maps get them in fewer, larger steps.
+            _shoreTimer -= elapsed;
+            if (_shoreTimer <= 0f)
+            {
+                _shoreTimer = Mathf.Lerp(0.45f, 1.25f, model.Bands.Length / 409600f);
+                Water.MoveShore();
+            }
+        }
+
+        private static void StartReceding()
+        {
+            _target = Mathf.Max(0.05f, Water.Model.Level);
+            Go(FloodPhase.Receding);
+            SwitchAge(CalmAge);
+            Texts.News("great_flood_news_receding", true, null);
+        }
+
+        private static void Finish()
+        {
+            SwitchAge(null);
+            Ark.LetAllOut();
+            Go(FloodPhase.None);
+            Water = null;
+            _landing = -1;
+        }
+
+        private static void Go(FloodPhase phase)
+        {
+            Phase = phase;
+            _phaseTime = 0f;
+        }
+
+        private static void Rumble(float elapsed)
+        {
+            _soundTimer -= elapsed;
+            if (_soundTimer <= 0f)
+            {
+                _soundTimer = Randy.randomFloat(9f, 16f);
+                MusicBox.playSoundUI(Randy.randomBool() ? "event:/SFX/POWERS/Rain" : "event:/SFX/NATURE/RainCloudSpawn");
+            }
+        }
+
+        // ---- Creatures ----
+
+        /// <summary>Sends creatures away from the water, and lets the ones in the open sea lose strength.</summary>
+        private static void WatchUnits(float elapsed)
+        {
+            _unitTimer -= elapsed;
+            _mercilessTimer += elapsed;
+            if (_unitTimer > 0f)
+            {
+                return;
+            }
+            _unitTimer = 0.25f;
+            List<Actor> units = World.world.units.getSimpleList();
+            bool rising = Phase == FloodPhase.Rising || (Phase == FloodPhase.Manual && _target > Water.Model.Level);
+            if (rising && units.Count > 0)
+            {
+                float near = Water.Model.Level + 0.05f;
+                int flee = 8;
+                for (int i = Mathf.Min(units.Count, 500); i > 0 && flee > 0; i--)
+                {
+                    if (_unitAt >= units.Count)
+                    {
+                        _unitAt = 0;
+                    }
+                    Actor actor = units[_unitAt++];
+                    if (!IsLandCreature(actor) || !actor.current_tile.Type.ground || actor.current_tile.region == null
+                        || actor.isTask(Ark.TaskFlee) || Water.ElevationOf(actor.current_tile) > near)
+                    {
+                        continue;
+                    }
+                    flee--;
+                    actor.cancelAllBeh();
+                    actor.setTask(Ark.TaskFlee, true, false, false);
+                }
+            }
+            if (_mercilessTimer < 1f)
+            {
+                return;
+            }
+            _mercilessTimer = 0f;
+            if (!Settings.Merciless || Phase == FloodPhase.Renewal)
+            {
+                return;
+            }
+            for (int i = units.Count - 1; i >= 0; i--)
+            {
+                if (i >= units.Count)
+                {
+                    continue;
+                }
+                Actor actor = units[i];
+                if (IsLandCreature(actor) && actor.current_tile.Type.ocean)
+                {
+                    float damage = Mathf.Max(1f, actor.getMaxHealth() * Randy.randomFloat(0.02f, 0.06f));
+                    actor.getHit(damage, false, AttackType.Drowning, null, false, false, false);
+                }
+            }
+        }
+
+        private static bool IsLandCreature(Actor actor)
+        {
+            return actor != null && actor.isAlive() && actor.current_tile != null && !actor.asset.is_boat && !actor.asset.special
+                && !actor.isWaterCreature() && !actor.asset.flying && !actor.isInAir() && !actor.isInsideSomething();
+        }
+
+        private static int CountLiving()
+        {
+            int living = 0;
+            foreach (Actor actor in World.world.units.getSimpleList())
+            {
+                if (actor.isAlive() && !actor.asset.is_boat)
+                {
+                    living++;
+                }
+            }
+            return living;
+        }
+
+        // ---- Where the Ark comes to rest ----
+
+        /// <summary>The tile the Ark should steer for from here, or null while it may still drift.</summary>
+        public static WorldTile LandingFor(WorldTile from)
+        {
+            if (Phase != FloodPhase.Receding || _landing < 0 || _landing >= World.world.tiles_list.Length)
+            {
+                return null;
+            }
+            return World.world.tiles_list[_landing];
+        }
+
+        /// <summary>The highest open ground the water will reach, on a piece of land big enough to start again.</summary>
+        private static int ChooseLanding(WorldTile ark)
+        {
+            FloodModel model = Water.Model;
+            WorldTile[] tiles = World.world.tiles_list;
+            int covered = model.CountUpTo(_target - 0.01f);
+            int first = model.CountUpTo(0f);
+            int best = -1;
+            float bestScore = float.MinValue;
+            float size = Mathf.Max(MapBox.width, MapBox.height);
+            for (int i = 0; i < 4000 && covered > first; i++)
+            {
+                int index = model.Order[Randy.randomInt(first, covered)];
+                WorldTile tile = tiles[index];
+                if (!tile.Type.ground || tile.Type.lava || tile.region == null || tile.region.island == null)
+                {
+                    continue;
+                }
+                int land = tile.region.island.getTileCount();
+                bool open = true;
+                foreach (WorldTile next in tile.neighboursAll)
+                {
+                    open &= next.Type.ground;
+                }
+                if (!open)
+                {
+                    continue;
+                }
+                float score = model.Elevation[index] * 1.6f + Mathf.Min(1f, land / 1500f)
+                    - Toolbox.DistTile(tile, ark) / size * 0.5f;
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = index;
+                }
+            }
+            return best;
+        }
+
+        // ---- The sky ----
+
+        private static void TakeAge(string id)
+        {
+            WorldAgeAsset now = World.world.era_manager.getCurrentAge();
+            if (!_agesTaken)
+            {
+                _agesTaken = true;
+                _ageBefore = now == null || IsOurs(now.id) ? "age_hope" : now.id;
+                _agesPausedBefore = World.world.map_stats.is_world_ages_paused;
+            }
+            World.world.map_stats.is_world_ages_paused = true;
+            SetAge(id);
+        }
+
+        /// <summary>Changes the flood's sky, or with null gives the old age back. An age the player picked meanwhile stays.</summary>
+        private static void SwitchAge(string id)
+        {
+            if (!_agesTaken)
+            {
+                return;
+            }
+            WorldAgeAsset now = World.world.era_manager.getCurrentAge();
+            bool ours = now != null && IsOurs(now.id);
+            if (id != null)
+            {
+                if (ours && now.id != id)
+                {
+                    SetAge(id);
+                }
+                return;
+            }
+            _agesTaken = false;
+            World.world.map_stats.is_world_ages_paused = _agesPausedBefore;
+            if (ours)
+            {
+                SetAge(_ageBefore);
+            }
+        }
+
+        private static void SetAge(string id)
+        {
+            WorldAgeAsset age = AssetManager.era_library.get(id) ?? AssetManager.era_library.get("age_hope");
+            if (age != null)
+            {
+                World.world.era_manager.setCurrentAge(age, false);
+            }
+        }
+
+        private static bool IsOurs(string id)
+        {
+            return id == StormAge || id == CalmAge;
+        }
+
+        // ---- Saving and loading ----
+
+        /// <summary>The world is about to be thrown away: forget everything without touching it.</summary>
+        public static void Forget()
+        {
+            Phase = FloodPhase.None;
+            Water = null;
+            _phaseTime = 0f;
+            _landing = -1;
+            _agesTaken = false;
+            _errors = 0;
+            _unitAt = 0;
+            _drainSpeed = 0f;
+            Ark.Reset();
+            Tsunami.Forget();
+            Rainbow.Hide();
+        }
+
+        /// <summary>Writes a running flood into the save file, next to the game's own data.</summary>
+        public static void Save()
+        {
+            Tsunami.RestoreNow();
+            MapStats stats = World.world.map_stats;
+            if (stats.custom_data == null)
+            {
+                stats.custom_data = new SaveCustomData();
+            }
+            if (!Active || Water == null)
+            {
+                stats.custom_data.removeString(StateKey);
+                stats.custom_data.removeString(MapKey);
+                return;
+            }
+            FloodModel model = Water.Model;
+            string[] parts =
+            {
+                "1", ((int)Phase).ToString(), Text(_phaseTime), Text(_length), Text(_target), Text(_drainSpeed), Text(model.Level),
+                model.P1.ToString(), model.P2.ToString(), model.P3.ToString(), Ark.Id.ToString(), _landing.ToString(),
+                _livingBefore.ToString(), _agesTaken ? "1" : "0", _agesPausedBefore ? "1" : "0", _ageBefore ?? string.Empty,
+                Ark.PlacedByPlayer ? "1" : "0"
+            };
+            stats.custom_data.set(StateKey, string.Join("|", parts));
+            stats.custom_data.set(MapKey, Water.Encode());
+        }
+
+        /// <summary>Picks up a flood that was running when this world was saved.</summary>
+        public static void WorldLoaded()
+        {
+            Forget();
+            try
+            {
+                MapStats stats = World.world.map_stats;
+                string state = null;
+                string map = null;
+                if (stats != null && stats.custom_data != null)
+                {
+                    stats.custom_data.get(StateKey, out state);
+                    stats.custom_data.get(MapKey, out map);
+                }
+                Ark.Find(-1L);
+                if (string.IsNullOrEmpty(state) || string.IsNullOrEmpty(map))
+                {
+                    GiveBackLostAge();
+                    return;
+                }
+                Resume(state.Split('|'), map);
+                stats.custom_data.removeString(StateKey);
+                stats.custom_data.removeString(MapKey);
+            }
+            catch (Exception e)
+            {
+                GreatFloodMod.LogError("The saved flood could not be read: " + e);
+                Forget();
+                GiveBackLostAge();
+            }
+        }
+
+        private static void Resume(string[] parts, string map)
+        {
+            if (parts.Length < 17 || parts[0] != "1")
+            {
+                GiveBackLostAge();
+                return;
+            }
+            FloodWater water = FloodWater.Load(map, Number(parts[6]), int.Parse(parts[7]), int.Parse(parts[8]), int.Parse(parts[9]));
+            if (water == null)
+            {
+                GreatFloodMod.LogWarning("The saved flood does not fit this map, so it ends here.");
+                GiveBackLostAge();
+                return;
+            }
+            Water = water;
+            Phase = (FloodPhase)Mathf.Clamp(int.Parse(parts[1]), 1, 6);
+            _phaseTime = Number(parts[2]);
+            _length = Mathf.Clamp(Number(parts[3]), 0.1f, 10f);
+            _target = Mathf.Clamp(Number(parts[4]), 0f, FloodModel.FullLevel);
+            _drainSpeed = Mathf.Max(0f, Number(parts[5]));
+            Ark.Find(long.Parse(parts[10]));
+            _landing = int.Parse(parts[11]);
+            _livingBefore = int.Parse(parts[12]);
+            _agesTaken = parts[13] == "1";
+            _agesPausedBefore = parts[14] == "1";
+            _ageBefore = parts[15];
+            Ark.PlacedByPlayer = parts[16] == "1";
+            if (Phase == FloodPhase.Omen && Settings.UseArk && Ark.Actor != null)
+            {
+                Ark.Invite(Settings.Pairs);
+            }
+            GreatFloodMod.LogInfo("A running flood was loaded, phase " + Phase + ".");
+        }
+
+        /// <summary>A world that still has the flood's sky without a flood gets normal weather again.</summary>
+        private static void GiveBackLostAge()
+        {
+            WorldAgeAsset now = World.world.era_manager.getCurrentAge();
+            if (now != null && IsOurs(now.id))
+            {
+                World.world.map_stats.is_world_ages_paused = false;
+                SetAge("age_hope");
+            }
+        }
+
+        private static string Text(float value)
+        {
+            return value.ToString("R", CultureInfo.InvariantCulture);
+        }
+
+        private static float Number(string text)
+        {
+            return float.Parse(text, CultureInfo.InvariantCulture);
+        }
+    }
+}

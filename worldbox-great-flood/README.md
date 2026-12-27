@@ -1,0 +1,50 @@
+# Great Flood, a mod for WorldBox
+
+Drown the world, save it with the Ark, and watch it grow back.
+
+Made for WorldBox 0.51.2 with [NeoModLoader](https://github.com/WorldBoxOpenMods/ModLoader) 1.2.1.
+
+## Install
+
+1. Have NeoModLoader installed (Steam Workshop) and mods switched on in the game.
+2. Copy the folder `GreatFlood` into `worldbox/Mods/`.
+3. Start the game. There is a new tab called **Great Flood** next to the other power tabs.
+
+To remove the mod, delete the folder. Worlds saved with it still load. A flood that was running in such a
+world stays the way it was at the moment of saving, so let the water fall before you remove the mod.
+
+## The Great Flood
+
+1. **The omen.** The sky turns black. The Ark is built on low ground near the biggest city, and pairs of every
+   kind walk to it. Your favourites always come along. Whoever is too far away is lifted on board at the end.
+2. **The waters rise.** The sea climbs tile by tile, from the beaches over the lowlands to the hills. Creatures run
+   for high ground. Towns, forests and roads go under.
+3. **The still waters.** The rain stops. The Ark drifts on the open sea.
+4. **The waters fall.** The Ark steers for high ground and comes to rest there.
+5. **The rainbow.** The passengers walk out one after the other. Grass, then trees and minerals grow back.
+
+The land comes back exactly as it was. Buildings and roads do not.
+
+A normal flood takes about five minutes at normal game speed. A running flood is stored in the save file.
+
+## Buttons
+
+| Button | What it does |
+| --- | --- |
+| The Great Flood | Starts the whole story |
+| Let the Water Fall | Ends the flood early, or calls it off before the rain |
+| Place the Ark | Puts the Ark where you want it |
+| Find the Ark | Moves the view to the Ark and follows it |
+| Raise the Sea / Lower the Sea | Moves the sea level by hand, one step at a time |
+| Pull the Plug | All flood water is gone in a few seconds |
+| Tsunami | A giant wave runs out from the clicked spot, breaks over the coast and flows back |
+| Flood Settings | Height, length, Ark, number of pairs, merciless sea, regrowth |
+
+## For developers
+
+- `GreatFlood/` is the mod. NeoModLoader compiles the source when the game starts.
+- `tests/` checks the flood maths without the game: `cd tests && dotnet run -c Release`
+- `tools/build.sh <worldbox folder> <NeoModLoader.dll>` compiles the mod against the game's own files.
+- `tools/make_art.py` draws all pictures.
+
+No files of the game or of other mods are part of this folder.

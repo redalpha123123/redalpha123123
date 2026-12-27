@@ -1,0 +1,360 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GreatFlood
+{
+    /// <summary>
+    /// The water on the real map. Remembers the land before the flood, turns tiles into sea while the level
+    /// rises, and gives every tile back its old ground, and later its grass and trees, when the level falls.
+    /// </summary>
+    internal sealed class FloodWater
+    {
+        private struct Waiting
+        {
+            public int Tile;
+            public float Due;
+        }
+
+        private const float SoilDelay = 5f;
+        private const float PlantDelay = 7f;
+
+        private static TerraformOptions _drown;
+        private static TerraformOptions _grow;
+
+        private readonly WorldTile[] _tiles;
+        private readonly LandRecord _record;
+        private readonly FloodModel _model;
+        private readonly TileType[] _water;
+        private readonly Queue<Waiting> _soil = new Queue<Waiting>();
+        private readonly Queue<Waiting> _plants = new Queue<Waiting>();
+        private readonly Action<int, int> _apply;
+        private float _clock;
+
+        public FloodModel Model => _model;
+
+        public bool Regrowing => _soil.Count > 0 || _plants.Count > 0;
+
+        /// <summary>True when nothing of the flood is left on the map.</summary>
+        public bool Gone => _model.Level <= 0f && _model.Settled && !Regrowing;
+
+        private FloodWater(LandRecord record)
+        {
+            _tiles = World.world.tiles_list;
+            _record = record;
+            _model = new FloodModel(record.Width, record.Height, record.Bands, record.Seed);
+            _water = new[]
+            {
+                null,
+                TileLibrary.shallow_waters,
+                TileLibrary.close_ocean,
+                TileLibrary.deep_ocean
+            };
+            _apply = Apply;
+        }
+
+        /// <summary>Terraforming that drowns buildings but leaves geysers and volcanoes alone, as the game's own water does.</summary>
+        public static TerraformOptions Drown
+        {
+            get { return _drown; }
+        }
+
+        public static void AddAssets()
+        {
+            _drown = AssetManager.terraform.add(new TerraformOptions
+            {
+                id = "great_flood_drown",
+                destroy_buildings = true,
+                remove_frozen = true,
+                remove_fire = true,
+                remove_burned = true,
+                ignore_buildings = new List<string> { "geyser", "volcano", "geyser_acid" }
+            });
+            _grow = AssetManager.terraform.add(new TerraformOptions
+            {
+                id = "great_flood_grow",
+                remove_frozen = true
+            });
+        }
+
+        /// <summary>Takes a picture of the whole map as it is now.</summary>
+        public static FloodWater Capture()
+        {
+            WorldTile[] tiles = World.world.tiles_list;
+            var record = new LandRecord(MapBox.width, MapBox.height, Randy.randomInt(1, 1000000));
+            for (int i = 0; i < tiles.Length; i++)
+            {
+                WorldTile tile = tiles[i];
+                record.Bands[i] = BandOf(tile.main_type);
+                RecordGround(record, i, tile);
+                Building building = tile.building;
+                if (building != null && building.current_tile == tile)
+                {
+                    record.Plant[i] = PlantIndex(record, building);
+                }
+            }
+            return new FloodWater(record);
+        }
+
+        /// <summary>Brings back a flood that was running when the map was saved. Returns null when that is not possible.</summary>
+        public static FloodWater Load(string text, float level, int p1, int p2, int p3)
+        {
+            LandRecord record = LandRecord.Decode(text, MapBox.width, MapBox.height);
+            if (record == null || World.world.tiles_list.Length != record.Bands.Length)
+            {
+                return null;
+            }
+            var water = new FloodWater(record);
+            int count = water._model.Order.Length;
+            if (p1 < p2 || p2 < p3 || p3 < 0 || p1 > count)
+            {
+                return null;
+            }
+            water._model.Level = Mathf.Clamp(level, 0f, FloodModel.FullLevel);
+            water._model.P1 = p1;
+            water._model.P2 = p2;
+            water._model.P3 = p3;
+            for (int i = 0; i < record.Flags.Length; i++)
+            {
+                if ((record.Flags[i] & LandRecord.FlagSoilWaits) != 0)
+                {
+                    water._soil.Enqueue(new Waiting { Tile = i, Due = 1f });
+                }
+                else if ((record.Flags[i] & LandRecord.FlagPlantWaits) != 0)
+                {
+                    water._plants.Enqueue(new Waiting { Tile = i, Due = 3f });
+                }
+            }
+            return water;
+        }
+
+        public string Encode()
+        {
+            return _record.Encode();
+        }
+
+        public float ElevationOf(WorldTile tile)
+        {
+            return _model.Elevation[tile.data.tile_id];
+        }
+
+        /// <summary>Main ground type a tile had before the flood, or null when it is not known any more.</summary>
+        public TileType GroundBefore(int tile)
+        {
+            return AssetManager.tiles.get(_record.Names[_record.Main[tile]]);
+        }
+
+        private int ShoreStep => Math.Max(1200, _tiles.Length / 25);
+
+        /// <summary>True when the shore line has more to do than it can manage in one step.</summary>
+        public bool Behind => Math.Abs(_model.CountUpTo(_model.Level) - _model.P1) > ShoreStep;
+
+        public void MoveShore()
+        {
+            _model.AdvanceShore(ShoreStep, _apply);
+        }
+
+        public void MoveDepth()
+        {
+            _model.AdvanceDepth(Math.Max(120, _tiles.Length / 400), _apply);
+        }
+
+        /// <summary>Lets grass, and later trees and minerals, come back on land that has dried.</summary>
+        public void UpdateRegrowth(float elapsed)
+        {
+            _clock += elapsed;
+            int soil = Math.Max(40, _tiles.Length / 600);
+            while (soil-- > 0 && _soil.Count > 0 && _soil.Peek().Due <= _clock)
+            {
+                RegrowSoil(_soil.Dequeue().Tile);
+            }
+            int plants = Math.Max(3, _tiles.Length / 20000);
+            while (plants-- > 0 && _plants.Count > 0 && _plants.Peek().Due <= _clock)
+            {
+                RegrowPlant(_plants.Dequeue().Tile);
+            }
+        }
+
+        private void Apply(int index, int state)
+        {
+            WorldTile tile = _tiles[index];
+            bool wet = tile.main_type.ocean;
+            if (state > _model.BaseState(index))
+            {
+                TileType water = _water[state];
+                if (wet)
+                {
+                    if (tile.main_type != water)
+                    {
+                        MapAction.terraformTile(tile, water, null, _drown);
+                    }
+                }
+                else if (state == 1)
+                {
+                    Remember(index, tile);
+                    MapAction.terraformTile(tile, water, null, _drown);
+                }
+                return;
+            }
+            // The water is back where it was. Land that somebody made in the meantime is left as it is.
+            if (!wet && !tile.main_type.can_be_filled_with_ocean)
+            {
+                return;
+            }
+            TileType ground = GroundBefore(index);
+            if (ground == null || ground == tile.main_type)
+            {
+                return;
+            }
+            MapAction.terraformTile(tile, ground, null, _drown);
+            if (state == 0)
+            {
+                if (_record.Top[index] != 0)
+                {
+                    _record.Flags[index] |= LandRecord.FlagSoilWaits;
+                    _soil.Enqueue(new Waiting { Tile = index, Due = _clock + SoilDelay });
+                }
+                else
+                {
+                    WaitForPlant(index);
+                }
+            }
+        }
+
+        /// <summary>The land may have changed since the start, so look again right before the water covers it.</summary>
+        private void Remember(int index, WorldTile tile)
+        {
+            bool waiting = _record.Flags[index] != 0;
+            _record.Flags[index] = 0;
+            if (waiting)
+            {
+                return;
+            }
+            RecordGround(_record, index, tile);
+            Building building = tile.building;
+            if (building != null && building.current_tile == tile)
+            {
+                _record.Plant[index] = PlantIndex(_record, building);
+            }
+        }
+
+        private void RegrowSoil(int index)
+        {
+            if ((_record.Flags[index] & LandRecord.FlagSoilWaits) == 0)
+            {
+                return;
+            }
+            _record.Flags[index] = (byte)(_record.Flags[index] & ~LandRecord.FlagSoilWaits);
+            WorldTile tile = _tiles[index];
+            TopTileType top = AssetManager.top_tiles.get(_record.Names[_record.Top[index]]);
+            if (top == null || tile.top_type != null || tile.main_type != GroundBefore(index))
+            {
+                return;
+            }
+            MapAction.terraformTile(tile, tile.main_type, top, _grow);
+            WaitForPlant(index);
+        }
+
+        private void WaitForPlant(int index)
+        {
+            if (_record.Plant[index] != 0 && Settings.Regrow)
+            {
+                _record.Flags[index] |= LandRecord.FlagPlantWaits;
+                _plants.Enqueue(new Waiting { Tile = index, Due = _clock + PlantDelay });
+            }
+        }
+
+        private void RegrowPlant(int index)
+        {
+            if ((_record.Flags[index] & LandRecord.FlagPlantWaits) == 0)
+            {
+                return;
+            }
+            _record.Flags[index] = (byte)(_record.Flags[index] & ~LandRecord.FlagPlantWaits);
+            WorldTile tile = _tiles[index];
+            BuildingAsset plant = AssetManager.buildings.get(_record.Names[_record.Plant[index]]);
+            if (plant == null || tile.hasBuilding() || !tile.Type.ground)
+            {
+                return;
+            }
+            if (plant.building_type != BuildingType.Building_Mineral && !Randy.randomChance(0.6f))
+            {
+                return;
+            }
+            World.world.buildings.addBuilding(plant, tile, true);
+        }
+
+        private static void RecordGround(LandRecord record, int index, WorldTile tile)
+        {
+            TileType main = tile.main_type;
+            string ground = main.id;
+            if (main.lava)
+            {
+                // Lava that has been under the sea is rock afterwards.
+                ground = "hills";
+            }
+            else if (main.grey_goo)
+            {
+                // And grey goo is simply washed away.
+                ground = "soil_low";
+            }
+            record.Main[index] = record.IndexOf(ground);
+            TopTileType top = tile.top_type;
+            record.Top[index] = top != null && top.is_biome && !top.creep ? record.IndexOf(top.id) : (ushort)0;
+        }
+
+        private static ushort PlantIndex(LandRecord record, Building building)
+        {
+            if (!building.isAlive() || building.isRuin() || building.asset.city_building)
+            {
+                return 0;
+            }
+            switch (building.asset.building_type)
+            {
+                case BuildingType.Building_Tree:
+                case BuildingType.Building_Plant:
+                case BuildingType.Building_Fruits:
+                case BuildingType.Building_Hives:
+                case BuildingType.Building_Mineral:
+                    return record.IndexOf(building.asset.id);
+                default:
+                    return 0;
+            }
+        }
+
+        private static byte BandOf(TileType type)
+        {
+            switch (type.id)
+            {
+                case "deep_ocean": return Band.Deep;
+                case "close_ocean": return Band.Close;
+                case "shallow_waters": return Band.Shallow;
+                case "sand": return Band.Sand;
+                case "soil_low": return Band.SoilLow;
+                case "soil_high": return Band.SoilHigh;
+                case "hills": return Band.Hills;
+                case "mountains": return Band.Mountains;
+                case "summit": return Band.Summit;
+            }
+            if (type.can_be_filled_with_ocean)
+            {
+                return Band.Sand | FloodModel.DryPit;
+            }
+            if (type.lava)
+            {
+                return Band.SoilHigh;
+            }
+            if (type.grey_goo)
+            {
+                return Band.SoilLow;
+            }
+            if (type.ocean)
+            {
+                return Band.Deep;
+            }
+            int h = type.height_min;
+            return h < 108 ? Band.Sand : h < 128 ? Band.SoilLow : h < 199 ? Band.SoilHigh
+                : h < 210 ? Band.Hills : h < 230 ? Band.Mountains : Band.Summit;
+        }
+    }
+}

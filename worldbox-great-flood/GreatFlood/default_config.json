@@ -1,0 +1,11 @@
+{
+  "great_flood_settings": [
+    { "Id": "great_flood_height", "Type": "SELECT", "IconPath": "ui/Icons/great_flood/raise", "IntVal": 2, "MaxIntVal": 4 },
+    { "Id": "great_flood_length", "Type": "SELECT", "IconPath": "ui/Icons/great_flood/flood", "IntVal": 1, "MaxIntVal": 3 },
+    { "Id": "great_flood_use_ark", "Type": "SWITCH", "IconPath": "ui/Icons/great_flood/ark", "BoolVal": true },
+    { "Id": "great_flood_pairs", "Type": "INT_SLIDER", "IconPath": "ui/Icons/great_flood/find_ark", "IntVal": 1, "MinIntVal": 1, "MaxIntVal": 5 },
+    { "Id": "great_flood_auto_recede", "Type": "SWITCH", "IconPath": "ui/Icons/great_flood/recede", "BoolVal": true },
+    { "Id": "great_flood_merciless", "Type": "SWITCH", "IconPath": "ui/Icons/great_flood/tsunami", "BoolVal": true },
+    { "Id": "great_flood_regrow", "Type": "SWITCH", "IconPath": "ui/Icons/great_flood/rainbow", "BoolVal": true }
+  ]
+}

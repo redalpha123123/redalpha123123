@@ -1,0 +1,18 @@
+{
+  "name": "Great Flood",
+  "GUID": "redalpha.greatflood",
+  "author": "redalpha123123",
+  "version": "1.0.0",
+  "description": "A real great flood: dark skies, water that climbs from the beaches to the hills, an Ark that takes the creatures in pairs, and a rainbow over a world that grows back. Also a tsunami power and buttons to move the sea by hand.",
+  "RepoUrl": "https://github.com/redalpha123123/redalpha123123",
+  "Dependencies": [],
+  "OptionalDependencies": [],
+  "IncompatibleWith": [],
+  "targetGameBuild": 719,
+  "iconPath": "icon.png",
+  "UsePublicizedAssembly": true,
+  "ai_attribution": "ai_made",
+  "ai_check_code": true,
+  "ai_check_art": true,
+  "tags": ["disasters", "powers", "gameplay"]
+}
