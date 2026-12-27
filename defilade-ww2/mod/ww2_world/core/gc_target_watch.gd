@@ -23,6 +23,15 @@ func _init(m: Dictionary, airfield := "") -> void:
 	for x in all:
 		x.merge({"state": "open", "sent": [], "shelled": [], "ids": [], "seen": false, "since": -1.0})
 
+func keep() -> Dictionary:
+	## For a battle that waits (gc_hold.gd).
+	return {"all": all, "most": _most, "looked": _looked}
+
+func go_on(was: Dictionary) -> void:
+	all = was["all"]
+	_most = was["most"]
+	_looked = was["looked"]
+
 func open() -> Array:
 	return all.filter(func(x): return x["state"] == "open")
 

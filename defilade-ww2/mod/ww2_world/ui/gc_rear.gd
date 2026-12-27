@@ -108,8 +108,8 @@ static func mend_lines(root: Node, dir: String) -> bool:
 		return true
 	return false
 
-static func start(game, war, order: Dictionary):
-	## null where the battle has no rear, or this version of Defilade keeps it elsewhere.
+static func start(game, war, order: Dictionary, was := {}):
+	## null where the battle has no rear, or this version of Defilade keeps it elsewhere. was: what keep() said, for a battle that goes on.
 	if order.get("purse", {}).is_empty():
 		return null
 	var r = new()
@@ -130,12 +130,30 @@ static func start(game, war, order: Dictionary):
 	r._money = float(r.purse["supply"])
 	r._theirs = ENEMY_POINTS
 	r.strikes_left = int(r.purse["strikes"])
+	if not was.is_empty():
+		r._go_on(was)
 	r._stock(0, r._money)
 	r._stock(1, r._theirs)
 	for s in STRIKES:
 		r._net.call(s[1], 0, r.strikes_left - int(r._net.call(s[0], 0)))
 	r.pulse()
 	return r
+
+func keep() -> Dictionary:
+	## For a battle that waits (core/gc_hold.gd).
+	return {"called": called, "money": _money, "theirs": _theirs, "strikes": strikes_left, "flown": flown}
+
+func _go_on(was: Dictionary) -> void:
+	## The game's own save brings its purse, its queue and its strikes; whatever is less counts, so that loading makes nobody richer.
+	called = was["called"]
+	_queue = _in_queue()
+	_money = minf(float(was["money"]), minf(float(_net.get("supply")[0]), float(_eco.get("stock")[0]["supply"])))
+	_theirs = minf(float(was["theirs"]), float(_net.get("supply")[1]))
+	strikes_left = int(was["strikes"])
+	flown = int(was["flown"])
+
+func _in_queue() -> Array:
+	return _eco.get("queue")[0].map(func(q): return [int(q["def"]), float(q["paid"].get("supply", 0.0))])
 
 func _id(def: int) -> String:
 	return str(_units[def]["id"]) if def >= 0 and def < _units.size() else ""
@@ -200,7 +218,7 @@ func pulse() -> void:
 		if not called.has(int(h["n"])):
 			called[int(h["n"])] = _id(int(h["def"]))
 			fresh.append(int(h["def"]))
-	var now: Array = _eco.get("queue")[0].map(func(q): return [int(q["def"]), float(q["paid"].get("supply", 0.0))])
+	var now := _in_queue()
 	var before := _queue.duplicate()
 	var paid := 0.0
 	for q in now:

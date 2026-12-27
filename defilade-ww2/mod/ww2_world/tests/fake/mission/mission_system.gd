@@ -56,6 +56,30 @@ func setup(name: String, mission: Dictionary) -> void:
 			_spawn(g)
 	started = true
 
+func copy(new_ids := false) -> RefCounted:
+	## What Defilade's own save would keep of the mission. new_ids: a save that numbers its units anew.
+	var c = get_script().new()
+	for k in ["m", "grps", "bad", "_states", "_since", "_fired"]:
+		c.set(k, get(k).duplicate(true))
+	for k in ["t", "started", "ended", "why", "edge", "_man"]:
+		c.set(k, get(k))
+	c.rng.seed = rng.seed
+	c.rng.state = rng.state
+	c.mf = File.new()
+	c.mf.m = c.m
+	for u in units:
+		var s := Squad.new()
+		for k in ["id", "side", "kind", "pos", "group"]:
+			s.set(k, u.get(k))
+		s.men = u.men.duplicate(true)
+		s.hulls = u.hulls.duplicate(true)
+		s.order = u.order.duplicate(true)
+		if new_ids:
+			s.id += 5000
+		if not new_ids or not s.men.is_empty():
+			c.units.append(s)
+	return c
+
 func _place(p) -> Vector2:
 	if p is String:
 		if not m["names"].has(p):

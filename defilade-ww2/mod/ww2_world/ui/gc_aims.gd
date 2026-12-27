@@ -9,6 +9,7 @@ const Props := preload("gc_props.gd")
 const PLACE := Vector2(520, 92)
 const WIDE := 372.0
 const INK := {"open": Color("f3d27a"), "done": Color("9fd08a"), "lost": Color("e58a74"), "post": Color("9cc4ee")}
+const MARKS := "ww2_marks"      # whatever we put on the field to look at, main.gd's names of the places included
 const LIFT := 60.0              # metres from the edge of a target: our guns stop when our own men are so near
 
 var watch = null
@@ -82,11 +83,7 @@ func tick(units: Array, t: float, mine: bool, taken: bool) -> Array:
 			if not next.is_empty():
 				give.call(g, next)
 		x["sent"] = []
-		if _marks.has(i) and is_instance_valid(_marks[i]):
-			_marks[i].text = ("✕ " if x["state"] == "lost" else "✓ ") + x["name"]
-			_marks[i].modulate = INK["lost" if x["state"] == "lost" else "done"]
-		if _props.has(i) and x["state"] == "done":
-			Props.burn(_props[i])
+		_fell(i, x)
 	for x in watch.open():
 		if not x["shelled"].is_empty() and _near(units, x):
 			for g in x["shelled"].duplicate():
@@ -94,6 +91,30 @@ func tick(units: Array, t: float, mine: bool, taken: bool) -> Array:
 			out.append(Say.pick("Наши у самой цели, орудия прекращают огонь.", "Our men are close to the target, the guns cease fire."))
 	refresh()
 	return out
+
+func _fell(i: int, x: Dictionary) -> void:
+	## How a target looks on the field when it is no longer open.
+	if _marks.has(i) and is_instance_valid(_marks[i]):
+		_marks[i].text = ("✕ " if x["state"] == "lost" else "✓ ") + x["name"]
+		_marks[i].modulate = INK["lost" if x["state"] == "lost" else "done"]
+	if _props.has(i) and x["state"] == "done":
+		Props.burn(_props[i])
+
+func go_on(was: Dictionary, again: bool) -> void:
+	## A battle that waited goes on (core/gc_hold.gd): the list and the marks as they were. again: whoever was on his way is told once more
+	## (not under the player's own command: he may have sent him somewhere else since).
+	watch.go_on(was)
+	for i in watch.all.size():
+		var x: Dictionary = watch.all[i]
+		if x["state"] != "open":
+			_fell(i, x)
+		elif again:
+			var o: Dictionary = watch.order(x, alive)
+			for g in x["sent"].filter(func(g): return not o.is_empty() and int(alive.call(g)) > 0):
+				give.call(g, o)
+			for g in x["shelled"].filter(func(g): return int(alive.call(g)) > 0):
+				give.call(g, {"do": "FIRE MISSION", "place": x["place"]})
+	refresh()
 
 func _news(x: Dictionary) -> String:
 	if x["state"] == "lost":
@@ -214,6 +235,7 @@ func mark(field: Node, ground: Callable, but: Array) -> void:
 			continue
 		var at := Vector2(x["at"][0], x["at"][1])
 		_props[i] = Props.put(field, x["kind"], at, ground)
+		_props[i].add_to_group(MARKS)
 		if x["place"] in but:
 			continue
 		var l := Label3D.new()
@@ -226,5 +248,6 @@ func mark(field: Node, ground: Callable, but: Array) -> void:
 		l.pixel_size = 0.06
 		l.modulate = INK["post" if x["kind"] == "post" else "open"]
 		field.add_child(l)          # goes away with the match
+		l.add_to_group(MARKS)
 		l.global_position = ground.call(at) + Vector3(0, 1.0, 0)
 		_marks[i] = l

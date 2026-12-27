@@ -106,6 +106,10 @@ func battle_start(order: Dictionary) -> void:
 		order.get("field", {}).get("plan", "none"), order.get("field", {}).get("weather", "?")])
 	line("   sent: %s" % JSON.stringify(order.get("force", {})))
 
+func battle_waits(name: String, t: float, goes_on: bool) -> void:
+	_battle_t = -1.0
+	line("BATTLE %s %s at %d:%02d" % [name, "GOES ON" if goes_on else "WAITS, the player left it", int(t) / 60, int(t) % 60])
+
 func battle_tick(raw: Dictionary, men: Array, panels) -> void:
 	var t := float(raw["t"])
 	if not raw["started"] or _battle_t >= 0.0 and t - _battle_t < EVERY:

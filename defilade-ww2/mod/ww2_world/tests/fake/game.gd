@@ -27,6 +27,9 @@ class Front extends Node3D:
 	func save() -> void:
 		pass
 
+class Menu extends RefCounted:
+	var visible := true
+
 class Hud extends RefCounted:
 	var ui_on := false
 
@@ -38,8 +41,10 @@ var pits := []
 var looked := []                # where the camera was sent
 var left := 0
 var missions := {}              # name -> mission, from the mounted packs
+var tester_menu = null          # Defilade's main menu; null during a match
 
 func _start_match(c) -> void:
+	tester_menu = null
 	campaign = Front.new()
 	add_child(campaign)
 	campaign.war = War.new()
@@ -47,6 +52,30 @@ func _start_match(c) -> void:
 	sy.setup(c.mission, missions[c.mission])
 	campaign.war.systems.append(sy)
 	campaign.war.units = sy.units
+
+func save_game(new_ids := false):
+	return sys().copy(new_ids)
+
+func load_game(saved) -> bool:
+	## A save of Defilade: the field as it was. It needs the mission it was made from.
+	if not missions.has(saved.mf.mission_name()):
+		return false
+	if campaign != null:
+		campaign.queue_free()
+	tester_menu = null
+	campaign = Front.new()
+	add_child(campaign)
+	campaign.war = War.new()
+	var sy = saved.copy()
+	campaign.war.systems.append(sy)
+	campaign.war.units = sy.units
+	return true
+
+func quit_to_menu() -> void:
+	## The player leaves by Defilade's own pause menu.
+	campaign.queue_free()
+	campaign = null
+	tester_menu = Menu.new()
 
 func sys():
 	return campaign.war.systems[0] if campaign != null else null
