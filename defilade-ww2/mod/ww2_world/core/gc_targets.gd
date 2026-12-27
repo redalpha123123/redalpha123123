@@ -37,7 +37,7 @@ const LONG_HOLD := "3:00"       # time for the team to get at what lies behind t
 const HULLS := ["tanks", "ifv", "apc"]
 const GUNS := ["mortar", "artillery", "grad"]
 const TANK_KILLERS := ["at", "atgm"]
-const MAPPED := "Drones have mapped it: "       # gc_battlefield.gd
+const MAPPED := "Our airmen have photographed it: "       # gc_battlefield.gd
 const HIDES := ["fog", "snow", "storm"]     # gc_sky.gd: the attackers start nearer
 const CLOSER := 35
 
