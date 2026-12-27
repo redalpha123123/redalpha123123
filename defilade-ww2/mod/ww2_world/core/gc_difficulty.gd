@@ -17,6 +17,13 @@ const RULES := {
 	"general": {"own": 1.0, "foe": 1.2, "strain": 1.15, "field": 1.0, "crack": 0.88}}
 
 static var chosen := NORMAL          # for the next new campaign
+## The course of the war of the next new campaign, chosen on the start page too. Free: gc_campaign.new_game() raises the flag "free_history",
+## which is saved with the world and read by gc_total.course() and gc_ai.gd.
+static var free_war := false
+
+static func course_about() -> String:
+	return "Every front goes where the strength of the armies takes it, and no country waits for the date on which it acted in the real war." if free_war \
+		else "The fronts you do not fight on lean toward what happened in the real war. What you do can still change it."
 
 static func of(w) -> String:
 	return w.difficulty if RULES.has(w.difficulty) else NORMAL

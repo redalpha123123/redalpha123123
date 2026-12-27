@@ -18,6 +18,10 @@ static func num(n: float) -> String:
 		s = s.left(-3)
 	return ("−" if n <= -0.5 else "") + s + out
 
+static func men(n: float) -> String:
+	## Men of the rules as the player reads them on the map: thousands (core/gc_staff_words.gd).
+	return Staff.men(n)
+
 static func _of(x: float, steps: Array) -> String:
 	for s in steps:
 		if x < float(s[0]):
@@ -83,8 +87,8 @@ static func strength(theirs: float, ours: float) -> String:
 
 static func balance(b: Dictionary) -> String:
 	## gc_offensive.balance: the men of both sides, and what else decides when it is not their number.
-	var t := pick("Солдат противника в районе нет, у нас %s.", "The enemy has no soldiers in the district, we have %s.") % num(b["ours"]) if int(b["theirs"]) == 0 \
-		else pick("Солдат у противника около %s, у нас %s.", "The enemy has about %s soldiers, we have %s.") % [num(about(int(b["theirs"]))), num(b["ours"])]
+	var t := pick("Солдат противника в районе нет, у нас %s.", "The enemy has no soldiers in the district, we have %s.") % men(b["ours"]) if int(b["theirs"]) == 0 \
+		else pick("Солдат у противника около %s, у нас %s.", "The enemy has about %s soldiers, we have %s.") % [men(about(int(b["theirs"]))), men(b["ours"])]
 	if str(b["why"]) != "":
 		t += " " + {"guard": pick("Но район обороняет сильное ополчение.", "But a strong home guard defends the district."),
 			"near": pick("Но району помогают вражеские войска из соседних районов.", "But enemy troops in the neighbouring districts support the defence."),
@@ -97,7 +101,7 @@ static func balance(b: Dictionary) -> String:
 	return t
 
 static func about(men: int) -> int:
-	## Foreign troops are known to the nearest hundred, here and on the map.
+	## Foreign troops are known to the nearest hundred of the rules (5,000 men for the player), here and on the map.
 	return maxi(100, roundi(men / 100.0) * 100)
 
 static func debt(x: float) -> String:
@@ -161,7 +165,7 @@ static func short_of(cost: Dictionary, have: Callable) -> String:
 	for k in cost:
 		if have.call(k) < float(cost[k]):
 			out.append((pick("не хватает припасов", "not enough supplies") if k == "supply" else pick("не хватает людей", "not enough men"))
-				+ pick(": нужно %s, есть %s", ": %s needed, %s available") % [num(cost[k]), num(have.call(k))])
+				+ pick(": нужно %s, есть %s", ": %s needed, %s available") % [(men(cost[k]) if k in ["manpower", "men"] else num(cost[k])), (men(have.call(k)) if k in ["manpower", "men"] else num(have.call(k)))])
 	return up("; ".join(out))
 
 # ------------------------------------------------------------------ consequences

@@ -58,7 +58,7 @@ func calm(f: String, foes := []) -> void:
 		w.make_peace(f, e)
 	w.hush = false
 	if all.size() > 1:
-		w.note("peace", "%s is at peace: the war with %s and %d others is over" % [w._fname(f), w._fname(_biggest(all)), all.size() - 1], {"a": f, "b": _biggest(all)})
+		w.note("peace", "%s is at peace: the war with %s and %s is over" % [w._fname(f), w._fname(_biggest(all)), "one other country" if all.size() == 2 else "%d other countries" % (all.size() - 1)], {"a": f, "b": _biggest(all)})
 
 func _biggest(list: Array) -> String:
 	var best: String = list[0]

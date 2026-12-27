@@ -163,7 +163,7 @@ func _card(p: Control, a: Dictionary, on: bool) -> void:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(v)
 	_label(v, campaign.sim.command.title(a), 16, Look.HEAD, true)
-	_label(v, "%s, %s" % [Say.pick("людей %d", "men %d") % Machines.men_of(a), Say.order(float(a["org"]))], 13, Look.INK)
+	_label(v, "%s, %s" % [Say.pick("людей %s", "men %s") % Say.men(Machines.men_of(a)), Say.order(float(a["org"]))], 13, Look.INK)
 	_label(v, machines_text(a), 13, Look.INK)
 	_label(v, campaign.sim.command.duty(a)["text"], 13, Look.PEN)
 	if g != null:

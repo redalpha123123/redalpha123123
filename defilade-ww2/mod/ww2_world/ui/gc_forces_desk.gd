@@ -35,6 +35,10 @@ static func kind_name(k: String) -> String:
 static func num(n: float) -> String:
 	return Say.num(n)
 
+static func many(k: String, n: float) -> String:
+	## Machines are counted one by one, men are shown in their thousands (gc_say.men).
+	return Say.men(n) if k == "people" else Say.num(n)
+
 func _title(a: Dictionary) -> String:
 	return "%s, %s" % [campaign.sim.command.title(a), _name(a["region"])]
 
@@ -123,10 +127,10 @@ func _army_list(list: Control) -> void:
 	_heads(g, "")
 	_cell(g, Say.pick("В запасе и на складе", "Reserve and depot"), GOLD, 15, true)
 	for k in ALL:
-		_cell(g, num(_has("", k)), GOLD, 15)
+		_cell(g, many(k, _has("", k)), GOLD, 15)
 	_cell(g, Say.pick("Во всех армиях", "In all the armies"), PALE, 15, true)
 	for k in ALL:
-		_cell(g, num(_m().men(player) if k == "people" else _m().field(player, k)), PALE, 15)
+		_cell(g, many(k, _m().men(player) if k == "people" else _m().field(player, k)), PALE, 15)
 	for a in _armies():
 		var id: String = a["id"]
 		var chosen := id == army
@@ -142,11 +146,11 @@ func _army_list(list: Control) -> void:
 		var row := _grid(v, 5)
 		_cell(row, campaign.sim.command.title(a), GOLD if chosen else PALE, 15, true)
 		for k in ALL:
-			_cell(row, num(_has(id, k)), PALE, 15)
+			_cell(row, many(k, _has(id, k)), PALE, 15)
 		var short: int = Machines.establishment(a) - Machines.men_of(a)
 		var said := [_name(a["region"])] + ([_general(a)] if _general(a) != "" else [])
 		if short > 0:
-			said.append(Say.pick("не хватает людей: %s", "men missing: %s") % num(short))
+			said.append(Say.pick("не хватает людей: %s", "men missing: %s") % Say.men(short))
 		if campaign.sim.logistics.army_level(a) <= 0.0:
 			said.append(Say.pick("дорога перерезана", "the road is cut"))
 		if not said.is_empty():
@@ -175,16 +179,16 @@ func _hand(list: Control) -> void:
 		b.set_pressed_no_signal(other == x["id"])
 	for k in ALL:
 		var row := _h(v, 5)
-		var l := _text(row, "%s  %s" % [kind_name(k), num(_has(army, k))], 15, PALE)
+		var l := _text(row, "%s  %s" % [kind_name(k), many(k, _has(army, k))], 15, PALE)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.custom_minimum_size.x = 120
 		for step in [-STEPS[k][1], -STEPS[k][0], STEPS[k][0], STEPS[k][1]]:
-			var b := _button(row, ("+" if step > 0 else "−") + num(absi(step)), func(): _send(k, step))
+			var b := _button(row, ("+" if step > 0 else "−") + many(k, absi(step)), func(): _send(k, step))
 			b.custom_minimum_size.x = 48
 			var no: String = _m().can_send(player, other if step > 0 else army, army if step > 0 else other, k)
 			b.disabled = no != "" or _has(other if step > 0 else army, k) <= 0
 			b.tooltip_text = no if no != "" else (Say.pick("Забрать у армии", "Take from the army") if step < 0 else Say.pick("Передать армии", "Give to the army"))
-		var there := _text(row, Say.pick("там %s", "there %s") % num(_has(other, k)), 13, DIM)
+		var there := _text(row, Say.pick("там %s", "there %s") % many(k, _has(other, k)), 13, DIM)
 		there.custom_minimum_size.x = 76
 		there.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	if _says != "":
@@ -217,7 +221,7 @@ func _works(h: Control, p: Dictionary) -> void:
 
 func _send(k: String, step: int) -> void:
 	var r: Dictionary = _m().transfer(player, other if step > 0 else army, army if step > 0 else other, k, absi(step))
-	_says = str(r["text"]) if not r["ok"] else Say.pick("Передано. %s: %s", "Sent. %s: %s") % [kind_name(k), num(r["n"])]
+	_says = str(r["text"]) if not r["ok"] else Say.pick("Передано. %s: %s", "Sent. %s: %s") % [kind_name(k), many(k, r["n"])]
 	changed.emit()
 	_build()
 
@@ -253,17 +257,18 @@ func _week(list: Control) -> void:
 				continue
 			var col: Color = [PALE, GOOD, BAD][int(l[4])]
 			_cell(g, Say.pick(l[2], l[3]), PALE, 14, true)
-			for x in row:
+			for i2 in ALL.size():
+				var x: float = row[i2]
 				if absf(x) < 0.5:
 					_cell(g, "·", DIM)
 				else:
-					_cell(g, ("+" if l[4] > 0 and x > 0 else ("−" if l[4] < 0 else "")) + num(x), BAD if x < 0 else col)
+					_cell(g, ("+" if l[4] > 0 and x > 0 else ("−" if l[4] < 0 else "")) + many(ALL[i2], x), BAD if x < 0 else col)
 		_cell(g, Say.pick("Осталось в армиях", "Left in the armies"), GOLD, 14, true)
 		for k in ALL:
-			_cell(g, num(float(n["men_field" if k == "people" else k + "_field"])), GOLD)
+			_cell(g, many(k, float(n["men_field" if k == "people" else k + "_field"])), GOLD)
 		_cell(g, Say.pick("В запасе и на складе", "Reserve and depot"), PALE, 14, true)
 		for k in ALL:
-			_cell(g, num(float(n["men_stock" if k == "people" else k + "_depot"])))
+			_cell(g, many(k, float(n["men_stock" if k == "people" else k + "_depot"])))
 
 func _next(list: Control) -> void:
 	var p: Dictionary = _m().park(player)
@@ -279,7 +284,7 @@ func _next(list: Control) -> void:
 			var n := float(men[i]["call"] + men[i]["aid"]) if k == "people" else 0.0
 			for s in plan[i]:
 				n += float(plan[i][s].get(k, 0))
-			_cell(g, "+" + num(n) if n >= 0.5 else "·", GOOD if n >= 0.5 else DIM)
+			_cell(g, "+" + many(k, n) if n >= 0.5 else "·", GOOD if n >= 0.5 else DIM)
 	_text(v, Say.pick("Это прогноз при нынешних условиях. Удары по заводам, беспорядки и потеря городов уменьшат поступления, помощь союзников увеличит их.", "This is a forecast under present conditions. Raids on factories, unrest and the loss of cities will reduce deliveries; help from the allies will increase them."), 13, DIM)
 	if _m().running(player) < 0.999:
 		_text(v, Say.pick("Часть заводов стоит после ударов.", "Some of the works stand still after air raids."), 14, BAD)
@@ -294,7 +299,7 @@ func _next(list: Control) -> void:
 		_cell(gs, x[0], PALE, 14, true)
 		for k in ALL:
 			var n := int(x[1].get(k, 0))
-			_cell(gs, num(n) if n > 0 else "·", PALE if n > 0 else DIM)
+			_cell(gs, many(k, n) if n > 0 else "·", PALE if n > 0 else DIM)
 	_works(_v(_panel(list, CARD, EDGE, 10), 6), p)
 
 static func brief(c, f: String) -> String:
@@ -311,5 +316,5 @@ static func brief(c, f: String) -> String:
 				came += float(n.get(l[0], 0.0)) if k == "people" else float(n.get("%s_%s" % [k, l[1]], 0.0))
 		var lost := float(n.get("men_lost" if k == "people" else k + "_lost", 0.0))
 		if came >= 0.5 or lost >= 0.5:
-			out.append("%s %s" % [kind_name(k).to_lower(), " ".join(([("+" + num(came))] if came >= 0.5 else []) + ([("−" + num(lost))] if lost >= 0.5 else []))])
+			out.append("%s %s" % [kind_name(k).to_lower(), " ".join(([("+" + many(k, came))] if came >= 0.5 else []) + ([("−" + many(k, lost))] if lost >= 0.5 else []))])
 	return ", ".join(out)

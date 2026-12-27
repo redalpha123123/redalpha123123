@@ -137,8 +137,8 @@ func open_split(id: String) -> void:
 		var p: Dictionary = K.split_plan(a, _share)
 		for k in rows:
 			var n: int = p["people"] if k == "people" else int(p["machines"][k])
-			rows[k][1].text = str(rows[k][0] - n)
-			rows[k][2].text = str(n)
+			rows[k][1].text = Say.men(rows[k][0] - n) if k == "people" else str(rows[k][0] - n)
+			rows[k][2].text = Say.men(n) if k == "people" else str(n)
 		note.text = p["text"] if not p["ok"] else Say.pick("Отделения не дробят, поэтому число людей меняется ступенями.", "Squads are not broken up, so the number of men changes in steps.")
 		note.add_theme_color_override("font_color", DIM if p["ok"] else BAD)
 		var b = _foot.get_node_or_null("make")
@@ -231,7 +231,7 @@ func _armies_list(list: Control, _line: Array) -> void:
 		var v := _v(h, 0)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_text(v, ("%s, from %s" if _k().at_sea(a) else "%s, %s") % [_k().title(a), _name(a["region"])], 16, GOLD)
-		_text(v, "%s, %s, %s" % [Say.pick("людей %d", "men %d") % Machines.men_of(a), Bar.machines_text(a), Say.order(float(a["org"]))], 13, PALE)
+		_text(v, "%s, %s, %s" % [Say.pick("людей %s", "men %s") % Say.men(Machines.men_of(a)), Bar.machines_text(a), Say.order(float(a["org"]))], 13, PALE)
 		_text(v, _k().duty(a)["text"], 13, BLUE)
 		var acts := _v(h, 4)
 		var id: String = a["id"]

@@ -39,17 +39,15 @@ const EN := {"news:all": "all", "news:main": "main", "news:off": "none", "AUTO O
 	"Click your region, then a neighbour, to move every army there; from a port, click a friendly port to ship them, or an enemy port to land.":
 		"Click one of your armies, then right-click where it should go. Armies cross the sea on their own if the way is open.",
 	# what agents do (gc_ops.gd)
-	"Cyber attack": "Cut their telephone lines", "networks of %s go dark": "the telephone and telegraph lines of %s go dead",
-	"Disinformation": "Spread rumours", "a wave of fakes in %s": "false rumours run through %s",
 	"%s home guard holds %s": "%s: the home guard holds %s",
-	"No suitable region": "There is no suitable district", "Target is gone": "That country holds no land any more", "Unmarked soldiers": "Soldiers in plain clothes", "men without insignia take %s": "men in plain clothes seize %s",
+	"No suitable region": "There is no suitable district", "Target is gone": "That country holds no land any more",
 	# diplomacy (gc_diplomacy.gd)
 	"Only NATO and CSTO take members": "This alliance does not take new members",
 	"Truce with %s until turn %d": "Truce with %s until week %d", "Next campaign in %d turns": "The next one is possible in %d weeks",
 	"Agents busy for %d more turns": "The agents are busy for %d more weeks", "Ready in %d turns": "Ready in %d weeks", "Works under way: %d turns": "Work is under way: %d weeks",
 	"Last turn": "Last week", "Done this turn": "Done this week", "unrest in %s for %d turns": "unrest in %s for %d weeks", "aid to %s: %d supply a turn": "aid to %s: %d supplies a week", "Economy, locked for %d turns": "The economy cannot be changed again for %d weeks",
 	# newspapers and events (gc_event_card.gd)
-	"THE CONTINENTAL HERALD": "THE WORLD HERALD", "HYBRID WAR": "SECRET WAR", "MAIN STORY": "DISPATCHES", "JIHADISM": "UPRISING", "In the photo: %s": "In the picture: %s", "Photo: %s, %s": "Picture: %s, %s", "photo coming": ""}
+	"THE CONTINENTAL HERALD": "THE WORLD HERALD", "In the photo: %s": "In the picture: %s", "Photo: %s, %s": "Picture: %s, %s", "photo coming": ""}
 
 static func t(s: String) -> String:
 	if lang == "en":
@@ -361,7 +359,6 @@ const RU := {
 	"New campaign: choose your country": "Новая кампания: выберите страну",
 	"Start": "Начать",
 	"Begin": "Начать",
-	"Europe, July 2027": "Европа, июль 2027",
 	"Close": "Закрыть",
 	"Continue": "Дальше",
 	"Done.": "Готово.",

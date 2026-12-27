@@ -118,7 +118,7 @@ func _build() -> void:
 	var head := _h(box, 8)
 	_text(head, Tx.t("OPERATIONS HEADQUARTERS"), 22, GOLD).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var st: Dictionary = campaign.world.factions[player]["stock"]
-	_text(head, Say.pick("На складах припасов: %.0f · в запасе людей: %.0f", "Supplies in the depots: %.0f · men in reserve: %.0f") % [float(st["supply"]), float(st["manpower"])], 14, DIM)
+	_text(head, Say.pick("На складах припасов: %s, в запасе людей: %s", "Supplies in the depots: %s, men in reserve: %s") % [Say.num(float(st["supply"])), Say.men(float(st["manpower"]))], 14, DIM)
 	_button(head, "✕", _close)
 	var tabs := _h(box, 6)
 	var ops = _o()

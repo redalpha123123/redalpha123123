@@ -188,7 +188,7 @@ func _by_sea(a: Dictionary, to: String, landing: bool) -> Dictionary:
 	return out
 
 func sea_terms(x: Dictionary) -> String:
-	return ", %s, %d supplies" % [sim.sea.danger_word(float(x["danger"])), int(x["cost"])] + (", about %d men may be lost on the way" % int(x["risk"]) if int(x["risk"]) > 0 else "")
+	return ", %s, %d supplies" % [sim.sea.danger_word(float(x["danger"])), int(x["cost"])] + (", about %s men may be lost on the way" % Words.men(x["risk"]) if int(x["risk"]) > 0 else "")
 
 func port_near(a: Dictionary) -> Dictionary:
 	## The nearest coast an army can march to: {to, weeks}, {} when there is none.
@@ -440,7 +440,7 @@ func split_plan(a: Dictionary, share: Dictionary) -> Dictionary:
 	var out := {"ok": true, "text": "", "units": units, "people": people, "machines": machines}
 	if people < PART_MEN or men - people < PART_MEN:
 		out["ok"] = false
-		out["text"] = Words.pick("В каждой части должно остаться не меньше %d человек", "Each part needs at least %d men") % PART_MEN
+		out["text"] = Words.pick("В каждой части должно остаться не меньше %s человек", "Each part needs at least %s men") % Words.men(PART_MEN)
 	return out
 
 func can_split(a: Dictionary) -> Dictionary:

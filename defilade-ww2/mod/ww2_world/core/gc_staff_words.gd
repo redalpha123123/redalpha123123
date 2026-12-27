@@ -17,6 +17,24 @@ static func over(n: int) -> String:
 	## The same after "through", "ago", "lasted": «через 1 неделю».
 	return weeks(n).replace("неделя", "неделю")
 
+## The rules count small: an army has a few hundred men. The player reads the men of a world war, so every number of men on the map goes through
+## men(). Battles fought in Defilade show single soldiers and do not ask here.
+const MEN_EACH := 50
+
+static func real(n: float) -> int:
+	## Men of the rules as men of the world, in round numbers: 412 -> 20,600 and 4,231 -> 212,000.
+	var x := absf(n) * MEN_EACH
+	var step := 50 if x < 10000.0 else (100 if x < 100000.0 else (1000 if x < 1000000.0 else 10000))
+	return int(signf(n)) * roundi(x / step) * step
+
+static func men(n: float) -> String:
+	var s := str(absi(real(n)))
+	var out := ""
+	while s.length() > 3:
+		out = ("," if Tx.lang == "en" else " ") + s.right(3) + out
+		s = s.left(-3)
+	return ("−" if real(n) < 0 else "") + s + out
+
 static func up(s: String) -> String:
 	return s.left(1).to_upper() + s.substr(1)
 

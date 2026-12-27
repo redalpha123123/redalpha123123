@@ -795,7 +795,7 @@ func _slots() -> Array:
 		s["men"] += M.men_of(a)
 		s["tanks"] += int(M.of(a).get("tank", 0))
 		s["guns"] += int(M.of(a).get("artillery", 0))
-	var box := Vector2(10, 8) if small else Vector2(38, 19)
+	var box := Vector2(10, 8) if small else Vector2(44, 19)
 	var out := []
 	for r in by:
 		var here: Array = by[r].values()
@@ -819,7 +819,11 @@ func _counter(s: Dictionary) -> void:
 	if int(s["tanks"]) >= 10:
 		draw_arc(rect.get_center(), 7.0, 0, TAU, 20, Color(0, 0, 0, 0.3), 1.0)
 	var men := int(s["men"])
-	draw_string(font, rect.position + Vector2(0, 14), str(men) if s["army"] != "" else str(Say.about(men)), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 13, Color.BLACK)
+	var words := Say.men(men if s["army"] != "" else Say.about(men))
+	var fs := 13
+	while fs > 9 and font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > rect.size.x - 2.0:
+		fs -= 1
+	draw_string(font, rect.position + Vector2(0, 14), words, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, fs, Color.BLACK)
 	if s["army"] == "":
 		draw_rect(rect, Color.BLACK, false, 1.5)
 		return

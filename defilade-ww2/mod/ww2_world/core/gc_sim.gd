@@ -506,9 +506,9 @@ func order_land(army_id: String, to: String) -> bool:
 		if e["kind"] == "landing" and str(e.get("faction", "")) == a["faction"] and str(e.get("region", "")) == to and e.has("armies"):
 			e["armies"] = int(e["armies"]) + 1
 			e["gone"] = int(e["gone"]) + gone
-			e["text"] = "%s lands %d armies in %s" % [w._fname(a["faction"]), e["armies"], w.regions[to]["name"]] + (", %d men lost at sea" % e["gone"] if e["gone"] > 0 else "")
+			e["text"] = "%s lands %d armies in %s" % [w._fname(a["faction"]), e["armies"], w.regions[to]["name"]] + (", %s men lost at sea" % Words.men(e["gone"]) if e["gone"] > 0 else "")
 			return true
-	w.note("landing", Tx.t("%s lands troops in %s") % [w._fname(a["faction"]), w.regions[to]["name"]] + (", %d men lost at sea" % gone if gone > 0 else ""),
+	w.note("landing", Tx.t("%s lands troops in %s") % [w._fname(a["faction"]), w.regions[to]["name"]] + (", %s men lost at sea" % Words.men(gone) if gone > 0 else ""),
 		{"army": army_id, "to": to, "region": to, "faction": a["faction"], "armies": 1, "gone": gone})
 	return true
 
@@ -532,7 +532,7 @@ func _voyages() -> void:
 			w.note("sail", "%s: the convoy of the %s has been sunk on the way to %s" % [w._fname(a["faction"]), name, w.regions[v["to"]]["name"]], {"faction": a["faction"], "to": v["to"]})
 			continue
 		if gone > 0:
-			w.note("sail", "%s: the %s lost %d men at sea" % [w._fname(a["faction"]), name, gone], {"faction": a["faction"], "to": v["to"], "army": a["id"]})
+			w.note("sail", "%s: the %s lost %s men at sea" % [w._fname(a["faction"]), name, Words.men(gone)], {"faction": a["faction"], "to": v["to"], "army": a["id"]})
 		w.move_army(a, v["to"])
 
 func merge(army_id: String, into: String) -> bool:
