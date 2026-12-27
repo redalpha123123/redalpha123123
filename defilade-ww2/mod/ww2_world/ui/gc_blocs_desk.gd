@@ -205,7 +205,7 @@ func _talk(list: Control) -> void:
 		return
 	if fd.has("stability"):
 		_text(v, Say.pick("Страна %s. Настроение в армии и тылу: %s.", "The country is %s. Mood in the army and at home: %s.") % [Say.steady(float(fd["stability"])), Say.will(float(fd["war_support"]))], 14, PALE)
-	_text(v, "Its forces are %s. Its fleet has a strength of %.0f, ours %.0f." % [Say.strength(D.power(target), D.power(player)), campaign.sim.sea.fleet(target), campaign.sim.sea.fleet(player)], 14, PALE)
+	_text(v, "Its fleet has a strength of %.0f." % campaign.sim.sea.fleet(target) if not w.factions[player]["alive"] else "%s Its fleet has a strength of %.0f, ours %.0f." % [_forces(D.power(target), D.power(player)), campaign.sim.sea.fleet(target), campaign.sim.sea.fleet(player)], 14, PALE)
 	var foes: Array = w.enemies_of(target)
 	_text(v, "At war with %s." % D.several(foes, 6) if not foes.is_empty() else "At war with nobody.", 14, PALE)
 	v = _v(_panel(list, CARD, EDGE, 10), 5)
@@ -225,6 +225,9 @@ func _talk(list: Control) -> void:
 	if w.factions[player]["alive"] and not w.allied(player, target):       # nobody sends agents against his own friends
 		_agents(list)
 	_back(list)
+
+func _forces(theirs: float, ours: float) -> String:
+	return "It has hardly any troops." if theirs <= 0.05 * maxf(1.0, ours) else "Its forces are %s." % Say.strength(theirs, ours)
 
 func _back(list: Control) -> void:
 	_wide(list, "Back to our own country", func(): _choose(player))
@@ -260,10 +263,10 @@ func _ourselves(list: Control) -> void:
 	var foes: Array = campaign.sim.outcome.wars(player)
 	if not foes.is_empty():
 		v = _v(_panel(list, CARD, EDGE, 10), 5)
-		_text(v, "Our enemies", 17, GOLD)
+		_text(v, "Our enemies and their forces" if w.factions[player]["alive"] else "Our enemies", 17, GOLD)
 		foes.sort_custom(func(a, b): return float(w.factions[a].get("base_supply", 0.0)) > float(w.factions[b].get("base_supply", 0.0)))
 		for f in foes.slice(0, 12):
-			_wide(v, "%s, forces %s" % [_country(f), Say.strength(D.power(f), D.power(player))], func(): _choose(f), BAD)
+			_wide(v, "%s: %s" % [_country(f), Say.strength(D.power(f), D.power(player))] if w.factions[player]["alive"] else _country(f), func(): _choose(f), BAD)
 	v = _v(_panel(list, CARD, EDGE, 10), 5)
 	_text(v, "At home", 17, GOLD)
 	var fd: Dictionary = w.factions[player]
@@ -281,7 +284,7 @@ func _ourselves(list: Control) -> void:
 	var chk: Dictionary = ops.can_run(player, "suppress", player)
 	var b := _wide(v, "Restore order at home", func(): _do(ops.run(player, "suppress", player)))
 	b.disabled = not chk["ok"]
-	_text(v, chk["text"], 13, DIM)
+	_text(v, "No district of ours is in unrest." if str(chk["text"]) == Tx.t("No suitable region") else str(chk["text"]), 13, DIM)
 	_text(list, "Click a country on the left to talk to it.", 14, DIM)
 
 # ------------------------------------------------------------------ the aim and the end
@@ -330,7 +333,10 @@ func _report() -> Array:
 	var foes: Array = campaign.sim.outcome.wars(player)
 	if not w.factions[player]["alive"] and campaign.sim.total.state(player) != "exile":
 		return ["Our state has no land and no army now."]
-	if foes.is_empty():
+	var by: String = campaign.sim.outcome.holder(player)
+	if not w.factions[player]["alive"] and by != "":
+		out.append("%s holds our homeland, and only its defeat can free it." % Say.up(D.the(by)))
+	elif foes.is_empty():
 		out.append("We are at peace. Use the time: build roads, choose a programme and keep the army ready.")
 	else:
 		out.append("We are at war with %s. An offensive takes several weeks to prepare, and troops without supplies do not advance." % D.several(foes, 4))

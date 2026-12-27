@@ -8,7 +8,10 @@ extends "gc_offensive_menu.gd"
 signal show_asked(region: String, army: String)
 
 const MOVES := [[0.1, "Send a tenth of the fleet here"], [0.25, "A quarter"], [1.0, "The whole fleet"]]
+const CONVOYS := [[0.3, "Our convoys sail there in safety."], [0.5, "Our convoys meet some danger there."], [0.7, "The way there is dangerous for our convoys."], [1.1, "Most of our convoys would not get through there."]]
 const RULE := {"we": "Our side rules these waters", "both": "Both sides fight for these waters", "foe": "The enemy rules these waters", "calm": "No enemy ships here"}
+
+const WATERS_ORDER := ["ATL", "MED", "IND", "PAC"]
 
 func _sea():
 	return campaign.sim.sea
@@ -44,7 +47,9 @@ func _build() -> void:
 		var list := _list()
 		match side:
 			0:
-				for x in _sea().waters(player):
+				var all: Array = _sea().waters(player)
+				all.sort_custom(func(a, b): return float(a["share"]) > float(b["share"]) if a["share"] != b["share"] else WATERS_ORDER.find(a["id"]) < WATERS_ORDER.find(b["id"]))
+				for x in all:            # where most of our ships are comes first
 					_water(list, x)
 			1:
 				_navies(list)
@@ -59,6 +64,8 @@ func _n(x: float) -> String:
 func _summary() -> String:
 	var sea = _sea()
 	if not campaign.world.factions[player]["alive"]:
+		if campaign.sim.total.state(player) != "exile":
+			return "Our state has no ships and no ports now."
 		return "Our government is in exile without land of its own. The ships that got away lie in the ports of our allies and sail under our flag again when the homeland is free."
 	if not sea.has_coast(player) and sea.fleet(player) <= 0.0:
 		return "Our country has no coast and no fleet."
@@ -82,20 +89,23 @@ func _water(list: Control, x: Dictionary) -> void:
 	var side: float = float(x["ours"]) + float(x["friends"])
 	if side + float(x["foes"]) > 0.0:
 		_bar(v, "Our side and the enemy", side / (side + float(x["foes"])), "%s to %s" % [_n(side), _n(float(x["foes"]))], ink if x["rule"] != "calm" else BLUE)
-	_text(v, ("Here is %d%% of our fleet, a strength of %s." % [roundi(100.0 * float(x["share"])), _n(float(x["ours"]))] if float(x["ours"]) > 0.0 else "We have no ships here.")
-		+ (" The way for our convoys is %s." % sea.danger_word(float(x["danger"])) if x["rule"] in ["both", "foe"] else ""), 14, PALE)
+	var here: float = sea.fleet(player) * float(x["share"])
+	_text(v, ("%s here, a strength of %s." % ["Our whole fleet is" if float(x["share"]) >= 0.995 else "%d%% of our fleet is" % roundi(100.0 * float(x["share"])), _n(here)] if float(x["ours"]) > 0.0 and here >= 0.05 else "We have no ships here.")
+		+ (" " + CONVOYS.filter(func(c): return float(x["danger"]) < c[0])[0][1] if x["rule"] in ["both", "foe"] else ""), 14, PALE)
 	var w = campaign.world
 	for f in w.factions:             # a surprise at sea that still tells (gc_sea.tide)
 		for e in w.factions[f].get("tides", []):
 			if w.turn < int(e["until"]) and str(e["water"]) == str(x["id"]) and (f == player or float(x["by"].get(f, 0.0)) > 0.0):
-				_text(v, "%s. The ships of %s count %.1f times here until %s." % [str(e["why"]), _country(f), float(e["mult"]), campaign.sim.diplomacy.date_of(int(e["until"]))], 13, GOOD if w.allied(player, f) else (BAD if w.at_war(player, f) else DIM))
+				var much := float(e["mult"])
+				_text(v, "%s. %s here for %s until %s." % [str(e["why"]).trim_suffix("."), "Our ships count" if f == player else "The ships of %s count" % campaign.sim.diplomacy.the(f),
+					"%s times their strength" % _n(much) if much >= 1.0 else "only %d%% of their strength" % roundi(100.0 * much), campaign.sim.diplomacy.date_of(int(e["until"]))], 13, GOOD if w.allied(player, f) else (BAD if w.at_war(player, f) else DIM))
 	for group in [["Allies", func(g): return not w.at_war(player, g) and w.allied(player, g), GOOD], ["Enemies", func(g): return w.at_war(player, g), BAD], ["Neutral", func(g): return not w.at_war(player, g) and not w.allied(player, g), DIM]]:
 		var who: Array = x["by"].keys().filter(group[1])
 		if who.is_empty():
 			continue
 		who.sort_custom(func(a, b): return float(x["by"][a]) > float(x["by"][b]))
 		var most := 5 if group[0] != "Neutral" else 3
-		_text(v, "%s: %s%s" % [group[0], ", ".join(who.slice(0, most).map(func(g): return "%s %s" % [_country(g), _n(float(x["by"][g]))])), " and %d more" % (who.size() - most) if who.size() > most else ""], 13, group[2])
+		_text(v, "%s: %s%s" % [group[0], ", ".join(who.slice(0, most).map(func(g): return "%s\u00a0%s" % [_country(g), _n(float(x["by"][g]))])), " and %d more" % (who.size() - most) if who.size() > most else ""], 13, group[2])
 	if sea.fleet(player) <= 0.0 or not w.factions[player]["alive"]:
 		return
 	var row := _flow(v)
@@ -156,7 +166,11 @@ func _crossing(list: Control) -> void:
 	var v := _v(_panel(list, CARD, EDGE, 10), 6)
 	_text(v, "Our armies at sea", 17, GOLD)
 	var all: Array = _sea().crossing(player)
-	if all.is_empty():
+	if all.is_empty() and not campaign.world.factions[player]["alive"]:
+		_text(v, "None. Our soldiers who got away fight under the flags of our allies." if campaign.sim.total.state(player) == "exile" else "None.", 14, DIM)
+	elif all.is_empty() and not _sea().has_coast(player):
+		_text(v, "None. An army of ours can only sail from a port of our side.", 14, DIM)
+	elif all.is_empty():
 		_text(v, "None. To ship an army, choose one on a coast and right-click a port of our side on the map. A right click on an enemy coast is a landing.", 14, DIM)
 	for a in all:
 		var h := _h(v, 8)
