@@ -48,7 +48,7 @@ const EN := {"news:all": "all", "news:main": "main", "news:off": "none", "AUTO O
 	"Agents busy for %d more turns": "The agents are busy for %d more weeks", "Ready in %d turns": "Ready in %d weeks", "Works under way: %d turns": "Work is under way: %d weeks",
 	"Last turn": "Last week", "Economy, locked for %d turns": "The economy cannot be changed again for %d weeks",
 	# newspapers and events (gc_event_card.gd)
-	"THE CONTINENTAL HERALD": "THE WORLD HERALD", "HYBRID WAR": "SECRET WAR", "In the photo: %s": "In the picture: %s", "Photo: %s, %s": "Picture: %s, %s", "photo coming": ""}
+	"THE CONTINENTAL HERALD": "THE WORLD HERALD", "HYBRID WAR": "SECRET WAR", "MAIN STORY": "DISPATCHES", "JIHADISM": "UPRISING", "In the photo: %s": "In the picture: %s", "Photo: %s, %s": "Picture: %s, %s", "photo coming": ""}
 
 static func t(s: String) -> String:
 	if lang == "en":

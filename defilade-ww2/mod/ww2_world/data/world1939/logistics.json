@@ -7,14 +7,17 @@
     "authoritarian": {"reach": 1.05, "repair": 0.27}
   },
   "countries": {
-    "RUS": {"reach": 1.05, "capacity": 1.25, "repair": 0.34, "cushion": 1.15, "interdict": 0.6},
-    "UKR": {"reach": 0.95, "capacity": 1.15, "repair": 0.4, "cushion": 1.1, "interdict": 0.9},
-    "POL": {"capacity": 1.2, "repair": 0.36},
-    "DEU": {"capacity": 1.2, "cushion": 0.9},
+    "DEU": {"capacity": 1.2, "repair": 0.36, "cushion": 0.95, "interdict": 0.8},
+    "SOV": {"reach": 1.05, "capacity": 1.25, "repair": 0.34, "cushion": 1.1, "interdict": 0.6},
     "GBR": {"reach": 0.8, "cushion": 1.2, "interdict": 0.9},
-    "FRA": {"reach": 0.8, "cushion": 1.1, "interdict": 0.7},
+    "USA": {"reach": 0.8, "capacity": 1.2, "repair": 0.4, "cushion": 1.2, "interdict": 0.9},
+    "FRA": {"reach": 0.85, "cushion": 1.1, "interdict": 0.6},
+    "ITA": {"reach": 1.1, "cushion": 0.95},
+    "JPN": {"reach": 0.95, "cushion": 0.9, "interdict": 0.6},
+    "CHI": {"cushion": 1.25},
+    "CCP": {"reach": 0.9, "cushion": 1.4},
+    "POL": {"capacity": 1.1, "repair": 0.33},
     "FIN": {"cushion": 1.4, "repair": 0.4},
-    "ISR": {"reach": 0.8, "repair": 0.45, "cushion": 1.2, "interdict": 1.0},
-    "TUR": {"capacity": 1.1, "interdict": 0.7}
+    "TUR": {"capacity": 1.05, "interdict": 0.5}
   }
 }
