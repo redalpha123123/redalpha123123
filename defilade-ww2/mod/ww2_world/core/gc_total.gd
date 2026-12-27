@@ -459,3 +459,218 @@ func cede(ids: Array, to: String, for_good := true) -> void:
 		if fd["alive"] and not w.regions_of(f).is_empty() and (not w.regions.has(fd["capital"]) or w.regions[fd["capital"]]["owner"] != f):
 			_new_capital(f)
 	strays()
+
+# ------------------------------------------------------------------ army templates (data/world1939/templates.json: {"default": {kind: units}, country: {kind: units}})
+
+var _kinds := {}
+
+func template(f: String, kind: String) -> Dictionary:
+	if _kinds.is_empty() and w.data_dir != "":
+		var d = w.read_json(str(w.data_dir).path_join("templates.json"))
+		_kinds = d if d is Dictionary else {}
+	var x = _kinds.get(f, {}).get(kind, _kinds.get("default", {}).get(kind, {"rifles": 5, "mg": 1}))
+	var out := {}
+	for k in x:
+		if w.units.has(k):
+			out[k] = int(x[k])
+	return out if not out.is_empty() else {"rifles": 5}
+
+# ------------------------------------------------------------------ what events can do in a world war (called by gc_events)
+
+const EFFECTS := ["enter", "leave", "cede", "annex", "return", "pact", "quiet", "wake", "truce", "fleet", "yard", "industry", "fall", "switch", "vichy", "torch",
+	"shock", "head", "armies", "ashore", "wars", "bring_back"]
+
+func _lands(ef: Dictionary) -> Array:
+	## The regions an effect speaks of: "regions", or all with the core / of the country named, held by one of "from" when given.
+	var ids: Array = ef.get("regions", [])
+	if ef.has("core"):
+		ids = w.regions.keys().filter(func(id): return str(w.regions[id].get("core", "")) == str(ef["core"]))
+	elif ef.has("country"):
+		var c = ef["country"]
+		ids = w.regions.keys().filter(func(id): return str(w.regions[id].get("country", "")) in (c if c is Array else [c]))
+	if ef.has("from"):
+		ids = ids.filter(func(id): return w.regions.has(id) and w.regions[id]["owner"] in ef["from"])
+	return ids.filter(func(id): return w.regions.has(id))
+
+func effect(ef: Dictionary, this: String) -> void:
+	var of: String = sim.events.who(ef.get("of", "THIS"), this)
+	match str(ef["do"]):
+		"enter":
+			if w.factions.has(of) and w.factions[of]["alive"]:
+				enter(of, str(ef["to"]), str(ef.get("words", "")))
+		"leave":
+			if w.factions.has(of):
+				for e in w.enemies_of(of):
+					if str(ef.get("keep_war", "")) != e:
+						w.make_peace(of, e)
+				w.factions[of]["alliance"] = str(ef.get("to", ""))
+				strays()
+		"cede":
+			cede(_lands(ef), str(ef["to"]), bool(ef.get("for_good", true)))
+		"annex":
+			_annex(of, str(ef["by"]))
+		"return":                  # what `from` took of the land of `of` goes back
+			for id in _lands({"core": of, "from": ef["from"]}):
+				w.set_owner(id, of)
+			strays()
+		"pact":
+			pact(str(ef["a"]), str(ef["b"]))
+		"quiet":
+			sleep(str(ef["a"]), str(ef["b"]), int(ef.get("turns", 24)))
+		"wake":
+			for b in (ef["b"] if ef["b"] is Array else [ef["b"]]):
+				wake(str(ef["a"]), str(b))
+		"truce":
+			for p in [[ef["a"], ef["b"]], [ef["b"], ef["a"]]]:
+				if w.factions.has(p[0]):
+					w.factions[p[0]].get_or_add("truce", {})[p[1]] = w.turn + int(ef.get("turns", 200))
+		"fleet":
+			if w.factions.has(of):
+				w.factions[of]["fleet"] = maxf(0.0, sim.sea.fleet(of) + float(ef["add"]))
+		"yard":
+			if w.factions.has(of):
+				w.factions[of]["yard"] = maxf(0.0, float(w.factions[of].get("yard", 0.0)) + float(ef["add"]))
+		"industry":
+			if w.factions.has(of):
+				w.factions[of]["bonus_supply"] = maxf(0.3, float(w.factions[of].get("bonus_supply", 1.0)) + float(ef["add"]))
+		"fall":
+			if w.factions.has(of) and w.factions[of]["alive"]:
+				fall(of, str(ef["by"]))
+		"switch":
+			if w.factions.has(of) and w.factions[of]["alive"] and w.factions.has(str(ef["by"])):
+				_switch(of, str(ef["by"]))
+		"vichy":
+			vichy(str(ef["by"]))
+		"torch":
+			_torch()
+		"shock":                   # surprise: the armies lose their order
+			for a in w.armies_of(of):
+				if not ef.has("in") or str(w.regions[a["region"]].get("country", "")) in ef["in"]:
+					a["org"] = clampf(float(a["org"]) + float(ef["add"]), 0.1, 1.0)
+		"head":
+			if w.factions.has(of):
+				w.factions[of]["leader"] = {"name": str(ef["name"]), "name_en": str(ef["name"]), "title": str(ef["title"]), "photo": ""}
+		"armies":
+			_armies(of, ef)
+		"ashore":
+			for id in ef["regions"]:
+				if w.regions.has(id) and w.factions.has(of) and w.factions[of]["alive"]:
+					sim.events.landing(of, id, template(of, str(ef.get("kind", "inf"))))
+		"wars":
+			for a in (ef["a"] if ef["a"] is Array else [ef["a"]]):
+				var x: String = sim.events.who(a, this)
+				if w.factions.has(x) and w.factions[x]["alive"] and w.factions.has(str(ef["b"])) and w.factions[str(ef["b"])]["alive"]:
+					w.declare_war(x, str(ef["b"]))
+		"bring_back":
+			if w.factions.has(of) and not w.factions[of]["alive"]:
+				revive(of)
+
+func _armies(of: String, ef: Dictionary) -> void:
+	## New armies of a country, one after the other to the regions named that it may still use, else around its capital.
+	if not w.factions.has(of) or not w.factions[of]["alive"]:
+		return
+	var at: Array = ef.get("regions", []).filter(func(id): return w.regions.has(id) and w.may_enter(of, id) and w.hostile_power_in(id, of) <= 0.0)
+	if at.is_empty():
+		at = [w.factions[of]["capital"]]
+	for i in int(ef.get("n", 1)):
+		if w.regions.has(at[i % at.size()]):
+			sim.machines.gift(w.add_army(of, at[i % at.size()], template(of, str(ef.get("kind", "inf")))))
+
+func _annex(f: String, by: String) -> void:
+	if not w.factions.has(f) or not w.factions[f]["alive"] or not w.factions.has(by):
+		return
+	_surrender_army(f)
+	for e in w.enemies_of(f):
+		w.make_peace(f, e)
+	cede(w.regions_of(f), by, false)
+	w.factions[f]["alive"] = false
+	w.factions[f]["state"] = "beaten"
+	w.note("exile", "%s is annexed by %s" % [w._fname(f), w._fname(by)], {"faction": f, "by": by})
+
+func _torch() -> void:
+	## November 1942: French Africa goes over to the Allies, the Germans march into the south of France.
+	if not w.factions.has("VIC") or not w.factions["VIC"]["alive"]:
+		return
+	if not w.factions["FRA"]["alive"]:
+		revive("FRA")
+		w.factions["FRA"]["alliance"] = "ALLIES"
+	w.factions["FRA"]["state"] = "exile"
+	var ax := leader("AXIS")
+	for e in w.enemies_of("GBR"):
+		w.open_war("FRA", e)
+	for id in w.regions_of("VIC"):
+		var c := str(w.regions[id].get("country", ""))
+		var to := "FRA"
+		if (c == "FRA" or id in ["tunis", "sfax"]) and ax != "":
+			to = ax
+		w.set_owner(id, to)
+		w.regions[id]["unrest"] = 0
+	for a in w.armies_of("VIC"):
+		if w.regions[a["region"]]["owner"] == "FRA":
+			a["faction"] = "FRA"
+			a.erase("general")
+		else:
+			sim.dissolve(a, true)
+	w._stale = true
+	w.factions["VIC"]["alive"] = false
+	w.factions["VIC"]["state"] = "beaten"
+	_new_capital("FRA")
+	if w.regions.has("algiers") and w.regions["algiers"]["owner"] == "FRA":
+		w.factions["FRA"]["capital"] = "algiers"
+	w.note("exile", "French Africa joins the Allies; German troops march into the south of France", {"faction": "VIC"})
+	strays()
+
+func describe(ef: Dictionary, this: String) -> String:
+	## One short line for the player, "" when the text of the event says it.
+	var of: String = sim.events.who(ef.get("of", "THIS"), this)
+	var name: String = w._fname(of)
+	var add := float(ef.get("add", 0.0))
+	match str(ef["do"]):
+		"enter":
+			return "%s joins %s" % [name, name_of(str(ef["to"]))]
+		"leave":
+			return "%s leaves its alliance and makes peace" % name
+		"cede":
+			var ids := _lands(ef)
+			var words: Array = ids.slice(0, 4).map(func(id): return str(w.regions[id]["name"]))
+			return "%s goes to %s" % [", ".join(words) + (" and %d more regions" % (ids.size() - 4) if ids.size() > 4 else ""), w._fname(str(ef["to"]))] if not ids.is_empty() else ""
+		"annex":
+			return "%s annexes %s" % [w._fname(str(ef["by"])), name]
+		"return":
+			return "%s gets back the land it lost" % name
+		"pact":
+			return "%s and %s fight side by side" % [name_of(str(ef["a"])), name_of(str(ef["b"]))]
+		"quiet":
+			return "a quiet front between %s and %s for %d weeks" % [w._fname(str(ef["a"])), w._fname(str(ef["b"])), int(ef.get("turns", 24))]
+		"truce":
+			return "neither %s nor %s may attack the other for %d weeks" % [w._fname(str(ef["a"])), w._fname(str(ef["b"])), int(ef.get("turns", 200))]
+		"fleet":
+			return "fleet of %s %+d" % [name, int(add)]
+		"yard":
+			return "shipyards of %s work faster" % name if add > 0.0 else "shipyards of %s work slower" % name
+		"industry":
+			return "supply income of %s %+d%%" % [name, roundi(add * 100.0)]
+		"fall":
+			return "%s capitulates" % name
+		"switch":
+			return "%s changes sides" % name
+		"vichy":
+			return "a new French government in Vichy"
+		"torch":
+			return "French Africa goes over to the Allies, Germany occupies the south of France"
+		"shock":
+			return "armies of %s: organisation %+d%%" % [name, roundi(add * 100.0)]
+		"head":
+			return "%s leads %s" % [ef["name"], name]
+		"armies":
+			var n := int(ef.get("n", 1))
+			return "%d new armies for %s" % [n, name] if n > 1 else "a new army for %s" % name
+		"ashore":
+			var words: Array = ef["regions"].filter(func(id): return w.regions.has(id)).map(func(id): return str(w.regions[id]["name"]))
+			return "%s lands in %s" % [name, ", ".join(words)]
+		"wars":
+			var who: Array = (ef["a"] if ef["a"] is Array else [ef["a"]]).map(func(a): return w._fname(sim.events.who(a, this)))
+			return "war: %s against %s" % [", ".join(who), w._fname(str(ef["b"]))]
+		"bring_back":
+			return "%s is a state again" % name
+	return ""

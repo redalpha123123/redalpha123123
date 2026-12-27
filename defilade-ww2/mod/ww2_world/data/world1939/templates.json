@@ -1,0 +1,59 @@
+{
+ "default": {
+  "inf": {
+   "rifles": 5,
+   "mg": 1,
+   "at": 1,
+   "mortar": 1,
+   "artillery": 1
+  },
+  "big": {
+   "rifles": 8,
+   "mg": 2,
+   "at": 1,
+   "mortar": 2,
+   "artillery": 2
+  },
+  "gar": {
+   "rifles": 3,
+   "mg": 1
+  },
+  "min": {
+   "rifles": 2
+  },
+  "mot": {
+   "rifles": 4,
+   "mg": 1,
+   "ifv": 2,
+   "at": 1,
+   "artillery": 1
+  },
+  "pz": {
+   "rifles": 3,
+   "ifv": 2,
+   "tank": 4,
+   "at": 1,
+   "artillery": 1
+  },
+  "arm": {
+   "rifles": 3,
+   "tank": 2,
+   "at": 1,
+   "artillery": 1
+  },
+  "cav": {
+   "rifles": 4,
+   "recon": 2,
+   "mg": 1
+  },
+  "mil": {
+   "rifles": 5,
+   "mg": 1
+  },
+  "mtn": {
+   "rifles": 6,
+   "mg": 1,
+   "mortar": 2
+  }
+ }
+}

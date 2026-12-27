@@ -58,7 +58,14 @@ def main(out):
         for y in w[1:]:
             m = re.match(r"([^=*]+)(?:\*(\d+))?(?:=(\w+))?$", y)
             assert m[1] in R and R[m[1]]["owner"] == (m[3] or f), (n, y)
-            armies += [{"faction": f, "region": m[1], "units": kinds[w[0]]} for _ in range(int(m[2] or 1))]
+            armies += [{"faction": f, "region": m[1], "kind": w[0]} for _ in range(int(m[2] or 1))]
+    # What stands behind a kind of army: templates.json, by country, with a default. Kept when it is there already (the units are defined elsewhere).
+    path = os.path.join(out, "templates.json")
+    if not os.path.exists(path):
+        json.dump({"default": kinds}, open(path, "w"), indent=1)
+    kinds = json.load(open(path))
+    for a in armies:
+        a["units"] = kinds.get(a["faction"], {}).get(a["kind"]) or kinds["default"][a["kind"]]
     owners = {r: R[r]["owner"] for r in R}
     assert all(o in factions for o in owners.values()), sorted({o for o in owners.values() if o not in factions})
     # whose land it is by right: the country it is called after when that country is in the game, else whoever holds it at the start

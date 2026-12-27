@@ -433,6 +433,8 @@ func describe_effects(list: Array, this: String, here: String) -> Array:
 				s = Tx.t("landing: %s in %s") % [w._fname(who(ef["faction"], this, here)), rn]
 			"aid":
 				s = Tx.t("aid to %s: %d supply a turn") % [w._fname(who(ef.get("to", "THIS"), this, here)), int(ef.get("supply", 0))]
+			_:
+				s = sim.total.describe(ef, this)
 		if s != "" and not (s in out):
 			out.append(s)
 	return out
@@ -525,6 +527,20 @@ func condition(c: Dictionary, this: String, here: String, host := "") -> bool:
 		var m := str(c["movement"])
 		var n: int = w.regions_of(m).size() if w.factions.has(m) else 0
 		return n >= int(c.get("holds", 1))
+	if c.has("turn"):
+		return _compare(w.turn, {"op": c.get("op", ">="), "value": c["turn"]})
+	if c.has("share"):            # how much of its homeland is in the hands of its own side
+		var x := who(c["share"], this, here, host)
+		return w.factions.has(x) and _compare(sim.total.home_share(x), c)
+	if c.has("bloc"):
+		return w.alliance_of(who(c.get("of", "THIS"), this, here, host)) == str(c["bloc"])
+	if c.has("dead"):
+		var g := who(c["dead"], this, here, host)
+		return not w.factions.has(g) or not w.factions[g]["alive"]
+	if c.has("done"):
+		return w.events_done.has(str(c["done"]))
+	if c.has("any"):
+		return c["any"].any(func(x): return condition(x, this, here, host))
 	if c.has("alive"):
 		var f := who(c["alive"], this, here, host)
 		return w.factions.has(f) and w.factions[f]["alive"]
@@ -633,7 +649,10 @@ func effect(ef: Dictionary, this: String, here: String, host := "") -> void:
 			if w.factions.has(f5):
 				w.factions[f5]["aid"] = {"supply": float(ef.get("supply", 0)), "manpower": float(ef.get("manpower", 0))}
 		_:
-			push_warning("gc_events: unknown effect %s" % str(ef))
+			if str(ef.get("do", "")) in sim.total.EFFECTS:
+				sim.total.effect(ef, this)
+			else:
+				push_warning("gc_events: unknown effect %s" % str(ef))
 
 func _units(d) -> Dictionary:
 	var out := {}

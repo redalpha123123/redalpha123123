@@ -1,0 +1,8116 @@
+{
+ "events": [
+  {
+   "id": "sov_poland",
+   "country": "SOV",
+   "title": "The secret protocol",
+   "text": "On 23 August Molotov and Ribbentrop signed a pact in Moscow. Its secret protocol divides eastern Europe, and everything east of the rivers Narew, Vistula and San falls to us. The Germans are deep inside Poland and Berlin asks when the Red Army will move. The Polish army has almost nothing left on our side of the country.",
+   "options": [
+    {
+     "text": "Cross the border and take eastern Poland",
+     "ai": 96,
+     "effects": [
+      {
+       "do": "cede",
+       "regions": [
+        "wilno",
+        "glebokie",
+        "novogrudok",
+        "grodno",
+        "bialystok",
+        "brest_litovsk",
+        "pinsk_marshes",
+        "luck",
+        "lwow",
+        "tarnopol",
+        "stanislawow"
+       ],
+       "from": [
+        "POL",
+        "DEU"
+       ],
+       "to": "SOV",
+       "for_good": true
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -15,
+       "of": "POL"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -10,
+       "of": "POL"
+      },
+      {
+       "do": "event",
+       "id": "pol_east",
+       "in": 1
+      },
+      {
+       "do": "flag",
+       "set": "partition"
+      }
+     ],
+     "after": "The Red Army meets little resistance. Wilno, Lwow and Brest are ours, and at Brest Soviet and German officers draw the line together."
+    },
+    {
+     "text": "Stay behind the border",
+     "ai": 4,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -3,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 400,
+       "of": "THIS"
+      }
+     ],
+     "after": "Berlin is angry, but the army keeps its strength for later."
+    }
+   ],
+   "when": [
+    {
+     "turn": 9,
+     "op": "<="
+    },
+    {
+     "turn": 3
+    },
+    {
+     "war": [
+      "DEU",
+      "POL"
+     ]
+    },
+    {
+     "peace": [
+      "SOV",
+      "POL"
+     ]
+    },
+    {
+     "peace": [
+      "SOV",
+      "DEU"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "pol_east",
+   "country": "POL",
+   "title": "Attacked from both sides",
+   "text": "Soviet troops crossed the eastern border at dawn and Moscow says that the Polish state no longer exists. There is no plan for a war on two fronts. The Romanian border is still open, and the French and British governments promise to take in every soldier who reaches them.",
+   "options": [
+    {
+     "text": "Fight on in the cities",
+     "ai": 60,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 12,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 250,
+       "of": "THIS"
+      }
+     ],
+     "after": "Warsaw, Modlin and the garrisons that are still in contact get one order: hold."
+    },
+    {
+     "text": "Send what we can through Romania",
+     "ai": 40,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -5,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 400,
+       "of": "FRA"
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 300,
+       "of": "GBR"
+      }
+     ],
+     "after": "Tens of thousands of soldiers and airmen cross the bridges. Many of them will fight again in France, in Britain and in Italy."
+    }
+   ],
+   "when": [],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "fra_saar",
+   "country": "FRA",
+   "title": "The promise to Poland",
+   "text": "We told Warsaw that the bulk of our army would attack within fifteen days of mobilisation. Germany's best divisions are in Poland and the Westwall is thinly held. General Gamelin wants to push a few kilometres into the Saar and then return to the Maginot Line. A real offensive would cost a great deal, and it could shorten the war.",
+   "options": [
+    {
+     "text": "Return to the Maginot Line",
+     "ai": 92,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -3,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 2,
+       "of": "THIS"
+      }
+     ],
+     "after": "Patrols, loudspeakers and football behind the lines: the newspapers call it the phoney war."
+    },
+    {
+     "text": "Attack the Rhineland with everything",
+     "ai": 8,
+     "effects": [
+      {
+       "do": "wake",
+       "a": "DEU",
+       "b": [
+        "FRA",
+        "GBR",
+        "CAN",
+        "AUS",
+        "NZL",
+        "ZAF",
+        "IND"
+       ]
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 5,
+       "of": "THIS"
+      },
+      {
+       "do": "shock",
+       "of": "DEU",
+       "add": -0.1,
+       "in": [
+        "DEU"
+       ]
+      }
+     ],
+     "after": "The great attack in the west begins. There will be no phoney war."
+    }
+   ],
+   "when": [
+    {
+     "turn": 4,
+     "op": "<="
+    },
+    {
+     "turn": 2
+    },
+    {
+     "war": [
+      "DEU",
+      "FRA"
+     ]
+    },
+    {
+     "alive": "POL"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "jpn_nomonhan",
+   "country": "JPN",
+   "title": "Defeat at Nomonhan",
+   "text": "General Zhukov's tanks have encircled and destroyed the 23rd Division on the Mongolian border. The Kwantung Army wants revenge, the navy wants to turn south to the oil of the Indies, and the ambassador in Moscow says that a ceasefire can be had this week.",
+   "options": [
+    {
+     "text": "Accept the ceasefire",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 3,
+       "of": "THIS"
+      },
+      {
+       "do": "truce",
+       "a": "JPN",
+       "b": "SOV",
+       "turns": 80
+      },
+      {
+       "do": "flag",
+       "set": "strike_south"
+      }
+     ],
+     "after": "The border stays where Moscow wants it. In Tokyo the plans for a war against the Soviet Union go into a drawer."
+    },
+    {
+     "text": "Reinforce the Kwantung Army",
+     "ai": 5,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 3,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -600,
+       "of": "THIS"
+      },
+      {
+       "do": "armies",
+       "n": 2,
+       "kind": "inf",
+       "regions": [
+        "hailar",
+        "tsitsihar"
+       ]
+      }
+     ],
+     "after": "Fresh divisions leave for Manchuria. Moscow notes every train."
+    }
+   ],
+   "when": [
+    {
+     "turn": 6,
+     "op": "<="
+    },
+    {
+     "turn": 2
+    },
+    {
+     "peace": [
+      "JPN",
+      "SOV"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "sov_baltic_bases",
+   "country": "SOV",
+   "title": "Treaties of mutual assistance",
+   "text": "The foreign ministers of Estonia, Latvia and Lithuania have been called to Moscow one after the other. Stalin asks them for naval bases and airfields for the length of the war. They know what happened to Poland and they have no allies.",
+   "options": [
+    {
+     "text": "Station the Red Army in the Baltic states",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "flag",
+       "set": "baltic_bases"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 1,
+       "of": "THIS"
+      }
+     ],
+     "after": "All three sign. Soviet garrisons move into Tallinn, Liepaja and the airfields around them."
+    },
+    {
+     "text": "Leave them alone for now",
+     "ai": 5,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 1,
+       "of": "THIS"
+      }
+     ],
+     "after": "The ministers go home with a trade agreement."
+    }
+   ],
+   "when": [
+    {
+     "turn": 13,
+     "op": "<="
+    },
+    {
+     "turn": 5
+    },
+    {
+     "alive": "EST"
+    },
+    {
+     "alive": "LVA"
+    },
+    {
+     "alive": "LTU"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "sov_finland",
+   "country": "SOV",
+   "title": "The border at Leningrad",
+   "text": "Leningrad lies thirty-two kilometres from Finland. We offered the Finns land in Karelia twice the size of what we asked for, and Helsinki said no. The staff in Leningrad promises a campaign of two weeks. Finland has few tanks and hardly any anti-tank guns, but the forests are deep and winter is here.",
+   "options": [
+    {
+     "text": "Attack Finland",
+     "ai": 92,
+     "effects": [
+      {
+       "do": "wars",
+       "a": "SOV",
+       "b": "FIN"
+      },
+      {
+       "do": "flag",
+       "set": "winter_war"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -4,
+       "of": "THIS"
+      },
+      {
+       "do": "event",
+       "id": "fin_winter_war",
+       "in": 1
+      }
+     ],
+     "after": "Shells fall on Finnish villages and bombs on Helsinki. The League of Nations expels the Soviet Union."
+    },
+    {
+     "text": "Accept the Finnish answer",
+     "ai": 8,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -2,
+       "of": "THIS"
+      }
+     ],
+     "after": "The garrison of Leningrad is strengthened instead."
+    }
+   ],
+   "when": [
+    {
+     "turn": 17,
+     "op": "<="
+    },
+    {
+     "turn": 12
+    },
+    {
+     "alive": "FIN"
+    },
+    {
+     "peace": [
+      "SOV",
+      "FIN"
+     ]
+    },
+    {
+     "bloc": "",
+     "of": "FIN"
+    },
+    {
+     "peace": [
+      "SOV",
+      "DEU"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "fin_winter_war",
+   "country": "FIN",
+   "title": "Alone in the snow",
+   "text": "The Red Army has crossed the border along its whole length. Marshal Mannerheim has 300,000 men, many of them in their own coats, and ammunition for a few weeks. Newspapers all over the world write about Finland, and volunteers are reporting in Stockholm, London and Budapest.",
+   "options": [
+    {
+     "text": "Let them come and cut their columns apart",
+     "ai": 70,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 20,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 200,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 500,
+       "of": "THIS"
+      },
+      {
+       "do": "shock",
+       "of": "SOV",
+       "add": -0.35,
+       "in": [
+        "SOV",
+        "FIN"
+       ]
+      }
+     ],
+     "after": "Ski patrols cut the roads behind the Soviet divisions at Suomussalmi. The Finns call it a motti: a pile of wood, ready for chopping."
+    },
+    {
+     "text": "Ask Sweden and the West for help",
+     "ai": 30,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 12,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 1200,
+       "of": "THIS"
+      },
+      {
+       "do": "armies",
+       "n": 1,
+       "kind": "inf",
+       "regions": [
+        "oulu",
+        "lapland"
+       ]
+      }
+     ],
+     "after": "Trains full of rifles, guns and volunteers arrive from the west through Tornio."
+    }
+   ],
+   "when": [],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "sov_moscow_peace",
+   "country": "SOV",
+   "title": "The price of the Winter War",
+   "text": "The war in Finland has cost far more than anyone in the Kremlin will admit. The Mannerheim Line is cracking at last, but London and Paris talk of sending troops through Norway. Helsinki asks for terms. We could end it now with the Karelian isthmus and Vyborg in our hands.",
+   "options": [
+    {
+     "text": "Offer peace for Karelia",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "event",
+       "id": "fin_moscow_peace",
+       "in": 1
+      }
+     ],
+     "after": "Molotov hands the Finnish delegation a map with a thick line on it."
+    },
+    {
+     "text": "No talks. On to Helsinki",
+     "ai": 5,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -5,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -3,
+       "of": "THIS"
+      }
+     ],
+     "after": "The offensive goes on."
+    }
+   ],
+   "when": [
+    {
+     "turn": 37,
+     "op": "<="
+    },
+    {
+     "turn": 25
+    },
+    {
+     "war": [
+      "SOV",
+      "FIN"
+     ]
+    },
+    {
+     "alive": "FIN"
+    },
+    {
+     "no_flag": "grand_alliance"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "fin_moscow_peace",
+   "country": "FIN",
+   "title": "The terms of Moscow",
+   "text": "Moscow wants the Karelian isthmus with Viipuri, the land around Lake Ladoga and a base at Hanko. 400,000 people would have to leave their homes. The army still holds, but it has no reserves left. Mannerheim advises to sign while there is an army to sign for.",
+   "options": [
+    {
+     "text": "Sign the peace",
+     "ai": 96,
+     "effects": [
+      {
+       "do": "return",
+       "of": "FIN",
+       "from": [
+        "SOV"
+       ]
+      },
+      {
+       "do": "cede",
+       "regions": [
+        "viipuri",
+        "sortavala"
+       ],
+       "to": "SOV",
+       "for_good": false
+      },
+      {
+       "do": "peace",
+       "a": "FIN",
+       "b": "SOV"
+      },
+      {
+       "do": "truce",
+       "a": "FIN",
+       "b": "SOV",
+       "turns": 60
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 5,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 10,
+       "of": "THIS"
+      },
+      {
+       "do": "flag",
+       "set": "moscow_peace"
+      }
+     ],
+     "after": "The flags are at half-mast, but Finland is free. Nobody in the country believes that this is the end of it."
+    },
+    {
+     "text": "Refuse",
+     "ai": 4,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 8,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -5,
+       "of": "THIS"
+      }
+     ],
+     "after": "The guns on the isthmus open fire again."
+    }
+   ],
+   "when": [
+    {
+     "war": [
+      "SOV",
+      "FIN"
+     ]
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "gbr_graf_spee",
+   "country": "GBR",
+   "title": "The Battle of the River Plate",
+   "text": "The German pocket battleship Admiral Graf Spee has sunk nine merchant ships. Three cruisers under Commodore Harwood found it off Uruguay, and after a fight that nearly destroyed the Exeter it ran into Montevideo with damage. The Germans must leave within days. They do not know how few ships are waiting for them outside.",
+   "options": [
+    {
+     "text": "Spread the rumour that a battle fleet is waiting",
+     "ai": 85,
+     "effects": [
+      {
+       "do": "fleet",
+       "of": "DEU",
+       "add": -2
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 5,
+       "of": "THIS"
+      }
+     ],
+     "after": "The captain believes it. He blows up his ship in the estuary, sends his crew ashore and shoots himself."
+    },
+    {
+     "text": "Send every ship within reach to the Plate",
+     "ai": 15,
+     "effects": [
+      {
+       "do": "fleet",
+       "of": "DEU",
+       "add": -2
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -300,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 3,
+       "of": "THIS"
+      }
+     ],
+     "after": "The Graf Spee never reaches the open sea again."
+    }
+   ],
+   "when": [
+    {
+     "turn": 17,
+     "op": "<="
+    },
+    {
+     "turn": 14
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "deu_norway",
+   "country": "DEU",
+   "title": "Exercise Weser",
+   "text": "Our steel depends on iron ore from Sweden, and in winter it comes through the Norwegian port of Narvik. The British want to mine the way. Admiral Raeder proposes to take Denmark and Norway in one day, from Copenhagen to Narvik, with almost the whole fleet at sea under the nose of the Royal Navy.",
+   "options": [
+    {
+     "text": "Take Denmark and Norway",
+     "ai": 94,
+     "effects": [
+      {
+       "do": "wars",
+       "a": "DEU",
+       "b": "DNK"
+      },
+      {
+       "do": "fall",
+       "of": "DNK",
+       "by": "DEU"
+      },
+      {
+       "do": "wars",
+       "a": "DEU",
+       "b": "NOR"
+      },
+      {
+       "do": "ashore",
+       "of": "DEU",
+       "regions": [
+        "oslo",
+        "kristiansand",
+        "bergen",
+        "trondheim",
+        "narvik"
+       ],
+       "kind": "mtn"
+      },
+      {
+       "do": "fleet",
+       "of": "DEU",
+       "add": -6
+      },
+      {
+       "do": "flag",
+       "set": "weser"
+      },
+      {
+       "do": "event",
+       "id": "gbr_norway",
+       "in": 1
+      },
+      {
+       "do": "event",
+       "id": "gbr_iceland",
+       "in": 5
+      }
+     ],
+     "after": "Denmark gives up after six hours. In the Oslofjord the old guns of Oscarsborg sink the cruiser Bluecher, and the King of Norway escapes north."
+    },
+    {
+     "text": "Leave the north alone",
+     "ai": 6,
+     "effects": [
+      {
+       "do": "industry",
+       "of": "DEU",
+       "add": -0.04
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 1,
+       "of": "THIS"
+      }
+     ],
+     "after": "The ore keeps coming, for as long as the British allow it."
+    }
+   ],
+   "when": [
+    {
+     "turn": 45,
+     "op": "<="
+    },
+    {
+     "turn": 30
+    },
+    {
+     "alive": "NOR"
+    },
+    {
+     "alive": "DNK"
+    },
+    {
+     "peace": [
+      "DEU",
+      "NOR"
+     ]
+    },
+    {
+     "peace": [
+      "DEU",
+      "DNK"
+     ]
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "gbr_norway",
+   "country": "GBR",
+   "title": "Norway asks for help",
+   "text": "The Norwegian army is fighting in the valleys north of Oslo and the King refuses to give in. The Navy has caught the German destroyers in the fjord at Narvik and sunk all ten of them. Troops that were meant for France could be in Norway within days.",
+   "options": [
+    {
+     "text": "Land at Narvik",
+     "ai": 65,
+     "effects": [
+      {
+       "do": "fleet",
+       "of": "DEU",
+       "add": -4
+      },
+      {
+       "do": "ashore",
+       "of": "GBR",
+       "regions": [
+        "narvik"
+       ],
+       "kind": "inf"
+      },
+      {
+       "do": "armies",
+       "of": "NOR",
+       "n": 1,
+       "kind": "gar",
+       "regions": [
+        "tromso",
+        "narvik"
+       ]
+      }
+     ],
+     "after": "British, French and Polish troops go ashore in the snow above the Arctic Circle."
+    },
+    {
+     "text": "Keep the army for France",
+     "ai": 35,
+     "effects": [
+      {
+       "do": "fleet",
+       "of": "DEU",
+       "add": -4
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -4,
+       "of": "THIS"
+      }
+     ],
+     "after": "The Navy does what it can. The House of Commons is furious."
+    }
+   ],
+   "when": [
+    {
+     "alive": "NOR"
+    },
+    {
+     "war": [
+      "DEU",
+      "NOR"
+     ]
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "gbr_iceland",
+   "country": "GBR",
+   "title": "The island in the middle of the ocean",
+   "text": "Denmark is occupied and Iceland is without protection. A German base there would sit across every convoy from America. The Icelanders want to stay neutral and will protest, but nobody expects them to shoot.",
+   "options": [
+    {
+     "text": "Occupy Iceland and the Faroes",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "annex",
+       "of": "ISL",
+       "by": "GBR"
+      },
+      {
+       "do": "cede",
+       "regions": [
+        "faroe_islands"
+       ],
+       "to": "GBR",
+       "for_good": false
+      },
+      {
+       "do": "fleet",
+       "add": 1
+      }
+     ],
+     "after": "Royal Marines land at Reykjavik. The government protests and then offers coffee."
+    },
+    {
+     "text": "Respect their neutrality",
+     "ai": 5,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 1,
+       "of": "THIS"
+      }
+     ],
+     "after": "The Admiralty is not pleased."
+    }
+   ],
+   "when": [
+    {
+     "alive": "ISL"
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "deu_yellow",
+   "country": "DEU",
+   "title": "Case Yellow",
+   "text": "The attack in the west has been put off twenty-nine times. General Manstein has a plan that the General Staff calls madness: the Low Countries are only the bait, and seven armoured divisions go through the forests of the Ardennes, over the Meuse at Sedan and straight on to the Channel. If the French look at the Ardennes in time, the tanks will be stuck on four narrow roads.",
+   "options": [
+    {
+     "text": "Through the Ardennes to the Channel",
+     "ai": 88,
+     "effects": [
+      {
+       "do": "wake",
+       "a": "DEU",
+       "b": [
+        "FRA",
+        "GBR",
+        "CAN",
+        "AUS",
+        "NZL",
+        "ZAF",
+        "IND"
+       ]
+      },
+      {
+       "do": "wars",
+       "a": "DEU",
+       "b": "LUX"
+      },
+      {
+       "do": "wars",
+       "a": "DEU",
+       "b": "BEL"
+      },
+      {
+       "do": "wars",
+       "a": "DEU",
+       "b": "NLD"
+      },
+      {
+       "do": "shock",
+       "of": "FRA",
+       "add": -0.4,
+       "in": [
+        "FRA",
+        "BEL",
+        "LUX",
+        "NLD"
+       ]
+      },
+      {
+       "do": "shock",
+       "of": "GBR",
+       "add": -0.25,
+       "in": [
+        "FRA",
+        "BEL"
+       ]
+      },
+      {
+       "do": "shock",
+       "of": "BEL",
+       "add": -0.3
+      },
+      {
+       "do": "shock",
+       "of": "NLD",
+       "add": -0.4
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 2500,
+       "of": "THIS"
+      },
+      {
+       "do": "flag",
+       "set": "yellow"
+      },
+      {
+       "do": "event",
+       "id": "gbr_churchill",
+       "in": 1
+      }
+     ],
+     "after": "Paratroopers land on the roof of Fort Eben-Emael, and the best Allied divisions march into Belgium, exactly as Manstein expected."
+    },
+    {
+     "text": "The old plan: the main blow through Belgium",
+     "ai": 8,
+     "effects": [
+      {
+       "do": "wake",
+       "a": "DEU",
+       "b": [
+        "FRA",
+        "GBR",
+        "CAN",
+        "AUS",
+        "NZL",
+        "ZAF",
+        "IND"
+       ]
+      },
+      {
+       "do": "wars",
+       "a": "DEU",
+       "b": "LUX"
+      },
+      {
+       "do": "wars",
+       "a": "DEU",
+       "b": "BEL"
+      },
+      {
+       "do": "wars",
+       "a": "DEU",
+       "b": "NLD"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 1500,
+       "of": "THIS"
+      },
+      {
+       "do": "flag",
+       "set": "yellow"
+      },
+      {
+       "do": "event",
+       "id": "gbr_churchill",
+       "in": 1
+      }
+     ],
+     "after": "It is 1914 again, and the French have been waiting for it."
+    },
+    {
+     "text": "Not this year",
+     "ai": 4,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -6,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 1200,
+       "of": "THIS"
+      },
+      {
+       "do": "quiet",
+       "a": "DEU",
+       "b": "FRA",
+       "turns": 44
+      },
+      {
+       "do": "quiet",
+       "a": "DEU",
+       "b": "GBR",
+       "turns": 44
+      },
+      {
+       "do": "quiet",
+       "a": "DEU",
+       "b": "CAN",
+       "turns": 44
+      },
+      {
+       "do": "quiet",
+       "a": "DEU",
+       "b": "AUS",
+       "turns": 44
+      },
+      {
+       "do": "quiet",
+       "a": "DEU",
+       "b": "NZL",
+       "turns": 44
+      },
+      {
+       "do": "quiet",
+       "a": "DEU",
+       "b": "ZAF",
+       "turns": 44
+      },
+      {
+       "do": "quiet",
+       "a": "DEU",
+       "b": "IND",
+       "turns": 44
+      }
+     ],
+     "after": "The generals are relieved. The western powers build tanks and aircraft without being disturbed."
+    }
+   ],
+   "when": [
+    {
+     "turn": 49,
+     "op": "<="
+    },
+    {
+     "turn": 34
+    },
+    {
+     "war": [
+      "DEU",
+      "FRA"
+     ]
+    },
+    {
+     "alive": "FRA"
+    },
+    {
+     "peace": [
+      "DEU",
+      "BEL"
+     ]
+    },
+    {
+     "dead": "POL"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "gbr_churchill",
+   "country": "GBR",
+   "title": "A new Prime Minister",
+   "text": "Chamberlain has lost the confidence of the House on the day the Germans march into the Low Countries. Lord Halifax would be the choice of the King and of most Conservatives. He would like to hear what terms Hitler would offer. Winston Churchill, First Lord of the Admiralty, would not.",
+   "options": [
+    {
+     "text": "Churchill",
+     "ai": 96,
+     "effects": [
+      {
+       "do": "head",
+       "name": "Winston Churchill",
+       "title": "Prime Minister"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 15,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 5,
+       "of": "THIS"
+      }
+     ],
+     "after": "He tells the House that he has nothing to offer but blood, toil, tears and sweat."
+    },
+    {
+     "text": "Lord Halifax",
+     "ai": 4,
+     "effects": [
+      {
+       "do": "head",
+       "name": "Edward Wood, Lord Halifax",
+       "title": "Prime Minister"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -15,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 3,
+       "of": "THIS"
+      },
+      {
+       "do": "flag",
+       "set": "halifax"
+      }
+     ],
+     "after": "The new Prime Minister sends a cautious note to the Italian ambassador."
+    }
+   ],
+   "when": [],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "ita_enters",
+   "country": "ITA",
+   "title": "A few thousand dead",
+   "text": "France is collapsing. The Duce told the army that he needs only a few thousand dead so that he can sit at the peace table as a man who has fought. Marshal Badoglio answers that the soldiers do not even have enough shirts. The Mediterranean, Tunisia, Egypt and Nice are within reach, or so it seems from the balcony of the Palazzo Venezia.",
+   "options": [
+    {
+     "text": "Declare war",
+     "ai": 92,
+     "effects": [
+      {
+       "do": "enter",
+       "to": "AXIS",
+       "words": "Italy enters the war at Germany's side"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 5,
+       "of": "THIS"
+      },
+      {
+       "do": "flag",
+       "set": "italy_in"
+      }
+     ],
+     "after": "The crowd on the square cheers. The rest of the country is silent."
+    },
+    {
+     "text": "Stay out and sell to both sides",
+     "ai": 8,
+     "effects": [
+      {
+       "do": "leave"
+      },
+      {
+       "do": "industry",
+       "add": 0.1
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 5,
+       "of": "THIS"
+      }
+     ],
+     "after": "Berlin is disappointed. Italian merchants are not."
+    }
+   ],
+   "when": [
+    {
+     "turn": 85,
+     "op": "<="
+    },
+    {
+     "turn": 37
+    },
+    {
+     "bloc": "AXIS",
+     "of": "THIS"
+    },
+    {
+     "peace": [
+      "ITA",
+      "GBR"
+     ]
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    },
+    {
+     "any": [
+      {
+       "flag": "fallen_FRA"
+      },
+      {
+       "share": "FRA",
+       "op": "<",
+       "value": 0.72
+      }
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "gbr_alone",
+   "country": "GBR",
+   "title": "Alone",
+   "text": "France has signed an armistice. Hitler lets it be known through Sweden and the Vatican that he would leave the Empire alone if we leave the continent to him. Most of the army is back from the beaches, without its tanks and guns. Between them and us there are twenty miles of sea, the Navy, and the pilots of Fighter Command.",
+   "options": [
+    {
+     "text": "We shall never surrender",
+     "ai": 97,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 20,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 5,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 300,
+       "of": "THIS"
+      },
+      {
+       "do": "armies",
+       "n": 2,
+       "kind": "mil",
+       "regions": [
+        "kent",
+        "southampton",
+        "east_anglia"
+       ]
+      }
+     ],
+     "after": "A million and a half men report for the Home Guard. The Prime Minister speaks of the finest hour."
+    },
+    {
+     "text": "Ask for his terms",
+     "ai": 3,
+     "effects": [
+      {
+       "do": "leave"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -30,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -15,
+       "of": "THIS"
+      },
+      {
+       "do": "flag",
+       "set": "britain_out"
+      }
+     ],
+     "after": "The guns fall silent. In Washington and Moscow they start to calculate again."
+    }
+   ],
+   "when": [
+    {
+     "turn": 85,
+     "op": "<="
+    },
+    {
+     "turn": 37
+    },
+    {
+     "flag": "fallen_FRA"
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "gbr_mers_el_kebir",
+   "country": "GBR",
+   "title": "The French fleet",
+   "text": "The modern battleships of France lie at Oran, and the armistice says that they will be disarmed under German and Italian control. Admiral Darlan has given his word that they will never fight for Germany. If he is wrong, or if somebody else decides, the Mediterranean is lost.",
+   "options": [
+    {
+     "text": "Give them six hours, then open fire",
+     "ai": 80,
+     "effects": [
+      {
+       "do": "fleet",
+       "of": "VIC",
+       "add": -9
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 4,
+       "of": "THIS"
+      },
+      {
+       "do": "truce",
+       "a": "VIC",
+       "b": "GBR",
+       "turns": 100
+      }
+     ],
+     "after": "1,297 French sailors die at Mers-el-Kebir at the hands of their former ally. The world understands that Britain means to go on."
+    },
+    {
+     "text": "Trust Darlan's word",
+     "ai": 20,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 2,
+       "of": "THIS"
+      }
+     ],
+     "after": "The ships stay in port, for now."
+    }
+   ],
+   "when": [
+    {
+     "turn": 53,
+     "op": "<="
+    },
+    {
+     "turn": 40
+    },
+    {
+     "alive": "VIC"
+    },
+    {
+     "owner": "oran",
+     "is": "VIC"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "sov_baltic_annex",
+   "country": "SOV",
+   "title": "The Baltic states",
+   "text": "While the world looks at Paris, our garrisons in the Baltic states are three times as strong as the armies of these countries. New governments with the right names have been prepared. They would ask to be taken into the Soviet Union, and nobody in Berlin will object.",
+   "options": [
+    {
+     "text": "Take in Estonia, Latvia and Lithuania",
+     "ai": 96,
+     "effects": [
+      {
+       "do": "annex",
+       "of": "EST",
+       "by": "SOV"
+      },
+      {
+       "do": "cede",
+       "core": "EST",
+       "to": "SOV",
+       "for_good": true
+      },
+      {
+       "do": "annex",
+       "of": "LVA",
+       "by": "SOV"
+      },
+      {
+       "do": "cede",
+       "core": "LVA",
+       "to": "SOV",
+       "for_good": true
+      },
+      {
+       "do": "annex",
+       "of": "LTU",
+       "by": "SOV"
+      },
+      {
+       "do": "cede",
+       "core": "LTU",
+       "to": "SOV",
+       "for_good": true
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -1,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 150,
+       "of": "THIS"
+      }
+     ],
+     "after": "Three elections with one list each, three requests, three new Soviet republics. Tens of thousands are deported to Siberia."
+    },
+    {
+     "text": "The bases are enough",
+     "ai": 4,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 2,
+       "of": "THIS"
+      }
+     ],
+     "after": "The three governments stay in office, and stay careful."
+    }
+   ],
+   "when": [
+    {
+     "turn": 73,
+     "op": "<="
+    },
+    {
+     "turn": 39
+    },
+    {
+     "flag": "baltic_bases"
+    },
+    {
+     "alive": "EST"
+    },
+    {
+     "alive": "LVA"
+    },
+    {
+     "alive": "LTU"
+    },
+    {
+     "peace": [
+      "SOV",
+      "DEU"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "sov_bessarabia",
+   "country": "SOV",
+   "title": "An ultimatum to Bucharest",
+   "text": "Romania took Bessarabia from us in 1918 and we never recognised it. Her protector France is beaten, and Germany has agreed to look away. The ultimatum gives King Carol four days to leave Bessarabia and northern Bukovina.",
+   "options": [
+    {
+     "text": "Send the ultimatum",
+     "ai": 96,
+     "effects": [
+      {
+       "do": "event",
+       "id": "rou_bessarabia",
+       "in": 1
+      }
+     ],
+     "after": "Thirty-two divisions stand ready on the Dniester."
+    },
+    {
+     "text": "Leave Romania alone",
+     "ai": 4,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 1,
+       "of": "THIS"
+      }
+     ],
+     "after": "The file goes back to the archive."
+    }
+   ],
+   "when": [
+    {
+     "turn": 73,
+     "op": "<="
+    },
+    {
+     "turn": 40
+    },
+    {
+     "alive": "ROU"
+    },
+    {
+     "peace": [
+      "SOV",
+      "ROU"
+     ]
+    },
+    {
+     "owner": "chisinau",
+     "is": "ROU"
+    },
+    {
+     "peace": [
+      "SOV",
+      "DEU"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "rou_bessarabia",
+   "country": "ROU",
+   "title": "Four days",
+   "text": "Moscow demands Bessarabia and northern Bukovina, and our troops are to be gone in four days. Berlin and Rome advise us to give way. The army could hold the Dniester for a week or two, and then Hungary and Bulgaria would come for the rest.",
+   "options": [
+    {
+     "text": "Give way",
+     "ai": 96,
+     "effects": [
+      {
+       "do": "cede",
+       "regions": [
+        "chisinau",
+        "izmail",
+        "cernauti"
+       ],
+       "to": "SOV",
+       "for_good": true
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 10,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -12,
+       "of": "THIS"
+      }
+     ],
+     "after": "The columns move west with whatever fits on a cart."
+    },
+    {
+     "text": "Fight",
+     "ai": 4,
+     "effects": [
+      {
+       "do": "wars",
+       "a": "SOV",
+       "b": "ROU"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 20,
+       "of": "THIS"
+      }
+     ],
+     "after": "Romania is at war with the Soviet Union, and nobody comes to help."
+    }
+   ],
+   "when": [
+    {
+     "owner": "chisinau",
+     "is": "THIS"
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "hun_vienna",
+   "country": "HUN",
+   "title": "The Vienna award",
+   "text": "Transylvania was Hungarian for a thousand years until the treaty of Trianon. Romania is weak and isolated, and Ribbentrop and Ciano offer to draw a new border in the Belvedere palace in Vienna. We would get the northern half with Kolozsvar. Everyone knows that Berlin will ask for something in return.",
+   "options": [
+    {
+     "text": "Take northern Transylvania",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "cede",
+       "regions": [
+        "cluj"
+       ],
+       "to": "HUN",
+       "for_good": true
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 8,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 6,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -10,
+       "of": "ROU"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 8,
+       "of": "ROU"
+      },
+      {
+       "do": "flag",
+       "set": "vienna"
+      }
+     ],
+     "after": "Regent Horthy rides into Kolozsvar on a white horse. In Bucharest the King has to go."
+    },
+    {
+     "text": "Refuse a gift from Hitler",
+     "ai": 5,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -5,
+       "of": "THIS"
+      }
+     ],
+     "after": "The Regent's advisers shake their heads."
+    }
+   ],
+   "when": [
+    {
+     "turn": 73,
+     "op": "<="
+    },
+    {
+     "turn": 48
+    },
+    {
+     "owner": "cluj",
+     "is": "ROU"
+    },
+    {
+     "peace": [
+      "HUN",
+      "ROU"
+     ]
+    },
+    {
+     "alive": "DEU"
+    },
+    {
+     "flag": "fallen_FRA"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "bgr_dobruja",
+   "country": "BGR",
+   "title": "Southern Dobruja",
+   "text": "Romania is giving away land in every direction and wants at least one quiet border. With German mediation, southern Dobruja could be ours again by treaty. Hitler, Stalin and Churchill all agree that it is fair, which does not happen often.",
+   "options": [
+    {
+     "text": "Sign the treaty of Craiova",
+     "ai": 97,
+     "effects": [
+      {
+       "do": "cede",
+       "regions": [
+        "south_dobruja"
+       ],
+       "to": "BGR",
+       "for_good": true
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 6,
+       "of": "THIS"
+      }
+     ],
+     "after": "It is the only border change of these years that both sides still respect after the war."
+    },
+    {
+     "text": "Wait",
+     "ai": 3,
+     "effects": [],
+     "after": "Nothing changes."
+    }
+   ],
+   "when": [
+    {
+     "turn": 73,
+     "op": "<="
+    },
+    {
+     "turn": 49
+    },
+    {
+     "owner": "south_dobruja",
+     "is": "ROU"
+    },
+    {
+     "peace": [
+      "BGR",
+      "ROU"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "deu_britain",
+   "country": "DEU",
+   "title": "The sky over England",
+   "text": "Goering promises that the Luftwaffe will break the Royal Air Force in four weeks. Without control of the air nobody can cross the Channel, and the Navy has river barges instead of landing craft. Every bomber we lose over England will be missing in the east.",
+   "options": [
+    {
+     "text": "Break the Royal Air Force",
+     "ai": 60,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -900,
+       "of": "THIS"
+      }
+     ],
+     "outcomes": [
+      {
+       "chance": 0.75,
+       "text": "In September Fighter Command is still flying. The invasion is put off, and then put off for good.",
+       "effects": [
+        {
+         "do": "stat",
+         "stat": "war_support",
+         "add": 12,
+         "of": "GBR"
+        },
+        {
+         "do": "stat",
+         "stat": "war_support",
+         "add": -4,
+         "of": "THIS"
+        }
+       ]
+      },
+      {
+       "chance": 0.25,
+       "text": "The airfields of the south are craters and the Admiralty moves its ships north. For a few weeks the Channel is almost open.",
+       "effects": [
+        {
+         "do": "fleet",
+         "of": "GBR",
+         "add": -14
+        },
+        {
+         "do": "stat",
+         "stat": "stability",
+         "add": -10,
+         "of": "GBR"
+        },
+        {
+         "do": "fleet",
+         "add": 4
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "text": "Bomb the cities",
+     "ai": 28,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -700,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 8,
+       "of": "GBR"
+      },
+      {
+       "do": "industry",
+       "of": "GBR",
+       "add": -0.04
+      }
+     ],
+     "after": "London burns for fifty-seven nights in a row. People sleep in the Underground and go to work in the morning."
+    },
+    {
+     "text": "Save the Luftwaffe",
+     "ai": 12,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 400,
+       "of": "THIS"
+      }
+     ],
+     "after": "The bombers stay on the ground, and the British breathe again."
+    }
+   ],
+   "when": [
+    {
+     "turn": 57,
+     "op": "<="
+    },
+    {
+     "turn": 46
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    },
+    {
+     "flag": "fallen_FRA"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "usa_destroyers",
+   "country": "USA",
+   "title": "Fifty old destroyers",
+   "text": "Churchill asks for fifty destroyers from the last war. The convoys have almost no escorts left. In return Britain offers leases for bases from Newfoundland to Trinidad. Congress would never agree, but the Attorney General thinks that the President can do it alone.",
+   "options": [
+    {
+     "text": "Trade the destroyers for bases",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "fleet",
+       "of": "GBR",
+       "add": 4
+      },
+      {
+       "do": "fleet",
+       "add": 1
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 4,
+       "of": "THIS"
+      }
+     ],
+     "after": "The crews hand over the ships with full pantries."
+    },
+    {
+     "text": "Stay strictly neutral",
+     "ai": 5,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 3,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -4,
+       "of": "THIS"
+      }
+     ],
+     "after": "The isolationists in the Senate are satisfied."
+    }
+   ],
+   "when": [
+    {
+     "turn": 69,
+     "op": "<="
+    },
+    {
+     "turn": 49
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    },
+    {
+     "peace": [
+      "USA",
+      "DEU"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "jpn_tripartite",
+   "country": "JPN",
+   "title": "The Tripartite Pact",
+   "text": "Germany has beaten France and the Netherlands, and their colonies in Asia have lost their mothers. Berlin and Rome offer a pact: whoever attacks one of us will have to fight all three. It is meant for the United States. Admiral Yamamoto warns that it will bring the war it is supposed to prevent.",
+   "options": [
+    {
+     "text": "Sign in Berlin",
+     "ai": 94,
+     "effects": [
+      {
+       "do": "pact",
+       "a": "AXIS",
+       "b": "SPHERE"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 4,
+       "of": "THIS"
+      },
+      {
+       "do": "flag",
+       "set": "tripartite"
+      }
+     ],
+     "after": "The three flags hang side by side in the Reich Chancellery and all over Tokyo."
+    },
+    {
+     "text": "Keep our hands free",
+     "ai": 6,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -3,
+       "of": "THIS"
+      }
+     ],
+     "after": "The army is furious, the navy is relieved."
+    }
+   ],
+   "when": [
+    {
+     "turn": 85,
+     "op": "<="
+    },
+    {
+     "turn": 52
+    },
+    {
+     "alive": "DEU"
+    },
+    {
+     "flag": "fallen_FRA"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "jpn_indochina",
+   "country": "JPN",
+   "title": "The road to Kunming",
+   "text": "American and British supplies for Chiang Kai-shek roll from the port of Haiphong to Kunming. France cannot defend Indochina any more, and the government in Vichy would let us in if we leave the colonial administration in place.",
+   "options": [
+    {
+     "text": "Occupy northern Indochina",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "cede",
+       "regions": [
+        "hanoi",
+        "vinh",
+        "cao_bang",
+        "dien_bien_phu",
+        "luang_prabang"
+       ],
+       "from": [
+        "VIC",
+        "FRA"
+       ],
+       "to": "JPN",
+       "for_good": false
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -600,
+       "of": "CHI"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 5,
+       "of": "USA"
+      }
+     ],
+     "after": "The trains to Kunming stop. Washington bans the export of scrap iron to Japan."
+    },
+    {
+     "text": "Bomb the railway instead",
+     "ai": 5,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -200,
+       "of": "CHI"
+      }
+     ],
+     "after": "The Chinese repair it every night."
+    }
+   ],
+   "when": [
+    {
+     "turn": 77,
+     "op": "<="
+    },
+    {
+     "turn": 52
+    },
+    {
+     "alive": "CHI"
+    },
+    {
+     "war": [
+      "JPN",
+      "CHI"
+     ]
+    },
+    {
+     "any": [
+      {
+       "owner": "hanoi",
+       "is": "VIC"
+      },
+      {
+       "owner": "hanoi",
+       "is": "FRA"
+      }
+     ]
+    },
+    {
+     "flag": "fallen_FRA"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "ita_greece",
+   "country": "ITA",
+   "title": "He will learn from the newspapers",
+   "text": "Hitler has sent troops to Romania without a word to us. The Duce wants to pay him back in the same coin: from Albania to Athens in two weeks. The generals in Tirana ask for twenty divisions and have eight. The rains in the mountains have begun.",
+   "options": [
+    {
+     "text": "Invade Greece",
+     "ai": 90,
+     "effects": [
+      {
+       "do": "wars",
+       "a": "ITA",
+       "b": "GRC"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 20,
+       "of": "GRC"
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 200,
+       "of": "GRC"
+      }
+     ],
+     "after": "Prime Minister Metaxas is woken at three in the morning, reads the ultimatum and says no."
+    },
+    {
+     "text": "Not in the winter",
+     "ai": 10,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 3,
+       "of": "THIS"
+      }
+     ],
+     "after": "The divisions stay in Albania and dry their boots."
+    }
+   ],
+   "when": [
+    {
+     "turn": 85,
+     "op": "<="
+    },
+    {
+     "turn": 56
+    },
+    {
+     "war": [
+      "ITA",
+      "GBR"
+     ]
+    },
+    {
+     "alive": "GRC"
+    },
+    {
+     "peace": [
+      "ITA",
+      "GRC"
+     ]
+    },
+    {
+     "owner": "tirana",
+     "is": "ITA"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "esp_hendaye",
+   "country": "ESP",
+   "title": "The train at Hendaye",
+   "text": "Hitler has come to the French border to win us for the war. He wants to take Gibraltar and offers little else. The country is starving after three years of civil war, and half of our wheat comes over the sea that the British control.",
+   "options": [
+    {
+     "text": "Ask for so much that he gives up",
+     "ai": 93,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 4,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 300,
+       "of": "THIS"
+      }
+     ],
+     "after": "After nine hours Hitler says that he would rather have several teeth pulled than go through that again."
+    },
+    {
+     "text": "Join the Axis",
+     "ai": 7,
+     "effects": [
+      {
+       "do": "enter",
+       "to": "AXIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -12,
+       "of": "THIS"
+      },
+      {
+       "do": "industry",
+       "add": -0.1
+      }
+     ],
+     "after": "Spanish guns open fire on Gibraltar, and the grain ships turn around."
+    }
+   ],
+   "when": [
+    {
+     "turn": 73,
+     "op": "<="
+    },
+    {
+     "turn": 56
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    },
+    {
+     "flag": "fallen_FRA"
+    },
+    {
+     "bloc": "",
+     "of": "ESP"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "hun_joins",
+   "country": "HUN",
+   "title": "The Tripartite Pact",
+   "text": "Northern Transylvania had its price, and Berlin has named it: Hungary is to join the Tripartite Pact. Prime Minister Teleki fears that we are chaining ourselves to a madman. Refusing would mean standing alone between Germany and Romania.",
+   "options": [
+    {
+     "text": "Join the Axis",
+     "ai": 92,
+     "effects": [
+      {
+       "do": "enter",
+       "to": "AXIS"
+      },
+      {
+       "do": "industry",
+       "of": "DEU",
+       "add": 0.01
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 500,
+       "of": "THIS"
+      }
+     ],
+     "after": "Hungary signs. German officers arrive within the week."
+    },
+    {
+     "text": "Stay neutral",
+     "ai": 8,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -8,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 5,
+       "of": "THIS"
+      }
+     ],
+     "after": "Berlin asks again, less politely."
+    }
+   ],
+   "when": [
+    {
+     "turn": 109,
+     "op": "<="
+    },
+    {
+     "turn": 59
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    },
+    {
+     "flag": "fallen_FRA"
+    },
+    {
+     "bloc": "",
+     "of": "HUN"
+    },
+    {
+     "alive": "DEU"
+    },
+    {
+     "peace": [
+      "HUN",
+      "DEU"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "rou_joins",
+   "country": "ROU",
+   "title": "The Tripartite Pact",
+   "text": "General Antonescu rules since the King had to flee. We have lost a third of the country in one summer and only Germany can protect the rest, or get it back. In return Berlin wants the oil of Ploiesti and, one day, our army.",
+   "options": [
+    {
+     "text": "Join the Axis",
+     "ai": 92,
+     "effects": [
+      {
+       "do": "enter",
+       "to": "AXIS"
+      },
+      {
+       "do": "industry",
+       "of": "DEU",
+       "add": 0.04
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 500,
+       "of": "THIS"
+      }
+     ],
+     "after": "Romania signs. German officers arrive within the week."
+    },
+    {
+     "text": "Stay neutral",
+     "ai": 8,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -8,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 5,
+       "of": "THIS"
+      }
+     ],
+     "after": "Berlin asks again, less politely."
+    }
+   ],
+   "when": [
+    {
+     "turn": 109,
+     "op": "<="
+    },
+    {
+     "turn": 60
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    },
+    {
+     "flag": "fallen_FRA"
+    },
+    {
+     "bloc": "",
+     "of": "ROU"
+    },
+    {
+     "alive": "DEU"
+    },
+    {
+     "peace": [
+      "ROU",
+      "DEU"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "bgr_joins",
+   "country": "BGR",
+   "title": "The Tripartite Pact",
+   "text": "The Wehrmacht wants to march through to Greece. Tsar Boris has avoided every commitment for a year, but the pontoon bridges over the Danube are already in place. Thrace and Macedonia are the prize, and no Bulgarian soldier would have to fight in Russia.",
+   "options": [
+    {
+     "text": "Join the Axis",
+     "ai": 92,
+     "effects": [
+      {
+       "do": "enter",
+       "to": "AXIS"
+      },
+      {
+       "do": "industry",
+       "of": "DEU",
+       "add": 0.01
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 500,
+       "of": "THIS"
+      }
+     ],
+     "after": "Bulgaria signs. German officers arrive within the week."
+    },
+    {
+     "text": "Stay neutral",
+     "ai": 8,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -8,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 5,
+       "of": "THIS"
+      }
+     ],
+     "after": "Berlin asks again, less politely."
+    }
+   ],
+   "when": [
+    {
+     "turn": 109,
+     "op": "<="
+    },
+    {
+     "turn": 73
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    },
+    {
+     "flag": "fallen_FRA"
+    },
+    {
+     "bloc": "",
+     "of": "BGR"
+    },
+    {
+     "alive": "DEU"
+    },
+    {
+     "peace": [
+      "BGR",
+      "DEU"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "deu_rommel",
+   "country": "DEU",
+   "title": "Help for the Duce",
+   "text": "The British have taken 130,000 Italian prisoners in Libya and stand at El Agheila. If Tripoli falls, Italy could fall with it. General Rommel is ready to leave with two divisions. His orders would be to hold, and those who know him doubt that he will.",
+   "options": [
+    {
+     "text": "Send the Afrika Korps",
+     "ai": 94,
+     "effects": [
+      {
+       "do": "armies",
+       "n": 3,
+       "kind": "pz",
+       "regions": [
+        "tripoli",
+        "misrata",
+        "el_agheila",
+        "ghadames"
+       ]
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 4,
+       "of": "ITA"
+      }
+     ],
+     "after": "The story goes that his tanks drive around the block in Tripoli several times, so that the British agents count more of them."
+    },
+    {
+     "text": "Italy must manage alone",
+     "ai": 6,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -8,
+       "of": "ITA"
+      }
+     ],
+     "after": "The Duce is not amused."
+    }
+   ],
+   "when": [
+    {
+     "turn": 93,
+     "op": "<="
+    },
+    {
+     "turn": 70
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    },
+    {
+     "war": [
+      "ITA",
+      "GBR"
+     ]
+    },
+    {
+     "bloc": "AXIS",
+     "of": "ITA"
+    },
+    {
+     "owner": "tripoli",
+     "is": "ITA"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "usa_lend_lease",
+   "country": "USA",
+   "title": "The arsenal of democracy",
+   "text": "Britain has run out of dollars. The President compares it to a neighbour's house on fire: you do not first sell him the garden hose, you lend it. The Lend-Lease bill would let him send arms to any country whose defence is vital to our own.",
+   "options": [
+    {
+     "text": "Sign the bill",
+     "ai": 96,
+     "effects": [
+      {
+       "do": "aid",
+       "to": "GBR",
+       "supply": 650,
+       "manpower": 0
+      },
+      {
+       "do": "aid",
+       "to": "CHI",
+       "supply": 180,
+       "manpower": 0
+      },
+      {
+       "do": "industry",
+       "add": 0.08
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 6,
+       "of": "THIS"
+      },
+      {
+       "do": "flag",
+       "set": "lend_lease"
+      }
+     ],
+     "after": "The factories of Detroit and Pittsburgh go over to three shifts."
+    },
+    {
+     "text": "America first",
+     "ai": 4,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -8,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 4,
+       "of": "THIS"
+      }
+     ],
+     "after": "Churchill sells what is left of Britain's gold."
+    }
+   ],
+   "when": [
+    {
+     "turn": 97,
+     "op": "<="
+    },
+    {
+     "turn": 74
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    },
+    {
+     "peace": [
+      "USA",
+      "DEU"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "yug_coup",
+   "country": "YUG",
+   "title": "Better war than the pact",
+   "text": "The Regent has signed the Tripartite Pact in Vienna. Air force officers want to overthrow him tonight and put the seventeen-year-old King Peter on the throne. In Belgrade people are already in the streets and shout \"better war than the pact\". German armour stands in Bulgaria, within reach of the border.",
+   "options": [
+    {
+     "text": "Join the officers",
+     "ai": 90,
+     "effects": [
+      {
+       "do": "flag",
+       "set": "yug_coup"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 25,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -8,
+       "of": "THIS"
+      },
+      {
+       "do": "event",
+       "id": "deu_yugoslavia",
+       "in": 1
+      }
+     ],
+     "after": "Belgrade celebrates. In Berlin Hitler orders the destruction of Yugoslavia as a state that same evening."
+    },
+    {
+     "text": "Keep to the pact",
+     "ai": 10,
+     "effects": [
+      {
+       "do": "enter",
+       "to": "AXIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -15,
+       "of": "THIS"
+      }
+     ],
+     "after": "The Regent stays, and the crowds are dispersed."
+    }
+   ],
+   "when": [
+    {
+     "turn": 93,
+     "op": "<="
+    },
+    {
+     "turn": 76
+    },
+    {
+     "bloc": "",
+     "of": "YUG"
+    },
+    {
+     "bloc": "AXIS",
+     "of": "BGR"
+    },
+    {
+     "bloc": "AXIS",
+     "of": "HUN"
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "deu_yugoslavia",
+   "country": "DEU",
+   "title": "Directive No. 25",
+   "text": "The coup in Belgrade is an insult, and an enemy in our flank just before the greatest campaign of all. The army could strike from Austria, Hungary, Romania and Bulgaria at once. It would also open the way to Greece, where the Italians have been stuck since the autumn. The attack in the east would have to wait for some weeks.",
+   "options": [
+    {
+     "text": "Strike Yugoslavia and Greece",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "wars",
+       "a": [
+        "DEU",
+        "ITA",
+        "HUN",
+        "BGR"
+       ],
+       "b": "YUG"
+      },
+      {
+       "do": "wars",
+       "a": [
+        "DEU",
+        "BGR"
+       ],
+       "b": "GRC"
+      },
+      {
+       "do": "shock",
+       "of": "YUG",
+       "add": -0.45
+      },
+      {
+       "do": "shock",
+       "of": "GRC",
+       "add": -0.15
+      },
+      {
+       "do": "armies",
+       "n": 3,
+       "kind": "mot",
+       "regions": [
+        "sofia",
+        "timisoara",
+        "styria",
+        "plovdiv"
+       ]
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 800,
+       "of": "THIS"
+      }
+     ],
+     "after": "It begins on Palm Sunday with bombs on Belgrade."
+    },
+    {
+     "text": "Accept the new government's promises",
+     "ai": 5,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -3,
+       "of": "THIS"
+      }
+     ],
+     "after": "Yugoslavia declares that it will be neutral."
+    }
+   ],
+   "when": [
+    {
+     "alive": "YUG"
+    },
+    {
+     "bloc": "",
+     "of": "YUG"
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "sov_jpn_pact",
+   "country": "SOV",
+   "title": "Matsuoka in Moscow",
+   "text": "The Japanese foreign minister is on his way home from Berlin and offers a pact of neutrality. Tokyo wants its back free for the south. We would like the same for the west. Stalin comes to the station himself to see him off, which he has never done for anybody.",
+   "options": [
+    {
+     "text": "Sign the pact of neutrality",
+     "ai": 97,
+     "effects": [
+      {
+       "do": "truce",
+       "a": "JPN",
+       "b": "SOV",
+       "turns": 205
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 2,
+       "of": "THIS"
+      },
+      {
+       "do": "flag",
+       "set": "neutrality"
+      }
+     ],
+     "after": "Stalin embraces the minister on the platform and tells him that they are both Asians."
+    },
+    {
+     "text": "Send him home without a treaty",
+     "ai": 3,
+     "effects": [],
+     "after": "The divisions in the Far East stay where they are."
+    }
+   ],
+   "when": [
+    {
+     "turn": 93,
+     "op": "<="
+    },
+    {
+     "turn": 78
+    },
+    {
+     "peace": [
+      "SOV",
+      "JPN"
+     ]
+    },
+    {
+     "alive": "JPN"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "irq_coup",
+   "country": "IRQ",
+   "title": "The Golden Square",
+   "text": "Four colonels have put Rashid Ali al-Gailani into power. The Regent has fled to the British, and the British are landing Indian troops in Basra. German and Italian aircraft could reach Mosul through Syria. The oil of Kirkuk drives the Mediterranean Fleet.",
+   "options": [
+    {
+     "text": "Close the oil valves and attack Habbaniya",
+     "ai": 75,
+     "effects": [
+      {
+       "do": "leave",
+       "to": "AXIS"
+      },
+      {
+       "do": "wars",
+       "a": "GBR",
+       "b": "IRQ"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 15,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 300,
+       "of": "THIS"
+      }
+     ],
+     "after": "Iraqi guns stand on the plateau above the British airfield."
+    },
+    {
+     "text": "Honour the treaty with Britain",
+     "ai": 25,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -8,
+       "of": "THIS"
+      }
+     ],
+     "after": "The colonels are sent to distant garrisons."
+    }
+   ],
+   "when": [
+    {
+     "turn": 93,
+     "op": "<="
+    },
+    {
+     "turn": 80
+    },
+    {
+     "bloc": "ALLIES",
+     "of": "IRQ"
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    },
+    {
+     "flag": "fallen_FRA"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "gbr_syria",
+   "country": "GBR",
+   "title": "The French in the Levant",
+   "text": "Vichy has let German aircraft use the airfields of Syria. General de Gaulle is sure that the garrison will come over to him as soon as he appears. General Wavell is not so sure and has few troops to spare.",
+   "options": [
+    {
+     "text": "March into Syria and Lebanon",
+     "ai": 90,
+     "effects": [
+      {
+       "do": "cede",
+       "core": "SYR",
+       "from": [
+        "VIC"
+       ],
+       "to": "GBR",
+       "for_good": false
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -500,
+       "of": "THIS"
+      },
+      {
+       "do": "fleet",
+       "of": "VIC",
+       "add": -1
+      }
+     ],
+     "after": "It takes five weeks, and Frenchmen fight Frenchmen. Indian, Australian, British and Free French troops take Damascus together."
+    },
+    {
+     "text": "Leave it alone",
+     "ai": 10,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -1,
+       "of": "THIS"
+      }
+     ],
+     "after": "The airfields stay in Vichy's hands."
+    }
+   ],
+   "when": [
+    {
+     "turn": 121,
+     "op": "<="
+    },
+    {
+     "turn": 85
+    },
+    {
+     "alive": "VIC"
+    },
+    {
+     "owner": "damascus",
+     "is": "VIC"
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "gbr_bismarck",
+   "country": "GBR",
+   "title": "Sink the Bismarck",
+   "text": "Germany's newest battleship has broken out into the Atlantic. In the Denmark Strait it needed eight minutes to blow up the Hood, the pride of the Navy. Three of her 1,418 men survived. Now the Bismarck runs for Brest with an oil leak, and every ship between Gibraltar and Iceland is looking for it.",
+   "options": [
+    {
+     "text": "Strip the convoys of their escorts and hunt it down",
+     "ai": 90,
+     "effects": [
+      {
+       "do": "fleet",
+       "add": -4
+      },
+      {
+       "do": "fleet",
+       "of": "DEU",
+       "add": -4
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 6,
+       "of": "THIS"
+      }
+     ],
+     "after": "An old Swordfish biplane hits the rudder. The Bismarck can only turn in circles until the battleships come in the morning."
+    },
+    {
+     "text": "Protect the convoys first",
+     "ai": 10,
+     "effects": [
+      {
+       "do": "fleet",
+       "add": -3
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -5,
+       "of": "THIS"
+      }
+     ],
+     "after": "The Bismarck reaches Brest."
+    }
+   ],
+   "when": [
+    {
+     "turn": 93,
+     "op": "<="
+    },
+    {
+     "turn": 83
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "deu_barbarossa",
+   "country": "DEU",
+   "title": "Directive No. 21",
+   "text": "Three million men stand between the Baltic and the Black Sea. The plan expects the Red Army to be destroyed west of the Dnieper in ten weeks, and nobody has prepared winter clothing. Stalin has been warned from London, from Tokyo and by his own spies, and does not believe a word of it. Once it starts there will be a war on two fronts, unless it is over before the snow.",
+   "options": [
+    {
+     "text": "Attack the Soviet Union",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "wars",
+       "a": [
+        "DEU",
+        "ITA",
+        "ROU",
+        "HUN",
+        "SVK"
+       ],
+       "b": "SOV"
+      },
+      {
+       "do": "shock",
+       "of": "SOV",
+       "add": -0.45,
+       "in": [
+        "SOV",
+        "POL",
+        "ROU",
+        "EST",
+        "LVA",
+        "LTU"
+       ]
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 25,
+       "of": "SOV"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 3500,
+       "of": "THIS"
+      },
+      {
+       "do": "pact",
+       "a": "ALLIES",
+       "b": "COMINTERN"
+      },
+      {
+       "do": "flag",
+       "set": "grand_alliance"
+      },
+      {
+       "do": "flag",
+       "set": "barbarossa"
+      },
+      {
+       "do": "event",
+       "id": "fin_continuation",
+       "in": 1
+      },
+      {
+       "do": "event",
+       "id": "sov_patriotic",
+       "in": 1
+      },
+      {
+       "do": "event",
+       "id": "sov_urals",
+       "in": 3
+      },
+      {
+       "do": "event",
+       "id": "gbr_soviet_ally",
+       "in": 1
+      }
+     ],
+     "after": "On the first day 1,200 Soviet aircraft are destroyed, most of them on the ground. Churchill promises the Russians every help he can give."
+    },
+    {
+     "text": "Finish Britain first",
+     "ai": 5,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -4,
+       "of": "THIS"
+      },
+      {
+       "do": "yard",
+       "add": 0.25
+      },
+      {
+       "do": "truce",
+       "a": "DEU",
+       "b": "SOV",
+       "turns": 40
+      }
+     ],
+     "after": "The divisions stay where they are, and the grain trains from Russia keep running."
+    }
+   ],
+   "when": [
+    {
+     "turn": 137,
+     "op": "<="
+    },
+    {
+     "turn": 88
+    },
+    {
+     "peace": [
+      "DEU",
+      "SOV"
+     ]
+    },
+    {
+     "alive": "SOV"
+    },
+    {
+     "flag": "fallen_FRA"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "fin_continuation",
+   "country": "FIN",
+   "title": "The war that was only interrupted",
+   "text": "Germany has attacked the Soviet Union and Soviet bombers have attacked Finnish towns. The lost land in Karelia is waiting behind a border that nobody here has accepted. Mannerheim does not want to be Hitler's ally. He calls it a separate war, fought at the same time against the same enemy.",
+   "options": [
+    {
+     "text": "Take Karelia back",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "enter",
+       "to": "AXIS",
+       "words": "Finland fights beside Germany to win back Karelia"
+      },
+      {
+       "do": "wars",
+       "a": "FIN",
+       "b": "SOV"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 12,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 300,
+       "of": "THIS"
+      }
+     ],
+     "after": "The army marches along the roads on which it left in the spring of 1940."
+    },
+    {
+     "text": "Stay neutral this time",
+     "ai": 5,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 5,
+       "of": "THIS"
+      }
+     ],
+     "after": "The President tells both sides that Finland has had enough of war."
+    }
+   ],
+   "when": [
+    {
+     "bloc": "",
+     "of": "FIN"
+    },
+    {
+     "flag": "moscow_peace"
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "sov_patriotic",
+   "country": "SOV",
+   "title": "Brothers and sisters",
+   "text": "Stalin has not spoken for eleven days. Whole armies are encircled, the border is lost and the roads are full of refugees. Now he sits in front of a microphone and calls the people his brothers and sisters. Five million reservists are waiting for rifles.",
+   "options": [
+    {
+     "text": "Call up everyone",
+     "ai": 80,
+     "effects": [
+      {
+       "do": "posture",
+       "to": "war"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 15,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 1500,
+       "of": "THIS"
+      },
+      {
+       "do": "armies",
+       "n": 8,
+       "kind": "inf",
+       "regions": [
+        "smolensk",
+        "kiev",
+        "gomel",
+        "velikiye_luki",
+        "bryansk",
+        "kirovograd",
+        "novgorod",
+        "vitebsk"
+       ]
+      }
+     ],
+     "after": "New divisions leave for the front with a week of training."
+    },
+    {
+     "text": "Train them first",
+     "ai": 20,
+     "effects": [
+      {
+       "do": "posture",
+       "to": "war"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 8,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 2600,
+       "of": "THIS"
+      },
+      {
+       "do": "armies",
+       "n": 4,
+       "kind": "big",
+       "regions": [
+        "moscow",
+        "kalinin",
+        "tula",
+        "kursk"
+       ]
+      }
+     ],
+     "after": "The new armies gather in front of Moscow."
+    }
+   ],
+   "when": [
+    {
+     "war": [
+      "SOV",
+      "DEU"
+     ]
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "sov_urals",
+   "country": "SOV",
+   "title": "The factories go east",
+   "text": "Kharkov, Leningrad, Zaporozhye and the Donets basin build most of our tanks and aircraft, and the Germans are coming closer every day. 1,500 factories could be taken apart and loaded on trains, together with their workers. For months they would produce nothing.",
+   "options": [
+    {
+     "text": "Move them behind the Urals",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -1500,
+       "of": "THIS"
+      },
+      {
+       "do": "industry",
+       "add": 0.18
+      },
+      {
+       "do": "armies",
+       "n": 2,
+       "kind": "inf",
+       "regions": [
+        "moscow"
+       ]
+      }
+     ],
+     "after": "In Chelyabinsk and Sverdlovsk the machines run before the halls have roofs. People call the city Tankograd."
+    },
+    {
+     "text": "Keep them working where they are",
+     "ai": 5,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 1500,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -3,
+       "of": "THIS"
+      }
+     ],
+     "after": "The tanks drive from the factory gates straight to the front."
+    }
+   ],
+   "when": [
+    {
+     "war": [
+      "SOV",
+      "DEU"
+     ]
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "gbr_soviet_ally",
+   "country": "GBR",
+   "title": "A speech about the devil",
+   "text": "Germany has attacked the Soviet Union. Churchill has been an enemy of communism all his life. He says that if Hitler invaded hell, he would at least make a favourable reference to the devil in the House of Commons. Moscow asks for aluminium, rubber, tanks, aircraft, and a second front, now.",
+   "options": [
+    {
+     "text": "Send convoys to Murmansk and Archangel",
+     "ai": 92,
+     "effects": [
+      {
+       "do": "aid",
+       "to": "SOV",
+       "supply": 260,
+       "manpower": 0
+      },
+      {
+       "do": "fleet",
+       "add": -1
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 5,
+       "of": "THIS"
+      }
+     ],
+     "after": "The first convoy leaves Iceland in August. They call it the worst journey in the world."
+    },
+    {
+     "text": "Good wishes only",
+     "ai": 8,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -2,
+       "of": "THIS"
+      }
+     ],
+     "after": "The Soviet ambassador takes notes."
+    }
+   ],
+   "when": [
+    {
+     "war": [
+      "SOV",
+      "DEU"
+     ]
+    },
+    {
+     "war": [
+      "GBR",
+      "DEU"
+     ]
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "jpn_south",
+   "country": "JPN",
+   "title": "South or north",
+   "text": "The Soviet Union reels under the German attack, and the army could take Vladivostok and Siberia. The navy points at its fuel gauges: without the oil of the Indies the fleet stands still in two years. Southern Indochina, with the harbour of Saigon, is the way there. Washington has said clearly what it thinks of that.",
+   "options": [
+    {
+     "text": "Occupy southern Indochina",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "cede",
+       "regions": [
+        "hue_and_da_nang",
+        "savannakhet",
+        "vientiane",
+        "kontum",
+        "nha_trang",
+        "saigon",
+        "phnom_penh",
+        "siem_reap",
+        "mekong_delta"
+       ],
+       "from": [
+        "VIC",
+        "FRA"
+       ],
+       "to": "JPN",
+       "for_good": false
+      },
+      {
+       "do": "flag",
+       "set": "saigon"
+      },
+      {
+       "do": "event",
+       "id": "usa_embargo",
+       "in": 1
+      }
+     ],
+     "after": "The convoys enter Saigon without a shot."
+    },
+    {
+     "text": "Break the pact and attack Siberia",
+     "ai": 3,
+     "effects": [
+      {
+       "do": "wars",
+       "a": "JPN",
+       "b": "SOV"
+      },
+      {
+       "do": "armies",
+       "n": 3,
+       "kind": "inf",
+       "regions": [
+        "mutankiang",
+        "heiho",
+        "hailar"
+       ]
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 5,
+       "of": "THIS"
+      }
+     ],
+     "after": "The Kwantung Army crosses the Amur."
+    },
+    {
+     "text": "Stop here",
+     "ai": 2,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -6,
+       "of": "THIS"
+      }
+     ],
+     "after": "The generals talk of treason, and the government sleeps badly."
+    }
+   ],
+   "when": [
+    {
+     "turn": 121,
+     "op": "<="
+    },
+    {
+     "turn": 91
+    },
+    {
+     "peace": [
+      "JPN",
+      "USA"
+     ]
+    },
+    {
+     "alive": "JPN"
+    },
+    {
+     "any": [
+      {
+       "owner": "saigon",
+       "is": "VIC"
+      },
+      {
+       "owner": "saigon",
+       "is": "FRA"
+      }
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "usa_embargo",
+   "country": "USA",
+   "title": "The oil",
+   "text": "Japan has taken southern Indochina. Four fifths of the oil that its fleet burns comes from California. If we freeze Japan's money and stop the tankers, Tokyo can give up its war in China or take the oil of the Dutch by force before its tanks run dry.",
+   "options": [
+    {
+     "text": "Freeze their money and stop the oil",
+     "ai": 96,
+     "effects": [
+      {
+       "do": "industry",
+       "of": "JPN",
+       "add": -0.08
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 6,
+       "of": "THIS"
+      },
+      {
+       "do": "flag",
+       "set": "embargo"
+      }
+     ],
+     "after": "In Tokyo the clock is ticking. The navy burns four hundred tons of oil an hour."
+    },
+    {
+     "text": "Protest and keep selling",
+     "ai": 4,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -4,
+       "of": "THIS"
+      }
+     ],
+     "after": "The tankers keep leaving San Pedro."
+    }
+   ],
+   "when": [
+    {
+     "peace": [
+      "USA",
+      "JPN"
+     ]
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "gbr_iran",
+   "country": "GBR",
+   "title": "The Persian corridor",
+   "text": "The railway from the Gulf to the Caspian is the only road to Russia without ice and submarines. The Shah has hundreds of Germans in his country and will not send them away. Moscow is ready to march in from the north if we come from the south.",
+   "options": [
+    {
+     "text": "March in together with the Soviets",
+     "ai": 93,
+     "effects": [
+      {
+       "do": "enter",
+       "of": "IRN",
+       "to": "ALLIES",
+       "words": "British and Soviet troops occupy Iran; the Shah abdicates and his son joins the Allies"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -10,
+       "of": "IRN"
+      },
+      {
+       "do": "aid",
+       "to": "SOV",
+       "supply": 420,
+       "manpower": 0
+      }
+     ],
+     "after": "It takes four days. Soon trucks and aircraft roll north day and night."
+    },
+    {
+     "text": "Respect Iran's neutrality",
+     "ai": 7,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 1,
+       "of": "THIS"
+      }
+     ],
+     "after": "The supplies go by way of Murmansk, and many of them to the bottom of the sea."
+    }
+   ],
+   "when": [
+    {
+     "turn": 133,
+     "op": "<="
+    },
+    {
+     "turn": 96
+    },
+    {
+     "flag": "grand_alliance"
+    },
+    {
+     "alive": "IRN"
+    },
+    {
+     "bloc": "",
+     "of": "IRN"
+    },
+    {
+     "war": [
+      "SOV",
+      "DEU"
+     ]
+    },
+    {
+     "war": [
+      "GBR",
+      "DEU"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "jpn_tojo",
+   "country": "JPN",
+   "title": "A general becomes prime minister",
+   "text": "Prince Konoe has resigned. He could not get a meeting with Roosevelt, and he could not get the army to leave China. The Emperor's advisers propose General Hideki Tojo, because only he could keep the army in order, whatever is decided.",
+   "options": [
+    {
+     "text": "Appoint General Tojo",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "head",
+       "name": "Hideki Tojo",
+       "title": "Prime Minister"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 6,
+       "of": "THIS"
+      }
+     ],
+     "after": "The new cabinet sets a date: if diplomacy brings nothing by the end of November, there will be war."
+    },
+    {
+     "text": "Ask Prince Higashikuni",
+     "ai": 5,
+     "effects": [
+      {
+       "do": "head",
+       "name": "Prince Naruhiko Higashikuni",
+       "title": "Prime Minister"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 4,
+       "of": "THIS"
+      }
+     ],
+     "after": "A member of the imperial family takes over the government."
+    }
+   ],
+   "when": [
+    {
+     "turn": 121,
+     "op": "<="
+    },
+    {
+     "turn": 103
+    },
+    {
+     "peace": [
+      "JPN",
+      "USA"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "sov_moscow_reserve",
+   "country": "SOV",
+   "title": "The Siberian divisions",
+   "text": "German officers can see the towers of Moscow through their binoculars. It is minus thirty degrees and their engines do not start. Our man in Tokyo, Richard Sorge, reported before his arrest that Japan will go south. The divisions of the Far East, trained and dressed for this winter, are already on the trains.",
+   "options": [
+    {
+     "text": "Counterattack in front of Moscow",
+     "ai": 92,
+     "effects": [
+      {
+       "do": "armies",
+       "n": 6,
+       "kind": "big",
+       "regions": [
+        "moscow",
+        "kalinin",
+        "tula",
+        "ryazan"
+       ]
+      },
+      {
+       "do": "shock",
+       "of": "DEU",
+       "add": -0.35,
+       "in": [
+        "SOV"
+       ]
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 12,
+       "of": "THIS"
+      }
+     ],
+     "after": "On 5 December the snow in front of the capital begins to move."
+    },
+    {
+     "text": "Send them to Leningrad",
+     "ai": 8,
+     "effects": [
+      {
+       "do": "armies",
+       "n": 5,
+       "kind": "big",
+       "regions": [
+        "volkhov",
+        "novgorod",
+        "leningrad"
+       ]
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 8,
+       "of": "THIS"
+      }
+     ],
+     "after": "The ring around the city gets thinner."
+    }
+   ],
+   "when": [
+    {
+     "turn": 117,
+     "op": "<="
+    },
+    {
+     "turn": 109
+    },
+    {
+     "war": [
+      "SOV",
+      "DEU"
+     ]
+    },
+    {
+     "peace": [
+      "SOV",
+      "JPN"
+     ]
+    },
+    {
+     "share": "SOV",
+     "op": "<",
+     "value": 0.97
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "jpn_pearl_harbor",
+   "country": "JPN",
+   "title": "Climb Mount Niitaka",
+   "text": "The oil will last for a year of war. Six carriers under Admiral Nagumo are north of Hawaii, and the American battleships lie side by side in Pearl Harbor. Admiral Yamamoto has said that he can run wild for six months, and that he has no confidence in what comes after. At the same hour the army would land in Malaya and in the Philippines.",
+   "options": [
+    {
+     "text": "Attack Pearl Harbor",
+     "ai": 93,
+     "effects": [
+      {
+       "do": "fleet",
+       "of": "USA",
+       "add": -14
+      },
+      {
+       "do": "wars",
+       "a": "JPN",
+       "b": "USA"
+      },
+      {
+       "do": "wars",
+       "a": "JPN",
+       "b": "GBR"
+      },
+      {
+       "do": "flag",
+       "set": "pearl_harbor"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 8,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 45,
+       "of": "USA"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 1500,
+       "of": "THIS"
+      },
+      {
+       "do": "fleet",
+       "of": "GBR",
+       "add": -3
+      },
+      {
+       "do": "ashore",
+       "of": "JPN",
+       "regions": [
+        "kota_bharu",
+        "lingayen",
+        "davao",
+        "guam",
+        "wake_island",
+        "hong_kong",
+        "tarawa"
+       ],
+       "kind": "inf"
+      },
+      {
+       "do": "shock",
+       "of": "GBR",
+       "add": -0.3,
+       "in": [
+        "MYS",
+        "MMR",
+        "HKG",
+        "BOR"
+       ]
+      },
+      {
+       "do": "shock",
+       "of": "USA",
+       "add": -0.3,
+       "in": [
+        "PHL"
+       ]
+      },
+      {
+       "do": "event",
+       "id": "usa_infamy",
+       "in": 1
+      },
+      {
+       "do": "event",
+       "id": "chi_allies",
+       "in": 1
+      },
+      {
+       "do": "event",
+       "id": "tha_choice",
+       "in": 1
+      }
+     ],
+     "after": "Four battleships are sunk and 2,403 Americans die. The three aircraft carriers were at sea. Two days later the Prince of Wales and the Repulse go down off Malaya."
+    },
+    {
+     "text": "Only the British and the Dutch",
+     "ai": 4,
+     "effects": [
+      {
+       "do": "wars",
+       "a": "JPN",
+       "b": "GBR"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 1200,
+       "of": "THIS"
+      },
+      {
+       "do": "ashore",
+       "of": "JPN",
+       "regions": [
+        "kota_bharu",
+        "hong_kong",
+        "miri"
+       ],
+       "kind": "inf"
+      },
+      {
+       "do": "shock",
+       "of": "GBR",
+       "add": -0.3,
+       "in": [
+        "MYS",
+        "MMR",
+        "HKG",
+        "BOR"
+       ]
+      },
+      {
+       "do": "event",
+       "id": "chi_allies",
+       "in": 1
+      },
+      {
+       "do": "event",
+       "id": "tha_choice",
+       "in": 1
+      }
+     ],
+     "after": "The Philippines are passed by, and Washington has to make up its mind."
+    },
+    {
+     "text": "Give in and leave Indochina",
+     "ai": 3,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -20,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -15,
+       "of": "THIS"
+      },
+      {
+       "do": "industry",
+       "add": 0.08
+      },
+      {
+       "do": "cede",
+       "core": "IDC",
+       "from": [
+        "JPN"
+       ],
+       "to": "VIC",
+       "for_good": false
+      }
+     ],
+     "after": "The oil comes back. Officers of the army try to seize the palace, and fail by an hour."
+    }
+   ],
+   "when": [
+    {
+     "turn": 145,
+     "op": "<="
+    },
+    {
+     "turn": 109
+    },
+    {
+     "peace": [
+      "JPN",
+      "USA"
+     ]
+    },
+    {
+     "flag": "embargo"
+    },
+    {
+     "alive": "JPN"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "usa_infamy",
+   "country": "USA",
+   "title": "A date which will live in infamy",
+   "text": "Japan has attacked Pearl Harbor without a declaration of war. The recruiting offices have queues around the block and the isolationists are silent. Germany and Italy will stand by Japan. Congress votes, and there is one voice against.",
+   "options": [
+    {
+     "text": "Declare war",
+     "ai": 99,
+     "effects": [
+      {
+       "do": "enter",
+       "to": "ALLIES",
+       "words": "The United States is at war and joins the Allies"
+      },
+      {
+       "do": "posture",
+       "to": "war"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 20,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 1200,
+       "of": "THIS"
+      },
+      {
+       "do": "yard",
+       "add": 0.35
+      },
+      {
+       "do": "flag",
+       "set": "usa_in"
+      },
+      {
+       "do": "event",
+       "id": "usa_production",
+       "in": 6
+      },
+      {
+       "do": "event",
+       "id": "americas_join",
+       "in": 2
+      }
+     ],
+     "after": "Churchill writes later that he slept that night the sleep of the saved and thankful."
+    },
+    {
+     "text": "War against Japan alone",
+     "ai": 1,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 5,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 600,
+       "of": "THIS"
+      },
+      {
+       "do": "yard",
+       "add": 0.3
+      }
+     ],
+     "after": "Hitler decides to spare us for now."
+    }
+   ],
+   "when": [
+    {
+     "war": [
+      "USA",
+      "JPN"
+     ]
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "usa_at_last",
+   "country": "USA",
+   "title": "The Atlantic burns",
+   "text": "German submarines sink ships within sight of the coast, and most Americans now believe that Hitler must be beaten. The President has gone as far as he can without a war. Britain cannot win this alone, and everyone in the War Department knows it.",
+   "options": [
+    {
+     "text": "Enter the war",
+     "ai": 85,
+     "effects": [
+      {
+       "do": "enter",
+       "to": "ALLIES",
+       "words": "The United States joins the Allies"
+      },
+      {
+       "do": "posture",
+       "to": "war"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 35,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 1000,
+       "of": "THIS"
+      },
+      {
+       "do": "yard",
+       "add": 0.35
+      },
+      {
+       "do": "flag",
+       "set": "usa_in"
+      },
+      {
+       "do": "event",
+       "id": "usa_production",
+       "in": 6
+      }
+     ],
+     "after": "Convoys of soldiers leave New York."
+    },
+    {
+     "text": "Not yet",
+     "ai": 15,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 6,
+       "of": "THIS"
+      }
+     ],
+     "after": "The debate goes on."
+    }
+   ],
+   "when": [
+    {
+     "turn": 133
+    },
+    {
+     "bloc": "AMERICA",
+     "of": "USA"
+    },
+    {
+     "peace": [
+      "USA",
+      "DEU"
+     ]
+    },
+    {
+     "alive": "DEU"
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    },
+    {
+     "no_flag": "pearl_harbor"
+    }
+   ],
+   "spine": true,
+   "chance": 0.2
+  },
+  {
+   "id": "usa_production",
+   "country": "USA",
+   "title": "A ship every day",
+   "text": "The last private car has left the line at Ford, and now the factories build tanks. Henry Kaiser, who has never built a ship before, promises to weld one together in weeks instead of months. The President wants 60,000 aircraft this year. His own experts think that he has lost his mind.",
+   "options": [
+    {
+     "text": "Ships first",
+     "ai": 45,
+     "effects": [
+      {
+       "do": "yard",
+       "add": 0.75
+      },
+      {
+       "do": "industry",
+       "add": 0.1
+      }
+     ],
+     "after": "Liberty ships slide into the water faster than the submarines can sink them."
+    },
+    {
+     "text": "Tanks, aircraft and trucks first",
+     "ai": 45,
+     "effects": [
+      {
+       "do": "yard",
+       "add": 0.5
+      },
+      {
+       "do": "industry",
+       "add": 0.18
+      }
+     ],
+     "after": "Willow Run builds a bomber every hour."
+    },
+    {
+     "text": "Help the Allies first",
+     "ai": 10,
+     "effects": [
+      {
+       "do": "yard",
+       "add": 0.45
+      },
+      {
+       "do": "industry",
+       "add": 0.1
+      },
+      {
+       "do": "aid",
+       "to": "GBR",
+       "supply": 900,
+       "manpower": 0
+      },
+      {
+       "do": "aid",
+       "to": "SOV",
+       "supply": 700,
+       "manpower": 0
+      }
+     ],
+     "after": "Studebaker trucks appear in front of Moscow."
+    }
+   ],
+   "when": [
+    {
+     "flag": "usa_in"
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "usa_aid_russia",
+   "country": "USA",
+   "title": "Boots, trucks and Spam",
+   "text": "Marshal Zhukov's armies walk, and the German armies do too, but we can build enough trucks for one of them. The Soviet purchasing commission in Washington has a list of 1,200 pages.",
+   "options": [
+    {
+     "text": "Extend Lend-Lease to the Soviet Union",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "aid",
+       "to": "SOV",
+       "supply": 700,
+       "manpower": 0
+      },
+      {
+       "do": "industry",
+       "add": 0.04
+      }
+     ],
+     "after": "Trucks, boots, radios, rails and canned meat go to Persia, Murmansk and Vladivostok."
+    },
+    {
+     "text": "Our own army first",
+     "ai": 5,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 800,
+       "of": "THIS"
+      }
+     ],
+     "after": "Moscow says thank you for the good wishes."
+    }
+   ],
+   "when": [
+    {
+     "turn": 181,
+     "op": "<="
+    },
+    {
+     "turn": 105
+    },
+    {
+     "flag": "lend_lease"
+    },
+    {
+     "war": [
+      "SOV",
+      "DEU"
+     ]
+    },
+    {
+     "alive": "SOV"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "chi_allies",
+   "country": "CHI",
+   "title": "No longer alone",
+   "text": "Japan has attacked the Western powers. China has fought alone for four and a half years, and now there are allies with fleets and factories. Chiang Kai-shek declares war on Japan formally, which nobody had done until now, and on Germany and Italy as well.",
+   "options": [
+    {
+     "text": "Join the Allies",
+     "ai": 98,
+     "effects": [
+      {
+       "do": "enter",
+       "to": "ALLIES"
+      },
+      {
+       "do": "enter",
+       "of": "CCP",
+       "to": "ALLIES"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 12,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 600,
+       "of": "THIS"
+      }
+     ],
+     "after": "American volunteers with shark teeth on their aircraft arrive in Kunming."
+    },
+    {
+     "text": "Keep a separate war",
+     "ai": 2,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 4,
+       "of": "THIS"
+      }
+     ],
+     "after": "Chungking keeps its distance."
+    }
+   ],
+   "when": [
+    {
+     "bloc": "CHINA",
+     "of": "CHI"
+    },
+    {
+     "war": [
+      "CHI",
+      "JPN"
+     ]
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "tha_choice",
+   "country": "THA",
+   "title": "Troops on the beach",
+   "text": "Japanese troops have landed along our southern coast and stand at the border of Indochina. They want to march through to Malaya and Burma. Prime Minister Phibun has a few hours. Our army has fought since the morning, and the British are far away.",
+   "options": [
+    {
+     "text": "Join Japan",
+     "ai": 90,
+     "effects": [
+      {
+       "do": "enter",
+       "to": "SPHERE"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -3,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 500,
+       "of": "THIS"
+      }
+     ],
+     "after": "The ambassador in Washington refuses to hand over the declaration of war and founds the Free Thai Movement."
+    },
+    {
+     "text": "Resist",
+     "ai": 10,
+     "effects": [
+      {
+       "do": "wars",
+       "a": "JPN",
+       "b": "THA"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 20,
+       "of": "THIS"
+      }
+     ],
+     "after": "Thailand fights."
+    }
+   ],
+   "when": [
+    {
+     "bloc": "",
+     "of": "THA"
+    },
+    {
+     "peace": [
+      "THA",
+      "JPN"
+     ]
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "americas_join",
+   "country": "BRA",
+   "title": "The Americas at war",
+   "text": "The United States is at war and asks its neighbours to stand with it. German submarines have started to sink ships off our own coast. President Vargas has kept friends on both sides so far, and he wants a steel mill for giving that up.",
+   "options": [
+    {
+     "text": "Break with the Axis and take the steel mill",
+     "ai": 92,
+     "effects": [
+      {
+       "do": "enter",
+       "to": "ALLIES"
+      },
+      {
+       "do": "industry",
+       "add": 0.12
+      },
+      {
+       "do": "fleet",
+       "of": "USA",
+       "add": 1
+      }
+     ],
+     "after": "American aircraft fly from Natal to Africa. Brazil will send 25,000 men to Italy."
+    },
+    {
+     "text": "Stay neutral",
+     "ai": 8,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 2,
+       "of": "THIS"
+      }
+     ],
+     "after": "Brazil sells rubber and waits."
+    }
+   ],
+   "when": [
+    {
+     "bloc": "",
+     "of": "BRA"
+    },
+    {
+     "flag": "usa_in"
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "mex_joins",
+   "country": "MEX",
+   "title": "The tankers",
+   "text": "German submarines have sunk the tankers Potrero del Llano and Faja de Oro. The country has not forgotten its quarrels with the gringos, but this time it was somebody else.",
+   "options": [
+    {
+     "text": "Declare war",
+     "ai": 90,
+     "effects": [
+      {
+       "do": "enter",
+       "to": "ALLIES"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 8,
+       "of": "THIS"
+      }
+     ],
+     "after": "Fighter pilots of the Aztec Eagles start their training in Texas."
+    },
+    {
+     "text": "Send a protest",
+     "ai": 10,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 2,
+       "of": "THIS"
+      }
+     ],
+     "after": "Berlin does not answer."
+    }
+   ],
+   "when": [
+    {
+     "turn": 181,
+     "op": "<="
+    },
+    {
+     "turn": 132
+    },
+    {
+     "bloc": "",
+     "of": "MEX"
+    },
+    {
+     "flag": "usa_in"
+    },
+    {
+     "alive": "DEU"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "usa_doolittle",
+   "country": "USA",
+   "title": "Thirty seconds over Tokyo",
+   "text": "Since December there has been nothing but bad news from the Pacific. Colonel Doolittle wants to fly sixteen army bombers from the deck of a carrier, drop a few bombs on Tokyo and land in China. The damage will be small. It is meant for the people at home, and for the ones over there.",
+   "options": [
+    {
+     "text": "Launch",
+     "ai": 92,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 8,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -4,
+       "of": "JPN"
+      },
+      {
+       "do": "event",
+       "id": "jpn_midway",
+       "in": 5
+      }
+     ],
+     "after": "The President says that the aircraft came from Shangri-La."
+    },
+    {
+     "text": "Too risky for the carriers",
+     "ai": 8,
+     "effects": [
+      {
+       "do": "fleet",
+       "add": 1
+      },
+      {
+       "do": "event",
+       "id": "jpn_midway",
+       "in": 6
+      }
+     ],
+     "after": "The Hornet stays with the fleet."
+    }
+   ],
+   "when": [
+    {
+     "turn": 149,
+     "op": "<="
+    },
+    {
+     "turn": 126
+    },
+    {
+     "war": [
+      "USA",
+      "JPN"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "jpn_midway",
+   "country": "JPN",
+   "title": "Operation MI",
+   "text": "American bombers over the capital are a disgrace. Admiral Yamamoto wants to take the atoll of Midway, because the American carriers will have to come and defend it. Then the fleet could destroy the last ships that stand between us and Hawaii. The code has not been changed for months.",
+   "options": [
+    {
+     "text": "Attack Midway",
+     "ai": 86,
+     "effects": [],
+     "outcomes": [
+      {
+       "chance": 0.72,
+       "text": "The Americans have read our messages. In five minutes three carriers are on fire, and the fourth follows in the evening.",
+       "effects": [
+        {
+         "do": "fleet",
+         "add": -15
+        },
+        {
+         "do": "fleet",
+         "of": "USA",
+         "add": -4
+        },
+        {
+         "do": "stat",
+         "stat": "war_support",
+         "add": 8,
+         "of": "USA"
+        },
+        {
+         "do": "stat",
+         "stat": "war_support",
+         "add": -5,
+         "of": "THIS"
+        },
+        {
+         "do": "flag",
+         "set": "midway"
+        }
+       ]
+      },
+      {
+       "chance": 0.28,
+       "text": "The American carriers are found first. The Yorktown, the Enterprise and the Hornet go down, and the flag of the Rising Sun flies over the atoll.",
+       "effects": [
+        {
+         "do": "fleet",
+         "of": "USA",
+         "add": -16
+        },
+        {
+         "do": "fleet",
+         "add": -3
+        },
+        {
+         "do": "cede",
+         "regions": [
+          "midway"
+         ],
+         "to": "JPN",
+         "for_good": false
+        },
+        {
+         "do": "stat",
+         "stat": "war_support",
+         "add": 6,
+         "of": "THIS"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "text": "Hold what we have",
+     "ai": 14,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 2,
+       "of": "THIS"
+      },
+      {
+       "do": "fleet",
+       "add": 1
+      }
+     ],
+     "after": "The fleet goes into the harbour of Truk and waits."
+    }
+   ],
+   "when": [
+    {
+     "war": [
+      "JPN",
+      "USA"
+     ]
+    },
+    {
+     "owner": "midway",
+     "is": "USA"
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "sov_227",
+   "country": "SOV",
+   "title": "Not one step back",
+   "text": "The Germans have crossed the Don and are on their way to the Volga and the oil of the Caucasus. Whole units have left their positions. Order No. 227 says that there is no more land to give: whoever retreats without an order will be shot or sent to a penal battalion.",
+   "options": [
+    {
+     "text": "Read the order to every unit",
+     "ai": 80,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 12,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -5,
+       "of": "THIS"
+      },
+      {
+       "do": "shock",
+       "of": "SOV",
+       "add": 0.2,
+       "in": [
+        "SOV"
+       ]
+      },
+      {
+       "do": "armies",
+       "n": 5,
+       "kind": "big",
+       "regions": [
+        "stalingrad",
+        "uryupinsk",
+        "saratov",
+        "astrakhan",
+        "grozny"
+       ]
+      }
+     ],
+     "after": "The line at the Volga gets harder every day."
+    },
+    {
+     "text": "Trade land for time",
+     "ai": 20,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 1200,
+       "of": "THIS"
+      },
+      {
+       "do": "armies",
+       "n": 6,
+       "kind": "big",
+       "regions": [
+        "saratov",
+        "tambov",
+        "kuibyshev",
+        "moscow"
+       ]
+      }
+     ],
+     "after": "The armies withdraw in order and the reserves gather behind the Volga."
+    }
+   ],
+   "when": [
+    {
+     "turn": 169,
+     "op": "<="
+    },
+    {
+     "turn": 140
+    },
+    {
+     "war": [
+      "SOV",
+      "DEU"
+     ]
+    },
+    {
+     "share": "SOV",
+     "op": "<",
+     "value": 0.9
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "ind_quit",
+   "country": "IND",
+   "title": "Quit India",
+   "text": "Gandhi calls on the British to leave India now, with two words for every Indian: do or die. Two and a half million Indian volunteers serve in Africa and Burma, and the Japanese stand at the border of Assam.",
+   "options": [
+    {
+     "text": "Arrest the leaders of Congress",
+     "ai": 75,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -12,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -5,
+       "of": "THIS"
+      }
+     ],
+     "after": "Gandhi, Nehru and a hundred thousand others go to prison. Railways and telegraph lines are cut all over the Ganges plain."
+    },
+    {
+     "text": "Promise independence after the war",
+     "ai": 25,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 5,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 6,
+       "of": "THIS"
+      }
+     ],
+     "after": "The movement waits, and holds London to its word."
+    }
+   ],
+   "when": [
+    {
+     "turn": 169,
+     "op": "<="
+    },
+    {
+     "turn": 142
+    },
+    {
+     "bloc": "ALLIES",
+     "of": "IND"
+    },
+    {
+     "war": [
+      "IND",
+      "JPN"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "gbr_bombers",
+   "country": "GBR",
+   "title": "A thousand bombers",
+   "text": "Air Marshal Harris wants to send everything that can fly over one German city in one night. He is convinced that bombers can win the war without a landing. Others would rather see those aircraft hunt submarines over the Atlantic.",
+   "options": [
+    {
+     "text": "Bomb Germany by night",
+     "ai": 65,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -900,
+       "of": "THIS"
+      },
+      {
+       "do": "industry",
+       "of": "DEU",
+       "add": -0.09
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -4,
+       "of": "DEU"
+      }
+     ],
+     "after": "1,047 aircraft fly to Cologne. The cathedral stands, and the city around it does not."
+    },
+    {
+     "text": "Give the long-range bombers to the Navy",
+     "ai": 35,
+     "effects": [
+      {
+       "do": "fleet",
+       "add": 6
+      },
+      {
+       "do": "fleet",
+       "of": "DEU",
+       "add": -3
+      }
+     ],
+     "after": "The gap in the middle of the Atlantic, where no aircraft could reach the submarines, closes."
+    }
+   ],
+   "when": [
+    {
+     "turn": 181,
+     "op": "<="
+    },
+    {
+     "turn": 132
+    },
+    {
+     "war": [
+      "GBR",
+      "DEU"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "deu_submarines",
+   "country": "DEU",
+   "title": "The grey wolves",
+   "text": "Admiral Doenitz has never had more than a few dozen boats at sea. He asks for three hundred. With them he could cut Britain off from America, he says, and everything else would settle itself. The steel would have to come from the tank factories.",
+   "options": [
+    {
+     "text": "Build submarines",
+     "ai": 60,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -1200,
+       "of": "THIS"
+      },
+      {
+       "do": "yard",
+       "add": 0.3
+      },
+      {
+       "do": "fleet",
+       "add": 6
+      }
+     ],
+     "after": "The wolf packs grow. The crews call it the happy time."
+    },
+    {
+     "text": "The army needs the steel",
+     "ai": 40,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 600,
+       "of": "THIS"
+      }
+     ],
+     "after": "Doenitz has to make do with what he has."
+    }
+   ],
+   "when": [
+    {
+     "turn": 81,
+     "op": "<="
+    },
+    {
+     "turn": 53
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "gbr_enigma",
+   "country": "GBR",
+   "title": "Hut 6 and Hut 8",
+   "text": "Mathematicians, chess players and people who are good at crossword puzzles work in the huts of Bletchley Park. With what the Polish cipher bureau gave us before the war, and with books taken from a sinking submarine, they can now read the orders of the German submarines. They write to the Prime Minister that they do not have enough typists.",
+   "options": [
+    {
+     "text": "Give them everything they want, today",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "fleet",
+       "add": 5
+      },
+      {
+       "do": "fleet",
+       "of": "DEU",
+       "add": -2
+      },
+      {
+       "do": "politics",
+       "key": "intel",
+       "add": 0.15,
+       "turns": 60
+      }
+     ],
+     "after": "Convoys take detours around wolf packs, and nobody outside a small circle knows why."
+    },
+    {
+     "text": "Through the usual channels",
+     "ai": 5,
+     "effects": [
+      {
+       "do": "fleet",
+       "add": 2
+      }
+     ],
+     "after": "The typists arrive after a few months."
+    }
+   ],
+   "when": [
+    {
+     "turn": 133,
+     "op": "<="
+    },
+    {
+     "turn": 104
+    },
+    {
+     "war": [
+      "GBR",
+      "DEU"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "deu_black_may",
+   "country": "DEU",
+   "title": "Black May",
+   "text": "Forty-one submarines did not come back this month. Allied aircraft find them at night and in fog with a radar that our receivers do not hear. Doenitz's own son was on one of the boats.",
+   "options": [
+    {
+     "text": "Pull the boats out of the North Atlantic",
+     "ai": 85,
+     "effects": [
+      {
+       "do": "fleet",
+       "add": -5
+      },
+      {
+       "do": "yard",
+       "add": -0.1
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -3,
+       "of": "THIS"
+      }
+     ],
+     "after": "The Admiral writes in his log that we have lost the Battle of the Atlantic."
+    },
+    {
+     "text": "Fight on",
+     "ai": 15,
+     "effects": [
+      {
+       "do": "fleet",
+       "add": -8
+      },
+      {
+       "do": "fleet",
+       "of": "GBR",
+       "add": -2
+      }
+     ],
+     "after": "The boats keep leaving Brest and Lorient. Fewer and fewer return."
+    }
+   ],
+   "when": [
+    {
+     "turn": 209,
+     "op": "<="
+    },
+    {
+     "turn": 179
+    },
+    {
+     "war": [
+      "DEU",
+      "USA"
+     ]
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "usa_torch",
+   "country": "USA",
+   "title": "Operation Torch",
+   "text": "Stalin wants a second front, and the army is not ready for France. French Africa is held by Vichy troops who might not shoot at Americans. An army that lands in Morocco and Algeria would stand behind Rommel's back.",
+   "options": [
+    {
+     "text": "Land in Morocco and Algeria",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "torch"
+      },
+      {
+       "do": "armies",
+       "n": 4,
+       "kind": "arm",
+       "regions": [
+        "algiers",
+        "oran",
+        "constantine",
+        "casablanca"
+       ]
+      },
+      {
+       "do": "armies",
+       "of": "GBR",
+       "n": 1,
+       "kind": "inf",
+       "regions": [
+        "algiers",
+        "constantine"
+       ]
+      },
+      {
+       "do": "armies",
+       "of": "DEU",
+       "n": 2,
+       "kind": "mot",
+       "regions": [
+        "tunis",
+        "sfax"
+       ]
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 5,
+       "of": "THIS"
+      },
+      {
+       "do": "event",
+       "id": "fra_africa",
+       "in": 2
+      }
+     ],
+     "after": "After three days Admiral Darlan orders a ceasefire. German troops land in Tunis and march into the south of France, and the French fleet scuttles itself at Toulon."
+    },
+    {
+     "text": "Prepare for France instead",
+     "ai": 5,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 600,
+       "of": "THIS"
+      }
+     ],
+     "after": "The divisions stay in training camps in England."
+    }
+   ],
+   "when": [
+    {
+     "turn": 205,
+     "op": "<="
+    },
+    {
+     "turn": 154
+    },
+    {
+     "flag": "usa_in"
+    },
+    {
+     "alive": "VIC"
+    },
+    {
+     "war": [
+      "USA",
+      "DEU"
+     ]
+    },
+    {
+     "owner": "algiers",
+     "is": "VIC"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "fra_africa",
+   "country": "FRA",
+   "title": "France at war again",
+   "text": "Algiers is free. General Giraud commands the old army of Africa, and General de Gaulle in London speaks for everyone who never gave up. They cannot stand each other. 250,000 men want to go home, by way of Italy and Provence, with weapons in their hands.",
+   "options": [
+    {
+     "text": "De Gaulle",
+     "ai": 88,
+     "effects": [
+      {
+       "do": "head",
+       "name": "Charles de Gaulle",
+       "title": "Head of Free France"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 25,
+       "of": "THIS"
+      },
+      {
+       "do": "armies",
+       "n": 3,
+       "kind": "inf",
+       "regions": [
+        "algiers",
+        "constantine",
+        "oran"
+       ]
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 800,
+       "of": "THIS"
+      }
+     ],
+     "after": "He shakes Giraud's hand in front of the cameras, once."
+    },
+    {
+     "text": "Giraud",
+     "ai": 12,
+     "effects": [
+      {
+       "do": "head",
+       "name": "Henri Giraud",
+       "title": "High Commissioner"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 10,
+       "of": "THIS"
+      },
+      {
+       "do": "armies",
+       "n": 4,
+       "kind": "inf",
+       "regions": [
+        "algiers",
+        "constantine",
+        "oran"
+       ]
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 600,
+       "of": "THIS"
+      }
+     ],
+     "after": "The Americans are pleased. The Resistance is not."
+    }
+   ],
+   "when": [
+    {
+     "war": [
+      "FRA",
+      "DEU"
+     ]
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "deu_total_war",
+   "country": "DEU",
+   "title": "Do you want total war?",
+   "text": "The Sixth Army is lost. In the Berlin Sportpalast Goebbels asks a chosen audience ten questions, and it roars yes to every one of them. Albert Speer has a more sober plan: fewer types, longer shifts, and women in the factories.",
+   "options": [
+    {
+     "text": "Speer's plan",
+     "ai": 85,
+     "effects": [
+      {
+       "do": "posture",
+       "to": "war"
+      },
+      {
+       "do": "industry",
+       "add": 0.18
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -4,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 900,
+       "of": "THIS"
+      }
+     ],
+     "after": "Production doubles while the bombs fall."
+    },
+    {
+     "text": "Spare the people",
+     "ai": 15,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 3,
+       "of": "THIS"
+      }
+     ],
+     "after": "The shops stay open, and the fronts wait for guns."
+    }
+   ],
+   "when": [
+    {
+     "turn": 229,
+     "op": "<="
+    },
+    {
+     "turn": 167
+    },
+    {
+     "war": [
+      "DEU",
+      "SOV"
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "sov_summer",
+   "country": "SOV",
+   "title": "The Red Army of 1943",
+   "text": "The factories behind the Urals now send more tanks to the front in a month than the Germans build in three. The officers have learned their trade in the hardest school there is. The high command can choose: wait for the German summer attack in deep trenches, or strike first.",
+   "options": [
+    {
+     "text": "Dig in and wait for them",
+     "ai": 60,
+     "effects": [
+      {
+       "do": "industry",
+       "add": 0.1
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 1500,
+       "of": "THIS"
+      },
+      {
+       "do": "armies",
+       "n": 8,
+       "kind": "big",
+       "regions": [
+        "voronezh",
+        "lipetsk",
+        "orel",
+        "kursk",
+        "tula",
+        "tambov",
+        "stalingrad"
+       ]
+      },
+      {
+       "do": "fort",
+       "region": "kursk",
+       "add": 1
+      }
+     ],
+     "after": "A million mines go into the ground."
+    },
+    {
+     "text": "Strike first",
+     "ai": 40,
+     "effects": [
+      {
+       "do": "industry",
+       "add": 0.1
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 1200,
+       "of": "THIS"
+      },
+      {
+       "do": "armies",
+       "n": 8,
+       "kind": "arm",
+       "regions": [
+        "voronezh",
+        "lipetsk",
+        "orel",
+        "tula",
+        "stalingrad",
+        "moscow"
+       ]
+      }
+     ],
+     "after": "The armoured armies roll west."
+    }
+   ],
+   "when": [
+    {
+     "turn": 209,
+     "op": "<="
+    },
+    {
+     "turn": 173
+    },
+    {
+     "war": [
+      "SOV",
+      "DEU"
+     ]
+    },
+    {
+     "alive": "SOV"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "sov_1944",
+   "country": "SOV",
+   "title": "Ten blows",
+   "text": "The Red Army has more men, more guns and more tanks than ever before, and 200,000 American trucks to move them. Stalin wants one great offensive after the other, from the Arctic to the Black Sea, so that the Germans never have time to move their reserves.",
+   "options": [
+    {
+     "text": "Prepare Operation Bagration",
+     "ai": 100,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 1800,
+       "of": "THIS"
+      },
+      {
+       "do": "industry",
+       "add": 0.08
+      },
+      {
+       "do": "armies",
+       "n": 8,
+       "kind": "arm",
+       "regions": [
+        "smolensk",
+        "gomel",
+        "vitebsk",
+        "velikiye_luki",
+        "kiev",
+        "bryansk",
+        "kaluga",
+        "moscow"
+       ]
+      },
+      {
+       "do": "shock",
+       "of": "DEU",
+       "add": -0.2,
+       "in": [
+        "SOV",
+        "POL"
+       ]
+      }
+     ],
+     "after": "The trains run only at night, and all the radios are silent."
+    }
+   ],
+   "when": [
+    {
+     "turn": 257,
+     "op": "<="
+    },
+    {
+     "turn": 209
+    },
+    {
+     "war": [
+      "SOV",
+      "DEU"
+     ]
+    },
+    {
+     "alive": "SOV"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "ita_grand_council",
+   "country": "ITA",
+   "title": "The Grand Council",
+   "text": "Africa is lost and the Allies are on Italian soil. In the night the Grand Council of Fascism voted against its own leader, and the King has asked Mussolini to come to the Villa Savoia. An ambulance with carabinieri is waiting behind the house. Marshal Badoglio could form a new government and ask the Allies for an armistice. The Germans would call it treason.",
+   "options": [
+    {
+     "text": "Arrest Mussolini and sign an armistice",
+     "ai": 90,
+     "effects": [
+      {
+       "do": "head",
+       "name": "Pietro Badoglio",
+       "title": "Prime Minister"
+      },
+      {
+       "do": "switch",
+       "by": "GBR"
+      }
+     ],
+     "after": "People dance in the streets because they think that the war is over. The Germans march in from the north the next morning."
+    },
+    {
+     "text": "Fight on at Germany's side",
+     "ai": 10,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -15,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -10,
+       "of": "THIS"
+      },
+      {
+       "do": "armies",
+       "of": "DEU",
+       "n": 3,
+       "kind": "inf",
+       "regions": [
+        "rome",
+        "naples",
+        "bologna"
+       ]
+      }
+     ],
+     "after": "More German divisions cross the Brenner."
+    }
+   ],
+   "when": [
+    {
+     "turn": 169
+    },
+    {
+     "bloc": "AXIS",
+     "of": "ITA"
+    },
+    {
+     "war": [
+      "ITA",
+      "GBR"
+     ]
+    },
+    {
+     "dead": "VIC"
+    },
+    {
+     "share": "ITA",
+     "op": "<",
+     "value": 0.98
+    },
+    {
+     "any": [
+      {
+       "owner": "tripoli",
+       "is": "GBR"
+      },
+      {
+       "owner": "tripoli",
+       "is": "USA"
+      },
+      {
+       "owner": "tripoli",
+       "is": "FRA"
+      }
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "second_front",
+   "country": "USA",
+   "title": "The second front",
+   "text": "At Tehran the President and the Prime Minister gave Stalin their word: in the spring of 1944 the Allies will land in France. General Eisenhower takes command in London. A million and a half Americans already live in southern England, and people joke that only the barrage balloons keep the island from sinking.",
+   "options": [
+    {
+     "text": "France in 1944",
+     "ai": 96,
+     "effects": [
+      {
+       "do": "flag",
+       "set": "second_front"
+      },
+      {
+       "do": "fleet",
+       "add": 4
+      },
+      {
+       "do": "armies",
+       "n": 6,
+       "kind": "inf",
+       "regions": [
+        "southampton",
+        "plymouth",
+        "bristol",
+        "kent"
+       ]
+      },
+      {
+       "do": "armies",
+       "of": "GBR",
+       "n": 3,
+       "kind": "inf",
+       "regions": [
+        "southampton",
+        "london",
+        "kent"
+       ]
+      },
+      {
+       "do": "event",
+       "id": "overlord",
+       "in": 25
+      }
+     ],
+     "after": "Two artificial harbours are being built, and nobody is allowed to say what they are for."
+    },
+    {
+     "text": "Through Italy and the Balkans",
+     "ai": 4,
+     "effects": [
+      {
+       "do": "flag",
+       "set": "second_front"
+      },
+      {
+       "do": "armies",
+       "n": 5,
+       "kind": "inf",
+       "regions": [
+        "naples",
+        "palermo",
+        "tunis",
+        "algiers"
+       ]
+      }
+     ],
+     "after": "Churchill is satisfied and Stalin is not."
+    }
+   ],
+   "when": [
+    {
+     "turn": 253,
+     "op": "<="
+    },
+    {
+     "turn": 205
+    },
+    {
+     "flag": "usa_in"
+    },
+    {
+     "war": [
+      "USA",
+      "DEU"
+     ]
+    },
+    {
+     "alive": "GBR"
+    },
+    {
+     "any": [
+      {
+       "owner": "paris",
+       "is": "DEU"
+      },
+      {
+       "dead": "FRA"
+      },
+      {
+       "owner": "lille",
+       "is": "DEU"
+      }
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "overlord",
+   "country": "USA",
+   "title": "Tomorrow, or in two weeks",
+   "text": "The meteorologist promises a gap of thirty-six hours in the storm. 156,000 men are on the ships and have been seasick for a day. If they do not go tonight, the tide will not be right again for two weeks. The Germans believe that an army under General Patton will land at Calais. General Eisenhower has a note in his pocket that takes all the blame, in case it fails.",
+   "options": [
+    {
+     "text": "Normandy, tomorrow",
+     "ai": 82,
+     "effects": [
+      {
+       "do": "ashore",
+       "of": "USA",
+       "regions": [
+        "cherbourg",
+        "normandy"
+       ],
+       "kind": "inf"
+      },
+      {
+       "do": "ashore",
+       "of": "GBR",
+       "regions": [
+        "normandy"
+       ],
+       "kind": "arm"
+      },
+      {
+       "do": "ashore",
+       "of": "CAN",
+       "regions": [
+        "normandy"
+       ],
+       "kind": "inf"
+      },
+      {
+       "do": "shock",
+       "of": "DEU",
+       "add": -0.35,
+       "in": [
+        "FRA",
+        "BEL"
+       ]
+      },
+      {
+       "do": "armies",
+       "of": "USA",
+       "n": 5,
+       "kind": "arm",
+       "regions": [
+        "normandy",
+        "cherbourg",
+        "southampton"
+       ]
+      },
+      {
+       "do": "armies",
+       "of": "GBR",
+       "n": 2,
+       "kind": "arm",
+       "regions": [
+        "normandy",
+        "southampton"
+       ]
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 8,
+       "of": "THIS"
+      },
+      {
+       "do": "flag",
+       "set": "overlord"
+      },
+      {
+       "do": "event",
+       "id": "dragoon",
+       "in": 10
+      }
+     ],
+     "after": "Five beaches, seven thousand ships, and a first day that costs more than four thousand Allied dead. In the evening they are ashore."
+    },
+    {
+     "text": "The shortest way: Calais",
+     "ai": 10,
+     "effects": [
+      {
+       "do": "ashore",
+       "of": "USA",
+       "regions": [
+        "lille"
+       ],
+       "kind": "inf"
+      },
+      {
+       "do": "ashore",
+       "of": "GBR",
+       "regions": [
+        "lille"
+       ],
+       "kind": "arm"
+      },
+      {
+       "do": "shock",
+       "of": "DEU",
+       "add": -0.15,
+       "in": [
+        "FRA",
+        "BEL"
+       ]
+      },
+      {
+       "do": "armies",
+       "of": "USA",
+       "n": 5,
+       "kind": "arm",
+       "regions": [
+        "lille",
+        "kent"
+       ]
+      },
+      {
+       "do": "armies",
+       "of": "GBR",
+       "n": 2,
+       "kind": "arm",
+       "regions": [
+        "lille",
+        "kent"
+       ]
+      },
+      {
+       "do": "flag",
+       "set": "overlord"
+      }
+     ],
+     "after": "The strongest part of the Atlantic Wall opens fire."
+    },
+    {
+     "text": "Wait two weeks",
+     "ai": 8,
+     "effects": [
+      {
+       "do": "event",
+       "id": "overlord_2",
+       "in": 2
+      }
+     ],
+     "after": "In two weeks the worst storm in forty years will come over the Channel."
+    }
+   ],
+   "when": [
+    {
+     "war": [
+      "USA",
+      "DEU"
+     ]
+    },
+    {
+     "alive": "GBR"
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "overlord_2",
+   "country": "USA",
+   "title": "The second chance",
+   "text": "The storm has wrecked eight hundred small craft along the coast. The men have been in their closed camps for a month and the secret will not keep for ever.",
+   "options": [
+    {
+     "text": "Go now",
+     "ai": 100,
+     "effects": [
+      {
+       "do": "ashore",
+       "of": "USA",
+       "regions": [
+        "cherbourg",
+        "normandy"
+       ],
+       "kind": "inf"
+      },
+      {
+       "do": "ashore",
+       "of": "GBR",
+       "regions": [
+        "normandy"
+       ],
+       "kind": "arm"
+      },
+      {
+       "do": "shock",
+       "of": "DEU",
+       "add": -0.2,
+       "in": [
+        "FRA",
+        "BEL"
+       ]
+      },
+      {
+       "do": "armies",
+       "of": "USA",
+       "n": 4,
+       "kind": "arm",
+       "regions": [
+        "normandy",
+        "cherbourg",
+        "southampton"
+       ]
+      },
+      {
+       "do": "armies",
+       "of": "GBR",
+       "n": 2,
+       "kind": "arm",
+       "regions": [
+        "normandy",
+        "southampton"
+       ]
+      },
+      {
+       "do": "flag",
+       "set": "overlord"
+      },
+      {
+       "do": "event",
+       "id": "dragoon",
+       "in": 9
+      }
+     ],
+     "after": "The sea is still rough when the ramps go down."
+    }
+   ],
+   "when": [
+    {
+     "war": [
+      "USA",
+      "DEU"
+     ]
+    },
+    {
+     "alive": "GBR"
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "dragoon",
+   "country": "USA",
+   "title": "The south of France",
+   "text": "The front in Normandy has been broken open and the Germans are pulling troops out of the south. A landing in Provence would give us Marseille, the biggest harbour of France, and the French army from Africa would come home.",
+   "options": [
+    {
+     "text": "Land in Provence",
+     "ai": 90,
+     "effects": [
+      {
+       "do": "ashore",
+       "of": "USA",
+       "regions": [
+        "marseille",
+        "nice"
+       ],
+       "kind": "inf"
+      },
+      {
+       "do": "armies",
+       "of": "FRA",
+       "n": 4,
+       "kind": "inf",
+       "regions": [
+        "marseille",
+        "nice",
+        "algiers"
+       ]
+      },
+      {
+       "do": "shock",
+       "of": "DEU",
+       "add": -0.15,
+       "in": [
+        "FRA"
+       ]
+      }
+     ],
+     "after": "Within four weeks the two armies meet north of Dijon."
+    },
+    {
+     "text": "Keep the ships for the Channel",
+     "ai": 10,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 800,
+       "of": "THIS"
+      }
+     ],
+     "after": "The supplies go over the beaches of Normandy."
+    }
+   ],
+   "when": [
+    {
+     "war": [
+      "USA",
+      "DEU"
+     ]
+    },
+    {
+     "any": [
+      {
+       "owner": "marseille",
+       "is": "DEU"
+      },
+      {
+       "owner": "marseille",
+       "is": "VIC"
+      }
+     ]
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "deu_july_plot",
+   "country": "DEU",
+   "title": "A briefcase under the table",
+   "text": "Colonel Stauffenberg has carried a bomb into the headquarters in East Prussia and left the room for a telephone call. In Berlin officers with sealed orders are waiting for one word. They want to end the war in the west and arrest the SS before Germany is a field of ruins.",
+   "options": [
+    {
+     "text": "The heavy table saves Hitler",
+     "ai": 88,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -10,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -4,
+       "of": "THIS"
+      },
+      {
+       "do": "shock",
+       "of": "DEU",
+       "add": -0.08
+      }
+     ],
+     "after": "Stauffenberg is shot that night in the yard of the Bendlerblock. Thousands are arrested, and almost two hundred are executed."
+    },
+    {
+     "text": "The bomb does its work",
+     "ai": 12,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -18,
+       "of": "THIS"
+      },
+      {
+       "do": "head",
+       "name": "Ludwig Beck",
+       "title": "Regent"
+      },
+      {
+       "do": "flag",
+       "set": "valkyrie"
+      },
+      {
+       "do": "event",
+       "id": "deu_terms",
+       "in": 2
+      }
+     ],
+     "after": "The guard battalion occupies the ministries. A new government speaks on the radio in the night."
+    }
+   ],
+   "when": [
+    {
+     "turn": 261,
+     "op": "<="
+    },
+    {
+     "turn": 235
+    },
+    {
+     "war": [
+      "DEU",
+      "SOV"
+     ]
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    },
+    {
+     "any": [
+      {
+       "share": "DEU",
+       "op": "<",
+       "value": 1.0
+      },
+      {
+       "flag": "overlord"
+      }
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "deu_terms",
+   "country": "DEU",
+   "title": "Unconditional",
+   "text": "The new government has asked London and Washington for terms. The answer is the same that Roosevelt gave at Casablanca: unconditional surrender, to all the Allies, the Soviet Union included. General Beck looks at the maps, and at the reports about what was done in the camps in the east.",
+   "options": [
+    {
+     "text": "Surrender",
+     "ai": 90,
+     "effects": [
+      {
+       "do": "fall",
+       "by": "GBR"
+      }
+     ],
+     "after": "The war in Europe is over, nine months and millions of lives earlier."
+    },
+    {
+     "text": "Hold the line and wait for a better answer",
+     "ai": 10,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -10,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -10,
+       "of": "THIS"
+      }
+     ],
+     "after": "Nobody offers anything better."
+    }
+   ],
+   "when": [
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    }
+   ],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "deu_v_weapons",
+   "country": "DEU",
+   "title": "The V-1",
+   "text": "Pilotless aircraft with a ton of explosives stand ready on ramps along the French coast. A rocket that flies faster than sound will follow in the autumn. Tens of thousands of prisoners work underground on both of them, and many do not survive it.",
+   "options": [
+    {
+     "text": "Fire at London",
+     "ai": 80,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -500,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -5,
+       "of": "GBR"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 3,
+       "of": "GBR"
+      }
+     ],
+     "after": "Londoners learn to listen: as long as the engine drones, it is not for you."
+    },
+    {
+     "text": "Fire at the invasion harbours",
+     "ai": 20,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -500,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -900,
+       "of": "GBR"
+      }
+     ],
+     "after": "Antwerp and Portsmouth are hit day after day."
+    }
+   ],
+   "when": [
+    {
+     "turn": 261,
+     "op": "<="
+    },
+    {
+     "turn": 230
+    },
+    {
+     "war": [
+      "DEU",
+      "GBR"
+     ]
+    },
+    {
+     "any": [
+      {
+       "owner": "lille",
+       "is": "THIS"
+      },
+      {
+       "owner": "brabant",
+       "is": "THIS"
+      },
+      {
+       "owner": "amsterdam",
+       "is": "THIS"
+      }
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "rou_michael",
+   "country": "ROU",
+   "title": "The King's coup",
+   "text": "The Red Army has broken through and the Germans fight for our oil fields, not for us. The King is twenty-two years old. He has invited Marshal Antonescu to the palace and will ask him to sign an armistice today. If the Marshal refuses, a safe behind the study door is big enough for two people. Until now it has held the King's stamp collection.",
+   "options": [
+    {
+     "text": "Arrest Antonescu and change sides",
+     "ai": 90,
+     "effects": [
+      {
+       "do": "switch",
+       "by": "SOV"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 10,
+       "of": "THIS"
+      }
+     ],
+     "after": "The Romanian army turns its guns around. Germany loses its oil and an entire army."
+    },
+    {
+     "text": "Stay with Germany",
+     "ai": 10,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -15,
+       "of": "THIS"
+      }
+     ],
+     "after": "The King says nothing more, and the Marshal goes back to the front."
+    }
+   ],
+   "when": [
+    {
+     "turn": 181
+    },
+    {
+     "bloc": "AXIS",
+     "of": "ROU"
+    },
+    {
+     "war": [
+      "ROU",
+      "SOV"
+     ]
+    },
+    {
+     "any": [
+      {
+       "share": "ROU",
+       "op": "<",
+       "value": 0.98
+      },
+      {
+       "owner": "chisinau",
+       "is": "SOV"
+      },
+      {
+       "owner": "iasi",
+       "is": "SOV"
+      }
+     ]
+    },
+    {
+     "any": [
+      {
+       "owner": "odessa",
+       "is": "SOV"
+      },
+      {
+       "owner": "iasi",
+       "is": "SOV"
+      }
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 0.4
+  },
+  {
+   "id": "bgr_switch",
+   "country": "BGR",
+   "title": "One day at war with everyone",
+   "text": "The Red Army stands on the Danube. We never declared war on the Soviet Union, but that will not stop it. Partisans of the Fatherland Front are ready to take over in Sofia.",
+   "options": [
+    {
+     "text": "Change sides",
+     "ai": 93,
+     "effects": [
+      {
+       "do": "switch",
+       "by": "SOV"
+      }
+     ],
+     "after": "For a few hours Bulgaria is at war with Germany, Britain, the United States and the Soviet Union at the same time."
+    },
+    {
+     "text": "Hold the mountains",
+     "ai": 7,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -12,
+       "of": "THIS"
+      }
+     ],
+     "after": "The army goes into its positions."
+    }
+   ],
+   "when": [
+    {
+     "turn": 217
+    },
+    {
+     "bloc": "AXIS",
+     "of": "BGR"
+    },
+    {
+     "alive": "DEU"
+    },
+    {
+     "any": [
+      {
+       "bloc": "COMINTERN",
+       "of": "ROU"
+      },
+      {
+       "dead": "ROU"
+      },
+      {
+       "owner": "bucharest",
+       "is": "SOV"
+      }
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 0.5
+  },
+  {
+   "id": "fin_armistice",
+   "country": "FIN",
+   "title": "Mannerheim's last task",
+   "text": "The great Soviet offensive has been stopped, for the moment, and everyone knows that Germany has lost. Parliament has made the old Marshal President, because only he can end this war. Moscow wants the border of 1940, Petsamo, and the German troops out of Lapland.",
+   "options": [
+    {
+     "text": "Sign the armistice",
+     "ai": 94,
+     "effects": [
+      {
+       "do": "return",
+       "of": "FIN",
+       "from": [
+        "SOV"
+       ]
+      },
+      {
+       "do": "cede",
+       "regions": [
+        "viipuri",
+        "sortavala",
+        "petsamo"
+       ],
+       "to": "SOV",
+       "for_good": true
+      },
+      {
+       "do": "return",
+       "of": "SOV",
+       "from": [
+        "FIN"
+       ]
+      },
+      {
+       "do": "leave"
+      },
+      {
+       "do": "truce",
+       "a": "FIN",
+       "b": "SOV",
+       "turns": 400
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 5,
+       "of": "THIS"
+      }
+     ],
+     "after": "The third war begins, against the Germans in the north, and they burn Rovaniemi behind them. Finland has lost a tenth of its land and kept its freedom."
+    },
+    {
+     "text": "Fight on",
+     "ai": 6,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -10,
+       "of": "THIS"
+      }
+     ],
+     "after": "The guns along the Vuoksi do not fall silent."
+    }
+   ],
+   "when": [
+    {
+     "turn": 213
+    },
+    {
+     "war": [
+      "FIN",
+      "SOV"
+     ]
+    },
+    {
+     "bloc": "AXIS",
+     "of": "FIN"
+    },
+    {
+     "any": [
+      {
+       "owner": "viipuri",
+       "is": "SOV"
+      },
+      {
+       "owner": "petrozavodsk",
+       "is": "SOV"
+      },
+      {
+       "turn": 241
+      }
+     ]
+    },
+    {
+     "any": [
+      {
+       "share": "SOV",
+       "op": ">=",
+       "value": 0.93
+      },
+      {
+       "flag": "overlord"
+      }
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 0.5
+  },
+  {
+   "id": "hun_szalasi",
+   "country": "HUN",
+   "title": "Budapest",
+   "text": "Regent Horthy has announced on the radio that he asked Moscow for an armistice. A German commando has kidnapped his son, and the Arrow Cross is ready to take over. The Red Army is on the Hungarian plain.",
+   "options": [
+    {
+     "text": "Horthy gives in, the Arrow Cross rules",
+     "ai": 80,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -15,
+       "of": "THIS"
+      },
+      {
+       "do": "head",
+       "name": "Ferenc Szalasi",
+       "title": "Leader of the Nation"
+      },
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 300,
+       "of": "THIS"
+      }
+     ],
+     "after": "Budapest becomes a fortress, and its Jews are marched to the Danube and to the camps. Swedish and Swiss diplomats hand out as many passports as they can print."
+    },
+    {
+     "text": "The army follows the Regent",
+     "ai": 20,
+     "effects": [
+      {
+       "do": "switch",
+       "by": "SOV"
+      }
+     ],
+     "after": "Hungarian regiments open their lines to the Russians."
+    }
+   ],
+   "when": [
+    {
+     "turn": 229
+    },
+    {
+     "bloc": "AXIS",
+     "of": "HUN"
+    },
+    {
+     "war": [
+      "HUN",
+      "SOV"
+     ]
+    },
+    {
+     "alive": "DEU"
+    },
+    {
+     "any": [
+      {
+       "share": "HUN",
+       "op": "<",
+       "value": 0.99
+      },
+      {
+       "dead": "ROU"
+      },
+      {
+       "bloc": "COMINTERN",
+       "of": "ROU"
+      }
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 0.4
+  },
+  {
+   "id": "deu_volkssturm",
+   "country": "DEU",
+   "title": "The last levy",
+   "text": "Every man between sixteen and sixty is to defend the Reich with an armband and an anti-tank rocket. The front has reached German soil. Speer writes a memorandum that says the war is lost. Hitler does not read it.",
+   "options": [
+    {
+     "text": "Call up the Volkssturm",
+     "ai": 88,
+     "effects": [
+      {
+       "do": "armies",
+       "n": 6,
+       "kind": "mil",
+       "regions": [
+        "konigsberg",
+        "allenstein",
+        "posen_march",
+        "brandenburg",
+        "breslau",
+        "ruhr",
+        "rhineland",
+        "frankfurt"
+       ]
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -10,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -6,
+       "of": "THIS"
+      }
+     ],
+     "after": "Boys and grandfathers dig anti-tank ditches in the rain."
+    },
+    {
+     "text": "Send the boys home",
+     "ai": 12,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 4,
+       "of": "THIS"
+      }
+     ],
+     "after": "Some of them will live to be ninety."
+    }
+   ],
+   "when": [
+    {
+     "turn": 244
+    },
+    {
+     "war": [
+      "DEU",
+      "SOV"
+     ]
+    },
+    {
+     "share": "DEU",
+     "op": "<",
+     "value": 0.97
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "usa_leyte",
+   "country": "USA",
+   "title": "I shall return",
+   "text": "Admiral King wants to go straight to Formosa. General MacArthur promised the Filipinos in 1942 that he would come back, and he does not intend to be a man who breaks his word. The Japanese fleet will throw everything it has left at the landing, whichever it is.",
+   "options": [
+    {
+     "text": "The Philippines",
+     "ai": 85,
+     "effects": [
+      {
+       "do": "fleet",
+       "of": "JPN",
+       "add": -14
+      },
+      {
+       "do": "fleet",
+       "add": -3
+      },
+      {
+       "do": "ashore",
+       "of": "USA",
+       "regions": [
+        "leyte"
+       ],
+       "kind": "inf"
+      },
+      {
+       "do": "armies",
+       "n": 3,
+       "kind": "inf",
+       "regions": [
+        "leyte"
+       ]
+      }
+     ],
+     "after": "In the Gulf of Leyte the greatest naval battle in history ends the Imperial Navy as a fighting force. The first kamikaze pilots hit American carriers."
+    },
+    {
+     "text": "Formosa",
+     "ai": 15,
+     "effects": [
+      {
+       "do": "fleet",
+       "of": "JPN",
+       "add": -10
+      },
+      {
+       "do": "fleet",
+       "add": -3
+      },
+      {
+       "do": "ashore",
+       "of": "USA",
+       "regions": [
+        "takao"
+       ],
+       "kind": "inf"
+      },
+      {
+       "do": "armies",
+       "n": 3,
+       "kind": "inf",
+       "regions": [
+        "takao"
+       ]
+      }
+     ],
+     "after": "The road from the Indies to Japan is cut."
+    }
+   ],
+   "when": [
+    {
+     "turn": 285,
+     "op": "<="
+    },
+    {
+     "turn": 247
+    },
+    {
+     "war": [
+      "USA",
+      "JPN"
+     ]
+    },
+    {
+     "owner": "leyte",
+     "is": "JPN"
+    },
+    {
+     "alive": "JPN"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "usa_iwo_jima",
+   "country": "USA",
+   "title": "Eight square miles of ash",
+   "text": "The bombers that fly from the Marianas to Japan need a place to land halfway. 21,000 Japanese sit in caves and tunnels under Mount Suribachi and have orders to take ten Americans with them, each.",
+   "options": [
+    {
+     "text": "Take Iwo Jima and Okinawa",
+     "ai": 85,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": -300,
+       "of": "THIS"
+      },
+      {
+       "do": "ashore",
+       "of": "USA",
+       "regions": [
+        "iwo_jima",
+        "okinawa"
+       ],
+       "kind": "inf"
+      },
+      {
+       "do": "armies",
+       "n": 2,
+       "kind": "inf",
+       "regions": [
+        "okinawa",
+        "iwo_jima"
+       ]
+      },
+      {
+       "do": "fleet",
+       "add": -4
+      },
+      {
+       "do": "industry",
+       "of": "JPN",
+       "add": -0.2
+      }
+     ],
+     "after": "Five marines and a sailor raise a flag on the mountain. The battle goes on for another month."
+    },
+    {
+     "text": "Starve them out",
+     "ai": 15,
+     "effects": [
+      {
+       "do": "industry",
+       "of": "JPN",
+       "add": -0.12
+      }
+     ],
+     "after": "Submarines and mines close the last harbours of Japan."
+    }
+   ],
+   "when": [
+    {
+     "turn": 285,
+     "op": "<="
+    },
+    {
+     "turn": 263
+    },
+    {
+     "war": [
+      "USA",
+      "JPN"
+     ]
+    },
+    {
+     "owner": "iwo_jima",
+     "is": "JPN"
+    },
+    {
+     "any": [
+      {
+       "owner": "saipan",
+       "is": "USA"
+      },
+      {
+       "owner": "leyte",
+       "is": "USA"
+      },
+      {
+       "owner": "manila",
+       "is": "USA"
+      }
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "usa_truman",
+   "country": "USA",
+   "title": "Vice President for eighty-two days",
+   "text": "Franklin Roosevelt has died in Warm Springs. Harry Truman asks the widow whether there is anything he can do for her. She answers: \"Is there anything we can do for you? You are the one in trouble now.\" Only after his oath is he told about the work in New Mexico.",
+   "options": [
+    {
+     "text": "Carry on",
+     "ai": 100,
+     "effects": [
+      {
+       "do": "head",
+       "name": "Harry S. Truman",
+       "title": "President"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 4,
+       "of": "THIS"
+      }
+     ],
+     "after": "In Berlin a few people believe for a day that a miracle has happened."
+    }
+   ],
+   "when": [
+    {
+     "turn": 301,
+     "op": "<="
+    },
+    {
+     "turn": 270
+    },
+    {
+     "bloc": "ALLIES",
+     "of": "USA"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "gbr_camps",
+   "country": "GBR",
+   "title": "The gates of Bergen-Belsen",
+   "text": "British soldiers have opened a camp on the heath north of Hanover. There are 60,000 people behind the wire, starving and sick with typhus, and thousands of dead lie unburied between the huts. The Red Army found Auschwitz in January. Six million Jews have been murdered, and with them Sinti and Roma, prisoners of war, the disabled and everyone who stood in the way.",
+   "options": [
+    {
+     "text": "Send doctors, food and cameras",
+     "ai": 100,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -150,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 5,
+       "of": "THIS"
+      }
+     ],
+     "after": "Richard Dimbleby's report is so terrible that the BBC does not want to believe it at first. The world must know, and remember."
+    }
+   ],
+   "when": [
+    {
+     "turn": 349,
+     "op": "<="
+    },
+    {
+     "turn": 271
+    },
+    {
+     "any": [
+      {
+       "owner": "hanover",
+       "is": "GBR"
+      },
+      {
+       "owner": "hanover",
+       "is": "USA"
+      },
+      {
+       "dead": "DEU"
+      }
+     ]
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "sov_manchuria",
+   "country": "SOV",
+   "title": "Three months after Berlin",
+   "text": "Stalin promised it at Yalta: three months after Germany's defeat the Red Army will attack Japan. A million and a half men have crossed Siberia by train. In Manchuria stands what is left of the Kwantung Army, most of it on paper.",
+   "options": [
+    {
+     "text": "March into Manchuria",
+     "ai": 95,
+     "effects": [
+      {
+       "do": "wars",
+       "a": "SOV",
+       "b": "JPN"
+      },
+      {
+       "do": "wars",
+       "a": "SOV",
+       "b": "MAN"
+      },
+      {
+       "do": "armies",
+       "n": 6,
+       "kind": "arm",
+       "regions": [
+        "vladivostok",
+        "khabarovsk",
+        "chita",
+        "blagoveshchensk"
+       ]
+      },
+      {
+       "do": "shock",
+       "of": "JPN",
+       "add": -0.3,
+       "in": [
+        "MAN",
+        "KOR",
+        "CHI"
+       ]
+      },
+      {
+       "do": "shock",
+       "of": "MAN",
+       "add": -0.4
+      }
+     ],
+     "after": "The tanks come over the mountains of the Greater Khingan, where nobody expected them."
+    },
+    {
+     "text": "Let the Americans finish it",
+     "ai": 5,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 3,
+       "of": "THIS"
+      }
+     ],
+     "after": "The trains bring the soldiers home."
+    }
+   ],
+   "when": [
+    {
+     "turn": 286
+    },
+    {
+     "dead": "DEU"
+    },
+    {
+     "peace": [
+      "SOV",
+      "JPN"
+     ]
+    },
+    {
+     "war": [
+      "JPN",
+      "USA"
+     ]
+    },
+    {
+     "alive": "JPN"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "usa_atomic_bomb",
+   "country": "USA",
+   "title": "The work in New Mexico",
+   "text": "The test in the desert turned the sand to glass. There are two more bombs. The army expects hundreds of thousands of dead if it has to land in Japan, and the Japanese government does not answer the call for surrender. Some of the scientists who built the bomb have written to the President and ask him not to use it on a city.",
+   "options": [
+    {
+     "text": "Use it",
+     "ai": 72,
+     "effects": [
+      {
+       "do": "fall",
+       "of": "JPN",
+       "by": "USA"
+      },
+      {
+       "do": "event",
+       "id": "vj_day",
+       "in": 1
+      }
+     ],
+     "after": "Hiroshima on 6 August, Nagasaki on 9 August. More than a hundred thousand people die, almost all of them civilians, and many more in the years after. On 15 August the Japanese hear the voice of their Emperor for the first time."
+    },
+    {
+     "text": "Show it to them over the open sea",
+     "ai": 14,
+     "effects": [],
+     "outcomes": [
+      {
+       "chance": 0.5,
+       "text": "Observers from five countries see the flash on the horizon. A week later the Emperor decides against his generals.",
+       "effects": [
+        {
+         "do": "fall",
+         "of": "JPN",
+         "by": "USA"
+        },
+        {
+         "do": "event",
+         "id": "vj_day",
+         "in": 1
+        }
+       ]
+      },
+      {
+       "chance": 0.5,
+       "text": "The generals in Tokyo call it a trick.",
+       "effects": [
+        {
+         "do": "stat",
+         "stat": "stability",
+         "add": -15,
+         "of": "JPN"
+        },
+        {
+         "do": "stat",
+         "stat": "war_support",
+         "add": -15,
+         "of": "JPN"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "text": "Blockade and bombers will do it",
+     "ai": 14,
+     "effects": [
+      {
+       "do": "industry",
+       "of": "JPN",
+       "add": -0.2
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -15,
+       "of": "JPN"
+      }
+     ],
+     "after": "The war goes on through the autumn."
+    }
+   ],
+   "when": [
+    {
+     "turn": 285
+    },
+    {
+     "war": [
+      "USA",
+      "JPN"
+     ]
+    },
+    {
+     "alive": "JPN"
+    },
+    {
+     "bloc": "ALLIES",
+     "of": "USA"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "vj_day",
+   "country": "USA",
+   "title": "The guns fall silent",
+   "text": "On the deck of the Missouri in Tokyo Bay the Japanese delegation signs the surrender. It takes twenty-three minutes. More than sixty million people have died since September 1939. In San Francisco fifty nations have signed the charter of the United Nations.",
+   "options": [
+    {
+     "text": "Bring the boys home",
+     "ai": 100,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 10,
+       "of": "THIS"
+      },
+      {
+       "do": "posture",
+       "to": "peace"
+      }
+     ],
+     "after": "The troopships cross the Pacific in the other direction."
+    }
+   ],
+   "when": [],
+   "chain_only": true,
+   "chance": 1.0
+  },
+  {
+   "id": "gbr_attlee",
+   "country": "GBR",
+   "title": "The soldiers' vote",
+   "text": "Germany is beaten and Britain has voted for the first time in ten years. The man who won the war stands before the results: a landslide for Labour. The soldiers who voted in Italy, Germany and Burma want houses, work and doctors.",
+   "options": [
+    {
+     "text": "Clement Attlee",
+     "ai": 90,
+     "effects": [
+      {
+       "do": "head",
+       "name": "Clement Attlee",
+       "title": "Prime Minister"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 8,
+       "of": "THIS"
+      }
+     ],
+     "after": "Churchill's wife says that it may be a blessing in disguise. He answers that it is very well disguised."
+    },
+    {
+     "text": "A second term for Churchill",
+     "ai": 10,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -3,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 4,
+       "of": "THIS"
+      }
+     ],
+     "after": "The Conservatives keep a thin majority."
+    }
+   ],
+   "when": [
+    {
+     "turn": 349,
+     "op": "<="
+    },
+    {
+     "turn": 284
+    },
+    {
+     "dead": "DEU"
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "tur_joins",
+   "country": "TUR",
+   "title": "A seat in San Francisco",
+   "text": "Turkey has kept out of the war for five and a half years, sold chromium to Germany and accepted weapons from Britain. Only countries that are at war with Germany will be invited to found the United Nations.",
+   "options": [
+    {
+     "text": "Declare war at the last minute",
+     "ai": 90,
+     "effects": [
+      {
+       "do": "enter",
+       "to": "ALLIES"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 3,
+       "of": "THIS"
+      }
+     ],
+     "after": "Not a single Turkish soldier has to fight."
+    },
+    {
+     "text": "Stay neutral to the end",
+     "ai": 10,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 4,
+       "of": "THIS"
+      }
+     ],
+     "after": "Ankara stays on good terms with everybody who is left."
+    }
+   ],
+   "when": [
+    {
+     "turn": 285,
+     "op": "<="
+    },
+    {
+     "turn": 264
+    },
+    {
+     "bloc": "",
+     "of": "TUR"
+    },
+    {
+     "alive": "DEU"
+    },
+    {
+     "share": "DEU",
+     "op": "<",
+     "value": 0.9
+    }
+   ],
+   "spine": true,
+   "chance": 1.0
+  },
+  {
+   "id": "any_bonds",
+   "country": "ANY",
+   "title": "War bonds",
+   "text": "The treasury needs money and does not want to raise taxes again. Film stars and singers would tour the country and sell war bonds. People who lend the state their savings also want it to win.",
+   "options": [
+    {
+     "text": "Send the stars on tour",
+     "ai": 60,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 450,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "debt",
+       "add": 2,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 2,
+       "of": "THIS"
+      }
+     ],
+     "after": "The halls are full, and the queues at the bank counters too."
+    },
+    {
+     "text": "Raise the taxes",
+     "ai": 40,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 650,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -4,
+       "of": "THIS"
+      }
+     ],
+     "after": "The money comes in, together with a lot of letters."
+    }
+   ],
+   "when": [
+    {
+     "at_war": true
+    }
+   ],
+   "chance": 0.05,
+   "repeat": 48
+  },
+  {
+   "id": "any_scrap",
+   "country": "ANY",
+   "title": "Pots and pans",
+   "text": "Schoolchildren are collecting scrap metal: pots, garden fences, the bell of the old school. The engineers say that most of it cannot be used. The teachers say that this is not the point.",
+   "options": [
+    {
+     "text": "Praise the children",
+     "ai": 70,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 4,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 1,
+       "of": "THIS"
+      }
+     ],
+     "after": "The mayor hands out badges."
+    },
+    {
+     "text": "Take the church bells as well",
+     "ai": 30,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 400,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -3,
+       "of": "THIS"
+      }
+     ],
+     "after": "It is quiet on Sundays now."
+    }
+   ],
+   "when": [
+    {
+     "at_war": true
+    }
+   ],
+   "chance": 0.05,
+   "repeat": 48
+  },
+  {
+   "id": "any_ration",
+   "country": "ANY",
+   "title": "The ration card",
+   "text": "The bread ration has to go down, or the reserves will not last until the harvest. The black market already sells everything for five times the price.",
+   "options": [
+    {
+     "text": "Cut the ration",
+     "ai": 45,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 500,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -5,
+       "of": "THIS"
+      }
+     ],
+     "after": "The queues start at four in the morning."
+    },
+    {
+     "text": "Go after the black market",
+     "ai": 35,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 150,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 2,
+       "of": "THIS"
+      }
+     ],
+     "after": "A few big dealers go to prison, and the small ones become more careful."
+    },
+    {
+     "text": "Turn parks into vegetable gardens",
+     "ai": 20,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 3,
+       "of": "THIS"
+      }
+     ],
+     "after": "Cabbages grow in front of the parliament."
+    }
+   ],
+   "when": [
+    {
+     "at_war": true
+    }
+   ],
+   "chance": 0.05,
+   "repeat": 48
+  },
+  {
+   "id": "any_sabotage",
+   "country": "ANY",
+   "title": "An explosion at the marshalling yard",
+   "text": "Somebody has blown up two locomotives and a train with shells. The police have a list of names, and it is long.",
+   "options": [
+    {
+     "text": "Guard the railways with soldiers",
+     "ai": 60,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -250,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 2,
+       "of": "THIS"
+      }
+     ],
+     "after": "Old reservists stand at every bridge."
+    },
+    {
+     "text": "Arrest everyone on the list",
+     "ai": 40,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -5,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 2,
+       "of": "THIS"
+      }
+     ],
+     "after": "The explosions stop for a while."
+    }
+   ],
+   "when": [
+    {
+     "at_war": true
+    }
+   ],
+   "chance": 0.05,
+   "region": "RANDOM",
+   "repeat": 48
+  },
+  {
+   "id": "any_women",
+   "country": "ANY",
+   "title": "Women in the factories",
+   "text": "The men are at the front and the lathes stand still. The trade unions are against women at the machines, the generals are for it, and nobody has asked the women yet.",
+   "options": [
+    {
+     "text": "Open the factories to women",
+     "ai": 75,
+     "effects": [
+      {
+       "do": "industry",
+       "add": 0.03
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -1,
+       "of": "THIS"
+      }
+     ],
+     "after": "After three months they beat the old production figures."
+    },
+    {
+     "text": "Bring skilled workers back from the front",
+     "ai": 25,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": -200,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 700,
+       "of": "THIS"
+      }
+     ],
+     "after": "The army grumbles, and the machines run."
+    }
+   ],
+   "when": [
+    {
+     "at_war": true
+    }
+   ],
+   "chance": 0.05,
+   "repeat": 90
+  },
+  {
+   "id": "any_strike",
+   "country": "ANY",
+   "title": "A strike in the coal mines",
+   "text": "The miners work twelve hours and earn less than before the war. Now 40,000 of them have stopped working. The factories have coal for nine days.",
+   "options": [
+    {
+     "text": "Raise their wages",
+     "ai": 60,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -400,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 4,
+       "of": "THIS"
+      }
+     ],
+     "after": "The cages go down again the next morning."
+    },
+    {
+     "text": "Send in the army",
+     "ai": 40,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -7,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": 100,
+       "of": "THIS"
+      }
+     ],
+     "after": "The mines work, under guard."
+    }
+   ],
+   "when": [
+    {
+     "at_war": true
+    },
+    {
+     "stat": "stability",
+     "op": "<",
+     "value": 65
+    }
+   ],
+   "chance": 0.05,
+   "repeat": 48
+  },
+  {
+   "id": "any_volunteers",
+   "country": "ANY",
+   "title": "The recruiting office",
+   "text": "A photograph from the front has moved the whole country. In front of the recruiting offices there are boys who are clearly not eighteen.",
+   "options": [
+    {
+     "text": "Take everyone who can hold a rifle",
+     "ai": 40,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 350,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -3,
+       "of": "THIS"
+      }
+     ],
+     "after": "The birth certificates are not looked at closely."
+    },
+    {
+     "text": "Send the boys home",
+     "ai": 60,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "manpower",
+       "add": 150,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 3,
+       "of": "THIS"
+      }
+     ],
+     "after": "Some of them try again at the next office."
+    }
+   ],
+   "when": [
+    {
+     "at_war": true
+    },
+    {
+     "stat": "war_support",
+     "op": ">",
+     "value": 55
+    }
+   ],
+   "chance": 0.05,
+   "repeat": 48
+  },
+  {
+   "id": "any_letter",
+   "country": "ANY",
+   "title": "The letters from the front",
+   "text": "The censors have read the soldiers' mail and are worried. The food is bad, the boots leak, and there has been no leave for a year.",
+   "options": [
+    {
+     "text": "New boots and two weeks of leave",
+     "ai": 60,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "supply",
+       "add": -450,
+       "of": "THIS"
+      },
+      {
+       "do": "shock",
+       "add": 0.08
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 3,
+       "of": "THIS"
+      }
+     ],
+     "after": "The trains home are full of singing men."
+    },
+    {
+     "text": "Cut the letters",
+     "ai": 40,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -4,
+       "of": "THIS"
+      }
+     ],
+     "after": "The families notice the black bars."
+    }
+   ],
+   "when": [
+    {
+     "at_war": true
+    }
+   ],
+   "chance": 0.05,
+   "repeat": 48
+  },
+  {
+   "id": "any_general",
+   "country": "ANY",
+   "title": "The general and the newspapers",
+   "text": "One of the generals has told a reporter that he could have won the war already if the government had let him. The newspapers love him. The War Ministry does not.",
+   "options": [
+    {
+     "text": "Laugh about it",
+     "ai": 55,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": -2,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": 2,
+       "of": "THIS"
+      }
+     ],
+     "after": "The general gets his own column."
+    },
+    {
+     "text": "Send him to inspect depots",
+     "ai": 45,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 2,
+       "of": "THIS"
+      },
+      {
+       "do": "stat",
+       "stat": "war_support",
+       "add": -1,
+       "of": "THIS"
+      }
+     ],
+     "after": "The depots have never been so well inspected."
+    }
+   ],
+   "when": [
+    {
+     "at_war": true
+    }
+   ],
+   "chance": 0.05,
+   "repeat": 48
+  },
+  {
+   "id": "any_spy",
+   "country": "ANY",
+   "title": "A chatty lieutenant",
+   "text": "A lieutenant has told his fiancee when his division is leaving. The fiancee does not exist, and the lady with that name takes the train to a neutral capital every month.",
+   "options": [
+    {
+     "text": "Feed her false plans",
+     "ai": 60,
+     "effects": [
+      {
+       "do": "politics",
+       "key": "secrecy",
+       "add": 0.15,
+       "turns": 12
+      }
+     ],
+     "after": "She reports a landing that will never take place."
+    },
+    {
+     "text": "Arrest her",
+     "ai": 40,
+     "effects": [
+      {
+       "do": "stat",
+       "stat": "stability",
+       "add": 1,
+       "of": "THIS"
+      }
+     ],
+     "after": "The newspapers print her photograph for a week."
+    }
+   ],
+   "when": [
+    {
+     "at_war": true
+    }
+   ],
+   "chance": 0.05,
+   "repeat": 48
+  }
+ ]
+}
