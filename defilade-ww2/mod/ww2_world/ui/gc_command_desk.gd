@@ -44,7 +44,7 @@ func open_attack(ids: Array, target: String) -> void:
 	else:
 		var row := _h(box, 12)
 		var a := _v(_panel(row, CARD, EDGE, 10), 6)
-		a.custom_minimum_size.x = 300
+		a.custom_minimum_size.x = 320
 		_text(a, Say.pick("Высадка с моря", "A landing from the sea") if sea else Say.pick("Удар с ходу", "An attack off the march"), 17, GOLD)
 		if able.is_empty():
 			for id in ids:
@@ -64,7 +64,7 @@ func open_attack(ids: Array, target: String) -> void:
 				changed.emit()
 				_close(), BAD if est["odds"] < 0.4 else GOOD)
 		var b := _v(_panel(row, CARD, EDGE, 10), 6)
-		b.custom_minimum_size.x = 300
+		b.custom_minimum_size.x = 320
 		_text(b, Say.pick("Операция с подготовкой", "A prepared operation"), 17, GOLD)
 		var near: Array = ops.free_armies(player, target).map(func(x): return x[0]).filter(func(id): return not K.at_sea(w.armies[id]))
 		var go: Array = ids.filter(func(id): return id in near)
@@ -231,7 +231,7 @@ func _armies_list(list: Control, _line: Array) -> void:
 		var v := _v(h, 0)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_text(v, ("%s, from %s" if _k().at_sea(a) else "%s, %s") % [_k().title(a), _name(a["region"])], 16, GOLD)
-		_text(v, "%s, %s, %s" % [Say.pick("людей %s", "men %s") % Say.men(Machines.men_of(a)), Bar.machines_text(a), Say.order(float(a["org"]))], 13, PALE)
+		_text(v, "%s, %s, %s" % [Say.many("people", Machines.men_of(a)), Bar.machines_text(a), Say.order(float(a["org"]))], 13, PALE)
 		_text(v, _k().duty(a)["text"], 13, BLUE)
 		var acts := _v(h, 4)
 		var id: String = a["id"]

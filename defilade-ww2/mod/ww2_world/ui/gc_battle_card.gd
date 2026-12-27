@@ -39,7 +39,7 @@ func open_battle(b: Dictionary, waiting: int) -> void:
 	_pick(box, b, v, write_aims)
 	_bar(box, Tx.t("Chances of success"), v["odds"], Say.odds(float(v["odds"])), GOOD if float(v["odds"]) >= 0.55 else (GOLD if float(v["odds"]) >= 0.4 else BAD))
 	var st: Dictionary = campaign.world.factions[player]["stock"]
-	_text(box, Say.pick("Припасы на месте: %s. В тылу в запасе людей %s, припасов %s.", "Supplies on the spot: %s. In reserve: men %s, supplies %s.") % [Say.stores(float(v["have"][0]["sup"])), Say.men(st["manpower"]), Say.num(st["supply"])], 13, BLUE, true)
+	_text(box, Say.pick("Припасы на месте: %s. В тылу в запасе людей %s, припасов %s.", "Supplies on the spot: %s. In reserve: %s men and %s supplies.") % [Say.stores(float(v["have"][0]["sup"])), Say.men(st["manpower"]), Say.num(st["supply"])], 13, BLUE, true)
 	var cols := _h(box, 16)
 	var a := _v(cols, 2)
 	a.custom_minimum_size.x = 392
@@ -99,14 +99,14 @@ func _bill(box: Control, x: Dictionary, counted := {}, raid := false) -> void:
 		var parts := [Tx.t("%s men") % Say.men(float(x[s[0]]["men"]))]
 		for k in ["tank", "ifv", "artillery"]:
 			if float(x[s[0]][k]) >= 1.0:
-				parts.append("%s %d" % [Tx.t(k), int(x[s[0]][k])])
+				parts.append(Say.many(k, x[s[0]][k]))
 		_text(box, "·  " + Tx.t(s[1]) % ", ".join(parts), 14, s[2])
 	if int(counted.get("wounded", 0)) > 0:
 		_text(box, "·  " + Tx.one(Say.pick("Раненые вернутся в запас через %d недель: %s", "Wounded men who return to the reserve in %d weeks: %s") % [Machines.HEAL_WEEKS, str(int(counted["wounded"])) if raid else Say.men(counted["wounded"])]), 14, PALE)
-	var left := [Say.pick("людей %s", "men %s") % Say.men(x["left"]["men"])]
+	var left := [Say.pick("людей %s", "%s men") % Say.men(x["left"]["men"])]
 	for k in ["tank", "ifv", "artillery"]:
 		if float(x["ours"][k]) + float(x["left"][k]) >= 1.0:
-			left.append("%s %d" % [Tx.t(k), int(x["left"][k])])
+			left.append(Say.many(k, x["left"][k]))
 	_text(box, "·  " + Say.pick("В армии осталось: %s", "The army has left: %s") % ", ".join(left), 14, PALE)
 	_text(box, "·  " + Say.pick("Припасы армии: было %s, стало %s", "The army's supplies: %s before, %s now") % [Say.stores(float(x["sup"][0])), Say.stores(float(x["sup"][1]))], 14, PALE)
 	var spent: Dictionary = x.get("spent", {})
@@ -115,7 +115,7 @@ func _bill(box: Control, x: Dictionary, counted := {}, raid := false) -> void:
 			+ (Say.pick(", ударов с воздуха: %d", ", air strikes: %d") % int(spent["strikes"]) if int(spent["strikes"]) > 0 else ""), 14, PALE)
 	if raid:
 		return
-	_text(box, "·  " + Say.pick("Чтобы восполнить потери, нужно людей %s и припасов %s. В тылу есть %s и %s.", "To make the losses good: men %s, supplies %s. The rear has %s and %s.") % [Say.men(ceilf(float(x["need"]["manpower"]))), Say.num(ceilf(float(x["need"]["supply"]))),
+	_text(box, "·  " + Say.pick("Чтобы восполнить потери, нужно людей %s и припасов %s. В тылу есть %s и %s.", "%s men and %s supplies would make the losses good. The rear has %s men and %s supplies.") % [Say.men(ceilf(float(x["need"]["manpower"]))), Say.num(ceilf(float(x["need"]["supply"]))),
 		Say.men(x["pool"]["manpower"]), Say.num(x["pool"]["supply"])], 14, PALE if float(x["pool"]["manpower"]) >= float(x["need"]["manpower"]) else BAD)
 
 const Machines := preload("../core/gc_machines.gd")
@@ -125,7 +125,7 @@ func _cars(x: Dictionary) -> String:
 	var out := ""
 	for k in ["tank", "ifv", "artillery"]:
 		if int(x.get(k, 0)) > 0:
-			out += ", %s %d" % [Tx.t(k), int(x[k])]
+			out += ", " + Say.many(k, x[k])
 	return out
 
 func _burnt(x: Dictionary) -> String:
@@ -162,8 +162,8 @@ func _pick(box: Control, b: Dictionary, v: Dictionary, then := Callable()) -> vo
 	var show := {}
 	var write := func():
 		var all: Dictionary = b["order"]["battle"]["player"]
-		head.text = Say.pick("Кого послать. В сражение идёт: людей %s%s", "Whom to send. To the battle: men %s%s") % [Say.men(all["people"]), _cars(all)]
-		under.text = Say.pick("На вашем участке солдаты считаются по одному: людей %d%s. Остальные бьются рядом, доля потерь у них та же. На участок помещается до %d человек.", "On your own sector every soldier is counted one by one: men %d%s. The rest fight next to you and lose the same share. Up to %d men fit on the sector.") % [State.men_in(who), _cars(who), int(most["men"])]
+		head.text = Say.pick("Кого послать. В сражение идёт: людей %s%s", "Whom to send. To the battle go %s men%s") % [Say.men(all["people"]), _cars(all)]
+		under.text = Say.pick("На вашем участке солдаты считаются по одному: людей %d%s. Остальные бьются рядом, доля потерь у них та же. На участок помещается до %d человек.", "On your own sector every soldier is counted one by one: %d men%s. The rest fight next to you and lose the same share. Up to %d men fit on the sector.") % [State.men_in(who), _cars(who), int(most["men"])]
 		for k in show:
 			var per: int = Machines.men_in(k) if State.SQUAD.has(k) else int(Machines.SCALE[k])
 			var there: int = int(have.get(k, 0)) * per if State.SQUAD.has(k) else int(v["have"][0][k])
@@ -206,14 +206,14 @@ func _side(row: Control, f: String, s: Dictionary, have: Dictionary, col: Color,
 		_general(v, s["generals"][0], f)
 	else:
 		_text(v, Tx.t("No general on the spot"), 13, DIM)
-	_text(v, Say.pick("Войска %s. Людей здесь: %s", "The troops are %s. Men here: %s") % [Say.order(float(s["org"])), Say.men(have["men"])], 13, PALE)
+	_text(v, Say.pick("Войска %s. Людей здесь: %s", "The troops are %s. There are %s men here.") % [Say.order(float(s["org"])), Say.men(have["men"])], 13, PALE)
 	var cars := []
 	for k in ["tank", "ifv", "artillery"]:
 		if int(have.get(k, 0)) > 0:
-			cars.append("%s %d" % [Tx.t(k), int(have[k])])
+			cars.append(Say.many(k, have[k]))
 	_text(v, Say.pick("Техника: %s", "Machines: %s") % (", ".join(cars) if not cars.is_empty() else Say.pick("нет", "none")), 13, PALE)
 	if not sent.is_empty():
-		_text(v, Say.pick("В сражение пойдёт: людей %s%s", "They will send: men %s%s") % [Say.men(sent["people"]), _cars(sent)], 13, col)
+		_text(v, Say.pick("В сражение пойдёт: людей %s%s", "They will send %s men%s") % [Say.men(sent["people"]), _cars(sent)], 13, col)
 
 func _general(box: Control, g: Dictionary, f: String) -> void:
 	var row := _h(box, 10)
@@ -359,7 +359,7 @@ func open_verdict(d: Dictionary, again: Callable) -> void:
 		var parts := [Tx.t("%s men") % Say.men(d[s[0]].get("infantry", 0.0))]
 		for k in ["tank", "ifv", "artillery"]:
 			if float(d[s[0]].get(k, 0.0)) >= 1.0:
-				parts.append("%s %s" % [Say.num(d[s[0]][k]), Tx.t(k)] if Tx.lang == "en" else "%s %d" % [Tx.t(k), int(d[s[0]][k])])
+				parts.append(Say.many(k, d[s[0]][k]))
 		_text(box, Tx.t(s[1]) % ", ".join(parts), 14, s[2])
 	_wide(_foot, Tx.t("Play on from here"), _close).alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_wide(_foot, Tx.t("New campaign"), func():

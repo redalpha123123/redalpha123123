@@ -181,7 +181,7 @@ func _ours() -> void:
 		_text(h, "“%s”" % Tx.t(op["name"]), 20, GOLD)
 		_text(h, "%s · %s" % [Tx.t(ops.PLANS[op["plan"]]["name"]), _name(op["target"])], 15, PALE)
 		var left: int = int(op["due"]) - campaign.world.turn
-		var stage: String = Tx.t("Assault, week %d: %d attacks beaten off") % [int(op["assault_turns"]) + 1, int(op["failed"])] if op["stage"] == "assault" \
+		var stage: String = Tx.t("Assault, week %d: %s beaten off") % [int(op["assault_turns"]) + 1, "%d attack%s" % [int(op["failed"]), "" if int(op["failed"]) == 1 else "s"]] if op["stage"] == "assault" \
 			else (Tx.t("Waiting for your word") if op["stage"] == "ready" else Tx.one(Tx.t("Preparation: %d weeks to the attack") % maxi(0, left)))
 		_text(v, stage, 14, BLUE)
 		_person(v, op["faction"], str(op["commander"]), 52)
@@ -237,7 +237,7 @@ func _planning() -> void:
 	if pick.is_empty() or not (pick["target"] in ops.targets(player)):
 		_begin(str(pick.get("target", "")))
 	if pick.is_empty():
-		_text(_body, Tx.t("There is no enemy land next to ours."), 15, PALE)
+		_text(_body, Tx.t("There is no enemy land next to ours. To land on an enemy coast, choose an army that stands on the sea and right-click the coast on the map."), 15, PALE)
 		return
 	pick["armies"] = pick["armies"].filter(func(a): return w.armies.has(a))
 	if w.armies_of(player).any(func(a): return campaign.sim.nation.general_of(a) == null):

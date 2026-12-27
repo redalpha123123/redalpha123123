@@ -22,6 +22,13 @@ static func men(n: float) -> String:
 	## Men of the rules as the player reads them on the map: thousands (core/gc_staff_words.gd).
 	return Staff.men(n)
 
+## What is counted by heads -> [one, many].
+const KINDS := {"people": ["man", "men"], "tank": ["tank", "tanks"], "ifv": ["carrier", "carriers"], "artillery": ["gun", "guns"]}
+
+static func many(k: String, n: float) -> String:
+	## "9,000 men", "1 tank", "36 guns".
+	return "%s %s" % [men(n) if k == "people" else num(n), KINDS[k][0 if roundi(n) == 1 and k != "people" else 1]]
+
 static func _of(x: float, steps: Array) -> String:
 	for s in steps:
 		if x < float(s[0]):
@@ -176,7 +183,7 @@ const FX := {
 	"b_armour": ["Танков на поле меньше", "Танков на поле больше", "Fewer tanks on the field", "More tanks on the field"],
 	"b_guns": ["Артиллерия стреляет реже", "Артиллерия стреляет чаще", "The artillery fires less often", "The artillery fires more often"],
 	"aid": ["Союзники присылают меньше помощи", "Союзники присылают больше помощи", "The allies send less aid", "The allies send more aid"],
-	"men": ["Добровольцев меньше", "Добровольцев больше", "Fewer volunteers", "More volunteers"],
+	"men": ["Добровольцев меньше", "Добровольцев больше", "Fewer recruits", "More recruits"],
 	"works": ["Заводы выпускают меньше", "Заводы выпускают больше", "The factories produce less", "The factories produce more"],
 	"prep": ["Операции готовят медленнее", "Операции готовят быстрее", "Operations take longer to prepare", "Operations are prepared faster"],
 	"intel": ["Разведка получает меньше сведений", "Разведка получает больше сведений", "Intelligence learns less", "Intelligence learns more"],
@@ -263,14 +270,14 @@ static func _one(ev, ef: Dictionary, this: String, here: String) -> String:
 					return pick("опросы: %s", "the polls: %s") % polls(ev.sim.home.forecast(this))
 	return ", ".join(ev.describe_effects([ef], this, here))
 
-static func effects(ev, list: Array, this: String, here: String) -> String:
+static func effect_list(ev, list: Array, this: String, here: String) -> Array:
 	var out := []
 	for ef in list:
 		if ef is Dictionary:
 			var s := _one(ev, ef, this, here)
 			if s != "" and not (s in out):
 				out.append(s)
-	return sentence(out)
+	return out
 
 static func sentence(parts: Array) -> String:
 	if parts.is_empty():
@@ -282,7 +289,9 @@ static func up(s: String) -> String:
 
 static func after(ev, this: String, here: String) -> String:
 	## What came of the answer just given (events.told). Deals and votes tell it themselves.
-	return effects(ev, ev.told.get("effects", []).filter(func(ef): return not str(ef.get("do", "")) in ["ally", "home"]), this, here)
+	## One line for every consequence.
+	var lines := effect_list(ev, ev.told.get("effects", []).filter(func(ef): return not str(ef.get("do", "")) in ["ally", "home"]), this, here)
+	return "\n".join(lines.map(func(s): return up(Tx.the(s)) + "."))
 
 ## An incident of an operation: key of gc_field.EFFECTS -> [less, more].
 static func incident(e: Dictionary) -> String:

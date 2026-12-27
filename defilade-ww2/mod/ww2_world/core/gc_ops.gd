@@ -115,7 +115,7 @@ func run(f: String, op: String, target: String) -> Dictionary:
 		"sabotage":
 			w.regions[reg]["infra"] = maxi(1, int(w.regions[reg]["infra"]) - 1)
 			sim.logistics.break_way(reg, 0.65)
-			text = Tx.t("blast at %s: roads and rail cut") % w.regions[reg]["name"]
+			text = Tx.t("an explosion in %s cuts the roads and railways") % w.regions[reg]["name"]
 		"cyber":
 			td["stock"]["supply"] = maxf(0.0, float(td["stock"]["supply"]) - 150.0)
 			if reg != "":
@@ -135,11 +135,11 @@ func run(f: String, op: String, target: String) -> Dictionary:
 		"arm_rebels":
 			var m: String = w.regions[reg]["owner"]
 			w.add_army(m, reg, {"rifles": 3, "artillery": 1})
-			text = Tx.t("weapons reach %s") % w._fname(m)
+			text = Tx.t("weapons reach the %s") % w._fname(m)
 		"suppress":
 			w.regions[reg]["unrest"] = 0
 			td["stability"] = maxf(0.0, float(td.get("stability", 50)) - 2.0)
-			text = Tx.t("order restored in %s") % w.regions[reg]["name"]
+			text = Tx.t("order has been restored in %s") % w.regions[reg]["name"]
 	sim.roads_changed()
 	var exposed: bool = w.rng.randf() < float(o["expose"])
 	if exposed:
@@ -150,7 +150,7 @@ func run(f: String, op: String, target: String) -> Dictionary:
 			td["provoked"] = {}
 		td["provoked"][f] = w.turn
 	var who: String = w._fname(f) if exposed or op == "suppress" else Tx.t("Unknown attackers")
-	w.note("operation", "%s: %s%s" % [who, text, Tx.t(" (exposed)") if exposed else ""],
+	w.note("operation", "%s: %s%s" % [who, text, Tx.t(". Its agents were caught") if exposed else ""],
 		{"faction": f, "target": target, "op": op, "exposed": exposed, "region": reg})
 	return {"ok": true, "text": text, "exposed": exposed}
 

@@ -33,11 +33,12 @@ const EN := {"news:all": "all", "news:main": "main", "news:off": "none", "AUTO O
 	"OPERATIONS HEADQUARTERS": "OPERATIONS", "RECRUIT IN SELECTED": "RECRUIT", "Focus: %s (%d)": "%s (%d wk)",
 	"BACK TO DEFILADE": "CLOSE THE MAP",
 	"mg": "machine guns", "at": "anti-tank squads", "ifv": "armoured carriers", "tank": "tanks", "artillery": "guns", "mortar": "mortars", "rifles": "riflemen", "infantry": "infantry",
-	"IFVs": "Carriers", "IFVs %d": "carriers %d", "apc": "armoured carrier", "ammo_truck": "ammunition lorry", "turn %d: %s": "week %d: %s",
+	"apc": "armoured carrier", "ammo_truck": "ammunition lorry", "turn %d: %s": "week %d: %s",
 	# a campaign map of the whole world
 	"Highway (zoom in)": "Main road (zoom in)", "Strike last turn (ring: shot down)": "Raid or shelling last week (ring: it failed)",
 	"Click your region, then a neighbour, to move every army there; from a port, click a friendly port to ship them, or an enemy port to land.":
 		"Click one of your armies, then right-click where it should go. Armies cross the sea on their own if the way is open.",
+	"Fire wave": "Artillery preparation",
 	# what agents do (gc_ops.gd)
 	"%s home guard holds %s": "%s: the home guard holds %s",
 	"No suitable region": "There is no suitable district", "Target is gone": "That country holds no land any more",
@@ -83,7 +84,19 @@ static func the(s: String) -> String:
 		s = parts[0]
 		for p in parts.slice(1):
 			s += (" " if s.right(1) in [".", "!", "?", ":"] else ". ") + p.left(1).to_upper() + p.substr(1)
+	if s.contains("Chinese Communists "):
+		s = _many(s)
 	return _inside.sub(_start.sub(s, "$1The $2", true), "the $1$2", true)
+
+static var _verb := RegEx.create_from_string("(^|[.!?\\n] ?)Chinese Communists ([a-z]+s)\\b")
+
+static func _many(s: String) -> String:
+	## The rules write every country in the singular: "Chinese Communists joins" -> "The Chinese Communists join".
+	for m in _verb.search_all(s):
+		var v := m.get_string(2)
+		var plural: String = {"is": "are", "has": "have", "loses": "lose"}.get(v, v.left(-2) if v.ends_with("ches") or v.ends_with("shes") else v.left(-1))
+		s = s.replace(m.get_string(), m.get_string(1) + "The Chinese Communists " + plural)
+	return s
 
 static func one(s: String) -> String:
 	## "in 1 weeks" -> "in 1 week".

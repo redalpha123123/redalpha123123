@@ -26,12 +26,13 @@ func _init(world, simulation) -> void:
 # ------------------------------------------------------------------ names
 
 func number(a: Dictionary) -> int:
-	## The player's armies are counted from one; a foreign army keeps the number it was made with.
-	if w.factions.get(a["faction"], {}).get("ai", true):
+	## Every country counts its armies from one. An army that goes over to another country gets a number there (gc_total._hand_army).
+	var f: String = a["faction"]
+	if not w.factions.has(f):
 		return int(str(a["id"]).trim_prefix("A"))
 	if not a.has("no"):
-		var fd: Dictionary = w.factions[a["faction"]]
-		for x in w.armies_of(a["faction"]):
+		var fd: Dictionary = w.factions[f]
+		for x in w.armies_of(f) + ([a] if not w.armies.has(a["id"]) else []):
 			if not x.has("no"):
 				fd["army_no"] = int(fd.get("army_no", 0)) + 1
 				x["no"] = fd["army_no"]
