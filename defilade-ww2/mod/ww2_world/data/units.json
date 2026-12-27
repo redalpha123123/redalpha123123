@@ -1,0 +1,11 @@
+{
+  "_note": "Strategic unit types. 'mission' is the unit id used in Defilade mission groups (units.json of the game). power = combat value of one unit; men = soldiers in it.",
+  "rifles":    {"name": "Rifle company",    "power": 1.0, "men": 50, "cost": {"supply": 40,  "manpower": 50}, "upkeep": 2,  "mission": "rifles"},
+  "mg":        {"name": "MG team",          "power": 0.8, "men": 30, "cost": {"supply": 35,  "manpower": 30}, "upkeep": 2,  "mission": "mg"},
+  "at":        {"name": "AT team",          "power": 0.9, "men": 30, "cost": {"supply": 50,  "manpower": 30}, "upkeep": 2,  "mission": "at"},
+  "mortar":    {"name": "Mortar section",   "power": 1.1, "men": 40, "cost": {"supply": 60,  "manpower": 40}, "upkeep": 3,  "mission": "mortar"},
+  "recon":     {"name": "Recon team",       "power": 0.5, "men": 40, "cost": {"supply": 30,  "manpower": 40}, "upkeep": 1,  "mission": "recon"},
+  "ifv":       {"name": "IFV platoon",      "power": 2.2, "men": 30, "cost": {"supply": 160, "manpower": 30}, "upkeep": 6,  "mission": "ifv"},
+  "tank":      {"name": "Tank platoon",     "power": 3.0, "men": 30, "cost": {"supply": 240, "manpower": 30}, "upkeep": 8,  "mission": "tanks"},
+  "artillery": {"name": "Artillery battery","power": 1.6, "men": 40, "cost": {"supply": 150, "manpower": 40}, "upkeep": 5,  "mission": "artillery"}
+}

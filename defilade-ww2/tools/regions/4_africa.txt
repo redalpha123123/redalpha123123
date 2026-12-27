@@ -1,0 +1,208 @@
+@MAR MAR FRA
+*Casablanca|-7.40|33.10|p|3|2|3|0|3
+Fez|-4.60|33.80|h|1|1|1|0|3
+Marrakesh|-8.00|31.40|m|1|2|1|0|2
+Agadir|-9.30|29.80|d|1|1|1|0|1
+Oujda|-2.40|33.60|h|1|1|1|0|3
+Tafilalt|-4.60|31.40|d|1|1|1|0|1
+@SPM SPM ESP
+Tetuan and Melilla|-4.50|35.20|m|1|1|1|0|2
+@SAH SAH ESP
+Villa Cisneros|-14.00|24.50|d|1|1|1|0|1
+@DZA DZA FRA
+*Algiers|3.10|36.40|h|4|2|5|0|3
+Oran|-0.50|35.40|h|2|1|3|0|3
+Constantine and Bone|7.00|36.20|h|2|2|1|0|3
+Laghouat|2.90|33.60|d|1|1|1|0|1
+Colomb-Bechar|-2.00|30.50|d|1|1|1|0|1
+Ouargla|6.00|31.50|d|1|1|1|0|1
+Adrar|-1.00|26.00|d|1|1|1|0|1
+Tamanrasset|6.00|24.00|d|1|1|1|0|1
+@TUN TUN FRA
+*Tunis|9.90|36.60|h|2|1|4|0|3
+Sfax and Gabes|10.00|34.70|d|1|1|1|0|2
+Mareth|9.90|33.00|d|1|1|1|3|2
+@LBY LBY ITA
+*Tripoli|13.20|32.50|d|2|1|4|0|2
+Misrata|15.10|31.20|d|1|1|1|0|2
+El Agheila|18.90|30.00|d|1|1|1|0|2
+*Benghazi|20.60|31.80|d|1|1|3|0|2
+Tobruk|23.60|31.60|d|1|1|3|2|2
+Jarabub|23.50|28.60|d|1|1|1|0|1
+Ghadames|11.20|29.80|d|1|1|1|0|1
+Fezzan|14.40|26.50|d|1|1|1|0|1
+Kufra|22.80|23.60|d|1|1|1|0|1
+@EGY EGY
+*Cairo|31.10|29.90|u|3|5|6|0|3
+*Alexandria|30.40|31.00|p|2|3|5|0|3
+El Alamein|28.60|30.70|d|1|1|2|0|2
+Sidi Barrani and Mersa Matruh|26.30|31.00|d|1|1|1|0|2
+Siwa|27.00|28.70|d|1|1|1|0|1
+Asyut|31.20|27.00|p|1|3|1|0|2
+Aswan|32.80|24.40|d|1|1|1|0|2
+Red Sea Coast|33.90|26.80|d|1|1|1|0|1
+Kharga|28.50|24.50|d|1|1|1|0|1
+Sinai|33.80|29.70|d|1|1|1|0|1
+@SUZ EGY GBR
+Suez Canal|32.40|30.50|d|1|1|7|1|3
+@SDN SDN GBR
+*Khartoum|32.60|15.60|d|1|2|3|0|2
+Port Sudan|36.50|19.60|d|1|1|2|0|2
+Wadi Halfa|31.00|20.50|d|1|1|1|0|1
+Kassala|35.40|14.50|p|1|1|1|0|2
+El Obeid|30.00|13.00|p|1|1|1|0|1
+Darfur|25.00|13.50|d|1|1|1|0|1
+Malakal|32.00|9.60|s|1|1|1|0|1
+Juba|31.00|5.20|j|1|1|1|0|1
+Wau|27.60|7.80|s|1|1|1|0|1
+@ETH ETH ITA
+*Addis Ababa|38.70|9.00|m|1|3|4|0|2
+Gondar|37.50|12.40|m|1|2|1|1|1
+Dessie|39.80|11.20|m|1|2|1|0|2
+Harar|42.00|9.00|h|1|2|1|0|2
+Jimma|36.50|7.60|m|1|2|1|0|1
+Neghelli|39.60|5.40|d|1|1|1|0|1
+Ogaden|44.30|6.80|d|1|1|1|0|1
+Asmara and Massawa|38.90|15.30|m|1|1|3|1|2|#ERI
+Assab|42.00|13.30|d|1|1|1|0|1|#ERI
+*Mogadishu|45.30|2.60|d|1|1|3|0|2|#SOM
+Kismayu|42.40|0.80|d|1|1|1|0|1|#SOM
+Obbia|47.50|5.20|d|1|1|1|0|1|#SOM
+Cape Guardafui|50.00|10.00|d|1|1|1|0|1|#SOM
+@SOL SOL GBR
+Berbera|45.00|10.00|d|1|1|1|0|1
+Djibouti|42.60|11.70|d|1|1|2|0|2|=FRA
+@KEN KEN GBR
+*Nairobi|36.90|-1.00|h|1|2|3|0|2
+Mombasa|39.30|-3.40|j|1|1|2|0|2
+Kisumu|34.80|-0.10|h|1|2|1|0|2
+Garissa|40.00|0.40|d|1|1|1|0|1
+Marsabit and Turkana|36.80|3.00|d|1|1|1|0|1
+Kampala|32.40|0.70|j|1|2|1|0|2
+Gulu|32.50|3.00|p|1|1|1|0|1
+*Dar es Salaam|38.60|-7.00|j|1|1|2|0|2
+Arusha and Tanga|37.40|-4.20|p|1|1|1|0|2
+Tabora|33.00|-4.60|p|1|1|1|0|1
+Mwanza|33.00|-2.40|p|1|1|1|0|1
+Mbeya|34.00|-8.20|h|1|1|1|0|1
+Lindi|38.00|-10.20|j|1|1|1|0|1
+@RHO RHO GBR
+*Salisbury|31.20|-17.60|p|2|1|2|0|2
+Bulawayo|28.40|-19.80|p|1|1|1|0|2
+Lusaka|28.40|-15.00|p|1|1|1|0|2
+Ndola and the Copperbelt|27.80|-12.60|f|5|1|2|0|2
+Barotseland|23.60|-15.40|s|1|1|1|0|1
+Kasama|31.20|-10.60|f|1|1|1|0|1
+Nyasaland|34.00|-14.00|h|1|1|1|0|1
+@ZAF ZAF
+*Johannesburg and Pretoria|28.20|-25.80|u|10|3|6|0|4
+*Cape Town|19.40|-33.60|h|4|2|4|1|3
+Port Elizabeth|25.40|-32.80|h|2|1|1|0|3
+*Durban|30.60|-28.90|h|4|2|2|0|3
+Bloemfontein|26.60|-28.80|p|2|1|1|0|3
+Kimberley|23.00|-29.00|d|2|1|1|0|2
+Transkei|28.60|-31.40|h|1|1|1|0|2
+Messina and Limpopo|29.60|-23.70|p|1|1|1|0|2
+Windhoek|17.10|-22.60|d|1|1|2|0|1|#NAM
+Walvis Bay|15.00|-22.80|d|1|1|1|0|1|#NAM
+Keetmanshoop|18.20|-26.60|d|1|1|1|0|1|#NAM
+Ovamboland|17.60|-18.40|p|1|1|1|0|1|#NAM
+Bechuanaland|24.60|-22.20|d|1|1|1|0|1|=GBR|#BWA
+@MOZ MOZ PRT
+*Lourenço Marques|32.80|-24.60|p|1|1|2|0|2
+Beira|34.40|-19.40|p|1|1|1|0|2
+Tete|32.80|-15.40|p|1|1|1|0|1
+Quelimane|37.00|-16.80|j|1|1|1|0|1
+Nampula|39.20|-14.40|p|1|1|1|0|1
+Lichinga|36.40|-12.80|f|1|1|1|0|1
+@AGO AGO PRT
+*Luanda|13.80|-9.00|p|1|1|2|0|2
+Malanje|17.00|-9.20|p|1|1|1|0|1
+Benguela and Huambo|14.80|-12.80|h|1|1|1|0|2
+Moçâmedes|14.00|-15.80|d|1|1|1|0|1
+Moxico|20.60|-12.40|f|1|1|1|0|1
+Cuando Cubango|19.40|-16.00|p|1|1|1|0|1
+@COD COD BEL
+*Leopoldville|16.80|-4.80|j|1|2|3|0|2
+Coquilhatville|19.40|0.80|j|1|1|1|0|1
+Libenge|21.60|3.60|j|1|1|1|0|1
+Stanleyville|25.60|1.00|j|1|1|1|0|1
+Ituri|29.00|2.80|j|1|1|1|0|1
+Kivu|28.00|-2.40|j|1|1|1|0|1
+Ruanda-Urundi|29.90|-2.60|h|1|3|1|0|1
+Luluabourg|22.20|-5.80|p|2|1|1|0|1
+Lake Leopold|19.40|-3.60|j|1|1|1|0|1
+Albertville|28.00|-6.60|p|1|1|1|0|1
+*Elisabethville and Katanga|26.40|-10.20|p|6|1|3|0|2
+@AEF AEF FRA
+*Brazzaville|14.80|-3.60|j|1|1|3|0|2
+Libreville|10.60|-0.20|j|1|1|1|0|1
+Ouesso|15.60|1.20|j|1|1|1|0|1
+Douala and Yaounde|11.20|4.20|j|1|2|2|0|2
+Garoua|13.60|8.40|p|1|1|1|0|1
+Bangui|18.40|5.20|j|1|1|1|0|1
+Bangassou|23.20|6.60|p|1|1|1|0|1
+Fort-Lamy|15.80|11.80|p|1|1|2|0|1
+Abeche|20.60|13.40|d|1|1|1|0|1
+Fort Archambault|18.40|9.40|p|1|1|1|0|1
+Faya-Largeau|18.80|18.60|d|1|1|1|0|1
+@AOF AOF FRA
+*Dakar|-16.20|14.60|p|2|1|5|1|2
+Kaolack and Tambacounda|-13.60|14.00|p|1|1|1|0|1
+Nouakchott|-14.80|18.80|d|1|1|1|0|1
+Atar|-10.00|21.20|d|1|1|1|0|1
+Nema|-7.60|17.20|d|1|1|1|0|1
+Conakry|-12.60|10.40|j|1|1|1|0|2
+Kankan|-9.60|10.20|p|1|1|1|0|1
+Bamako|-7.60|13.00|p|1|2|1|0|2
+Mopti|-4.00|14.60|p|1|1|1|0|1
+Timbuktu|-3.00|18.00|d|1|1|1|0|1
+Gao|0.60|17.00|d|1|1|1|0|1
+Taoudenni|-4.00|22.20|d|1|1|1|0|1
+*Abidjan|-4.60|5.80|j|1|1|1|0|2
+Bouake|-5.60|8.40|p|1|1|1|0|1
+Ouagadougou|-1.60|12.20|p|1|2|1|0|1
+Cotonou and Lome|2.00|7.60|j|1|1|1|0|2
+Niamey|2.60|13.80|p|1|1|1|0|1
+Zinder|9.00|14.20|d|1|1|1|0|1
+Agadez|9.00|18.20|d|1|1|1|0|1
+Bilma|13.00|19.00|d|1|1|1|0|1
+@GMB GMB GBR
+Bathurst|-15.60|13.45|j|1|1|1|0|1
+@GNB GNB PRT
+Bissau|-15.00|12.00|j|1|1|1|0|1
+@SLE SLE GBR
+Freetown|-12.20|8.50|j|1|1|3|0|1
+@LBR LBR
+Monrovia|-9.60|6.40|j|1|1|2|0|1
+@GHA GHA GBR
+*Accra|-0.60|6.00|j|1|1|2|0|2
+Kumasi|-1.60|7.00|j|2|1|1|0|2
+Tamale|-1.00|9.60|p|1|1|1|0|1
+@NGA NGA GBR
+*Lagos|4.00|7.20|j|2|4|3|0|2
+Port Harcourt|6.80|5.40|j|1|4|1|0|2
+Ibadan and Ilorin|5.00|9.00|p|1|2|1|0|2
+Kano|8.40|11.80|p|1|4|1|0|2
+Sokoto|5.00|12.60|p|1|2|1|0|1
+Maiduguri|12.60|11.40|p|1|1|1|0|1
+Jos and Yola|10.40|8.80|h|2|2|1|0|1
+@GNQ GNQ ESP
+Rio Muni and Fernando Po|10.30|1.70|j|1|1|1|0|1
+@STP STP PRT
+Sao Tome|6.65|0.20|j|1|1|1|0|1
+@CPV CPV PRT
+Cape Verde|-23.60|15.10|h|1|1|1|0|1
+@MDG MDG FRA
+*Tananarive|47.30|-18.90|h|1|1|3|0|2
+Diego Suarez|49.10|-13.20|j|1|1|2|0|1
+Majunga|46.20|-16.40|p|1|1|1|0|1
+Tulear|44.80|-22.60|d|1|1|1|0|1
+Fort Dauphin|47.00|-22.80|j|1|1|1|0|1
+@REU REU FRA
+Reunion|55.50|-21.10|m|1|1|1|0|1
+@MUS MUS GBR
+Mauritius|57.60|-20.30|h|1|1|1|0|1
+Seychelles|55.45|-4.70|j|1|1|1|0|1
+@SHN SHN GBR
+Ascension and Saint Helena|-5.70|-15.95|h|1|1|1|0|1

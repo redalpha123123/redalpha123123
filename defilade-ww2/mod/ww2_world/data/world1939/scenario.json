@@ -1,0 +1,8397 @@
+{
+ "_note": "1 September 1939. Built by tools/build_world.py.",
+ "name": "1939",
+ "start_turn": 1,
+ "start_month": 9,
+ "start_year": 1939,
+ "events_dir": "events",
+ "rules": {
+  "total_war": true
+ },
+ "factions": {
+  "DEU": {
+   "name": "Germany",
+   "color": "#6b7268",
+   "capital": "berlin",
+   "alliance": "AXIS",
+   "ai": true,
+   "stock": {
+    "supply": 7800,
+    "manpower": 4200
+   },
+   "adjective": "German"
+  },
+  "SVK": {
+   "name": "Slovakia",
+   "color": "#5f86a8",
+   "capital": "bratislava",
+   "alliance": "AXIS",
+   "ai": true,
+   "stock": {
+    "supply": 210,
+    "manpower": 120
+   },
+   "adjective": "Slovak"
+  },
+  "ITA": {
+   "name": "Italy",
+   "color": "#5d8f4e",
+   "capital": "rome",
+   "alliance": "AXIS",
+   "ai": true,
+   "stock": {
+    "supply": 2700,
+    "manpower": 1800
+   },
+   "adjective": "Italian"
+  },
+  "JPN": {
+   "name": "Japan",
+   "color": "#c9564a",
+   "capital": "tokyo",
+   "alliance": "SPHERE",
+   "ai": true,
+   "stock": {
+    "supply": 5100,
+    "manpower": 3200
+   },
+   "adjective": "Japanese"
+  },
+  "MAN": {
+   "name": "Manchukuo",
+   "color": "#b6643f",
+   "capital": "hsinking",
+   "alliance": "SPHERE",
+   "ai": true,
+   "stock": {
+    "supply": 900,
+    "manpower": 480
+   },
+   "adjective": "Manchurian"
+  },
+  "MEN": {
+   "name": "Mengjiang",
+   "color": "#a9824c",
+   "capital": "kalgan",
+   "alliance": "SPHERE",
+   "ai": true,
+   "stock": {
+    "supply": 105,
+    "manpower": 80
+   },
+   "adjective": "Inner Mongolian"
+  },
+  "GBR": {
+   "name": "United Kingdom",
+   "color": "#c98a8f",
+   "capital": "london",
+   "alliance": "ALLIES",
+   "ai": true,
+   "stock": {
+    "supply": 5700,
+    "manpower": 1840
+   },
+   "adjective": "British"
+  },
+  "FRA": {
+   "name": "France",
+   "color": "#5b7fc7",
+   "capital": "paris",
+   "alliance": "ALLIES",
+   "ai": true,
+   "stock": {
+    "supply": 3900,
+    "manpower": 1800
+   },
+   "adjective": "French"
+  },
+  "POL": {
+   "name": "Poland",
+   "color": "#d8879c",
+   "capital": "warsaw",
+   "alliance": "ALLIES",
+   "ai": true,
+   "stock": {
+    "supply": 1440,
+    "manpower": 1360
+   },
+   "adjective": "Polish"
+  },
+  "CAN": {
+   "name": "Canada",
+   "color": "#b06a56",
+   "capital": "ottawa",
+   "alliance": "ALLIES",
+   "ai": true,
+   "stock": {
+    "supply": 1260,
+    "manpower": 480
+   },
+   "adjective": "Canadian"
+  },
+  "AUS": {
+   "name": "Australia",
+   "color": "#5aa07f",
+   "capital": "sydney",
+   "alliance": "ALLIES",
+   "ai": true,
+   "stock": {
+    "supply": 900,
+    "manpower": 360
+   },
+   "adjective": "Australian"
+  },
+  "NZL": {
+   "name": "New Zealand",
+   "color": "#7fb7a3",
+   "capital": "wellington",
+   "alliance": "ALLIES",
+   "ai": true,
+   "stock": {
+    "supply": 270,
+    "manpower": 120
+   },
+   "adjective": "New Zealand"
+  },
+  "ZAF": {
+   "name": "South Africa",
+   "color": "#a58fc0",
+   "capital": "cape_town",
+   "alliance": "ALLIES",
+   "ai": true,
+   "stock": {
+    "supply": 450,
+    "manpower": 200
+   },
+   "adjective": "South African"
+  },
+  "IND": {
+   "name": "British Raj",
+   "color": "#a8674f",
+   "capital": "delhi",
+   "alliance": "ALLIES",
+   "ai": true,
+   "stock": {
+    "supply": 1050,
+    "manpower": 1680
+   },
+   "adjective": "Indian"
+  },
+  "EGY": {
+   "name": "Egypt",
+   "color": "#c9b45e",
+   "capital": "cairo",
+   "alliance": "ALLIES",
+   "ai": true,
+   "stock": {
+    "supply": 360,
+    "manpower": 320
+   },
+   "adjective": "Egyptian"
+  },
+  "IRQ": {
+   "name": "Iraq",
+   "color": "#a89a5a",
+   "capital": "baghdad",
+   "alliance": "ALLIES",
+   "ai": true,
+   "stock": {
+    "supply": 240,
+    "manpower": 120
+   },
+   "adjective": "Iraqi"
+  },
+  "SOV": {
+   "name": "Soviet Union",
+   "color": "#a83a32",
+   "capital": "moscow",
+   "alliance": "COMINTERN",
+   "ai": true,
+   "stock": {
+    "supply": 7200,
+    "manpower": 6600
+   },
+   "adjective": "Soviet"
+  },
+  "MNG": {
+   "name": "Mongolia",
+   "color": "#b9784a",
+   "capital": "ulan_bator",
+   "alliance": "COMINTERN",
+   "ai": true,
+   "stock": {
+    "supply": 45,
+    "manpower": 40
+   },
+   "adjective": "Mongolian"
+  },
+  "USA": {
+   "name": "United States",
+   "color": "#4f79a8",
+   "capital": "washington",
+   "alliance": "AMERICA",
+   "ai": true,
+   "stock": {
+    "supply": 10800,
+    "manpower": 2880
+   },
+   "adjective": "American"
+  },
+  "CHI": {
+   "name": "China",
+   "color": "#7d9bc9",
+   "capital": "chungking",
+   "alliance": "CHINA",
+   "ai": true,
+   "stock": {
+    "supply": 2400,
+    "manpower": 4600
+   },
+   "adjective": "Chinese"
+  },
+  "CCP": {
+   "name": "Chinese Communists",
+   "color": "#c4544f",
+   "capital": "yenan",
+   "alliance": "CHINA",
+   "ai": true,
+   "stock": {
+    "supply": 270,
+    "manpower": 640
+   },
+   "adjective": "Chinese Communist"
+  },
+  "SIK": {
+   "name": "Sinkiang",
+   "color": "#93a56a",
+   "capital": "tihwa",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 60,
+    "manpower": 120
+   },
+   "adjective": "Sinkiang"
+  },
+  "TIB": {
+   "name": "Tibet",
+   "color": "#c2a86b",
+   "capital": "lhasa",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 18,
+    "manpower": 40
+   },
+   "adjective": "Tibetan"
+  },
+  "THA": {
+   "name": "Siam",
+   "color": "#8fa6c9",
+   "capital": "bangkok",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 360,
+    "manpower": 320
+   },
+   "adjective": "Siamese"
+  },
+  "NLD": {
+   "name": "Netherlands",
+   "color": "#d79a4e",
+   "capital": "amsterdam",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 1260,
+    "manpower": 360
+   },
+   "adjective": "Dutch"
+  },
+  "BEL": {
+   "name": "Belgium",
+   "color": "#c9b04a",
+   "capital": "brussels",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 1260,
+    "manpower": 360
+   },
+   "adjective": "Belgian"
+  },
+  "LUX": {
+   "name": "Luxembourg",
+   "color": "#7fc0c9",
+   "capital": "luxembourg",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 45,
+    "manpower": 40
+   },
+   "adjective": "Luxembourg"
+  },
+  "DNK": {
+   "name": "Denmark",
+   "color": "#b9686a",
+   "capital": "copenhagen",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 480,
+    "manpower": 160
+   },
+   "adjective": "Danish"
+  },
+  "NOR": {
+   "name": "Norway",
+   "color": "#7d6f9e",
+   "capital": "oslo",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 420,
+    "manpower": 120
+   },
+   "adjective": "Norwegian"
+  },
+  "SWE": {
+   "name": "Sweden",
+   "color": "#5fa3c2",
+   "capital": "stockholm",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 1140,
+    "manpower": 280
+   },
+   "adjective": "Swedish"
+  },
+  "FIN": {
+   "name": "Finland",
+   "color": "#9fc1d6",
+   "capital": "helsinki",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 480,
+    "manpower": 240
+   },
+   "adjective": "Finnish"
+  },
+  "EST": {
+   "name": "Estonia",
+   "color": "#6d95b5",
+   "capital": "tallinn",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 105,
+    "manpower": 40
+   },
+   "adjective": "Estonian"
+  },
+  "LVA": {
+   "name": "Latvia",
+   "color": "#9e6f7a",
+   "capital": "riga",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 150,
+    "manpower": 80
+   },
+   "adjective": "Latvian"
+  },
+  "LTU": {
+   "name": "Lithuania",
+   "color": "#a9a95a",
+   "capital": "kaunas",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 150,
+    "manpower": 80
+   },
+   "adjective": "Lithuanian"
+  },
+  "CHE": {
+   "name": "Switzerland",
+   "color": "#b8574f",
+   "capital": "zurich",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 780,
+    "manpower": 240
+   },
+   "adjective": "Swiss"
+  },
+  "ESP": {
+   "name": "Spain",
+   "color": "#c7a24a",
+   "capital": "madrid",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 900,
+    "manpower": 800
+   },
+   "adjective": "Spanish"
+  },
+  "PRT": {
+   "name": "Portugal",
+   "color": "#5a9a6a",
+   "capital": "lisbon",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 330,
+    "manpower": 240
+   },
+   "adjective": "Portuguese"
+  },
+  "IRL": {
+   "name": "Ireland",
+   "color": "#5fae6a",
+   "capital": "dublin",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 210,
+    "manpower": 80
+   },
+   "adjective": "Irish"
+  },
+  "ISL": {
+   "name": "Iceland",
+   "color": "#86a0b8",
+   "capital": "reykjavik",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 15,
+    "manpower": 40
+   },
+   "adjective": "Icelandic"
+  },
+  "HUN": {
+   "name": "Hungary",
+   "color": "#6f9a62",
+   "capital": "budapest",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 690,
+    "manpower": 480
+   },
+   "adjective": "Hungarian"
+  },
+  "ROU": {
+   "name": "Romania",
+   "color": "#c9b352",
+   "capital": "bucharest",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 960,
+    "manpower": 880
+   },
+   "adjective": "Romanian"
+  },
+  "BGR": {
+   "name": "Bulgaria",
+   "color": "#7a9a72",
+   "capital": "sofia",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 390,
+    "manpower": 360
+   },
+   "adjective": "Bulgarian"
+  },
+  "YUG": {
+   "name": "Yugoslavia",
+   "color": "#5f77b0",
+   "capital": "belgrade",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 690,
+    "manpower": 720
+   },
+   "adjective": "Yugoslav"
+  },
+  "GRC": {
+   "name": "Greece",
+   "color": "#6fa9cf",
+   "capital": "athens",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 390,
+    "manpower": 360
+   },
+   "adjective": "Greek"
+  },
+  "TUR": {
+   "name": "Turkey",
+   "color": "#b56f63",
+   "capital": "ankara",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 780,
+    "manpower": 800
+   },
+   "adjective": "Turkish"
+  },
+  "IRN": {
+   "name": "Iran",
+   "color": "#7fa08a",
+   "capital": "tehran",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 420,
+    "manpower": 320
+   },
+   "adjective": "Iranian"
+  },
+  "SAU": {
+   "name": "Saudi Arabia",
+   "color": "#6f9a7f",
+   "capital": "riyadh",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 120,
+    "manpower": 120
+   },
+   "adjective": "Saudi"
+  },
+  "YEM": {
+   "name": "Yemen",
+   "color": "#8f7a5a",
+   "capital": "sanaa",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 24,
+    "manpower": 80
+   },
+   "adjective": "Yemeni"
+  },
+  "AFG": {
+   "name": "Afghanistan",
+   "color": "#7a8a72",
+   "capital": "kabul",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 75,
+    "manpower": 160
+   },
+   "adjective": "Afghan"
+  },
+  "NPL": {
+   "name": "Nepal",
+   "color": "#b0727f",
+   "capital": "kathmandu",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 30,
+    "manpower": 120
+   },
+   "adjective": "Nepalese"
+  },
+  "BTN": {
+   "name": "Bhutan",
+   "color": "#c08a5a",
+   "capital": "thimphu",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 6,
+    "manpower": 40
+   },
+   "adjective": "Bhutanese"
+  },
+  "LBR": {
+   "name": "Liberia",
+   "color": "#8ab0b8",
+   "capital": "monrovia",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 15,
+    "manpower": 40
+   },
+   "adjective": "Liberian"
+  },
+  "MEX": {
+   "name": "Mexico",
+   "color": "#8a9a52",
+   "capital": "mexico_city",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 780,
+    "manpower": 560
+   },
+   "adjective": "Mexican"
+  },
+  "GTM": {
+   "name": "Guatemala",
+   "color": "#8f86c0",
+   "capital": "guatemala_city",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 42,
+    "manpower": 40
+   },
+   "adjective": "Guatemalan"
+  },
+  "HND": {
+   "name": "Honduras",
+   "color": "#a5b5c5",
+   "capital": "tegucigalpa",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 30,
+    "manpower": 40
+   },
+   "adjective": "Honduran"
+  },
+  "SLV": {
+   "name": "El Salvador",
+   "color": "#8a6f9a",
+   "capital": "san_salvador",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 30,
+    "manpower": 40
+   },
+   "adjective": "Salvadoran"
+  },
+  "NIC": {
+   "name": "Nicaragua",
+   "color": "#8f7ad0",
+   "capital": "managua",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 30,
+    "manpower": 40
+   },
+   "adjective": "Nicaraguan"
+  },
+  "CRI": {
+   "name": "Costa Rica",
+   "color": "#9ac46a",
+   "capital": "san_jose",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 30,
+    "manpower": 40
+   },
+   "adjective": "Costa Rican"
+  },
+  "PAN": {
+   "name": "Panama",
+   "color": "#b5a0c5",
+   "capital": "panama_city",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 36,
+    "manpower": 40
+   },
+   "adjective": "Panamanian"
+  },
+  "CUB": {
+   "name": "Cuba",
+   "color": "#7fc9c9",
+   "capital": "havana",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 210,
+    "manpower": 160
+   },
+   "adjective": "Cuban"
+  },
+  "HTI": {
+   "name": "Haiti",
+   "color": "#7ab0c0",
+   "capital": "port_au_prince",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 18,
+    "manpower": 80
+   },
+   "adjective": "Haitian"
+  },
+  "DOM": {
+   "name": "Dominican Republic",
+   "color": "#d08a8a",
+   "capital": "ciudad_trujillo",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 30,
+    "manpower": 40
+   },
+   "adjective": "Dominican"
+  },
+  "COL": {
+   "name": "Colombia",
+   "color": "#8aa85f",
+   "capital": "bogota",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 360,
+    "manpower": 320
+   },
+   "adjective": "Colombian"
+  },
+  "VEN": {
+   "name": "Venezuela",
+   "color": "#7fb0a8",
+   "capital": "caracas",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 420,
+    "manpower": 160
+   },
+   "adjective": "Venezuelan"
+  },
+  "ECU": {
+   "name": "Ecuador",
+   "color": "#7fb58f",
+   "capital": "quito",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 90,
+    "manpower": 120
+   },
+   "adjective": "Ecuadorian"
+  },
+  "PER": {
+   "name": "Peru",
+   "color": "#b5707f",
+   "capital": "lima",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 270,
+    "manpower": 280
+   },
+   "adjective": "Peruvian"
+  },
+  "BOL": {
+   "name": "Bolivia",
+   "color": "#cbb87f",
+   "capital": "la_paz",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 120,
+    "manpower": 160
+   },
+   "adjective": "Bolivian"
+  },
+  "CHL": {
+   "name": "Chile",
+   "color": "#7f7f95",
+   "capital": "santiago",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 390,
+    "manpower": 200
+   },
+   "adjective": "Chilean"
+  },
+  "ARG": {
+   "name": "Argentina",
+   "color": "#79a9cf",
+   "capital": "buenos_aires",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 1440,
+    "manpower": 360
+   },
+   "adjective": "Argentine"
+  },
+  "URY": {
+   "name": "Uruguay",
+   "color": "#9a9fb0",
+   "capital": "montevideo",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 180,
+    "manpower": 80
+   },
+   "adjective": "Uruguayan"
+  },
+  "PRY": {
+   "name": "Paraguay",
+   "color": "#95ad6a",
+   "capital": "asuncion",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 60,
+    "manpower": 120
+   },
+   "adjective": "Paraguayan"
+  },
+  "BRA": {
+   "name": "Brazil",
+   "color": "#6fbf6a",
+   "capital": "rio_de_janeiro",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 1050,
+    "manpower": 960
+   },
+   "adjective": "Brazilian"
+  },
+  "CZE": {
+   "name": "Czechoslovakia",
+   "color": "#7f9fc4",
+   "capital": "prague",
+   "alliance": "ALLIES",
+   "ai": true,
+   "stock": {
+    "supply": 1080,
+    "manpower": 360
+   },
+   "adjective": "Czechoslovak",
+   "state": "exile"
+  },
+  "ETH": {
+   "name": "Ethiopia",
+   "color": "#8a9a4a",
+   "capital": "addis_ababa",
+   "alliance": "ALLIES",
+   "ai": true,
+   "stock": {
+    "supply": 180,
+    "manpower": 360
+   },
+   "adjective": "Ethiopian",
+   "state": "exile"
+  },
+  "ALB": {
+   "name": "Albania",
+   "color": "#a5584a",
+   "capital": "tirana",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 42,
+    "manpower": 40
+   },
+   "adjective": "Albanian",
+   "state": "exile"
+  },
+  "KOR": {
+   "name": "Korea",
+   "color": "#8fb5a0",
+   "capital": "seoul",
+   "alliance": "ALLIES",
+   "ai": true,
+   "stock": {
+    "supply": 510,
+    "manpower": 560
+   },
+   "adjective": "Korean",
+   "state": "exile"
+  },
+  "VIC": {
+   "name": "Vichy France",
+   "color": "#7f8fae",
+   "capital": "vichy",
+   "alliance": "",
+   "ai": true,
+   "stock": {
+    "supply": 1260,
+    "manpower": 560
+   },
+   "adjective": "Vichy French",
+   "state": "dormant"
+  }
+ },
+ "owners": {
+  "sudetenland": "DEU",
+  "leipzig": "DEU",
+  "prague": "DEU",
+  "pilsen": "DEU",
+  "nuremberg": "DEU",
+  "breslau": "DEU",
+  "thuringia": "DEU",
+  "magdeburg": "DEU",
+  "brandenburg": "DEU",
+  "posen_march": "DEU",
+  "munich": "DEU",
+  "wurttemberg": "DEU",
+  "frankfurt": "DEU",
+  "linz": "DEU",
+  "tyrol": "DEU",
+  "memel": "DEU",
+  "konigsberg": "DEU",
+  "courland": "LVA",
+  "siauliai": "LTU",
+  "saar": "DEU",
+  "luxembourg": "LUX",
+  "liege": "BEL",
+  "rhineland": "DEU",
+  "ruhr": "DEU",
+  "baden": "DEU",
+  "strasbourg": "FRA",
+  "metz": "FRA",
+  "schleswig_holstein": "DEU",
+  "jutland": "DNK",
+  "mecklenburg": "DEU",
+  "hanover": "DEU",
+  "bremen": "DEU",
+  "hamburg": "DEU",
+  "poznan": "POL",
+  "upper_silesia": "DEU",
+  "brno": "DEU",
+  "lodz": "POL",
+  "katowice": "POL",
+  "vienna": "DEU",
+  "bratislava": "SVK",
+  "styria": "DEU",
+  "gyor": "HUN",
+  "zagreb": "YUG",
+  "bolzano": "ITA",
+  "venice": "ITA",
+  "saint_gotthard": "CHE",
+  "zurich": "CHE",
+  "allenstein": "DEU",
+  "kaunas": "LTU",
+  "suwalki": "POL",
+  "bialystok": "POL",
+  "plock": "POL",
+  "bydgoszcz": "POL",
+  "gdynia": "POL",
+  "danzig": "DEU",
+  "groningen": "NLD",
+  "berlin": "DEU",
+  "brabant": "NLD",
+  "ljubljana": "YUG",
+  "trieste": "ITA",
+  "stettin": "DEU",
+  "kolberg": "DEU",
+  "zilina": "SVK",
+  "krakow": "POL",
+  "presov": "SVK",
+  "miskolc": "HUN",
+  "przemysl": "POL",
+  "uzhgorod": "HUN",
+  "budapest": "HUN",
+  "luck": "POL",
+  "pinsk_marshes": "POL",
+  "lwow": "POL",
+  "lublin": "POL",
+  "brest_litovsk": "POL",
+  "mozyr": "SOV",
+  "zhitomir": "SOV",
+  "kamenets_podolsky": "SOV",
+  "tarnopol": "POL",
+  "grodno": "POL",
+  "novogrudok": "POL",
+  "wilno": "POL",
+  "glebokie": "POL",
+  "minsk": "SOV",
+  "kielce": "POL",
+  "warsaw": "POL",
+  "stanislawow": "POL",
+  "cluj": "ROU",
+  "cernauti": "ROU",
+  "daugavpils": "LVA",
+  "vitebsk": "SOV",
+  "velikiye_luki": "SOV",
+  "riga": "LVA",
+  "pskov": "SOV",
+  "tartu": "EST",
+  "tallinn": "EST",
+  "leningrad": "SOV",
+  "estonian_islands": "EST",
+  "lapland": "FIN",
+  "tromso": "NOR",
+  "petsamo": "FIN",
+  "murmansk": "SOV",
+  "kem_and_karelia": "SOV",
+  "oulu": "FIN",
+  "kiruna": "SWE",
+  "kuopio": "FIN",
+  "vaasa": "FIN",
+  "helsinki": "FIN",
+  "turku": "FIN",
+  "tampere": "FIN",
+  "viipuri": "FIN",
+  "petrozavodsk": "SOV",
+  "sortavala": "FIN",
+  "umea": "SWE",
+  "narvik": "NOR",
+  "sundsvall": "SWE",
+  "dalarna": "SWE",
+  "lillehammer": "NOR",
+  "gothenburg": "SWE",
+  "oslo": "NOR",
+  "stockholm": "SWE",
+  "smaland": "SWE",
+  "scania": "SWE",
+  "trondheim": "NOR",
+  "gotland": "SWE",
+  "bergen": "NOR",
+  "kristiansand": "NOR",
+  "svalbard": "NOR",
+  "copenhagen": "DNK",
+  "faroe_islands": "DNK",
+  "reykjavik": "ISL",
+  "akureyri": "ISL",
+  "amsterdam": "NLD",
+  "brussels": "BEL",
+  "antwerp": "BEL",
+  "ardennes": "BEL",
+  "sedan": "FRA",
+  "lille": "FRA",
+  "reims": "FRA",
+  "south_wales": "GBR",
+  "north_wales": "GBR",
+  "manchester": "GBR",
+  "birmingham": "GBR",
+  "bristol": "GBR",
+  "newcastle": "GBR",
+  "yorkshire": "GBR",
+  "glasgow": "GBR",
+  "lincoln": "GBR",
+  "east_anglia": "GBR",
+  "kent": "GBR",
+  "london": "GBR",
+  "southampton": "GBR",
+  "plymouth": "GBR",
+  "aberdeen": "GBR",
+  "edinburgh": "GBR",
+  "hebrides": "GBR",
+  "orkney": "GBR",
+  "northern_ireland": "GBR",
+  "dublin": "IRL",
+  "galway": "IRL",
+  "cork": "IRL",
+  "dijon": "FRA",
+  "nice": "FRA",
+  "turin": "ITA",
+  "marseille": "FRA",
+  "lyon": "FRA",
+  "savoy": "FRA",
+  "geneva": "CHE",
+  "toulouse": "FRA",
+  "barcelona": "ESP",
+  "zaragoza": "ESP",
+  "montpellier": "FRA",
+  "bordeaux": "FRA",
+  "limoges": "FRA",
+  "belfort": "FRA",
+  "vichy": "FRA",
+  "nantes": "FRA",
+  "tours": "FRA",
+  "bilbao": "ESP",
+  "rennes": "FRA",
+  "cherbourg": "FRA",
+  "brest": "FRA",
+  "normandy": "FRA",
+  "rouen": "FRA",
+  "orleans": "FRA",
+  "amiens": "FRA",
+  "paris": "FRA",
+  "corsica": "FRA",
+  "milan": "ITA",
+  "badajoz": "ESP",
+  "algarve": "PRT",
+  "lisbon": "PRT",
+  "toledo": "ESP",
+  "madrid": "ESP",
+  "seville": "ESP",
+  "porto": "PRT",
+  "salamanca": "ESP",
+  "cadiz": "ESP",
+  "gibraltar": "GBR",
+  "granada": "ESP",
+  "tetuan": "ESP",
+  "galicia": "ESP",
+  "asturias": "ESP",
+  "burgos": "ESP",
+  "valencia": "ESP",
+  "cartagena": "ESP",
+  "balearic_islands": "ESP",
+  "azores": "PRT",
+  "madeira": "PRT",
+  "canary_islands": "ESP",
+  "genoa": "ITA",
+  "ancona": "ITA",
+  "florence": "ITA",
+  "rome": "ITA",
+  "pescara": "ITA",
+  "foggia": "ITA",
+  "naples": "ITA",
+  "taranto": "ITA",
+  "calabria": "ITA",
+  "bologna": "ITA",
+  "palermo": "ITA",
+  "messina": "ITA",
+  "sardinia": "ITA",
+  "zara": "ITA",
+  "split": "YUG",
+  "banja_luka": "YUG",
+  "malta": "GBR",
+  "vlore": "ITA",
+  "epirus": "GRC",
+  "skopje": "YUG",
+  "tirana": "ITA",
+  "montenegro": "YUG",
+  "pristina": "YUG",
+  "sarajevo": "YUG",
+  "novi_sad": "YUG",
+  "szeged": "HUN",
+  "pecs": "HUN",
+  "belgrade": "YUG",
+  "timisoara": "ROU",
+  "nis": "YUG",
+  "craiova": "ROU",
+  "sofia": "BGR",
+  "salonika": "GRC",
+  "debrecen": "HUN",
+  "oradea": "ROU",
+  "pleven": "BGR",
+  "brasov": "ROU",
+  "ploiesti": "ROU",
+  "bucharest": "ROU",
+  "constanta": "ROU",
+  "south_dobruja": "ROU",
+  "galati": "ROU",
+  "izmail": "ROU",
+  "varna": "BGR",
+  "ruse": "BGR",
+  "iasi": "ROU",
+  "vinnitsa": "SOV",
+  "chisinau": "ROU",
+  "tiraspol": "SOV",
+  "odessa": "SOV",
+  "edirne": "TUR",
+  "plovdiv": "BGR",
+  "thrace": "GRC",
+  "larissa": "GRC",
+  "athens": "GRC",
+  "peloponnese": "GRC",
+  "aegean_islands": "GRC",
+  "rhodes": "ITA",
+  "crete": "GRC",
+  "cyprus": "GBR",
+  "van": "TUR",
+  "tabriz": "IRN",
+  "erzurum": "TUR",
+  "diyarbakir": "TUR",
+  "mosul": "IRQ",
+  "kirkuk": "IRQ",
+  "deir_ez_zor": "FRA",
+  "yerevan": "SOV",
+  "istanbul": "TUR",
+  "hatay": "TUR",
+  "aleppo": "FRA",
+  "adana": "TUR",
+  "bursa": "TUR",
+  "trabzon": "TUR",
+  "samsun": "TUR",
+  "izmir": "TUR",
+  "ankara": "TUR",
+  "konya": "TUR",
+  "zonguldak": "TUR",
+  "antalya": "TUR",
+  "batumi": "SOV",
+  "tbilisi": "SOV",
+  "chernigov": "SOV",
+  "gomel": "SOV",
+  "bryansk": "SOV",
+  "sumy": "SOV",
+  "poltava": "SOV",
+  "kiev": "SOV",
+  "mogilev": "SOV",
+  "semipalatinsk": "SOV",
+  "altay": "SIK",
+  "ili_and_kuldja": "SIK",
+  "alma_ata": "SOV",
+  "karaganda": "SOV",
+  "pavlodar": "SOV",
+  "altai": "SOV",
+  "aksu": "SIK",
+  "frunze": "SOV",
+  "dzhambul": "SOV",
+  "smolensk": "SOV",
+  "novgorod": "SOV",
+  "kalinin": "SOV",
+  "krasnodar": "SOV",
+  "novorossiysk": "SOV",
+  "maikop": "SOV",
+  "rostov_on_don": "SOV",
+  "salsk": "SOV",
+  "stavropol": "SOV",
+  "nalchik": "SOV",
+  "grozny": "SOV",
+  "makhachkala": "SOV",
+  "kirovabad": "SOV",
+  "elista": "SOV",
+  "baku": "SOV",
+  "kashgar": "SIK",
+  "fergana": "SOV",
+  "tashkent": "SOV",
+  "bukhara": "SOV",
+  "kzyl_orda": "SOV",
+  "stalinabad": "SOV",
+  "pamir": "SOV",
+  "kabul": "AFG",
+  "mazar_i_sharif": "AFG",
+  "ashkhabad": "SOV",
+  "archangel": "SOV",
+  "vologda": "SOV",
+  "volkhov": "SOV",
+  "kirovograd": "SOV",
+  "dnepropetrovsk": "SOV",
+  "nikolaev": "SOV",
+  "uman": "SOV",
+  "moscow": "SOV",
+  "kaluga": "SOV",
+  "orel": "SOV",
+  "kursk": "SOV",
+  "belgorod": "SOV",
+  "kharkov": "SOV",
+  "lipetsk": "SOV",
+  "voronezh": "SOV",
+  "voroshilovgrad": "SOV",
+  "stalino": "SOV",
+  "tambov": "SOV",
+  "saratov": "SOV",
+  "uryupinsk": "SOV",
+  "stalingrad": "SOV",
+  "zaporozhye": "SOV",
+  "ulan_ude": "SOV",
+  "uliastai": "MNG",
+  "tannu_tuva": "SOV",
+  "irkutsk": "SOV",
+  "bratsk": "SOV",
+  "bodaibo": "SOV",
+  "chita": "SOV",
+  "ulan_bator": "MNG",
+  "choibalsan": "MNG",
+  "aldan": "SOV",
+  "blagoveshchensk": "SOV",
+  "khingan": "MAN",
+  "hailar": "MAN",
+  "komsomolsk": "SOV",
+  "khabarovsk": "SOV",
+  "kiamusze": "MAN",
+  "heiho": "MAN",
+  "okhotsk": "SOV",
+  "sovetskaya_gavan": "SOV",
+  "vladivostok": "SOV",
+  "yakutsk": "SOV",
+  "verkhoyansk": "SOV",
+  "magadan": "SOV",
+  "chongjin": "JPN",
+  "tunghwa": "MAN",
+  "mutankiang": "MAN",
+  "aral_desert": "SOV",
+  "herat": "AFG",
+  "meshed": "IRN",
+  "krasnovodsk": "SOV",
+  "mangyshlak": "SOV",
+  "guryev": "SOV",
+  "aktyubinsk": "SOV",
+  "uralsk": "SOV",
+  "orenburg": "SOV",
+  "kurgan": "SOV",
+  "tyumen": "SOV",
+  "akmolinsk": "SOV",
+  "sverdlovsk": "SOV",
+  "khanty_country": "SOV",
+  "tomsk": "SOV",
+  "omsk": "SOV",
+  "novosibirsk": "SOV",
+  "chelyabinsk": "SOV",
+  "stalinsk": "SOV",
+  "ufa": "SOV",
+  "abakan": "SOV",
+  "kobdo": "MNG",
+  "kuibyshev": "SOV",
+  "kazan": "SOV",
+  "astrakhan": "SOV",
+  "saransk": "SOV",
+  "crimea": "SOV",
+  "sevastopol": "SOV",
+  "anadyr": "SOV",
+  "kamchatka": "SOV",
+  "okha": "SOV",
+  "karafuto": "JPN",
+  "yamal": "SOV",
+  "norilsk": "SOV",
+  "yeniseysk": "SOV",
+  "vorkuta": "SOV",
+  "naryan_mar": "SOV",
+  "syktyvkar": "SOV",
+  "vilyuysk": "SOV",
+  "tiksi": "SOV",
+  "evenkia": "SOV",
+  "taymyr": "SOV",
+  "kotlas": "SOV",
+  "kirov": "SOV",
+  "novaya_zemlya": "SOV",
+  "krasnoyarsk": "SOV",
+  "paramushir": "JPN",
+  "resht": "IRN",
+  "izhevsk": "SOV",
+  "perm": "SOV",
+  "tula": "SOV",
+  "ryazan": "SOV",
+  "gorky": "SOV",
+  "yaroslavl": "SOV",
+  "ivanovo": "SOV",
+  "tungliao": "MAN",
+  "silingol": "MEN",
+  "sainshand": "MNG",
+  "tihwa": "SIK",
+  "hami": "SIK",
+  "kweisui": "MEN",
+  "gobi": "MNG",
+  "alashan": "CHI",
+  "ordos": "CHI",
+  "jiuquan": "CHI",
+  "taiyuan": "JPN",
+  "yulin": "CHI",
+  "ningsia": "CHI",
+  "lanchow": "CHI",
+  "wuwei": "CHI",
+  "pingliang": "CHI",
+  "chengtu": "CHI",
+  "batang": "CHI",
+  "sining": "CHI",
+  "yushu": "CHI",
+  "yenan": "CCP",
+  "sian": "CHI",
+  "hanchung": "CHI",
+  "golmud": "CHI",
+  "kunming": "CHI",
+  "mengtsz": "CHI",
+  "tali": "CHI",
+  "ipin": "CHI",
+  "kweiyang": "CHI",
+  "liuchow": "CHI",
+  "lashio": "GBR",
+  "myitkyina": "GBR",
+  "chamdo": "TIB",
+  "kangting": "CHI",
+  "cao_bang": "FRA",
+  "dien_bien_phu": "FRA",
+  "luang_prabang": "FRA",
+  "taunggyi": "GBR",
+  "nanning": "CHI",
+  "kweilin": "CHI",
+  "chankiang": "CHI",
+  "chihkiang": "CHI",
+  "hengyang": "CHI",
+  "shaokwan": "CHI",
+  "canton": "JPN",
+  "swatow": "JPN",
+  "hong_kong": "GBR",
+  "kanchow": "CHI",
+  "amoy": "JPN",
+  "hainan": "JPN",
+  "foochow": "CHI",
+  "shangjao": "CHI",
+  "kinhwa": "CHI",
+  "ningpo": "CHI",
+  "anking": "CHI",
+  "hangchow": "JPN",
+  "nanking": "JPN",
+  "shanghai": "JPN",
+  "yencheng": "JPN",
+  "pengpu": "JPN",
+  "suchow": "JPN",
+  "hofei": "CHI",
+  "yimeng_hills": "CCP",
+  "tsinan": "JPN",
+  "kaifeng": "JPN",
+  "hantan": "JPN",
+  "paoting": "JPN",
+  "tsingtao": "JPN",
+  "chengteh_gate": "JPN",
+  "peking": "JPN",
+  "kalgan": "MEN",
+  "chengteh": "MAN",
+  "tientsin": "JPN",
+  "chinchow": "MAN",
+  "changzhi": "CCP",
+  "wanhsien": "CHI",
+  "chungking": "CHI",
+  "enshih": "CHI",
+  "changsha": "CHI",
+  "yoyang": "CHI",
+  "wuhan": "JPN",
+  "nanchang": "JPN",
+  "ichang": "CHI",
+  "linfen": "CHI",
+  "loyang": "CHI",
+  "nanyang": "CHI",
+  "siangyang": "CHI",
+  "lhasa": "TIB",
+  "changtang": "TIB",
+  "taklamakan": "SIK",
+  "tatung": "MEN",
+  "chengchow": "CHI",
+  "sinyang": "CHI",
+  "harbin": "MAN",
+  "tsitsihar": "MAN",
+  "hsinking": "MAN",
+  "mukden": "MAN",
+  "antung": "MAN",
+  "hungnam": "JPN",
+  "dairen": "JPN",
+  "sinuiju": "JPN",
+  "khotan": "SIK",
+  "leh": "IND",
+  "gilgit": "IND",
+  "gartok": "TIB",
+  "dibrugarh": "IND",
+  "thimphu": "BTN",
+  "shigatse": "TIB",
+  "calcutta": "IND",
+  "kathmandu": "NPL",
+  "lucknow": "IND",
+  "ambala": "IND",
+  "kagoshima": "JPN",
+  "fukuoka": "JPN",
+  "nagasaki": "JPN",
+  "shikoku": "JPN",
+  "tottori": "JPN",
+  "osaka": "JPN",
+  "hiroshima": "JPN",
+  "kanazawa": "JPN",
+  "nagoya": "JPN",
+  "kii_peninsula": "JPN",
+  "niigata": "JPN",
+  "nagano": "JPN",
+  "sendai": "JPN",
+  "aomori": "JPN",
+  "tokyo": "JPN",
+  "shizuoka": "JPN",
+  "hakodate": "JPN",
+  "sapporo": "JPN",
+  "kushiro": "JPN",
+  "okinawa": "JPN",
+  "iwo_jima": "JPN",
+  "southern_kuriles": "JPN",
+  "seoul": "JPN",
+  "pyongyang": "JPN",
+  "taejon": "JPN",
+  "pusan": "JPN",
+  "kwangju": "JPN",
+  "taihoku": "JPN",
+  "takao": "JPN",
+  "zamboanga": "USA",
+  "davao": "USA",
+  "leyte": "USA",
+  "legaspi": "USA",
+  "manila": "USA",
+  "lingayen": "USA",
+  "aparri": "USA",
+  "cebu": "USA",
+  "palawan": "USA",
+  "mindoro": "USA",
+  "kontum": "FRA",
+  "nha_trang": "FRA",
+  "saigon": "FRA",
+  "phnom_penh": "FRA",
+  "hue_and_da_nang": "FRA",
+  "siem_reap": "FRA",
+  "savannakhet": "FRA",
+  "mekong_delta": "FRA",
+  "bangkok": "THA",
+  "vientiane": "FRA",
+  "vinh": "FRA",
+  "chiang_mai": "THA",
+  "korat": "THA",
+  "udon_thani": "THA",
+  "phitsanulok": "THA",
+  "hanoi": "FRA",
+  "kanchanaburi": "THA",
+  "moulmein": "GBR",
+  "tenasserim": "GBR",
+  "songkhla": "THA",
+  "penang": "GBR",
+  "kota_bharu": "GBR",
+  "akyab": "GBR",
+  "chittagong": "IND",
+  "prome": "GBR",
+  "rangoon": "GBR",
+  "imphal": "IND",
+  "chindwin": "GBR",
+  "mandalay": "GBR",
+  "kuala_lumpur": "GBR",
+  "singapore": "GBR",
+  "jesselton": "GBR",
+  "tarakan": "NLD",
+  "miri": "GBR",
+  "kuching": "GBR",
+  "pontianak": "NLD",
+  "balikpapan": "NLD",
+  "banjarmasin": "NLD",
+  "timor": "NLD",
+  "dili": "PRT",
+  "merauke": "NLD",
+  "hollandia": "NLD",
+  "fly_river": "AUS",
+  "vogelkop": "NLD",
+  "wewak": "AUS",
+  "surabaya": "NLD",
+  "semarang": "NLD",
+  "ambon": "NLD",
+  "aru_and_tanimbar": "NLD",
+  "makassar": "NLD",
+  "menado": "NLD",
+  "kendari": "NLD",
+  "bandung": "NLD",
+  "batavia": "NLD",
+  "halmahera": "NLD",
+  "jambi": "NLD",
+  "palembang": "NLD",
+  "padang": "NLD",
+  "medan": "NLD",
+  "lampung": "NLD",
+  "sabang": "NLD",
+  "bali": "NLD",
+  "bangka": "NLD",
+  "srinagar": "IND",
+  "peshawar": "IND",
+  "gauhati": "IND",
+  "darjeeling": "IND",
+  "dacca": "IND",
+  "cuttack": "IND",
+  "jamshedpur": "IND",
+  "patna": "IND",
+  "multan": "IND",
+  "quetta": "IND",
+  "rawalpindi": "IND",
+  "kalat": "IND",
+  "kandahar": "AFG",
+  "sukkur": "IND",
+  "karachi": "IND",
+  "zahedan": "IRN",
+  "lahore": "IND",
+  "jaipur": "IND",
+  "jodhpur": "IND",
+  "delhi": "IND",
+  "bhopal": "IND",
+  "indore": "IND",
+  "ahmedabad": "IND",
+  "kathiawar": "IND",
+  "bombay": "IND",
+  "allahabad": "IND",
+  "raipur": "IND",
+  "vizagapatam": "IND",
+  "madras": "IND",
+  "mysore": "IND",
+  "hyderabad": "IND",
+  "nagpur": "IND",
+  "poona": "IND",
+  "goa": "PRT",
+  "madurai": "IND",
+  "cochin": "IND",
+  "andaman_islands": "IND",
+  "colombo": "GBR",
+  "trincomalee": "GBR",
+  "kerman": "IRN",
+  "kermanshah": "IRN",
+  "tehran": "IRN",
+  "baghdad": "IRQ",
+  "isfahan": "IRN",
+  "abadan": "IRN",
+  "basra": "IRQ",
+  "shiraz": "IRN",
+  "yazd": "IRN",
+  "bandar_abbas": "IRN",
+  "najaf": "IRQ",
+  "dhahran": "SAU",
+  "rutbah": "IRQ",
+  "hail": "SAU",
+  "amman": "GBR",
+  "homs": "FRA",
+  "beirut": "FRA",
+  "damascus": "FRA",
+  "jerusalem": "GBR",
+  "negev": "GBR",
+  "sinai": "EGY",
+  "al_jawf": "SAU",
+  "empty_quarter": "SAU",
+  "riyadh": "SAU",
+  "bahrain": "GBR",
+  "trucial_coast": "GBR",
+  "dhofar": "GBR",
+  "hadhramaut": "GBR",
+  "sanaa": "YEM",
+  "asir": "SAU",
+  "medina": "SAU",
+  "mecca": "SAU",
+  "aden": "GBR",
+  "socotra": "GBR",
+  "muscat": "GBR",
+  "maldives": "GBR",
+  "macau": "PRT",
+  "oujda": "FRA",
+  "oran": "FRA",
+  "colomb_bechar": "FRA",
+  "tafilalt": "FRA",
+  "fez": "FRA",
+  "agadir": "FRA",
+  "casablanca": "FRA",
+  "marrakesh": "FRA",
+  "villa_cisneros": "ESP",
+  "atar": "FRA",
+  "adrar": "FRA",
+  "laghouat": "FRA",
+  "tamanrasset": "FRA",
+  "gao": "FRA",
+  "taoudenni": "FRA",
+  "bilma": "FRA",
+  "agadez": "FRA",
+  "ouargla": "FRA",
+  "fezzan": "ITA",
+  "ghadames": "ITA",
+  "mareth": "FRA",
+  "constantine": "FRA",
+  "algiers": "FRA",
+  "tunis": "FRA",
+  "sfax": "FRA",
+  "tripoli": "ITA",
+  "misrata": "ITA",
+  "el_agheila": "ITA",
+  "kufra": "ITA",
+  "faya_largeau": "FRA",
+  "kharga": "EGY",
+  "wadi_halfa": "GBR",
+  "darfur": "GBR",
+  "tobruk": "ITA",
+  "jarabub": "ITA",
+  "sidi_barrani": "EGY",
+  "benghazi": "ITA",
+  "siwa": "EGY",
+  "red_sea_coast": "EGY",
+  "aswan": "EGY",
+  "asyut": "EGY",
+  "cairo": "EGY",
+  "port_sudan": "GBR",
+  "khartoum": "GBR",
+  "el_alamein": "EGY",
+  "alexandria": "EGY",
+  "suez_canal": "GBR",
+  "wau": "GBR",
+  "bangassou": "FRA",
+  "juba": "GBR",
+  "el_obeid": "GBR",
+  "malakal": "GBR",
+  "ituri": "BEL",
+  "gulu": "GBR",
+  "jimma": "ITA",
+  "kisumu": "GBR",
+  "kassala": "GBR",
+  "gondar": "ITA",
+  "asmara": "ITA",
+  "abeche": "FRA",
+  "ogaden": "ITA",
+  "cape_guardafui": "ITA",
+  "obbia": "ITA",
+  "mogadishu": "ITA",
+  "kismayu": "ITA",
+  "garissa": "GBR",
+  "marsabit": "GBR",
+  "neghelli": "ITA",
+  "harar": "ITA",
+  "dessie": "ITA",
+  "djibouti": "FRA",
+  "berbera": "GBR",
+  "assab": "ITA",
+  "addis_ababa": "ITA",
+  "mombasa": "GBR",
+  "mbeya": "GBR",
+  "kasama": "GBR",
+  "tabora": "GBR",
+  "dar_es_salaam": "GBR",
+  "arusha": "GBR",
+  "albertville": "BEL",
+  "lindi": "GBR",
+  "nairobi": "GBR",
+  "mwanza": "GBR",
+  "kampala": "GBR",
+  "lichinga": "PRT",
+  "nyasaland": "GBR",
+  "nampula": "PRT",
+  "kivu": "BEL",
+  "ruanda_urundi": "BEL",
+  "lusaka": "GBR",
+  "elisabethville": "BEL",
+  "bulawayo": "GBR",
+  "bechuanaland": "GBR",
+  "salisbury": "GBR",
+  "messina_zaf": "ZAF",
+  "barotseland": "GBR",
+  "cuando_cubango": "PRT",
+  "moxico": "PRT",
+  "ndola": "GBR",
+  "tete": "PRT",
+  "lourenco_marques": "PRT",
+  "beira": "PRT",
+  "quelimane": "PRT",
+  "keetmanshoop": "ZAF",
+  "kimberley": "ZAF",
+  "windhoek": "ZAF",
+  "johannesburg": "ZAF",
+  "bloemfontein": "ZAF",
+  "port_elizabeth": "ZAF",
+  "cape_town": "ZAF",
+  "durban": "ZAF",
+  "transkei": "ZAF",
+  "ovamboland": "ZAF",
+  "walvis_bay": "ZAF",
+  "mocamedes": "PRT",
+  "malanje": "PRT",
+  "leopoldville": "BEL",
+  "benguela": "PRT",
+  "luanda": "PRT",
+  "luluabourg": "BEL",
+  "lake_leopold": "BEL",
+  "brazzaville": "FRA",
+  "coquilhatville": "BEL",
+  "libenge": "BEL",
+  "stanleyville": "BEL",
+  "ouesso": "FRA",
+  "bangui": "FRA",
+  "libreville": "FRA",
+  "fort_archambault": "FRA",
+  "garoua": "FRA",
+  "fort_lamy": "FRA",
+  "douala": "FRA",
+  "maiduguri": "GBR",
+  "jos_and_yola": "GBR",
+  "rio_muni": "ESP",
+  "port_harcourt": "GBR",
+  "conakry": "FRA",
+  "freetown": "GBR",
+  "kankan": "FRA",
+  "bissau": "PRT",
+  "kaolack": "FRA",
+  "bamako": "FRA",
+  "bouake": "FRA",
+  "monrovia": "LBR",
+  "bathurst": "GBR",
+  "dakar": "FRA",
+  "nouakchott": "FRA",
+  "nema": "FRA",
+  "cotonou": "FRA",
+  "lagos": "GBR",
+  "ibadan": "GBR",
+  "niamey": "FRA",
+  "accra": "GBR",
+  "tamale": "GBR",
+  "ouagadougou": "FRA",
+  "timbuktu": "FRA",
+  "mopti": "FRA",
+  "zinder": "FRA",
+  "kano": "GBR",
+  "sokoto": "GBR",
+  "abidjan": "FRA",
+  "kumasi": "GBR",
+  "sao_tome": "PRT",
+  "cape_verde": "PRT",
+  "majunga": "FRA",
+  "diego_suarez": "FRA",
+  "tananarive": "FRA",
+  "tulear": "FRA",
+  "fort_dauphin": "FRA",
+  "reunion": "FRA",
+  "seychelles": "GBR",
+  "mauritius": "GBR",
+  "ascension": "GBR",
+  "seattle": "USA",
+  "vancouver": "CAN",
+  "spokane": "USA",
+  "portland": "USA",
+  "boise": "USA",
+  "montana": "USA",
+  "wyoming": "USA",
+  "salt_lake_city": "USA",
+  "nevada": "USA",
+  "calgary": "CAN",
+  "regina": "CAN",
+  "dakotas": "USA",
+  "winnipeg": "CAN",
+  "minneapolis": "USA",
+  "des_moines": "USA",
+  "omaha": "USA",
+  "thunder_bay": "CAN",
+  "upper_michigan": "USA",
+  "milwaukee": "USA",
+  "detroit": "USA",
+  "sudbury": "CAN",
+  "toronto": "CAN",
+  "cleveland": "USA",
+  "indianapolis": "USA",
+  "chicago": "USA",
+  "pittsburgh": "USA",
+  "west_virginia": "USA",
+  "kentucky": "USA",
+  "philadelphia": "USA",
+  "buffalo": "USA",
+  "new_york": "USA",
+  "washington": "USA",
+  "ottawa": "CAN",
+  "quebec_city": "CAN",
+  "boston": "USA",
+  "maine": "USA",
+  "new_brunswick": "CAN",
+  "phoenix": "USA",
+  "sonora": "MEX",
+  "baja_california": "MEX",
+  "los_angeles": "USA",
+  "albuquerque": "USA",
+  "fresno": "USA",
+  "san_francisco": "USA",
+  "chihuahua": "MEX",
+  "denver": "USA",
+  "oklahoma": "USA",
+  "lubbock": "USA",
+  "el_paso": "USA",
+  "san_antonio": "USA",
+  "dallas": "USA",
+  "houston": "USA",
+  "tampico": "MEX",
+  "monterrey": "MEX",
+  "new_orleans": "USA",
+  "little_rock": "USA",
+  "memphis": "USA",
+  "tennessee": "USA",
+  "birmingham_usa": "USA",
+  "jacksonville": "USA",
+  "atlanta": "USA",
+  "miami": "USA",
+  "carolinas": "USA",
+  "norfolk": "USA",
+  "kansas_city": "USA",
+  "saint_louis": "USA",
+  "attu": "USA",
+  "kodiak": "USA",
+  "anchorage": "USA",
+  "nome": "USA",
+  "fairbanks": "USA",
+  "yukon": "CAN",
+  "prince_rupert": "CAN",
+  "juneau": "USA",
+  "hawaii": "USA",
+  "yellowknife": "CAN",
+  "edmonton": "CAN",
+  "prince_albert": "CAN",
+  "churchill": "CAN",
+  "keewatin": "CAN",
+  "hudson_bay_lowland": "CAN",
+  "montreal": "CAN",
+  "northern_quebec": "CAN",
+  "saguenay": "CAN",
+  "ungava": "CAN",
+  "labrador": "GBR",
+  "halifax": "CAN",
+  "mackenzie_delta": "CAN",
+  "victoria_island": "CAN",
+  "ellesmere_island": "CAN",
+  "baffin_island": "CAN",
+  "saint_john_s": "GBR",
+  "godthaab": "DNK",
+  "angmagssalik": "DNK",
+  "thule": "DNK",
+  "scoresbysund": "DNK",
+  "bermuda": "GBR",
+  "mazatlan": "MEX",
+  "veracruz": "MEX",
+  "san_luis_potosi": "MEX",
+  "yucatan": "MEX",
+  "belize": "GBR",
+  "guatemala_city": "GTM",
+  "chiapas": "MEX",
+  "acapulco": "MEX",
+  "mexico_city": "MEX",
+  "guadalajara": "MEX",
+  "tegucigalpa": "HND",
+  "san_salvador": "SLV",
+  "managua": "NIC",
+  "san_jose": "CRI",
+  "panama_city": "PAN",
+  "panama_canal": "USA",
+  "medellin": "COL",
+  "guantanamo": "CUB",
+  "santiago_de_cuba": "CUB",
+  "havana": "CUB",
+  "jamaica": "GBR",
+  "port_au_prince": "HTI",
+  "ciudad_trujillo": "DOM",
+  "puerto_rico": "USA",
+  "bahamas": "GBR",
+  "martinique": "FRA",
+  "trinidad": "GBR",
+  "barbados": "GBR",
+  "curacao": "NLD",
+  "cali": "COL",
+  "bogota": "COL",
+  "llanos": "COL",
+  "quito": "ECU",
+  "iquitos": "PER",
+  "barranquilla": "COL",
+  "bucaramanga": "COL",
+  "maracaibo": "VEN",
+  "amazonas": "VEN",
+  "barinas": "VEN",
+  "ciudad_bolivar": "VEN",
+  "upper_amazon": "BRA",
+  "georgetown": "GBR",
+  "boa_vista": "BRA",
+  "caracas": "VEN",
+  "maturin": "VEN",
+  "manaus": "BRA",
+  "paramaribo": "NLD",
+  "cayenne": "FRA",
+  "amapa": "BRA",
+  "belem": "BRA",
+  "altamira": "BRA",
+  "guayaquil": "ECU",
+  "trujillo": "PER",
+  "galapagos": "ECU",
+  "cuzco": "PER",
+  "lima": "PER",
+  "arequipa": "PER",
+  "la_paz": "BOL",
+  "antofagasta": "CHL",
+  "beni": "BOL",
+  "cochabamba": "BOL",
+  "potosi": "BOL",
+  "salta": "ARG",
+  "gran_chaco": "PRY",
+  "santa_cruz": "BOL",
+  "campo_grande": "BRA",
+  "porto_velho": "BRA",
+  "cuiaba": "BRA",
+  "tucuman": "ARG",
+  "la_serena": "CHL",
+  "cordoba": "ARG",
+  "mendoza": "ARG",
+  "santiago": "CHL",
+  "concepcion": "CHL",
+  "neuquen": "ARG",
+  "puerto_montt": "CHL",
+  "comodoro_rivadavia": "ARG",
+  "punta_arenas": "CHL",
+  "tierra_del_fuego": "ARG",
+  "santa_cruz_arg": "ARG",
+  "chaco": "ARG",
+  "asuncion": "PRY",
+  "corrientes": "ARG",
+  "rosario": "ARG",
+  "porto_alegre": "BRA",
+  "montevideo": "URY",
+  "curitiba": "BRA",
+  "florianopolis": "BRA",
+  "la_pampa": "ARG",
+  "bahia_blanca": "ARG",
+  "buenos_aires": "ARG",
+  "falkland_islands": "GBR",
+  "sao_luis": "BRA",
+  "tocantins": "BRA",
+  "goias": "BRA",
+  "belo_horizonte": "BRA",
+  "sao_paulo": "BRA",
+  "teresina": "BRA",
+  "fortaleza": "BRA",
+  "recife": "BRA",
+  "salvador": "BRA",
+  "natal": "BRA",
+  "vitoria": "BRA",
+  "rio_de_janeiro": "BRA",
+  "perth": "AUS",
+  "geraldton": "AUS",
+  "kalgoorlie": "AUS",
+  "port_hedland": "AUS",
+  "gibson_desert": "AUS",
+  "oodnadatta": "AUS",
+  "whyalla": "AUS",
+  "broome": "AUS",
+  "darwin": "AUS",
+  "katherine": "AUS",
+  "alice_springs": "AUS",
+  "cape_york": "AUS",
+  "mount_isa": "AUS",
+  "adelaide": "AUS",
+  "charleville": "AUS",
+  "broken_hill": "AUS",
+  "mildura": "AUS",
+  "townsville": "AUS",
+  "rockhampton": "AUS",
+  "brisbane": "AUS",
+  "newcastle_aus": "AUS",
+  "sydney": "AUS",
+  "melbourne": "AUS",
+  "tasmania": "AUS",
+  "dunedin": "NZL",
+  "christchurch": "NZL",
+  "auckland": "NZL",
+  "wellington": "NZL",
+  "lae_and_madang": "AUS",
+  "port_moresby": "AUS",
+  "admiralty_islands": "AUS",
+  "milne_bay": "AUS",
+  "rabaul": "AUS",
+  "cape_gloucester": "AUS",
+  "bougainville": "AUS",
+  "santa_cruz_islands": "GBR",
+  "guadalcanal": "GBR",
+  "new_georgia": "GBR",
+  "espiritu_santo": "GBR",
+  "noumea": "FRA",
+  "fiji": "GBR",
+  "samoa": "NZL",
+  "tonga": "GBR",
+  "tahiti": "FRA",
+  "christmas_island": "GBR",
+  "tarawa": "GBR",
+  "kwajalein": "JPN",
+  "ponape": "JPN",
+  "truk": "JPN",
+  "peleliu": "JPN",
+  "saipan": "JPN",
+  "guam": "USA",
+  "wake_island": "USA",
+  "midway": "USA"
+ },
+ "homes": {
+  "sudetenland": "DEU",
+  "leipzig": "DEU",
+  "prague": "CZE",
+  "pilsen": "CZE",
+  "nuremberg": "DEU",
+  "breslau": "DEU",
+  "thuringia": "DEU",
+  "magdeburg": "DEU",
+  "brandenburg": "DEU",
+  "posen_march": "DEU",
+  "munich": "DEU",
+  "wurttemberg": "DEU",
+  "frankfurt": "DEU",
+  "linz": "DEU",
+  "tyrol": "DEU",
+  "memel": "DEU",
+  "konigsberg": "DEU",
+  "courland": "LVA",
+  "siauliai": "LTU",
+  "saar": "DEU",
+  "luxembourg": "LUX",
+  "liege": "BEL",
+  "rhineland": "DEU",
+  "ruhr": "DEU",
+  "baden": "DEU",
+  "strasbourg": "FRA",
+  "metz": "FRA",
+  "schleswig_holstein": "DEU",
+  "jutland": "DNK",
+  "mecklenburg": "DEU",
+  "hanover": "DEU",
+  "bremen": "DEU",
+  "hamburg": "DEU",
+  "poznan": "POL",
+  "upper_silesia": "DEU",
+  "brno": "CZE",
+  "lodz": "POL",
+  "katowice": "POL",
+  "vienna": "DEU",
+  "bratislava": "SVK",
+  "styria": "DEU",
+  "gyor": "HUN",
+  "zagreb": "YUG",
+  "bolzano": "ITA",
+  "venice": "ITA",
+  "saint_gotthard": "CHE",
+  "zurich": "CHE",
+  "allenstein": "DEU",
+  "kaunas": "LTU",
+  "suwalki": "POL",
+  "bialystok": "POL",
+  "plock": "POL",
+  "bydgoszcz": "POL",
+  "gdynia": "POL",
+  "danzig": "DEU",
+  "groningen": "NLD",
+  "berlin": "DEU",
+  "brabant": "NLD",
+  "ljubljana": "YUG",
+  "trieste": "ITA",
+  "stettin": "DEU",
+  "kolberg": "DEU",
+  "zilina": "SVK",
+  "krakow": "POL",
+  "presov": "SVK",
+  "miskolc": "HUN",
+  "przemysl": "POL",
+  "uzhgorod": "HUN",
+  "budapest": "HUN",
+  "luck": "POL",
+  "pinsk_marshes": "POL",
+  "lwow": "POL",
+  "lublin": "POL",
+  "brest_litovsk": "POL",
+  "mozyr": "SOV",
+  "zhitomir": "SOV",
+  "kamenets_podolsky": "SOV",
+  "tarnopol": "POL",
+  "grodno": "POL",
+  "novogrudok": "POL",
+  "wilno": "POL",
+  "glebokie": "POL",
+  "minsk": "SOV",
+  "kielce": "POL",
+  "warsaw": "POL",
+  "stanislawow": "POL",
+  "cluj": "ROU",
+  "cernauti": "ROU",
+  "daugavpils": "LVA",
+  "vitebsk": "SOV",
+  "velikiye_luki": "SOV",
+  "riga": "LVA",
+  "pskov": "SOV",
+  "tartu": "EST",
+  "tallinn": "EST",
+  "leningrad": "SOV",
+  "estonian_islands": "EST",
+  "lapland": "FIN",
+  "tromso": "NOR",
+  "petsamo": "FIN",
+  "murmansk": "SOV",
+  "kem_and_karelia": "SOV",
+  "oulu": "FIN",
+  "kiruna": "SWE",
+  "kuopio": "FIN",
+  "vaasa": "FIN",
+  "helsinki": "FIN",
+  "turku": "FIN",
+  "tampere": "FIN",
+  "viipuri": "FIN",
+  "petrozavodsk": "SOV",
+  "sortavala": "FIN",
+  "umea": "SWE",
+  "narvik": "NOR",
+  "sundsvall": "SWE",
+  "dalarna": "SWE",
+  "lillehammer": "NOR",
+  "gothenburg": "SWE",
+  "oslo": "NOR",
+  "stockholm": "SWE",
+  "smaland": "SWE",
+  "scania": "SWE",
+  "trondheim": "NOR",
+  "gotland": "SWE",
+  "bergen": "NOR",
+  "kristiansand": "NOR",
+  "svalbard": "NOR",
+  "copenhagen": "DNK",
+  "faroe_islands": "DNK",
+  "reykjavik": "ISL",
+  "akureyri": "ISL",
+  "amsterdam": "NLD",
+  "brussels": "BEL",
+  "antwerp": "BEL",
+  "ardennes": "BEL",
+  "sedan": "FRA",
+  "lille": "FRA",
+  "reims": "FRA",
+  "south_wales": "GBR",
+  "north_wales": "GBR",
+  "manchester": "GBR",
+  "birmingham": "GBR",
+  "bristol": "GBR",
+  "newcastle": "GBR",
+  "yorkshire": "GBR",
+  "glasgow": "GBR",
+  "lincoln": "GBR",
+  "east_anglia": "GBR",
+  "kent": "GBR",
+  "london": "GBR",
+  "southampton": "GBR",
+  "plymouth": "GBR",
+  "aberdeen": "GBR",
+  "edinburgh": "GBR",
+  "hebrides": "GBR",
+  "orkney": "GBR",
+  "northern_ireland": "GBR",
+  "dublin": "IRL",
+  "galway": "IRL",
+  "cork": "IRL",
+  "dijon": "FRA",
+  "nice": "FRA",
+  "turin": "ITA",
+  "marseille": "FRA",
+  "lyon": "FRA",
+  "savoy": "FRA",
+  "geneva": "CHE",
+  "toulouse": "FRA",
+  "barcelona": "ESP",
+  "zaragoza": "ESP",
+  "montpellier": "FRA",
+  "bordeaux": "FRA",
+  "limoges": "FRA",
+  "belfort": "FRA",
+  "vichy": "FRA",
+  "nantes": "FRA",
+  "tours": "FRA",
+  "bilbao": "ESP",
+  "rennes": "FRA",
+  "cherbourg": "FRA",
+  "brest": "FRA",
+  "normandy": "FRA",
+  "rouen": "FRA",
+  "orleans": "FRA",
+  "amiens": "FRA",
+  "paris": "FRA",
+  "corsica": "FRA",
+  "milan": "ITA",
+  "badajoz": "ESP",
+  "algarve": "PRT",
+  "lisbon": "PRT",
+  "toledo": "ESP",
+  "madrid": "ESP",
+  "seville": "ESP",
+  "porto": "PRT",
+  "salamanca": "ESP",
+  "cadiz": "ESP",
+  "gibraltar": "GBR",
+  "granada": "ESP",
+  "tetuan": "ESP",
+  "galicia": "ESP",
+  "asturias": "ESP",
+  "burgos": "ESP",
+  "valencia": "ESP",
+  "cartagena": "ESP",
+  "balearic_islands": "ESP",
+  "azores": "PRT",
+  "madeira": "PRT",
+  "canary_islands": "ESP",
+  "genoa": "ITA",
+  "ancona": "ITA",
+  "florence": "ITA",
+  "rome": "ITA",
+  "pescara": "ITA",
+  "foggia": "ITA",
+  "naples": "ITA",
+  "taranto": "ITA",
+  "calabria": "ITA",
+  "bologna": "ITA",
+  "palermo": "ITA",
+  "messina": "ITA",
+  "sardinia": "ITA",
+  "zara": "ITA",
+  "split": "YUG",
+  "banja_luka": "YUG",
+  "malta": "GBR",
+  "vlore": "ALB",
+  "epirus": "GRC",
+  "skopje": "YUG",
+  "tirana": "ALB",
+  "montenegro": "YUG",
+  "pristina": "YUG",
+  "sarajevo": "YUG",
+  "novi_sad": "YUG",
+  "szeged": "HUN",
+  "pecs": "HUN",
+  "belgrade": "YUG",
+  "timisoara": "ROU",
+  "nis": "YUG",
+  "craiova": "ROU",
+  "sofia": "BGR",
+  "salonika": "GRC",
+  "debrecen": "HUN",
+  "oradea": "ROU",
+  "pleven": "BGR",
+  "brasov": "ROU",
+  "ploiesti": "ROU",
+  "bucharest": "ROU",
+  "constanta": "ROU",
+  "south_dobruja": "ROU",
+  "galati": "ROU",
+  "izmail": "ROU",
+  "varna": "BGR",
+  "ruse": "BGR",
+  "iasi": "ROU",
+  "vinnitsa": "SOV",
+  "chisinau": "ROU",
+  "tiraspol": "SOV",
+  "odessa": "SOV",
+  "edirne": "TUR",
+  "plovdiv": "BGR",
+  "thrace": "GRC",
+  "larissa": "GRC",
+  "athens": "GRC",
+  "peloponnese": "GRC",
+  "aegean_islands": "GRC",
+  "rhodes": "ITA",
+  "crete": "GRC",
+  "cyprus": "GBR",
+  "van": "TUR",
+  "tabriz": "IRN",
+  "erzurum": "TUR",
+  "diyarbakir": "TUR",
+  "mosul": "IRQ",
+  "kirkuk": "IRQ",
+  "deir_ez_zor": "FRA",
+  "yerevan": "SOV",
+  "istanbul": "TUR",
+  "hatay": "TUR",
+  "aleppo": "FRA",
+  "adana": "TUR",
+  "bursa": "TUR",
+  "trabzon": "TUR",
+  "samsun": "TUR",
+  "izmir": "TUR",
+  "ankara": "TUR",
+  "konya": "TUR",
+  "zonguldak": "TUR",
+  "antalya": "TUR",
+  "batumi": "SOV",
+  "tbilisi": "SOV",
+  "chernigov": "SOV",
+  "gomel": "SOV",
+  "bryansk": "SOV",
+  "sumy": "SOV",
+  "poltava": "SOV",
+  "kiev": "SOV",
+  "mogilev": "SOV",
+  "semipalatinsk": "SOV",
+  "altay": "SIK",
+  "ili_and_kuldja": "SIK",
+  "alma_ata": "SOV",
+  "karaganda": "SOV",
+  "pavlodar": "SOV",
+  "altai": "SOV",
+  "aksu": "SIK",
+  "frunze": "SOV",
+  "dzhambul": "SOV",
+  "smolensk": "SOV",
+  "novgorod": "SOV",
+  "kalinin": "SOV",
+  "krasnodar": "SOV",
+  "novorossiysk": "SOV",
+  "maikop": "SOV",
+  "rostov_on_don": "SOV",
+  "salsk": "SOV",
+  "stavropol": "SOV",
+  "nalchik": "SOV",
+  "grozny": "SOV",
+  "makhachkala": "SOV",
+  "kirovabad": "SOV",
+  "elista": "SOV",
+  "baku": "SOV",
+  "kashgar": "SIK",
+  "fergana": "SOV",
+  "tashkent": "SOV",
+  "bukhara": "SOV",
+  "kzyl_orda": "SOV",
+  "stalinabad": "SOV",
+  "pamir": "SOV",
+  "kabul": "AFG",
+  "mazar_i_sharif": "AFG",
+  "ashkhabad": "SOV",
+  "archangel": "SOV",
+  "vologda": "SOV",
+  "volkhov": "SOV",
+  "kirovograd": "SOV",
+  "dnepropetrovsk": "SOV",
+  "nikolaev": "SOV",
+  "uman": "SOV",
+  "moscow": "SOV",
+  "kaluga": "SOV",
+  "orel": "SOV",
+  "kursk": "SOV",
+  "belgorod": "SOV",
+  "kharkov": "SOV",
+  "lipetsk": "SOV",
+  "voronezh": "SOV",
+  "voroshilovgrad": "SOV",
+  "stalino": "SOV",
+  "tambov": "SOV",
+  "saratov": "SOV",
+  "uryupinsk": "SOV",
+  "stalingrad": "SOV",
+  "zaporozhye": "SOV",
+  "ulan_ude": "SOV",
+  "uliastai": "MNG",
+  "tannu_tuva": "SOV",
+  "irkutsk": "SOV",
+  "bratsk": "SOV",
+  "bodaibo": "SOV",
+  "chita": "SOV",
+  "ulan_bator": "MNG",
+  "choibalsan": "MNG",
+  "aldan": "SOV",
+  "blagoveshchensk": "SOV",
+  "khingan": "MAN",
+  "hailar": "MAN",
+  "komsomolsk": "SOV",
+  "khabarovsk": "SOV",
+  "kiamusze": "MAN",
+  "heiho": "MAN",
+  "okhotsk": "SOV",
+  "sovetskaya_gavan": "SOV",
+  "vladivostok": "SOV",
+  "yakutsk": "SOV",
+  "verkhoyansk": "SOV",
+  "magadan": "SOV",
+  "chongjin": "KOR",
+  "tunghwa": "MAN",
+  "mutankiang": "MAN",
+  "aral_desert": "SOV",
+  "herat": "AFG",
+  "meshed": "IRN",
+  "krasnovodsk": "SOV",
+  "mangyshlak": "SOV",
+  "guryev": "SOV",
+  "aktyubinsk": "SOV",
+  "uralsk": "SOV",
+  "orenburg": "SOV",
+  "kurgan": "SOV",
+  "tyumen": "SOV",
+  "akmolinsk": "SOV",
+  "sverdlovsk": "SOV",
+  "khanty_country": "SOV",
+  "tomsk": "SOV",
+  "omsk": "SOV",
+  "novosibirsk": "SOV",
+  "chelyabinsk": "SOV",
+  "stalinsk": "SOV",
+  "ufa": "SOV",
+  "abakan": "SOV",
+  "kobdo": "MNG",
+  "kuibyshev": "SOV",
+  "kazan": "SOV",
+  "astrakhan": "SOV",
+  "saransk": "SOV",
+  "crimea": "SOV",
+  "sevastopol": "SOV",
+  "anadyr": "SOV",
+  "kamchatka": "SOV",
+  "okha": "SOV",
+  "karafuto": "JPN",
+  "yamal": "SOV",
+  "norilsk": "SOV",
+  "yeniseysk": "SOV",
+  "vorkuta": "SOV",
+  "naryan_mar": "SOV",
+  "syktyvkar": "SOV",
+  "vilyuysk": "SOV",
+  "tiksi": "SOV",
+  "evenkia": "SOV",
+  "taymyr": "SOV",
+  "kotlas": "SOV",
+  "kirov": "SOV",
+  "novaya_zemlya": "SOV",
+  "krasnoyarsk": "SOV",
+  "paramushir": "JPN",
+  "resht": "IRN",
+  "izhevsk": "SOV",
+  "perm": "SOV",
+  "tula": "SOV",
+  "ryazan": "SOV",
+  "gorky": "SOV",
+  "yaroslavl": "SOV",
+  "ivanovo": "SOV",
+  "tungliao": "MAN",
+  "silingol": "MEN",
+  "sainshand": "MNG",
+  "tihwa": "SIK",
+  "hami": "SIK",
+  "kweisui": "MEN",
+  "gobi": "MNG",
+  "alashan": "CHI",
+  "ordos": "CHI",
+  "jiuquan": "CHI",
+  "taiyuan": "CHI",
+  "yulin": "CHI",
+  "ningsia": "CHI",
+  "lanchow": "CHI",
+  "wuwei": "CHI",
+  "pingliang": "CHI",
+  "chengtu": "CHI",
+  "batang": "CHI",
+  "sining": "CHI",
+  "yushu": "CHI",
+  "yenan": "CHI",
+  "sian": "CHI",
+  "hanchung": "CHI",
+  "golmud": "CHI",
+  "kunming": "CHI",
+  "mengtsz": "CHI",
+  "tali": "CHI",
+  "ipin": "CHI",
+  "kweiyang": "CHI",
+  "liuchow": "CHI",
+  "lashio": "GBR",
+  "myitkyina": "GBR",
+  "chamdo": "TIB",
+  "kangting": "CHI",
+  "cao_bang": "FRA",
+  "dien_bien_phu": "FRA",
+  "luang_prabang": "FRA",
+  "taunggyi": "GBR",
+  "nanning": "CHI",
+  "kweilin": "CHI",
+  "chankiang": "CHI",
+  "chihkiang": "CHI",
+  "hengyang": "CHI",
+  "shaokwan": "CHI",
+  "canton": "CHI",
+  "swatow": "CHI",
+  "hong_kong": "GBR",
+  "kanchow": "CHI",
+  "amoy": "CHI",
+  "hainan": "CHI",
+  "foochow": "CHI",
+  "shangjao": "CHI",
+  "kinhwa": "CHI",
+  "ningpo": "CHI",
+  "anking": "CHI",
+  "hangchow": "CHI",
+  "nanking": "CHI",
+  "shanghai": "CHI",
+  "yencheng": "CHI",
+  "pengpu": "CHI",
+  "suchow": "CHI",
+  "hofei": "CHI",
+  "yimeng_hills": "CHI",
+  "tsinan": "CHI",
+  "kaifeng": "CHI",
+  "hantan": "CHI",
+  "paoting": "CHI",
+  "tsingtao": "CHI",
+  "chengteh_gate": "CHI",
+  "peking": "CHI",
+  "kalgan": "MEN",
+  "chengteh": "MAN",
+  "tientsin": "CHI",
+  "chinchow": "MAN",
+  "changzhi": "CHI",
+  "wanhsien": "CHI",
+  "chungking": "CHI",
+  "enshih": "CHI",
+  "changsha": "CHI",
+  "yoyang": "CHI",
+  "wuhan": "CHI",
+  "nanchang": "CHI",
+  "ichang": "CHI",
+  "linfen": "CHI",
+  "loyang": "CHI",
+  "nanyang": "CHI",
+  "siangyang": "CHI",
+  "lhasa": "TIB",
+  "changtang": "TIB",
+  "taklamakan": "SIK",
+  "tatung": "MEN",
+  "chengchow": "CHI",
+  "sinyang": "CHI",
+  "harbin": "MAN",
+  "tsitsihar": "MAN",
+  "hsinking": "MAN",
+  "mukden": "MAN",
+  "antung": "MAN",
+  "hungnam": "KOR",
+  "dairen": "JPN",
+  "sinuiju": "KOR",
+  "khotan": "SIK",
+  "leh": "IND",
+  "gilgit": "IND",
+  "gartok": "TIB",
+  "dibrugarh": "IND",
+  "thimphu": "BTN",
+  "shigatse": "TIB",
+  "calcutta": "IND",
+  "kathmandu": "NPL",
+  "lucknow": "IND",
+  "ambala": "IND",
+  "kagoshima": "JPN",
+  "fukuoka": "JPN",
+  "nagasaki": "JPN",
+  "shikoku": "JPN",
+  "tottori": "JPN",
+  "osaka": "JPN",
+  "hiroshima": "JPN",
+  "kanazawa": "JPN",
+  "nagoya": "JPN",
+  "kii_peninsula": "JPN",
+  "niigata": "JPN",
+  "nagano": "JPN",
+  "sendai": "JPN",
+  "aomori": "JPN",
+  "tokyo": "JPN",
+  "shizuoka": "JPN",
+  "hakodate": "JPN",
+  "sapporo": "JPN",
+  "kushiro": "JPN",
+  "okinawa": "JPN",
+  "iwo_jima": "JPN",
+  "southern_kuriles": "JPN",
+  "seoul": "KOR",
+  "pyongyang": "KOR",
+  "taejon": "KOR",
+  "pusan": "KOR",
+  "kwangju": "KOR",
+  "taihoku": "JPN",
+  "takao": "JPN",
+  "zamboanga": "USA",
+  "davao": "USA",
+  "leyte": "USA",
+  "legaspi": "USA",
+  "manila": "USA",
+  "lingayen": "USA",
+  "aparri": "USA",
+  "cebu": "USA",
+  "palawan": "USA",
+  "mindoro": "USA",
+  "kontum": "FRA",
+  "nha_trang": "FRA",
+  "saigon": "FRA",
+  "phnom_penh": "FRA",
+  "hue_and_da_nang": "FRA",
+  "siem_reap": "FRA",
+  "savannakhet": "FRA",
+  "mekong_delta": "FRA",
+  "bangkok": "THA",
+  "vientiane": "FRA",
+  "vinh": "FRA",
+  "chiang_mai": "THA",
+  "korat": "THA",
+  "udon_thani": "THA",
+  "phitsanulok": "THA",
+  "hanoi": "FRA",
+  "kanchanaburi": "THA",
+  "moulmein": "GBR",
+  "tenasserim": "GBR",
+  "songkhla": "THA",
+  "penang": "GBR",
+  "kota_bharu": "GBR",
+  "akyab": "GBR",
+  "chittagong": "IND",
+  "prome": "GBR",
+  "rangoon": "GBR",
+  "imphal": "IND",
+  "chindwin": "GBR",
+  "mandalay": "GBR",
+  "kuala_lumpur": "GBR",
+  "singapore": "GBR",
+  "jesselton": "GBR",
+  "tarakan": "NLD",
+  "miri": "GBR",
+  "kuching": "GBR",
+  "pontianak": "NLD",
+  "balikpapan": "NLD",
+  "banjarmasin": "NLD",
+  "timor": "NLD",
+  "dili": "PRT",
+  "merauke": "NLD",
+  "hollandia": "NLD",
+  "fly_river": "AUS",
+  "vogelkop": "NLD",
+  "wewak": "AUS",
+  "surabaya": "NLD",
+  "semarang": "NLD",
+  "ambon": "NLD",
+  "aru_and_tanimbar": "NLD",
+  "makassar": "NLD",
+  "menado": "NLD",
+  "kendari": "NLD",
+  "bandung": "NLD",
+  "batavia": "NLD",
+  "halmahera": "NLD",
+  "jambi": "NLD",
+  "palembang": "NLD",
+  "padang": "NLD",
+  "medan": "NLD",
+  "lampung": "NLD",
+  "sabang": "NLD",
+  "bali": "NLD",
+  "bangka": "NLD",
+  "srinagar": "IND",
+  "peshawar": "IND",
+  "gauhati": "IND",
+  "darjeeling": "IND",
+  "dacca": "IND",
+  "cuttack": "IND",
+  "jamshedpur": "IND",
+  "patna": "IND",
+  "multan": "IND",
+  "quetta": "IND",
+  "rawalpindi": "IND",
+  "kalat": "IND",
+  "kandahar": "AFG",
+  "sukkur": "IND",
+  "karachi": "IND",
+  "zahedan": "IRN",
+  "lahore": "IND",
+  "jaipur": "IND",
+  "jodhpur": "IND",
+  "delhi": "IND",
+  "bhopal": "IND",
+  "indore": "IND",
+  "ahmedabad": "IND",
+  "kathiawar": "IND",
+  "bombay": "IND",
+  "allahabad": "IND",
+  "raipur": "IND",
+  "vizagapatam": "IND",
+  "madras": "IND",
+  "mysore": "IND",
+  "hyderabad": "IND",
+  "nagpur": "IND",
+  "poona": "IND",
+  "goa": "PRT",
+  "madurai": "IND",
+  "cochin": "IND",
+  "andaman_islands": "IND",
+  "colombo": "GBR",
+  "trincomalee": "GBR",
+  "kerman": "IRN",
+  "kermanshah": "IRN",
+  "tehran": "IRN",
+  "baghdad": "IRQ",
+  "isfahan": "IRN",
+  "abadan": "IRN",
+  "basra": "IRQ",
+  "shiraz": "IRN",
+  "yazd": "IRN",
+  "bandar_abbas": "IRN",
+  "najaf": "IRQ",
+  "dhahran": "SAU",
+  "rutbah": "IRQ",
+  "hail": "SAU",
+  "amman": "GBR",
+  "homs": "FRA",
+  "beirut": "FRA",
+  "damascus": "FRA",
+  "jerusalem": "GBR",
+  "negev": "GBR",
+  "sinai": "EGY",
+  "al_jawf": "SAU",
+  "empty_quarter": "SAU",
+  "riyadh": "SAU",
+  "bahrain": "GBR",
+  "trucial_coast": "GBR",
+  "dhofar": "GBR",
+  "hadhramaut": "GBR",
+  "sanaa": "YEM",
+  "asir": "SAU",
+  "medina": "SAU",
+  "mecca": "SAU",
+  "aden": "GBR",
+  "socotra": "GBR",
+  "muscat": "GBR",
+  "maldives": "GBR",
+  "macau": "PRT",
+  "oujda": "FRA",
+  "oran": "FRA",
+  "colomb_bechar": "FRA",
+  "tafilalt": "FRA",
+  "fez": "FRA",
+  "agadir": "FRA",
+  "casablanca": "FRA",
+  "marrakesh": "FRA",
+  "villa_cisneros": "ESP",
+  "atar": "FRA",
+  "adrar": "FRA",
+  "laghouat": "FRA",
+  "tamanrasset": "FRA",
+  "gao": "FRA",
+  "taoudenni": "FRA",
+  "bilma": "FRA",
+  "agadez": "FRA",
+  "ouargla": "FRA",
+  "fezzan": "ITA",
+  "ghadames": "ITA",
+  "mareth": "FRA",
+  "constantine": "FRA",
+  "algiers": "FRA",
+  "tunis": "FRA",
+  "sfax": "FRA",
+  "tripoli": "ITA",
+  "misrata": "ITA",
+  "el_agheila": "ITA",
+  "kufra": "ITA",
+  "faya_largeau": "FRA",
+  "kharga": "EGY",
+  "wadi_halfa": "GBR",
+  "darfur": "GBR",
+  "tobruk": "ITA",
+  "jarabub": "ITA",
+  "sidi_barrani": "EGY",
+  "benghazi": "ITA",
+  "siwa": "EGY",
+  "red_sea_coast": "EGY",
+  "aswan": "EGY",
+  "asyut": "EGY",
+  "cairo": "EGY",
+  "port_sudan": "GBR",
+  "khartoum": "GBR",
+  "el_alamein": "EGY",
+  "alexandria": "EGY",
+  "suez_canal": "EGY",
+  "wau": "GBR",
+  "bangassou": "FRA",
+  "juba": "GBR",
+  "el_obeid": "GBR",
+  "malakal": "GBR",
+  "ituri": "BEL",
+  "gulu": "GBR",
+  "jimma": "ETH",
+  "kisumu": "GBR",
+  "kassala": "GBR",
+  "gondar": "ETH",
+  "asmara": "ITA",
+  "abeche": "FRA",
+  "ogaden": "ETH",
+  "cape_guardafui": "ITA",
+  "obbia": "ITA",
+  "mogadishu": "ITA",
+  "kismayu": "ITA",
+  "garissa": "GBR",
+  "marsabit": "GBR",
+  "neghelli": "ETH",
+  "harar": "ETH",
+  "dessie": "ETH",
+  "djibouti": "FRA",
+  "berbera": "GBR",
+  "assab": "ITA",
+  "addis_ababa": "ETH",
+  "mombasa": "GBR",
+  "mbeya": "GBR",
+  "kasama": "GBR",
+  "tabora": "GBR",
+  "dar_es_salaam": "GBR",
+  "arusha": "GBR",
+  "albertville": "BEL",
+  "lindi": "GBR",
+  "nairobi": "GBR",
+  "mwanza": "GBR",
+  "kampala": "GBR",
+  "lichinga": "PRT",
+  "nyasaland": "GBR",
+  "nampula": "PRT",
+  "kivu": "BEL",
+  "ruanda_urundi": "BEL",
+  "lusaka": "GBR",
+  "elisabethville": "BEL",
+  "bulawayo": "GBR",
+  "bechuanaland": "GBR",
+  "salisbury": "GBR",
+  "messina_zaf": "ZAF",
+  "barotseland": "GBR",
+  "cuando_cubango": "PRT",
+  "moxico": "PRT",
+  "ndola": "GBR",
+  "tete": "PRT",
+  "lourenco_marques": "PRT",
+  "beira": "PRT",
+  "quelimane": "PRT",
+  "keetmanshoop": "ZAF",
+  "kimberley": "ZAF",
+  "windhoek": "ZAF",
+  "johannesburg": "ZAF",
+  "bloemfontein": "ZAF",
+  "port_elizabeth": "ZAF",
+  "cape_town": "ZAF",
+  "durban": "ZAF",
+  "transkei": "ZAF",
+  "ovamboland": "ZAF",
+  "walvis_bay": "ZAF",
+  "mocamedes": "PRT",
+  "malanje": "PRT",
+  "leopoldville": "BEL",
+  "benguela": "PRT",
+  "luanda": "PRT",
+  "luluabourg": "BEL",
+  "lake_leopold": "BEL",
+  "brazzaville": "FRA",
+  "coquilhatville": "BEL",
+  "libenge": "BEL",
+  "stanleyville": "BEL",
+  "ouesso": "FRA",
+  "bangui": "FRA",
+  "libreville": "FRA",
+  "fort_archambault": "FRA",
+  "garoua": "FRA",
+  "fort_lamy": "FRA",
+  "douala": "FRA",
+  "maiduguri": "GBR",
+  "jos_and_yola": "GBR",
+  "rio_muni": "ESP",
+  "port_harcourt": "GBR",
+  "conakry": "FRA",
+  "freetown": "GBR",
+  "kankan": "FRA",
+  "bissau": "PRT",
+  "kaolack": "FRA",
+  "bamako": "FRA",
+  "bouake": "FRA",
+  "monrovia": "LBR",
+  "bathurst": "GBR",
+  "dakar": "FRA",
+  "nouakchott": "FRA",
+  "nema": "FRA",
+  "cotonou": "FRA",
+  "lagos": "GBR",
+  "ibadan": "GBR",
+  "niamey": "FRA",
+  "accra": "GBR",
+  "tamale": "GBR",
+  "ouagadougou": "FRA",
+  "timbuktu": "FRA",
+  "mopti": "FRA",
+  "zinder": "FRA",
+  "kano": "GBR",
+  "sokoto": "GBR",
+  "abidjan": "FRA",
+  "kumasi": "GBR",
+  "sao_tome": "PRT",
+  "cape_verde": "PRT",
+  "majunga": "FRA",
+  "diego_suarez": "FRA",
+  "tananarive": "FRA",
+  "tulear": "FRA",
+  "fort_dauphin": "FRA",
+  "reunion": "FRA",
+  "seychelles": "GBR",
+  "mauritius": "GBR",
+  "ascension": "GBR",
+  "seattle": "USA",
+  "vancouver": "CAN",
+  "spokane": "USA",
+  "portland": "USA",
+  "boise": "USA",
+  "montana": "USA",
+  "wyoming": "USA",
+  "salt_lake_city": "USA",
+  "nevada": "USA",
+  "calgary": "CAN",
+  "regina": "CAN",
+  "dakotas": "USA",
+  "winnipeg": "CAN",
+  "minneapolis": "USA",
+  "des_moines": "USA",
+  "omaha": "USA",
+  "thunder_bay": "CAN",
+  "upper_michigan": "USA",
+  "milwaukee": "USA",
+  "detroit": "USA",
+  "sudbury": "CAN",
+  "toronto": "CAN",
+  "cleveland": "USA",
+  "indianapolis": "USA",
+  "chicago": "USA",
+  "pittsburgh": "USA",
+  "west_virginia": "USA",
+  "kentucky": "USA",
+  "philadelphia": "USA",
+  "buffalo": "USA",
+  "new_york": "USA",
+  "washington": "USA",
+  "ottawa": "CAN",
+  "quebec_city": "CAN",
+  "boston": "USA",
+  "maine": "USA",
+  "new_brunswick": "CAN",
+  "phoenix": "USA",
+  "sonora": "MEX",
+  "baja_california": "MEX",
+  "los_angeles": "USA",
+  "albuquerque": "USA",
+  "fresno": "USA",
+  "san_francisco": "USA",
+  "chihuahua": "MEX",
+  "denver": "USA",
+  "oklahoma": "USA",
+  "lubbock": "USA",
+  "el_paso": "USA",
+  "san_antonio": "USA",
+  "dallas": "USA",
+  "houston": "USA",
+  "tampico": "MEX",
+  "monterrey": "MEX",
+  "new_orleans": "USA",
+  "little_rock": "USA",
+  "memphis": "USA",
+  "tennessee": "USA",
+  "birmingham_usa": "USA",
+  "jacksonville": "USA",
+  "atlanta": "USA",
+  "miami": "USA",
+  "carolinas": "USA",
+  "norfolk": "USA",
+  "kansas_city": "USA",
+  "saint_louis": "USA",
+  "attu": "USA",
+  "kodiak": "USA",
+  "anchorage": "USA",
+  "nome": "USA",
+  "fairbanks": "USA",
+  "yukon": "CAN",
+  "prince_rupert": "CAN",
+  "juneau": "USA",
+  "hawaii": "USA",
+  "yellowknife": "CAN",
+  "edmonton": "CAN",
+  "prince_albert": "CAN",
+  "churchill": "CAN",
+  "keewatin": "CAN",
+  "hudson_bay_lowland": "CAN",
+  "montreal": "CAN",
+  "northern_quebec": "CAN",
+  "saguenay": "CAN",
+  "ungava": "CAN",
+  "labrador": "GBR",
+  "halifax": "CAN",
+  "mackenzie_delta": "CAN",
+  "victoria_island": "CAN",
+  "ellesmere_island": "CAN",
+  "baffin_island": "CAN",
+  "saint_john_s": "GBR",
+  "godthaab": "DNK",
+  "angmagssalik": "DNK",
+  "thule": "DNK",
+  "scoresbysund": "DNK",
+  "bermuda": "GBR",
+  "mazatlan": "MEX",
+  "veracruz": "MEX",
+  "san_luis_potosi": "MEX",
+  "yucatan": "MEX",
+  "belize": "GBR",
+  "guatemala_city": "GTM",
+  "chiapas": "MEX",
+  "acapulco": "MEX",
+  "mexico_city": "MEX",
+  "guadalajara": "MEX",
+  "tegucigalpa": "HND",
+  "san_salvador": "SLV",
+  "managua": "NIC",
+  "san_jose": "CRI",
+  "panama_city": "PAN",
+  "panama_canal": "PAN",
+  "medellin": "COL",
+  "guantanamo": "CUB",
+  "santiago_de_cuba": "CUB",
+  "havana": "CUB",
+  "jamaica": "GBR",
+  "port_au_prince": "HTI",
+  "ciudad_trujillo": "DOM",
+  "puerto_rico": "USA",
+  "bahamas": "GBR",
+  "martinique": "FRA",
+  "trinidad": "GBR",
+  "barbados": "GBR",
+  "curacao": "NLD",
+  "cali": "COL",
+  "bogota": "COL",
+  "llanos": "COL",
+  "quito": "ECU",
+  "iquitos": "PER",
+  "barranquilla": "COL",
+  "bucaramanga": "COL",
+  "maracaibo": "VEN",
+  "amazonas": "VEN",
+  "barinas": "VEN",
+  "ciudad_bolivar": "VEN",
+  "upper_amazon": "BRA",
+  "georgetown": "GBR",
+  "boa_vista": "BRA",
+  "caracas": "VEN",
+  "maturin": "VEN",
+  "manaus": "BRA",
+  "paramaribo": "NLD",
+  "cayenne": "FRA",
+  "amapa": "BRA",
+  "belem": "BRA",
+  "altamira": "BRA",
+  "guayaquil": "ECU",
+  "trujillo": "PER",
+  "galapagos": "ECU",
+  "cuzco": "PER",
+  "lima": "PER",
+  "arequipa": "PER",
+  "la_paz": "BOL",
+  "antofagasta": "CHL",
+  "beni": "BOL",
+  "cochabamba": "BOL",
+  "potosi": "BOL",
+  "salta": "ARG",
+  "gran_chaco": "PRY",
+  "santa_cruz": "BOL",
+  "campo_grande": "BRA",
+  "porto_velho": "BRA",
+  "cuiaba": "BRA",
+  "tucuman": "ARG",
+  "la_serena": "CHL",
+  "cordoba": "ARG",
+  "mendoza": "ARG",
+  "santiago": "CHL",
+  "concepcion": "CHL",
+  "neuquen": "ARG",
+  "puerto_montt": "CHL",
+  "comodoro_rivadavia": "ARG",
+  "punta_arenas": "CHL",
+  "tierra_del_fuego": "ARG",
+  "santa_cruz_arg": "ARG",
+  "chaco": "ARG",
+  "asuncion": "PRY",
+  "corrientes": "ARG",
+  "rosario": "ARG",
+  "porto_alegre": "BRA",
+  "montevideo": "URY",
+  "curitiba": "BRA",
+  "florianopolis": "BRA",
+  "la_pampa": "ARG",
+  "bahia_blanca": "ARG",
+  "buenos_aires": "ARG",
+  "falkland_islands": "GBR",
+  "sao_luis": "BRA",
+  "tocantins": "BRA",
+  "goias": "BRA",
+  "belo_horizonte": "BRA",
+  "sao_paulo": "BRA",
+  "teresina": "BRA",
+  "fortaleza": "BRA",
+  "recife": "BRA",
+  "salvador": "BRA",
+  "natal": "BRA",
+  "vitoria": "BRA",
+  "rio_de_janeiro": "BRA",
+  "perth": "AUS",
+  "geraldton": "AUS",
+  "kalgoorlie": "AUS",
+  "port_hedland": "AUS",
+  "gibson_desert": "AUS",
+  "oodnadatta": "AUS",
+  "whyalla": "AUS",
+  "broome": "AUS",
+  "darwin": "AUS",
+  "katherine": "AUS",
+  "alice_springs": "AUS",
+  "cape_york": "AUS",
+  "mount_isa": "AUS",
+  "adelaide": "AUS",
+  "charleville": "AUS",
+  "broken_hill": "AUS",
+  "mildura": "AUS",
+  "townsville": "AUS",
+  "rockhampton": "AUS",
+  "brisbane": "AUS",
+  "newcastle_aus": "AUS",
+  "sydney": "AUS",
+  "melbourne": "AUS",
+  "tasmania": "AUS",
+  "dunedin": "NZL",
+  "christchurch": "NZL",
+  "auckland": "NZL",
+  "wellington": "NZL",
+  "lae_and_madang": "AUS",
+  "port_moresby": "AUS",
+  "admiralty_islands": "AUS",
+  "milne_bay": "AUS",
+  "rabaul": "AUS",
+  "cape_gloucester": "AUS",
+  "bougainville": "AUS",
+  "santa_cruz_islands": "GBR",
+  "guadalcanal": "GBR",
+  "new_georgia": "GBR",
+  "espiritu_santo": "GBR",
+  "noumea": "FRA",
+  "fiji": "GBR",
+  "samoa": "NZL",
+  "tonga": "GBR",
+  "tahiti": "FRA",
+  "christmas_island": "GBR",
+  "tarawa": "GBR",
+  "kwajalein": "JPN",
+  "ponape": "JPN",
+  "truk": "JPN",
+  "peleliu": "JPN",
+  "saipan": "JPN",
+  "guam": "USA",
+  "wake_island": "USA",
+  "midway": "USA"
+ },
+ "wars": [
+  [
+   "DEU",
+   "POL"
+  ],
+  [
+   "SVK",
+   "POL"
+  ],
+  [
+   "DEU",
+   "GBR"
+  ],
+  [
+   "DEU",
+   "FRA"
+  ],
+  [
+   "DEU",
+   "CAN"
+  ],
+  [
+   "DEU",
+   "AUS"
+  ],
+  [
+   "DEU",
+   "NZL"
+  ],
+  [
+   "DEU",
+   "ZAF"
+  ],
+  [
+   "DEU",
+   "IND"
+  ],
+  [
+   "JPN",
+   "CHI"
+  ],
+  [
+   "JPN",
+   "CCP"
+  ],
+  [
+   "MAN",
+   "CHI"
+  ],
+  [
+   "MAN",
+   "CCP"
+  ],
+  [
+   "MEN",
+   "CHI"
+  ],
+  [
+   "MEN",
+   "CCP"
+  ]
+ ],
+ "armies": [
+  {
+   "faction": "DEU",
+   "region": "kolberg",
+   "units": {
+    "rifles": 3,
+    "ifv": 2,
+    "tank": 4,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "upper_silesia",
+   "units": {
+    "rifles": 3,
+    "ifv": 2,
+    "tank": 4,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "breslau",
+   "units": {
+    "rifles": 3,
+    "ifv": 2,
+    "tank": 4,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "allenstein",
+   "units": {
+    "rifles": 3,
+    "ifv": 2,
+    "tank": 4,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "stettin",
+   "units": {
+    "rifles": 3,
+    "ifv": 2,
+    "tank": 4,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "leipzig",
+   "units": {
+    "rifles": 3,
+    "ifv": 2,
+    "tank": 4,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "upper_silesia",
+   "units": {
+    "rifles": 4,
+    "mg": 1,
+    "ifv": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "breslau",
+   "units": {
+    "rifles": 4,
+    "mg": 1,
+    "ifv": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "kolberg",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "posen_march",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "breslau",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "upper_silesia",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "allenstein",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "konigsberg",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "danzig",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "brandenburg",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "zilina",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "posen_march",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "allenstein",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "stettin",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "memel",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "upper_silesia",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "breslau",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "bratislava",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "prague",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "vienna",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "saar",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "saar",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "rhineland",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "rhineland",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "baden",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "ruhr",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "bremen",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "wurttemberg",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "hamburg",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "berlin",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "munich",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "brno",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "tyrol",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "DEU",
+   "region": "hanover",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SVK",
+   "region": "bratislava",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SVK",
+   "region": "presov",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SVK",
+   "region": "zilina",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "warsaw",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "lodz",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "krakow",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "poznan",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "bydgoszcz",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "plock",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "katowice",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "bialystok",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "kielce",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "przemysl",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "lwow",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "bydgoszcz",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "warsaw",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "lublin",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "suwalki",
+   "units": {
+    "rifles": 4,
+    "recon": 2,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "poznan",
+   "units": {
+    "rifles": 4,
+    "recon": 2,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "luck",
+   "units": {
+    "rifles": 4,
+    "recon": 2,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "wilno",
+   "units": {
+    "rifles": 4,
+    "recon": 2,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "gdynia",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "brest_litovsk",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "grodno",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "tarnopol",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "novogrudok",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "POL",
+   "region": "pinsk_marshes",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "london",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "birmingham",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "kent",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "yorkshire",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "glasgow",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "southampton",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "lincoln",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "lille",
+   "units": {
+    "rifles": 4,
+    "mg": 1,
+    "ifv": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "lille",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "plymouth",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "newcastle",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "northern_ireland",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "orkney",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "gibraltar",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "malta",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "suez_canal",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "suez_canal",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "jerusalem",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "singapore",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "hong_kong",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "aden",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "khartoum",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "port_sudan",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "nairobi",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "kuala_lumpur",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "rangoon",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "berbera",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "kuching",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "colombo",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "freetown",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "lagos",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "accra",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "salisbury",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "kassala",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "mombasa",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "marsabit",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "cyprus",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "amman",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "saint_john_s",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "falkland_islands",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "jamaica",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "trinidad",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "fiji",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "dar_es_salaam",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "bahrain",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "kampala",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "mandalay",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "GBR",
+   "region": "kano",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "metz",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "strasbourg",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "lille",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "sedan",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "reims",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "amiens",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "metz",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "strasbourg",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "belfort",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "sedan",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "lille",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "paris",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "nice",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "savoy",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "savoy",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "reims",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "amiens",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "lille",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "brest",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "marseille",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "lyon",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "toulouse",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "corsica",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "tunis",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "constantine",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "casablanca",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "algiers",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "oran",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "damascus",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "beirut",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "hanoi",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "saigon",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "dakar",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "mareth",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "fez",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "djibouti",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "brazzaville",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "tananarive",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "noumea",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "fort_lamy",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "bamako",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "cayenne",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "martinique",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "douala",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "FRA",
+   "region": "diego_suarez",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "CAN",
+   "region": "ottawa",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "CAN",
+   "region": "halifax",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CAN",
+   "region": "vancouver",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CAN",
+   "region": "toronto",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "AUS",
+   "region": "sydney",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "AUS",
+   "region": "melbourne",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "AUS",
+   "region": "darwin",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "AUS",
+   "region": "brisbane",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "AUS",
+   "region": "perth",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "AUS",
+   "region": "port_moresby",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "AUS",
+   "region": "rabaul",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "NZL",
+   "region": "wellington",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ZAF",
+   "region": "johannesburg",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ZAF",
+   "region": "windhoek",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "ZAF",
+   "region": "cape_town",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "IND",
+   "region": "delhi",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "IND",
+   "region": "rawalpindi",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "IND",
+   "region": "calcutta",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "IND",
+   "region": "bombay",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "IND",
+   "region": "madras",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "IND",
+   "region": "quetta",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "IND",
+   "region": "peshawar",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "IND",
+   "region": "dibrugarh",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "IND",
+   "region": "lahore",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "IND",
+   "region": "karachi",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "EGY",
+   "region": "cairo",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "EGY",
+   "region": "alexandria",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "IRQ",
+   "region": "baghdad",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "IRQ",
+   "region": "mosul",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "turin",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "rome",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "bolzano",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "turin",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "genoa",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "milan",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "trieste",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "venice",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "naples",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "palermo",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "milan",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "venice",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "turin",
+   "units": {
+    "rifles": 6,
+    "mg": 1,
+    "mortar": 2
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "bolzano",
+   "units": {
+    "rifles": 6,
+    "mg": 1,
+    "mortar": 2
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "tripoli",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "tripoli",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "benghazi",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "tobruk",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "tirana",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "vlore",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "sardinia",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "zara",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "rhodes",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "misrata",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "messina",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "florence",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "taranto",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "addis_ababa",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "asmara",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "gondar",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "harar",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "mogadishu",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "jimma",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "kismayu",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "assab",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "dessie",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ITA",
+   "region": "ogaden",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "wuhan",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "nanking",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "hangchow",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "canton",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "taiyuan",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "wuhan",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "peking",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "tsinan",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "suchow",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "nanchang",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "kaifeng",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "taiyuan",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "canton",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "tientsin",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "wuhan",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "hailar",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "mukden",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "hsinking",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "harbin",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "mutankiang",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "hailar",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "shanghai",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "amoy",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "swatow",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "hainan",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "tsingtao",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "yencheng",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "pengpu",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "paoting",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "hantan",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "tokyo",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "osaka",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "fukuoka",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "sendai",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "seoul",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "chongjin",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "taihoku",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "sapporo",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "karafuto",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "nagoya",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "hiroshima",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "okinawa",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "truk",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "saipan",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "peleliu",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "kwajalein",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "iwo_jima",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "paramushir",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "JPN",
+   "region": "ponape",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "MAN",
+   "region": "mukden",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "MAN",
+   "region": "harbin",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "MAN",
+   "region": "tsitsihar",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "MAN",
+   "region": "chengteh",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "MAN",
+   "region": "hsinking",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "MAN",
+   "region": "kiamusze",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "MEN",
+   "region": "kalgan",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "MEN",
+   "region": "kweisui",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "MEN",
+   "region": "tatung",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "changsha",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "loyang",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "sian",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "chungking",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "changsha",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "changsha",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "yoyang",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "siangyang",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "nanyang",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "chengchow",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "hengyang",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "kanchow",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "shangjao",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "shangjao",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "kinhwa",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "ningpo",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "shaokwan",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "shaokwan",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "chankiang",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "nanning",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "kweilin",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "sinyang",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "hofei",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "anking",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "ichang",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "ichang",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "linfen",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "linfen",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "hanchung",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "foochow",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "kunming",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "kweiyang",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "chengtu",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "lanchow",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "ningsia",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "ordos",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "sining",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "yulin",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "wanhsien",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "liuchow",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHI",
+   "region": "enshih",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CCP",
+   "region": "yenan",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CCP",
+   "region": "yimeng_hills",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CCP",
+   "region": "changzhi",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CCP",
+   "region": "changzhi",
+   "units": {
+    "rifles": 5,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SIK",
+   "region": "tihwa",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SIK",
+   "region": "kashgar",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "TIB",
+   "region": "lhasa",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "TIB",
+   "region": "chamdo",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "MNG",
+   "region": "ulan_bator",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "MNG",
+   "region": "choibalsan",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "minsk",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "kiev",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "leningrad",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "vinnitsa",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "vitebsk",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "zhitomir",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "minsk",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "mozyr",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "leningrad",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "pskov",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "kiev",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "kamenets_podolsky",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "odessa",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "moscow",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "smolensk",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "velikiye_luki",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "mogilev",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "tiraspol",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "minsk",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "kiev",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "zhitomir",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "moscow",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "kamenets_podolsky",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "vitebsk",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "choibalsan",
+   "units": {
+    "rifles": 3,
+    "ifv": 2,
+    "tank": 4,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "vladivostok",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "khabarovsk",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "blagoveshchensk",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "chita",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "chita",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "choibalsan",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "murmansk",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "petrozavodsk",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "kharkov",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "rostov_on_don",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "tbilisi",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "baku",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "tashkent",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "novosibirsk",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "stalingrad",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "kuibyshev",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "irkutsk",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "archangel",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SOV",
+   "region": "sevastopol",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "washington",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "atlanta",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "san_francisco",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "kentucky",
+   "units": {
+    "rifles": 3,
+    "tank": 2,
+    "at": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "new_york",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "hawaii",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "panama_canal",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "manila",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "manila",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "seattle",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "houston",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "anchorage",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "guam",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "puerto_rico",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "midway",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "wake_island",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "aparri",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "davao",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "USA",
+   "region": "cebu",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "THA",
+   "region": "bangkok",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "THA",
+   "region": "chiang_mai",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "THA",
+   "region": "korat",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "THA",
+   "region": "songkhla",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "NLD",
+   "region": "amsterdam",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "NLD",
+   "region": "brabant",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "NLD",
+   "region": "groningen",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "NLD",
+   "region": "batavia",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "NLD",
+   "region": "surabaya",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "NLD",
+   "region": "palembang",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "NLD",
+   "region": "medan",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "NLD",
+   "region": "balikpapan",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "NLD",
+   "region": "makassar",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "NLD",
+   "region": "hollandia",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "NLD",
+   "region": "paramaribo",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "NLD",
+   "region": "curacao",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "NLD",
+   "region": "ambon",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "NLD",
+   "region": "tarakan",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "BEL",
+   "region": "brussels",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "BEL",
+   "region": "antwerp",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "BEL",
+   "region": "liege",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "BEL",
+   "region": "ardennes",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "BEL",
+   "region": "leopoldville",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "BEL",
+   "region": "elisabethville",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "LUX",
+   "region": "luxembourg",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "DNK",
+   "region": "copenhagen",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "DNK",
+   "region": "jutland",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "NOR",
+   "region": "oslo",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "NOR",
+   "region": "bergen",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "NOR",
+   "region": "trondheim",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "NOR",
+   "region": "narvik",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "NOR",
+   "region": "kristiansand",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "SWE",
+   "region": "stockholm",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SWE",
+   "region": "scania",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "SWE",
+   "region": "kiruna",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SWE",
+   "region": "gothenburg",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SWE",
+   "region": "gotland",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "FIN",
+   "region": "viipuri",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "FIN",
+   "region": "viipuri",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "FIN",
+   "region": "sortavala",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "FIN",
+   "region": "helsinki",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "FIN",
+   "region": "kuopio",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "FIN",
+   "region": "oulu",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "FIN",
+   "region": "petsamo",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "FIN",
+   "region": "turku",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "FIN",
+   "region": "lapland",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "EST",
+   "region": "tallinn",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "EST",
+   "region": "tartu",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "LVA",
+   "region": "riga",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "LVA",
+   "region": "daugavpils",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "LTU",
+   "region": "kaunas",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "LTU",
+   "region": "siauliai",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHE",
+   "region": "zurich",
+   "units": {
+    "rifles": 6,
+    "mg": 1,
+    "mortar": 2
+   }
+  },
+  {
+   "faction": "CHE",
+   "region": "geneva",
+   "units": {
+    "rifles": 6,
+    "mg": 1,
+    "mortar": 2
+   }
+  },
+  {
+   "faction": "CHE",
+   "region": "saint_gotthard",
+   "units": {
+    "rifles": 6,
+    "mg": 1,
+    "mortar": 2
+   }
+  },
+  {
+   "faction": "ESP",
+   "region": "madrid",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ESP",
+   "region": "barcelona",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ESP",
+   "region": "seville",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ESP",
+   "region": "tetuan",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ESP",
+   "region": "burgos",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ESP",
+   "region": "bilbao",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ESP",
+   "region": "valencia",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ESP",
+   "region": "canary_islands",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ESP",
+   "region": "badajoz",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "PRT",
+   "region": "lisbon",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "PRT",
+   "region": "porto",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "PRT",
+   "region": "luanda",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "PRT",
+   "region": "lourenco_marques",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "PRT",
+   "region": "azores",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "PRT",
+   "region": "goa",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "PRT",
+   "region": "dili",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "PRT",
+   "region": "macau",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "IRL",
+   "region": "dublin",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "IRL",
+   "region": "cork",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "HUN",
+   "region": "budapest",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "HUN",
+   "region": "miskolc",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "HUN",
+   "region": "debrecen",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "HUN",
+   "region": "szeged",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "HUN",
+   "region": "gyor",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ROU",
+   "region": "bucharest",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "ROU",
+   "region": "chisinau",
+   "units": {
+    "rifles": 8,
+    "mg": 2,
+    "at": 1,
+    "mortar": 2,
+    "artillery": 2
+   }
+  },
+  {
+   "faction": "ROU",
+   "region": "iasi",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ROU",
+   "region": "cluj",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ROU",
+   "region": "constanta",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ROU",
+   "region": "oradea",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ROU",
+   "region": "timisoara",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ROU",
+   "region": "cernauti",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ROU",
+   "region": "ploiesti",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "BGR",
+   "region": "sofia",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "BGR",
+   "region": "plovdiv",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "BGR",
+   "region": "varna",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "YUG",
+   "region": "belgrade",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "YUG",
+   "region": "zagreb",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "YUG",
+   "region": "skopje",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "YUG",
+   "region": "sarajevo",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "YUG",
+   "region": "ljubljana",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "YUG",
+   "region": "novi_sad",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "YUG",
+   "region": "split",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "YUG",
+   "region": "nis",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GRC",
+   "region": "epirus",
+   "units": {
+    "rifles": 6,
+    "mg": 1,
+    "mortar": 2
+   }
+  },
+  {
+   "faction": "GRC",
+   "region": "salonika",
+   "units": {
+    "rifles": 6,
+    "mg": 1,
+    "mortar": 2
+   }
+  },
+  {
+   "faction": "GRC",
+   "region": "athens",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GRC",
+   "region": "thrace",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GRC",
+   "region": "crete",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "TUR",
+   "region": "edirne",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "TUR",
+   "region": "istanbul",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "TUR",
+   "region": "ankara",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "TUR",
+   "region": "erzurum",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "TUR",
+   "region": "izmir",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "TUR",
+   "region": "adana",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "TUR",
+   "region": "diyarbakir",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "TUR",
+   "region": "trabzon",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "IRN",
+   "region": "tehran",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "IRN",
+   "region": "tabriz",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "IRN",
+   "region": "kermanshah",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "IRN",
+   "region": "abadan",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "IRN",
+   "region": "meshed",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SAU",
+   "region": "riyadh",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "SAU",
+   "region": "mecca",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "YEM",
+   "region": "sanaa",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "AFG",
+   "region": "kabul",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "AFG",
+   "region": "herat",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "AFG",
+   "region": "kandahar",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "NPL",
+   "region": "kathmandu",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "BTN",
+   "region": "thimphu",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "LBR",
+   "region": "monrovia",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "MEX",
+   "region": "mexico_city",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "MEX",
+   "region": "monterrey",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "MEX",
+   "region": "guadalajara",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "MEX",
+   "region": "veracruz",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "GTM",
+   "region": "guatemala_city",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "HND",
+   "region": "tegucigalpa",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "SLV",
+   "region": "san_salvador",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "NIC",
+   "region": "managua",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "CRI",
+   "region": "san_jose",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "PAN",
+   "region": "panama_city",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "CUB",
+   "region": "havana",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "HTI",
+   "region": "port_au_prince",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "DOM",
+   "region": "ciudad_trujillo",
+   "units": {
+    "rifles": 2
+   }
+  },
+  {
+   "faction": "COL",
+   "region": "bogota",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "COL",
+   "region": "barranquilla",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "VEN",
+   "region": "caracas",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "VEN",
+   "region": "maracaibo",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ECU",
+   "region": "quito",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ECU",
+   "region": "guayaquil",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "PER",
+   "region": "lima",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "PER",
+   "region": "trujillo",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "PER",
+   "region": "arequipa",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "BOL",
+   "region": "la_paz",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "BOL",
+   "region": "santa_cruz",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHL",
+   "region": "santiago",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "CHL",
+   "region": "antofagasta",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "CHL",
+   "region": "punta_arenas",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ARG",
+   "region": "buenos_aires",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ARG",
+   "region": "cordoba",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "ARG",
+   "region": "mendoza",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ARG",
+   "region": "corrientes",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "ARG",
+   "region": "comodoro_rivadavia",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "URY",
+   "region": "montevideo",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "PRY",
+   "region": "asuncion",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "BRA",
+   "region": "rio_de_janeiro",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "BRA",
+   "region": "sao_paulo",
+   "units": {
+    "rifles": 5,
+    "mg": 1,
+    "at": 1,
+    "mortar": 1,
+    "artillery": 1
+   }
+  },
+  {
+   "faction": "BRA",
+   "region": "porto_alegre",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "BRA",
+   "region": "recife",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "BRA",
+   "region": "belem",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "BRA",
+   "region": "natal",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  },
+  {
+   "faction": "BRA",
+   "region": "campo_grande",
+   "units": {
+    "rifles": 3,
+    "mg": 1
+   }
+  }
+ ]
+}

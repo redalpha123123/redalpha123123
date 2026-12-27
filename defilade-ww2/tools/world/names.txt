@@ -1,0 +1,30 @@
+deu: Bauer, Fischer, Hartmann, Hoffmann, Keller, Krause, Lang, Neumann, Richter, Schreiber, Vogel, Weber, Winkler, Ziegler, von Arnsberg, von Lindau
+cze: Novák, Dvořák, Horák, Kučera, Marek, Pokorný, Svoboda, Urban, Hruška, Kováč
+ita: Bianchi, Colombo, Conti, De Luca, Ferrara, Gallo, Greco, Lombardi, Mancini, Marino, Ricci, Romano, Villa
+jpn: Arai, Fujita, Hayashi, Inoue, Ishikawa, Kato, Kimura, Kobayashi, Matsuda, Mori, Nakamura, Saito, Sasaki, Takahashi, Tanaka, Ueda, Watanabe
+chn: Chen, Deng, Feng, Gao, Guo, Han, He, Hu, Huang, Liang, Liu, Luo, Ma, Song, Sun, Tang, Wang, Wu, Xu, Yang, Zhang, Zhao, Zhou
+mng: Batbayar, Dorji, Ganbold, Luvsan, Sükh, Tömör
+gbr: Allen, Ashworth, Barrett, Campbell, Crawford, Dalton, Fraser, Graham, Harding, Holloway, Kerr, Lawson, Marsh, Norwood, Palmer, Reid, Stirling, Turner, Whitmore, Wyndham
+fra: Bernard, Blanchet, Carpentier, Delorme, Dubois, Fournier, Garnier, Lambert, Laurent, Lefèvre, Marchand, Moreau, Perrin, Renaud, Rousseau, Vidal
+pol: Borkowski, Czarnecki, Jankowski, Kamiński, Kowalski, Lewandowski, Malinowski, Nowak, Sadowski, Wiśniewski, Wójcik, Zieliński
+ind: Banerjee, Bhatt, Khan, Kapoor, Mehta, Rana, Singh, Thapa, Gurung, Rao
+arb: Aziz, Farouk, Haddad, Khalil, Mansour, Rahman, Saleh, Nasri
+rus: Baranov, Belov, Frolov, Gusev, Ivanov, Komarov, Kuznetsov, Lebedev, Morozov, Orlov, Pavlov, Petrov, Sokolov, Tarasov, Volkov, Zaitsev, Melnyk, Kravchenko
+usa: Anderson, Baker, Brooks, Carter, Coleman, Davis, Foster, Hughes, Jackson, Miller, Morgan, Parker, Reynolds, Sullivan, Taylor, Thompson, Walker, Wilson
+tha: Boonmee, Chaiyasit, Kittikhun, Prasert, Somchai, Suwan, Thongchai
+nld: Bakker, de Boer, de Vries, Jansen, Kuipers, Mulder, Smit, van Dijk, Visser
+bel: Claes, Dupont, Janssens, Lambert, Maes, Peeters, Wouters
+nor: Berg, Dahl, Eriksen, Hansen, Haugen, Larsen, Nilsen, Olsen, Sørensen
+swe: Andersson, Bergström, Holm, Karlsson, Lindberg, Lundqvist, Nyström
+fin: Heikkinen, Järvinen, Korhonen, Laine, Mäkinen, Nieminen, Saar, Virtanen
+lva: Bērziņš, Kalniņš, Kazlauskas, Ozols, Petrauskas, Liepa
+esp: Álvarez, Castillo, Díaz, Fernández, García, Herrera, López, Martínez, Morales, Navarro, Ortega, Ramírez, Rojas, Silva, Torres, Vargas
+irl: Byrne, Doyle, Kelly, Murphy, Nolan, O'Brien
+hun: Balogh, Farkas, Kovács, Molnár, Nagy, Szabó, Tóth, Varga
+rou: Dumitru, Ionescu, Marin, Popescu, Radu, Stan, Vasilescu
+yug: Dimitrov, Horvat, Ivanović, Jovanović, Kovačević, Marković, Nikolov, Petrović, Stojanov, Hoxha
+grc: Dimitriou, Georgiou, Karras, Makris, Nikolaou, Papadakis, Vlachos
+tur: Arslan, Aydın, Demir, Kaya, Şahin, Yılmaz
+irn: Ahmadi, Karimi, Moradi, Rezaei, Sharifi, Tehrani
+eth: Abebe, Bekele, Desta, Kebede, Tesfaye
+kor: Choi, Han, Kim, Lee, Park, Yun

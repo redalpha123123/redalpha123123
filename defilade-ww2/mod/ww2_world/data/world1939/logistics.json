@@ -1,0 +1,20 @@
+{
+  "_note": "How a country's rear works (core/gc_logistics.gd): the AI's side of supply is these numbers. A country takes 'default', then its regime's block, then its own. reach: price of distance and bad roads (lower = supplies travel further); capacity: how many troops its roads can feed in one region; repair: share of a broken route mended a week; cushion: how slowly its armies run dry (their own stores and depots); interdict: how much the AI values the enemy's supply junctions when it picks targets for strikes.",
+  "default": {"reach": 1.0, "capacity": 1.0, "repair": 0.3, "cushion": 1.0, "interdict": 0.5},
+  "regimes": {
+    "full_democracy": {"reach": 0.85, "capacity": 1.1, "repair": 0.35, "cushion": 1.1},
+    "flawed_democracy": {"reach": 0.95, "repair": 0.32},
+    "authoritarian": {"reach": 1.05, "repair": 0.27}
+  },
+  "countries": {
+    "RUS": {"reach": 1.05, "capacity": 1.25, "repair": 0.34, "cushion": 1.15, "interdict": 0.6},
+    "UKR": {"reach": 0.95, "capacity": 1.15, "repair": 0.4, "cushion": 1.1, "interdict": 0.9},
+    "POL": {"capacity": 1.2, "repair": 0.36},
+    "DEU": {"capacity": 1.2, "cushion": 0.9},
+    "GBR": {"reach": 0.8, "cushion": 1.2, "interdict": 0.9},
+    "FRA": {"reach": 0.8, "cushion": 1.1, "interdict": 0.7},
+    "FIN": {"cushion": 1.4, "repair": 0.4},
+    "ISR": {"reach": 0.8, "repair": 0.45, "cushion": 1.2, "interdict": 1.0},
+    "TUR": {"capacity": 1.1, "interdict": 0.7}
+  }
+}

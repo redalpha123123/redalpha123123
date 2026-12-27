@@ -1,0 +1,42 @@
+# country: name level trait; ...   traits: assault line armor staff air
+DEU: Walther von Brauchitsch 4 staff; Fedor von Bock 5 assault; Gerd von Rundstedt 5 line; Wilhelm von Leeb 4 line; Walther von Reichenau 4 assault; Wilhelm List 4 assault; Günther von Kluge 4 line; Heinz Guderian 5 armor; Ewald von Kleist 4 armor; Hermann Hoth 5 armor; Erich Hoepner 4 armor; Georg von Küchler 3 line; Johannes Blaskowitz 3 line; Maximilian von Weichs 3 line; Erwin von Witzleben 3 line; Friedrich Paulus 3 staff; Erich von Manstein 5 armor; Erwin Rommel 5 armor
+ITA: Pietro Badoglio 3 staff; Rodolfo Graziani 2 line; Ugo Cavallero 3 staff; Giovanni Messe 4 assault; Italo Gariboldi 2 line; Ettore Bastico 2 line; Mario Vercellino 2 line; Alfredo Guzzoni 2 line; Amedeo di Savoia-Aosta 3 line
+JPN: Hajime Sugiyama 4 staff; Toshizo Nishio 3 staff; Yasuji Okamura 4 assault; Tomoyuki Yamashita 5 assault; Masaharu Homma 3 assault; Yoshijiro Umezu 4 staff; Shunroku Hata 3 line; Hisaichi Terauchi 3 line; Kiichiro Higuchi 3 line; Hitoshi Imamura 4 line; Mitsuru Ushijima 3 line; Korechika Anami 3 assault
+GBR: Edmund Ironside 3 staff; John Vere, Lord Gort 3 line; Alan Brooke 5 staff; Archibald Wavell 4 assault; Harold Alexander 4 line; Bernard Montgomery 5 line; Claude Auchinleck 4 line; William Slim 5 assault; Richard O'Connor 5 armor; Arthur Percival 2 line; Henry Maitland Wilson 3 line; Neil Ritchie 2 line
+FRA: Maurice Gamelin 2 staff; Maxime Weygand 3 line; Alphonse Georges 3 line; Gaston Billotte 3 line; Charles Huntziger 2 line; Henri Giraud 3 assault; André Corap 2 line; Georges Blanchard 2 line; Charles de Gaulle 4 armor; Jean de Lattre de Tassigny 4 assault; Philippe Leclerc 4 armor; Alphonse Juin 4 assault
+POL: Edward Rydz-Śmigły 3 staff; Tadeusz Kutrzeba 4 assault; Władysław Bortnowski 2 line; Juliusz Rómmel 2 line; Antoni Szylling 3 line; Kazimierz Fabrycy 2 line; Władysław Anders 4 assault; Stanisław Maczek 5 armor; Franciszek Kleeberg 4 line; Emil Przedrzymirski-Krukowicz 3 line
+SOV: Boris Shaposhnikov 4 staff; Georgy Zhukov 5 armor; Semyon Timoshenko 3 line; Konstantin Rokossovsky 5 armor; Ivan Konev 4 assault; Aleksandr Vasilevsky 5 staff; Nikolai Vatutin 4 assault; Kirill Meretskov 3 line; Mikhail Kirponos 3 line; Dmitry Pavlov 1 armor; Fyodor Kuznetsov 2 line; Vasily Chuikov 4 line; Andrei Yeryomenko 3 line; Rodion Malinovsky 4 assault; Fyodor Tolbukhin 4 line; Leonid Govorov 4 line; Grigory Shtern 3 line; Ivan Bagramyan 4 assault; Semyon Budyonny 2 line; Kliment Voroshilov 1 line
+MNG: Jamyangiin Lkhagvasüren 3 line
+USA: George Marshall 5 staff; Dwight D. Eisenhower 5 staff; Douglas MacArthur 4 assault; Omar Bradley 4 line; George Patton 5 armor; Mark Clark 3 line; Courtney Hodges 3 line; William Simpson 3 line; Walter Krueger 4 assault; Robert Eichelberger 4 assault; Jacob Devers 4 line; Alexander Patch 4 line; Lucian Truscott 4 assault; Joseph Stilwell 3 line; Simon Bolivar Buckner 3 line
+CHI: He Yingqin 3 staff; Chen Cheng 4 line; Li Zongren 4 assault; Bai Chongxi 5 staff; Xue Yue 5 line; Zhang Fakui 3 line; Wei Lihuang 3 line; Hu Zongnan 3 line; Tang Enbo 2 line; Yan Xishan 3 line; Gu Zhutong 2 line; Du Yuming 3 armor; Sun Li-jen 4 assault; Fu Zuoyi 4 assault; Yu Hanmou 2 line; Long Yun 2 line
+CCP: Zhu De 4 staff; Peng Dehuai 5 assault; Lin Biao 5 assault; Liu Bocheng 4 assault; He Long 4 line; Nie Rongzhen 4 line; Chen Yi 4 line
+IND: Robert Cassels 3 staff; Philip Christison 3 line; Frank Messervy 3 assault; Kodandera Subayya Thimayya 3 line
+CAN: Andrew McNaughton 3 staff; Harry Crerar 3 line; Guy Simonds 5 armor; Bert Hoffmeister 4 assault
+AUS: Thomas Blamey 3 staff; Leslie Morshead 5 line; Iven Mackay 3 line; John Lavarack 3 line; George Vasey 4 assault
+NZL: Bernard Freyberg 4 line
+ZAF: George Brink 3 line; Dan Pienaar 4 assault
+FIN: Gustaf Mannerheim 5 line; Hugo Österman 3 line; Erik Heinrichs 4 line; Woldemar Hägglund 4 line; Paavo Talvela 4 assault; Hjalmar Siilasvuo 5 assault
+ROU: Ion Antonescu 3 staff; Petre Dumitrescu 4 assault; Constantin Constantinescu-Claps 2 line; Gheorghe Avramescu 4 line
+HUN: Gusztáv Jány 2 line; Lajos Veress 3 line; Géza Lakatos 3 line; Ferenc Szombathelyi 3 staff
+BGR: Nikola Mihov 2 line; Vladimir Stoychev 3 assault
+YUG: Dušan Simović 2 staff; Draža Mihailović 3 line; Milan Nedić 2 line
+GRC: Alexandros Papagos 4 line; Charalambos Katsimitros 4 line; Georgios Tsolakoglou 3 line
+TUR: Fevzi Çakmak 4 staff; Fahrettin Altay 3 line; Kazım Orbay 3 line
+NLD: Henri Winkelman 3 line; Izaak Reijnders 2 line; Hein ter Poorten 2 line
+BEL: Raoul Van Overstraeten 2 staff; Maurice Keyaerts 2 line; Auguste-Édouard Gilliaert 3 line
+NOR: Otto Ruge 4 line; Carl Gustav Fleischer 4 assault; Kristian Laake 1 line
+DNK: William Wain Prior 2 line
+SWE: Olof Thörnell 3 staff; Archibald Douglas 3 assault
+CHE: Henri Guisan 5 line
+ESP: Juan Vigón 3 staff; Agustín Muñoz Grandes 4 assault; Juan Yagüe 4 assault
+THA: Mangkorn Phromyothi 2 line; Phraya Phahon 2 line
+MAN: Zhang Jinghui 1 line; Yu Zhishan 1 line
+IRN: Fazlollah Zahedi 2 line; Ahmad Nakhjavan 1 staff
+EGY: Aziz Ali al-Misri 2 staff
+IRQ: Husayn Fawzi 1 line
+BRA: Eurico Gaspar Dutra 2 staff; João Baptista Mascarenhas de Morais 3 line
+PER: Eloy Ureta 4 assault
+CZE: Ludvík Svoboda 4 line; Alois Liška 3 armor
+ETH: Ras Abebe Aregai 3 assault
+KOR: Ji Cheong-cheon 3 assault
+VIC: Maxime Weygand 3 line; Henri Dentz 2 line; Charles Noguès 2 line

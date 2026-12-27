@@ -1,0 +1,9 @@
+{
+ "_note": "Tanks, IFVs and guns (core/gc_machines.gd). mix: what a country's works make. allies_mix: what allied aid brings. countries: depot = ready at the start, reserve = old stores, per_week = how many of them are put in order every week until they run out. Numbers are of the game, not of any real army.",
+ "mix": {"tank": 0.3, "ifv": 0.4, "artillery": 0.3},
+ "allies_mix": {"tank": 0.25, "ifv": 0.45, "artillery": 0.3},
+ "countries": {
+  "UKR": {"mix": {"tank": 0.15, "ifv": 0.45, "artillery": 0.4}, "depot": {"tank": 36, "ifv": 30, "artillery": 18}, "reserve": {"tank": 36, "ifv": 30, "artillery": 30}, "per_week": {"tank": 0.75, "ifv": 0.6, "artillery": 0.6}},
+  "RUS": {"mix": {"tank": 0.4, "ifv": 0.35, "artillery": 0.25}, "depot": {"tank": 30, "ifv": 60, "artillery": 18}, "reserve": {"tank": 180, "ifv": 150, "artillery": 120}, "per_week": {"tank": 3.0, "ifv": 2.4, "artillery": 1.8}}
+ }
+}

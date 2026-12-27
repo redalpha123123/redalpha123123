@@ -1,0 +1,149 @@
+@SOV SOV
+*Leningrad|30.60|59.70|u|14|5|8|1|4
+Pskov|28.60|57.80|f|1|2|1|0|3
+Novgorod|31.40|58.40|s|1|1|1|0|3
+Volkhov and Tikhvin|33.60|59.60|f|1|1|1|0|2
+Petrozavodsk|34.00|61.90|f|1|1|1|0|2
+Kem and Karelia|32.80|65.20|f|1|1|1|0|1
+*Murmansk|34.30|67.90|m|2|1|3|0|2
+Archangel|40.80|64.40|f|2|1|3|0|2
+Kotlas|46.50|61.60|f|1|1|1|0|1
+Naryan-Mar|53.50|67.60|s|1|1|1|0|1
+Syktyvkar|52.50|62.40|f|1|1|1|0|1
+Vorkuta|61.00|66.20|f|2|1|1|0|1
+Vologda|39.90|59.70|f|2|2|1|0|3
+Novaya Zemlya|56.50|73.50|m|1|1|1|0|1
+*Moscow|37.60|55.70|u|20|9|14|1|5
+Kalinin and Rzhev|34.70|56.80|f|3|2|1|0|3
+Velikiye Luki|30.60|56.30|f|1|1|1|0|2
+Vitebsk|29.40|55.20|f|2|2|1|0|3
+*Minsk|27.90|53.90|f|3|2|3|1|3
+Mogilev|30.20|53.80|f|1|2|1|0|3
+Gomel|30.20|52.40|s|2|2|1|0|3
+Mozyr|28.50|52.10|s|1|1|1|0|2
+*Smolensk|32.80|54.70|f|2|2|2|0|3
+Bryansk|33.40|53.10|f|2|2|1|0|3
+Kaluga|35.70|54.30|f|2|2|1|0|3
+Orel|36.10|52.80|p|2|2|1|0|3
+Tula|37.70|53.90|p|6|2|1|0|4
+Kursk|36.10|51.60|p|2|3|1|0|3
+Belgorod|37.40|50.70|p|1|2|1|0|3
+*Voronezh|40.00|50.90|p|5|3|2|0|3
+Lipetsk|39.40|52.70|p|3|2|1|0|3
+Ryazan|40.60|54.50|p|2|2|1|0|3
+Tambov and Penza|42.80|52.90|p|2|3|1|0|3
+Yaroslavl|39.80|57.80|f|4|2|1|0|3
+Ivanovo and Vladimir|41.00|56.40|f|4|3|1|0|3
+*Gorky|44.30|56.20|f|9|4|2|0|3
+Kirov|49.80|58.40|f|2|2|1|0|2
+*Kazan|49.80|55.60|f|5|3|2|0|3
+Saransk and Ulyanovsk|46.60|54.40|f|2|3|1|0|3
+*Kuibyshev|50.30|53.30|p|6|3|2|0|3
+Saratov|46.40|51.60|p|5|3|2|0|3
+*Stalingrad|44.30|48.90|p|8|2|5|0|3
+Uryupinsk|42.40|50.40|p|1|1|1|0|2
+Elista and the Kalmyk Steppe|44.90|46.20|p|1|1|1|0|1
+Astrakhan|47.60|46.80|d|2|1|2|0|2
+*Kiev|30.50|50.40|p|7|4|6|1|4
+Zhitomir|28.60|50.30|f|1|2|1|1|3
+Vinnitsa|28.50|49.00|p|2|3|1|1|3
+Kamenets-Podolsky|26.80|49.30|p|1|2|1|1|2
+Uman and Cherkassy|31.10|49.20|p|1|2|1|0|3
+Tiraspol and Balta|29.60|47.70|p|1|1|1|1|2
+*Odessa|30.80|47.10|p|4|2|3|0|3
+Nikolaev and Kherson|32.60|46.80|p|4|2|2|0|3
+Kirovograd|32.20|48.40|p|2|2|1|0|3
+Chernigov|31.90|51.40|p|1|2|1|0|3
+Sumy|34.10|51.20|p|1|2|1|0|3
+Poltava|33.90|49.70|p|2|2|1|0|3
+*Kharkov|36.30|49.70|p|12|4|4|0|4
+*Dnepropetrovsk|34.80|48.40|p|10|3|3|0|4
+Zaporozhye and Melitopol|35.50|47.20|p|6|2|2|0|3
+*Stalino and the Donbas|37.70|48.00|u|15|4|4|0|4
+Voroshilovgrad|39.10|48.80|p|8|2|1|0|4
+Crimea|34.40|45.30|p|2|1|1|0|3
+*Sevastopol|33.70|44.70|h|2|1|3|3|3
+*Rostov-on-Don|40.10|47.40|p|6|3|3|0|4
+Salsk|42.20|46.70|p|1|1|1|0|2
+*Krasnodar|39.20|45.50|p|3|3|2|0|3
+Novorossiysk and Sochi|38.60|44.60|m|2|1|2|0|2
+Stavropol|42.40|45.20|p|1|2|1|0|2
+Maikop|40.30|44.50|h|5|1|2|0|2
+Nalchik and Vladikavkaz|44.00|43.30|m|1|1|1|0|2
+Grozny|45.90|43.40|h|7|1|3|0|2
+Makhachkala|47.00|42.60|m|1|1|1|0|2
+*Tbilisi|44.30|41.90|m|3|2|3|0|2
+Batumi and Sukhumi|41.90|42.30|m|2|1|1|0|2
+Yerevan|44.70|40.30|m|1|1|1|0|2
+Kirovabad|46.60|40.40|h|1|1|1|0|2
+*Baku|49.20|40.40|h|16|2|8|0|3
+*Perm|56.50|58.60|f|6|2|1|0|3
+*Sverdlovsk|61.00|58.00|f|12|3|3|0|3
+Izhevsk|53.00|57.00|f|4|2|1|0|2
+Ufa|56.00|54.40|f|5|3|1|0|3
+*Chelyabinsk and Magnitogorsk|60.40|54.00|h|14|3|3|0|3
+Orenburg|54.80|51.90|p|2|2|1|0|2
+Uralsk|51.00|50.00|p|1|1|1|0|1
+Guryev|52.50|47.20|d|2|1|1|0|1
+Aktyubinsk|58.00|48.90|p|1|1|1|0|1
+Kurgan and Kustanai|64.30|53.60|p|1|2|1|0|2
+Akmolinsk|70.00|51.80|p|1|2|1|0|2
+Karaganda|71.50|48.00|p|4|1|1|0|2
+Kzyl-Orda|65.50|45.50|d|1|1|1|0|1
+Aral Desert|60.00|42.80|d|1|1|1|0|1
+Mangyshlak|53.80|43.80|d|1|1|1|0|1
+Krasnovodsk|55.00|39.80|d|2|1|1|0|1
+Ashkhabad|60.50|38.60|d|1|1|1|0|1
+Bukhara and Samarkand|65.80|39.70|d|1|2|1|0|2
+*Tashkent|69.00|41.20|p|5|3|2|0|2
+Stalinabad|69.50|38.60|m|1|1|1|0|1
+Pamir|72.80|38.30|m|1|1|1|0|1
+Frunze|74.50|42.10|m|1|1|1|0|1
+Fergana and Osh|72.20|40.70|m|1|2|1|0|1
+Dzhambul and Chimkent|70.50|43.30|p|1|1|1|0|2
+*Alma-Ata|77.30|44.50|p|2|1|2|0|2
+Semipalatinsk|80.50|48.90|p|2|1|1|0|2
+Pavlodar|76.60|51.90|p|1|1|1|0|2
+Tyumen and Tobolsk|68.20|57.70|s|1|1|1|0|2
+Khanty Country|71.00|61.50|s|1|1|1|0|1
+Yamal|73.00|67.00|s|1|1|1|0|1
+*Omsk|73.40|55.70|p|4|2|2|0|3
+*Novosibirsk|80.20|55.00|p|8|2|2|0|3
+Stalinsk and Kuzbas|86.60|54.60|h|10|2|2|0|3
+Tomsk and Narym|82.00|58.70|s|1|1|1|0|1
+Altai|84.50|52.30|p|2|2|1|0|2
+*Krasnoyarsk|93.20|56.50|f|4|1|1|0|2
+Yeniseysk|92.00|61.50|f|1|1|1|0|1
+Abakan|90.40|53.50|h|1|1|1|0|1
+Norilsk|90.00|69.00|m|3|1|1|0|1
+Taymyr|102.00|73.80|m|1|1|1|0|1
+Evenkia|99.00|64.50|f|1|1|1|0|1
+*Irkutsk|104.00|53.30|f|3|1|2|0|2
+Bratsk and Ust-Kut|105.50|58.50|f|1|1|1|0|1
+Ulan-Ude|109.00|52.60|f|2|1|1|0|2
+Chita|115.00|51.80|f|2|1|2|0|2
+Bodaibo|117.00|57.50|m|2|1|1|0|1
+Yakutsk|128.00|62.00|f|1|1|1|0|1
+Vilyuysk|118.00|65.00|f|1|1|1|0|1
+Tiksi|128.00|71.00|m|1|1|1|0|1
+Verkhoyansk|140.00|67.50|m|1|1|1|0|1
+Aldan|127.00|57.50|m|2|1|1|0|1
+Blagoveshchensk|128.30|52.60|f|1|1|1|1|2
+*Khabarovsk|134.90|49.30|f|3|1|2|1|2
+Komsomolsk|137.60|51.80|f|3|1|1|0|2
+Okhotsk|140.00|59.00|m|1|1|1|0|1
+*Vladivostok|133.00|44.10|f|3|1|4|2|3
+Sovetskaya Gavan|138.60|47.30|f|1|1|1|0|1
+Okha|142.90|52.30|f|3|1|1|0|1
+Magadan and Kolyma|153.00|62.80|m|3|1|1|0|1
+Kamchatka|159.00|55.00|m|1|1|1|0|1
+Anadyr|171.00|66.00|m|1|1|1|0|1
+@TAN TAN SOV
+Tannu Tuva|94.50|51.60|m|1|1|1|0|1
+@MNG MNG
+*Ulan Bator|106.50|47.80|p|1|1|4|0|1
+Choibalsan and Khalkhin Gol|115.00|47.90|p|1|1|1|0|1
+Gobi|105.50|44.00|d|1|1|1|0|1
+Uliastai|97.50|47.20|m|1|1|1|0|1
+Kobdo|91.80|47.80|m|1|1|1|0|1
+Sainshand|110.50|45.00|d|1|1|1|0|1

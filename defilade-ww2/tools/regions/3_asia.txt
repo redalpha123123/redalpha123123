@@ -1,0 +1,349 @@
+@CHN CHI
+*Peking|116.00|40.05|u|5|4|6|0|3|=JPN
+*Tientsin|117.40|39.10|u|6|3|3|0|3|=JPN
+Paoting and Shihkiachwang|114.80|38.40|p|2|6|1|0|3|=JPN
+Chengteh Gate|118.50|39.90|p|4|3|1|1|3|=JPN
+*Taiyuan|112.40|37.60|m|3|3|2|0|2|=JPN
+Linfen|111.70|36.20|m|1|3|1|1|2
+Changzhi and Taihang|113.10|36.30|m|1|2|1|1|1|=CCP
+Hantan|114.70|36.70|p|1|5|1|0|2|=JPN
+*Tsinan|117.10|36.50|p|3|6|2|0|3|=JPN
+Yimeng Hills|118.40|35.40|h|1|4|1|0|1|=CCP
+Tsingtao|120.10|36.40|p|4|4|3|0|3|=JPN
+Kaifeng|114.60|34.80|p|2|6|2|0|3|=JPN
+Loyang|112.30|34.50|h|1|5|2|1|2
+Chengchow|113.60|33.70|p|1|5|1|1|2
+Nanyang|112.30|32.80|p|1|4|1|0|2
+Sinyang|114.40|32.10|h|1|4|1|0|2
+*Suchow|117.40|34.10|p|2|6|2|0|3|=JPN
+Yencheng|119.90|33.50|p|1|5|1|0|2|=JPN
+Pengpu|116.80|32.80|p|1|5|1|0|3|=JPN
+Hofei|117.00|31.70|p|1|4|1|0|2
+Anking and Huizhou|117.80|30.20|h|1|4|1|0|2
+*Nanking|119.00|32.00|p|4|5|8|0|3|=JPN
+*Shanghai|121.20|31.20|u|10|6|7|0|3|=JPN
+Hangchow|120.10|30.50|h|2|4|1|0|3|=JPN
+Ningpo|121.20|29.40|h|1|3|1|0|2
+Kinhwa and Wenchow|120.00|28.60|h|1|4|1|0|2
+Nanchang|115.90|28.80|p|1|3|2|0|2|=JPN
+Shangjao|117.40|28.20|h|1|3|1|0|2
+Kanchow|115.00|26.30|h|1|4|1|0|2
+*Wuhan|114.30|30.70|u|5|5|6|0|3|=JPN
+Ichang|111.40|31.00|h|1|4|2|1|2
+Siangyang|112.10|32.00|p|1|3|1|0|2
+Enshih|109.60|30.30|m|1|2|1|1|1
+*Changsha|112.90|28.20|h|2|6|4|1|2
+Yoyang and Changteh|112.00|29.20|p|1|4|1|0|2
+Hengyang|112.40|26.70|h|1|5|2|0|2
+Chihkiang|110.00|27.60|m|1|3|1|0|1
+*Foochow|119.10|26.20|h|1|4|2|0|2
+Amoy|118.00|24.90|h|1|3|1|0|2|=JPN
+*Canton|113.30|23.10|p|5|5|5|0|3|=JPN
+Swatow|116.40|23.50|h|1|4|1|0|2|=JPN
+Shaokwan|113.60|24.70|h|1|3|1|0|2
+Chankiang|110.80|21.90|h|1|4|1|0|2
+Hainan|109.70|19.20|j|1|2|1|0|1|=JPN
+*Kweilin|110.30|25.00|h|1|3|2|0|2
+Nanning|108.40|22.80|h|1|3|1|0|2
+Liuchow and Poseh|107.60|24.30|m|1|3|1|0|1
+Kweiyang|106.70|26.70|m|1|5|1|0|2
+*Kunming|102.70|25.00|m|3|3|3|0|2
+Tali and Lashio Road|99.70|25.60|m|1|2|1|0|2
+Mengtsz|103.00|23.30|m|2|2|1|0|2
+*Chungking|106.60|29.60|m|6|8|10|1|2
+*Chengtu|104.00|30.70|p|3|9|3|0|2
+Wanhsien|108.10|31.00|m|1|5|1|1|1
+Ipin|104.30|28.80|h|1|5|1|0|1
+Kangting|101.60|30.20|m|1|1|1|0|1
+Batang|99.50|31.80|m|1|1|1|0|1
+*Sian|108.90|34.20|p|2|4|4|0|3
+Hanchung|107.40|33.00|m|1|2|1|1|2
+Yenan|109.40|36.70|h|1|2|5|2|1|=CCP
+Yulin|109.60|38.40|d|1|1|1|0|1
+*Lanchow|103.80|36.00|m|2|2|3|0|2
+Pingliang and Tienshui|106.00|34.90|h|1|2|1|0|2
+Wuwei|101.80|38.60|d|1|1|1|0|1
+Jiuquan and Yumen|97.00|40.30|d|2|1|1|0|1
+Ningsia|106.10|38.00|d|1|1|1|0|1
+Alashan|103.00|40.80|d|1|1|1|0|1
+Ordos and Wuyuan|108.00|40.20|d|1|1|1|0|1
+Sining|101.50|36.60|m|1|1|1|0|1
+Golmud|95.00|36.40|m|1|1|1|0|1
+Yushu|97.00|33.40|m|1|1|1|0|1
+@HKG HKG GBR
+Hong Kong|114.15|22.40|u|2|1|4|1|3
+@MEN MEN
+Kalgan|114.70|40.90|m|3|2|2|0|2
+Tatung|113.30|40.05|m|3|1|1|0|2
+Kweisui and Paotow|110.80|40.90|p|1|1|1|0|2
+Silingol|115.00|43.90|p|1|1|1|0|1
+@MAN MAN
+*Mukden|123.40|41.80|u|10|5|4|0|4
+*Hsinking|125.30|43.90|p|5|4|5|0|4
+*Harbin|126.80|45.70|p|5|4|3|0|4
+Chinchow|121.10|41.30|p|3|3|1|0|3
+Chengteh and Jehol|118.40|41.60|m|1|3|1|0|2
+Antung|124.60|40.60|h|4|2|1|0|3
+Tunghwa and Kirin|127.60|42.80|f|3|3|1|0|3
+Mutankiang|130.20|44.60|f|1|1|1|1|3
+Kiamusze|131.00|46.80|s|1|1|1|1|2
+Tsitsihar|124.00|47.40|p|1|2|1|0|3
+Heiho|127.00|49.80|f|1|1|1|1|2
+Hailar|119.80|49.20|p|1|1|1|1|2
+Khingan|123.00|51.50|f|1|1|1|0|1
+Tungliao|121.50|44.50|p|1|1|1|0|2
+@KWA JPN
+Dairen and Port Arthur|121.80|39.10|h|5|1|3|2|4
+@SIK SIK
+*Tihwa|87.60|43.90|p|1|1|3|0|1
+Ili and Kuldja|82.00|44.20|m|1|1|1|0|1
+Kashgar|76.50|39.20|m|1|1|1|0|1
+Khotan|81.00|37.30|d|1|1|1|0|1
+Aksu|82.00|41.20|d|1|1|1|0|1
+Taklamakan|88.00|39.60|d|1|1|1|0|1
+Hami|93.50|42.60|d|1|1|1|0|1
+Altay|88.00|47.30|m|1|1|1|0|1
+@TIB TIB
+*Lhasa|91.20|29.90|m|1|1|4|0|1
+Shigatse|87.50|29.70|m|1|1|1|0|1
+Chamdo|96.80|30.90|m|1|1|1|0|1
+Gartok|81.50|31.80|m|1|1|1|0|1
+Changtang|87.00|33.50|m|1|1|1|0|1
+@JPN JPN
+*Tokyo|139.60|35.90|u|18|10|14|0|5
+Nagano and Yamanashi|138.20|36.10|m|3|2|1|0|3
+*Nagoya|137.10|35.10|u|11|4|3|0|5
+Shizuoka|138.30|34.95|h|4|2|1|0|4
+*Osaka and Kobe|135.20|34.80|u|16|7|5|0|5
+Kii Peninsula|135.80|33.90|m|1|2|1|0|3
+Kanazawa|136.60|36.40|h|2|2|1|0|3
+Niigata|139.00|37.70|h|3|2|1|0|3
+Sendai|140.60|37.90|h|3|3|1|0|3
+Aomori and Akita|140.60|40.10|m|3|2|1|0|3
+Hakodate|140.80|42.10|f|1|1|1|0|3
+Sapporo|141.80|43.40|f|3|1|2|0|3
+Kushiro|143.80|43.40|f|2|1|1|0|2
+*Hiroshima and Kure|132.80|34.60|h|6|3|3|0|4
+Tottori|133.50|35.30|m|1|1|1|0|3
+Shikoku|133.40|33.80|m|3|2|1|0|3
+*Fukuoka and Yawata|130.90|33.40|u|11|4|3|0|4
+Nagasaki and Sasebo|129.90|32.90|h|5|2|2|0|4
+Kagoshima|130.80|31.80|h|2|2|1|0|3
+@RYU JPN
+Okinawa|127.90|26.50|h|1|1|3|0|2
+@BON JPN
+Iwo Jima|141.30|24.78|h|1|1|3|1|1
+@KRF JPN
+Karafuto|142.70|47.80|f|2|1|1|0|2
+@KUR JPN
+Southern Kuriles|147.90|45.10|m|1|1|1|0|1
+Paramushir|155.80|50.30|m|1|1|1|0|1
+@KOR KOR JPN
+*Seoul|127.00|37.40|h|4|4|4|0|3
+*Pyongyang|126.00|39.10|h|5|3|2|0|3
+Hungnam|127.60|40.10|m|5|2|1|0|3
+Chongjin|129.50|41.70|m|3|1|1|0|3
+Sinuiju|125.20|40.10|h|2|1|1|0|3
+Pusan|128.80|35.50|h|2|3|2|0|3
+Taejon|127.40|36.50|h|1|2|1|0|3
+Kwangju|126.90|35.00|p|1|3|1|0|3
+@TWN TWN JPN
+*Taihoku|121.30|24.90|h|3|2|3|0|3
+Takao|120.50|23.00|p|3|2|2|0|3
+@PHL PHL USA
+*Manila|120.90|14.70|p|3|2|6|1|3
+Lingayen|120.50|16.30|p|1|2|1|0|2
+Aparri and Cagayan|121.60|17.80|j|1|1|1|0|1
+Legaspi|123.40|13.30|j|1|1|1|0|2
+Leyte and Samar|124.90|11.40|j|1|1|2|0|1
+Cebu and Panay|122.90|10.70|h|1|2|1|0|2
+Palawan|118.70|9.80|j|1|1|1|0|1
+Mindoro|121.10|12.90|j|1|1|1|0|1
+Davao|125.60|7.10|j|1|1|1|0|1
+Zamboanga and Cotabato|123.80|7.80|j|1|1|1|0|1
+@IDC IDC FRA
+*Hanoi|105.60|21.20|p|3|4|4|0|3
+Cao Bang and Lang Son|106.40|22.30|m|1|1|1|0|2
+Dien Bien Phu|103.40|21.80|m|1|1|1|0|1
+Vinh|105.40|18.90|h|1|2|1|0|2
+Hue and Da Nang|108.00|16.10|h|1|1|1|0|2
+Kontum|108.30|13.80|j|1|1|1|0|1
+Nha Trang and Cam Ranh|108.90|12.20|h|1|1|2|0|2
+*Saigon|106.80|10.90|p|3|3|4|0|3
+Mekong Delta|105.40|9.80|s|1|2|1|0|2
+*Phnom Penh|105.00|11.70|p|1|2|2|0|2
+Siem Reap and Battambang|103.60|13.40|p|1|1|1|0|1
+Vientiane|102.70|18.60|j|1|1|1|0|1
+Luang Prabang|102.10|20.20|m|1|1|1|0|1
+Savannakhet|105.80|16.20|j|1|1|1|0|1
+@THA THA
+*Bangkok|100.50|13.80|p|3|3|6|0|3
+Chiang Mai|99.00|18.60|m|1|1|1|0|2
+Phitsanulok|100.10|16.50|p|1|1|1|0|2
+Korat|102.50|15.10|p|1|2|1|0|2
+Udon Thani|103.30|17.20|p|1|2|1|0|2
+Kanchanaburi|99.20|14.20|j|1|1|1|0|1
+Songkhla and Kra|99.90|8.50|j|1|1|1|0|2
+@MMR MMR GBR
+*Rangoon|96.10|17.00|p|3|2|5|0|3
+Moulmein|98.00|16.60|j|1|1|1|0|2
+Tenasserim|98.80|12.60|j|1|1|1|0|1
+Akyab and Arakan|93.60|20.00|j|1|1|1|0|1
+Prome and the Irrawaddy|94.80|18.60|p|2|2|1|0|2
+*Mandalay|96.00|21.90|p|1|2|2|0|2
+Lashio|98.20|22.60|m|1|1|1|0|2
+Taunggyi|98.00|20.50|m|1|1|1|0|1
+Myitkyina|97.30|25.60|j|1|1|1|0|1
+Chindwin|95.20|24.20|j|1|1|1|0|1
+@MYS MYS GBR
+*Singapore|103.80|1.70|u|4|1|7|2|4
+Kuala Lumpur|101.80|3.10|j|5|2|2|0|3
+Penang and Ipoh|100.80|5.20|j|4|1|1|0|3
+Kota Bharu and Kuantan|102.70|4.70|j|1|1|1|0|1
+@BOR BOR GBR
+Kuching|111.50|1.90|j|1|1|1|0|1
+Miri and Brunei|114.50|4.10|j|5|1|3|0|1
+Jesselton and Sandakan|117.00|5.50|j|1|1|1|0|1
+@IDN IDN NLD
+*Batavia|106.80|-6.50|p|4|5|6|0|3
+Bandung and Cilacap|108.20|-7.20|m|2|4|1|0|3
+Semarang|110.40|-7.30|p|1|4|1|0|3
+*Surabaya|112.70|-7.60|p|4|4|3|0|3
+Bali and Lombok|115.60|-8.50|h|1|1|1|0|2
+Timor and Flores|122.50|-8.80|h|1|1|1|0|1
+Medan|98.90|3.10|j|4|2|2|0|2
+Sabang and Aceh|96.40|4.70|j|1|1|1|0|1
+Padang|100.60|-0.80|j|1|1|1|0|2
+Palembang|104.20|-3.00|j|9|1|5|0|2
+Lampung|104.90|-4.90|j|1|1|1|0|2
+Bangka and Billiton|106.60|-2.40|j|2|1|1|0|1
+Jambi and Riau|102.20|0.40|j|2|1|1|0|1
+Pontianak|110.60|-0.30|j|1|1|1|0|1
+Banjarmasin|114.40|-2.40|j|1|1|1|0|1
+Balikpapan|116.60|-0.50|j|6|1|3|0|1
+Tarakan|116.80|2.90|j|4|1|2|0|1
+Makassar|120.00|-4.60|j|1|1|2|0|1
+Menado|122.50|0.80|j|1|1|1|0|1
+Kendari|122.00|-3.80|j|1|1|1|0|1
+Halmahera|128.00|0.80|j|1|1|1|0|1
+Ambon and Ceram|129.40|-3.20|j|1|1|1|0|1
+Aru and Tanimbar|133.50|-6.60|j|1|1|1|0|1
+Vogelkop|132.60|-1.70|j|1|1|1|0|1
+Hollandia|139.60|-3.00|j|1|1|2|0|1
+Merauke|139.60|-6.90|s|1|1|1|0|1
+@TLS TLS PRT
+Dili|126.00|-8.75|h|1|1|1|0|1
+@IND IND
+*Delhi|77.10|28.70|p|4|7|9|0|4
+*Bombay|73.40|19.40|u|9|6|5|0|4
+*Calcutta|88.20|22.90|u|10|9|6|0|4
+*Madras|79.90|12.70|p|3|6|3|0|3
+Madurai|78.00|9.80|p|1|5|1|0|3
+Cochin and Travancore|76.50|10.00|j|1|4|2|0|3
+Mysore|76.30|13.00|h|3|4|1|0|3
+*Hyderabad|78.50|17.30|p|2|6|2|0|3
+Vizagapatam|82.50|17.60|h|1|4|1|0|3
+Poona|75.00|17.60|h|2|5|1|0|3
+Nagpur|79.00|20.60|h|2|5|1|0|3
+Raipur|82.00|21.40|f|1|3|1|0|2
+Bhopal|77.60|23.30|h|1|3|1|0|3
+Indore|75.60|22.60|p|1|3|1|0|3
+Ahmedabad|72.70|22.80|p|4|4|1|0|3
+Kathiawar|70.50|22.20|p|1|2|1|0|2
+Jaipur|75.80|26.60|d|1|3|1|0|3
+Jodhpur|72.30|26.30|d|1|2|1|0|2
+*Lucknow and Cawnpore|80.60|26.70|p|4|9|2|0|4
+Allahabad and Benares|82.70|25.40|p|2|8|1|0|4
+Patna|85.30|25.60|p|1|9|1|0|4
+Jamshedpur|85.60|23.00|h|8|4|2|0|4
+Cuttack|84.90|20.60|f|1|4|1|0|3
+*Dacca|90.30|24.00|s|1|8|1|0|2
+Chittagong|91.80|22.80|j|1|3|2|0|2
+Darjeeling|89.00|26.10|h|1|4|1|0|3
+Gauhati|91.70|26.20|j|1|2|1|0|2
+Dibrugarh|95.00|27.50|j|3|1|1|0|2
+Imphal and Kohima|94.00|24.90|j|1|1|3|0|2
+*Lahore|74.00|31.20|p|3|7|2|0|4
+Ambala and Simla|76.80|30.80|p|1|4|1|0|4
+Multan|71.60|30.00|p|1|3|1|0|3
+Rawalpindi|73.00|33.20|h|2|2|1|0|3
+Peshawar and the Khyber|71.40|34.40|m|1|1|1|1|3
+Srinagar|75.30|34.00|m|1|2|1|0|1
+Gilgit|74.80|35.90|m|1|1|1|0|1
+Leh|78.20|34.00|m|1|1|1|0|1
+*Karachi|67.80|25.20|p|2|2|3|0|3
+Sukkur|68.80|27.70|p|1|2|1|0|3
+Quetta|67.00|30.00|m|1|1|1|1|2
+Kalat and Gwadar|64.50|27.00|d|1|1|1|0|1
+@GOA GOA PRT
+Goa|74.05|15.35|j|1|1|1|0|2
+@ANI IND
+Andaman Islands|92.80|12.40|j|1|1|1|0|1
+@LKA LKA GBR
+*Colombo|80.20|6.90|j|2|2|3|0|3
+Trincomalee|80.90|8.40|j|1|1|3|0|2
+@NPL NPL
+Kathmandu|85.00|27.80|m|1|3|3|0|1
+@BTN BTN
+Thimphu|90.20|27.40|m|1|1|1|0|1
+@AFG AFG
+*Kabul|68.90|34.40|m|1|2|4|0|1
+Herat|62.80|34.10|m|1|1|1|0|1
+Kandahar|65.50|31.50|d|1|1|1|0|1
+Mazar-i-Sharif|67.00|36.40|h|1|1|1|0|1
+@IRN IRN
+*Tehran|51.30|35.60|h|3|2|6|0|3
+Tabriz|46.30|37.80|m|1|2|1|0|2
+Kermanshah|47.30|34.40|m|3|2|1|0|2
+Resht|50.20|36.90|m|1|2|1|0|2
+Meshed|58.80|36.00|d|1|1|1|0|1
+Isfahan|52.20|32.80|d|1|1|1|0|2
+*Abadan|49.00|31.20|d|14|1|6|0|3
+Shiraz|53.00|29.00|m|1|1|1|0|1
+Yazd|55.00|32.20|d|1|1|1|0|1
+Bandar Abbas|56.80|28.00|d|1|1|1|0|1
+Kerman|58.00|30.40|d|1|1|1|0|1
+Zahedan|60.80|28.00|d|1|1|1|0|1
+@IRQ IRQ
+*Baghdad|44.30|33.30|p|2|2|5|0|2
+Kirkuk|44.40|35.40|h|8|1|4|0|2
+Mosul|42.80|36.20|h|2|1|1|0|2
+*Basra|47.30|30.50|s|2|1|3|0|2
+Najaf|44.00|31.20|d|1|1|1|0|2
+Rutbah|41.00|33.00|d|1|1|1|0|1
+@SYR SYR FRA
+*Damascus|36.80|33.40|h|1|1|3|0|2
+*Beirut|35.80|34.00|h|1|1|3|0|3
+Aleppo|37.00|36.00|p|1|1|1|0|2
+Homs and Palmyra|37.80|34.60|d|1|1|1|0|2
+Deir ez-Zor|40.30|35.70|d|1|1|1|0|1
+@PAL PAL GBR
+*Jerusalem and Haifa|35.05|32.10|h|2|1|3|0|3
+Negev and Gaza|34.80|30.90|d|1|1|1|0|2
+@JOR JOR GBR
+Amman|36.10|31.50|d|1|1|1|0|1
+@SAU SAU
+*Riyadh|46.50|24.50|d|1|1|4|0|1
+Dhahran|49.00|26.00|d|4|1|3|0|1
+Mecca and Jeddah|40.30|21.80|d|1|1|3|0|1
+Medina|39.30|25.30|d|1|1|1|0|1
+Hail|42.00|27.80|d|1|1|1|0|1
+Al Jawf|39.50|30.40|d|1|1|1|0|1
+Asir|42.80|18.40|m|1|1|1|0|1
+Empty Quarter|50.00|20.50|d|1|1|1|0|1
+@YEM YEM
+Sanaa|44.40|15.60|m|1|1|2|0|1
+@ADE ADE GBR
+Aden|45.80|13.60|d|1|1|3|1|2
+Hadhramaut|50.00|16.20|d|1|1|1|0|1
+@SOK ADE GBR
+Socotra|53.80|12.50|m|1|1|1|0|1
+@ARA ARA GBR
+Bahrain and Qatar|51.20|25.40|d|4|1|2|0|1
+Trucial Coast|54.80|24.20|d|1|1|1|0|1
+Muscat|58.00|22.60|d|1|1|1|0|1
+Dhofar|54.80|18.40|d|1|1|1|0|1
+@MDV MDV GBR
+Maldives|73.20|3.20|j|1|1|1|0|1
+@MAC MAC PRT
+Macau|113.55|22.17|u|1|1|1|0|2

@@ -1,0 +1,270 @@
+# id|Name|lon|lat|Natural Earth names that belong here (;)|more anchor points on the open ocean lon,lat;...
+barents|Barents Sea|40|73|Barents Sea;White Sea;Kara Sea;Karskiye Strait;Matochkin Shar Strait;Guba Gusinaya;Gulf of Ob;Yenisey Gulf|
+arctic_ru|Siberian Arctic|130|76|Laptev Sea;East Siberian Sea;Vil'kitskogo Strait;Gulf of Yana;Dmitriy Laptev Strait;Gulf of Olen‘k;Khatanga Gulf;Chaun Bay;Ozero Mogotoyevo;Chukchi Sea;Arctic Ocean|
+norwegian|Norwegian Sea|4|67|Norwegian Sea;Greenland Sea;Vestfjorden;Trondheimsfjorden;Storfjorden;Denmark Strait;Kangertittivaq|
+north_sea|North Sea|3|56.5|North Sea;Skagerrak;Sognefjorden;Boknafjorden;Waddenzee|
+baltic|Baltic Sea|19|57|Baltic Sea;Gulf of Bothnia;Gulf of Finland;Gulf of Riga;Kattegat;Øresund;Mecklenburger Bucht;Stettiner Haff;Kaliningrad|
+channel|English Channel|-3|49.8|English Channel;Bristol Channel|
+irish|Irish Sea and the Western Approaches|-10|54|Irish Sea;Inner Seas|-11,51;-12,55;-8,59
+iceland|Iceland Gap|-22|61||-22,62;-15,61;-32,62
+biscay|Bay of Biscay|-7|45.5|Bay of Biscay|
+iberia|Portuguese Coast|-12|39|Strait of Gibraltar|-11,42;-11,38;-9,36
+azores|Azores|-28|40||-28,38;-26,42
+canaries|Canaries|-19|29||-18,30;-14,27;-18,24;-17,33;-10,32
+dakar|Cape Verde Sea|-22|14||-20,15;-18,12;-19,20;-25,16
+freetown|Freetown Coast|-15|5||-14,7;-10,4;-6,3
+guinea|Gulf of Guinea|2|2|Gulf of Guinea;Bight of Benin;Bight of Biafra|5,0;8,-2
+congo|Angolan Coast|8|-12||10,-8;12,-14;9,-4
+ascension|South Atlantic|-12|-16||-6,-16;-14,-8
+cape|Cape of Good Hope|17|-35|St. Helena Bay|13,-24;16,-31;20,-36;26,-35;31,-31
+wmed|Western Mediterranean|4|39.5|Balearic Sea;Alboran Sea;Golfe du Lion;Ligurian Sea|
+tyrrhenian|Tyrrhenian Sea|12|39.8|Tyrrhenian Sea|
+cmed|Central Mediterranean|17|35|Ionian Sea;Gulf of Sidra;Gulf of Gabès|
+adriatic|Adriatic Sea|16|43|Adriatic Sea|
+aegean|Aegean Sea|25|38.3|Aegean Sea;Sea of Crete;Dardanelles|
+emed|Eastern Mediterranean|30|33.5||
+black|Black Sea|34|43.3|Black Sea;Sea of Azov;Bosporus;Sea of Marmara|
+caspian|Caspian Sea|51|42|Caspian Sea;Garabogaz Bay|
+redsea|Red Sea|38|20.5|Red Sea;Gulf of Suez;Gulf of Aqaba;Bab el Mandeb|
+aden|Gulf of Aden|50|13|Gulf of Aden|54,9;52,7
+gulf|Persian Gulf|52|26.5|Persian Gulf;Gulf of Oman|
+arabian|Arabian Sea|65|17|Arabian Sea;Gulf of Kutch;Gulf of Khambhät;Gulf of Masira|
+ceylon|Ceylon and the Laccadive Sea|76|6|Laccadive Sea;Gulf of Mannar;Palk Strait|74,2;80,3
+bengal|Bay of Bengal|88|15|Bay of Bengal|
+andaman|Andaman Sea|96|9|Andaman Sea;Gulf of Martaban;Strait of Malacca|
+eafrica|East African Coast|44|-4||46,2;42,-3;42,-8;48,0;55,-5
+madagascar|Mozambique Channel|42|-18|Mozambique Channel;Baia de Maputo;Antongila Bay|51,-16;50,-22;36,-27
+mauritius|Mascarene Sea|60|-20||58,-20;63,-19;56,-22
+indian|Indian Ocean|80|-15||80,-10;90,-15;95,-5
+sumatra|Sumatra Coast|100|-7||97,0;100,-5;104,-8;110,-10;95,4
+waus|Western Australia|111|-26|Shark Bay;Geographe Bay|113,-24;113,-31;117,-19;112,-34
+bight|Great Australian Bight|131|-35|Great Australian Bight;Gulf St. Vincent|125,-36;135,-37
+timor|Timor and Arafura Sea|129|-10.5|Timor Sea;Arafura Sea;Gulf of Carpentaria;Joseph Bonaparte Gulf;Torres Strait;Savu Sea|
+java|Java Sea|111|-5|Java Sea;Bali Sea;Selat Bali;Flores Sea;Makassar Strait|
+banda|Banda and Molucca Seas|127|-3|Banda Sea;Molucca Sea;Ceram Sea;Halmahera Sea;Selat Dampier;Gulf of Tomini;Gulf of Buli;Gulf of Kau|
+celebes|Celebes and Sulu Seas|121|5|Celebes Sea;Sulu Sea;Davao Gulf;Bohol Sea;Visayan Sea|
+siam|Gulf of Siam|102|9|Gulf of Thailand;Strait of Singapore|
+schina|South China Sea|113|14|South China Sea;Gulf of Tonkin;Qiongzhou Strait|
+formosa|Formosa Strait|120|22.5|Taiwan Strait;Luzon Strait|
+echina|East China Sea|125|29|East China Sea;Hangzhou Bay;Yangtze River|
+yellow|Yellow Sea|123|36|Yellow Sea;Bo Hai|
+japan|Sea of Japan|135|40|Sea of Japan;Korea Strait;East Korea Bay;Tatar Strait;La Pérouse Strait;Tsugaru Strait|
+okhotsk|Sea of Okhotsk|149|54|Sea of Okhotsk;Shelikhova Gulf;Uda Bay;Gulf of Sakhalin|
+tokyo|Japanese Home Waters|139|32.5|Inner Sea;Uchiura Bay|134,31;141,34;143,38;146,42;133,32;143,41
+philippine|Philippine Sea|129|17|Philippine Sea;Leyte Gulf;Samar Sea;Surigao Strait|
+marianas|Marianas|146|18||146,20;142,24;144,13;150,20
+carolines|Caroline Islands|150|6||140,6;152,7;160,6;135,7
+kurils|Kurile Islands|158|47||152,45;160,50
+kamchatka|Bering Sea|175|56|Bering Sea;Kronotskiy Gulf;Karaginskiy Gulf;Gulf of Kamchatka;Gulf of Anadyr';Norton Sound;Kotzebue Sound;Bristol Bay;Baird Inlet|-178,51;172,52;-165,52
+npacific|North Pacific|-170|42||-175,40;170,40;180,35
+alaska|Gulf of Alaska|-148|56.5|Gulf of Alaska;Cook Inlet;Prince William Sound;Dixon Entrance;Hecate Strait;Queen Charlotte Sound;Queen Charlotte Strait;Cordova Bay|-140,54
+uswest|American West Coast|-128|40|Salish Sea;Columbia River;San Francisco Bay;Monterey Bay|-126,47;-125,40;-120,32;-128,50
+mexwest|Mexican West Coast|-109|19|Golfo de California;Golfo de Tehuantepec|-116,28;-107,20;-96,13;-90,11
+epacific|Panama and Galapagos|-86|1|Golfo de Panamá;Golfo de Guayaquil|-84,5;-81,3;-90,-1;-82,-6
+chile|Peruvian and Chilean Coast|-77|-24||-79,-12;-73,-20;-74,-30;-76,-38
+midway|Midway|-178|28||-177,28;175,26
+hawaii|Hawaii|-157|20||-158,21;-150,20
+wake|Wake and the Marshalls|168|12||167,19;168,9;171,7
+gilberts|Gilbert Islands|174|0||173,1;170,-2;178,-6
+line|Line Islands|-158|0||-157,2;-165,-2;-150,-5
+solomons|Solomon and Bismarck Seas|155|-6|Solomon Sea;Bismarck Sea|162,-8;155,-4
+coral|Coral Sea|154|-16|Coral Sea;Great Barrier Reef;Gulf of Papua|
+tasman|Tasman Sea|160|-37|Tasman Sea;Bass Strait;Cook Strait|150,-45;147,-44
+nz|New Zealand Waters|179|-42|Bay of Plenty|178,-37;172,-47;180,-42
+fiji|Fiji and Samoa|180|-17||178,-20;-175,-18;-172,-14;172,-22;-175,-21
+tahiti|French Polynesia|-148|-18||-150,-17;-140,-18
+drake|Drake Passage|-66|-57|Drake Passage;Scotia Sea;Estrecho de Magellanes;Golfo de Penas;Seno de Skyring;Seno Otway;Bay Inútil;Bahía Grande;Golfo Corcovado|-76,-50;-60,-52;-66,-53
+plate|River Plate|-54|-38|Río de la Plata;Bahía Blanca;Golfo San Matías;Golfo San Jorge;Lagoa dos Patos|-50,-33;-60,-42;-64,-45
+brazil|Brazilian Coast|-36|-18||-38,-15;-40,-23;-45,-26;-34,-10
+natal|Natal Narrows|-32|-2|Baía de São Marcos;Baía de Marajó;Canal do Norte;Canal do Sul;Canal Perigoso;Amazon River|-34,-5;-40,-1;-46,1
+guianas|Guiana Coast|-52|9|Boca Grande|-52,7;-57,9
+caribbean|Caribbean Sea|-73|15|Caribbean Sea;Gulf of Honduras;Golfo de Urabá;Lago de Maracaibo|
+windward|Lesser Antilles|-60|18||-59,16;-63,20;-68,21
+mexico|Gulf of Mexico|-90|25|Gulf of Mexico;Bahía de Campeche;Yucatan Channel;Straits of Florida;Lake Pontchartrain|
+bahamas|Bahamas and Florida|-75|27|Sargasso Sea|-78,29;-74,24;-79,31
+useast|American East Coast|-71|37.5|Chesapeake Bay;Delaware Bay;Long Island Sound;Albemarle Sound;Pamlico Sound;Massachusetts Bay|-74,37;-70,40
+bermuda|Bermuda|-63|32||-65,32;-55,33
+halifax|Halifax Approaches|-60|42.5|Gulf of Maine;Bay of Fundy;Gulf of Saint Lawrence;Saint Lawrence River;Strait of Belle Isle;Bras d'Or Lake|-64,43;-58,45
+grandbanks|Grand Banks|-46|46||-51,46;-52,50;-45,48
+midatlantic|Mid-Atlantic|-34|50||-34,50;-30,55
+labrador|Labrador Sea|-52|57.5|Labrador Sea;Hamilton Inlet;Davis Strait;Ungava Bay;Hudson Strait;Cumberland Sound;Frobisher Bay;Disko Bay|-45,58
+hudson|Hudson Bay|-85|59|Hudson Bay;James Bay;Foxe Basin;Wager Bay|
+baffin|Baffin Bay and the Northwest Passage|-68|74|Baffin Bay;Melville Bay;The North Western Passages;Beaufort Sea;Amundsen Gulf;Viscount Melville Sound;M'Clure Strait;Franklin Bay;Mackenzie Bay;Gulf of Boothia;Kane Basin;Smith Sound;Husky Lakes;Darnley Bay;Prince of Wales Strait;Minto Inlet;Richard Collinson Inlet;Prince ALbert Sound;Liddon Gulf;Wynniatt Bay;Hadley Bay;Bathurst Inlet;Goldsmith Channel;Sherman Basin;Fury and Hecla Strait;Jones Sound;Eclipse Sound;Hall Basin;Uummannaq Fjord;Murchison Sound;Robeson Channel;Kennedy Channel;Lincoln Sea|
+# lanes: a - b [gate region that must be friendly or neutral]
+=barents norwegian
+=barents arctic_ru
+=arctic_ru kamchatka
+=norwegian north_sea
+=norwegian iceland
+=norwegian irish
+=north_sea channel
+=north_sea irish
+=north_sea baltic copenhagen
+=channel irish
+=channel biscay
+=irish iceland
+=irish biscay
+=irish midatlantic
+=iceland midatlantic
+=iceland labrador
+=biscay iberia
+=biscay azores
+=biscay midatlantic
+=iberia azores
+=iberia canaries
+=iberia wmed gibraltar
+=azores canaries
+=azores midatlantic
+=azores grandbanks
+=azores bermuda
+=azores dakar
+=canaries dakar
+=dakar freetown
+=dakar natal
+=dakar windward
+=freetown guinea
+=freetown natal
+=freetown ascension
+=guinea congo
+=guinea ascension
+=congo ascension
+=congo cape
+=ascension cape
+=ascension brazil
+=ascension natal
+=ascension plate
+=cape madagascar
+=cape plate
+=cape mauritius
+=wmed tyrrhenian
+=wmed cmed
+=tyrrhenian cmed
+=cmed adriatic
+=cmed aegean
+=cmed emed
+=aegean emed
+=aegean black istanbul
+=emed redsea suez_canal
+=redsea aden
+=aden arabian
+=aden eafrica
+=gulf arabian
+=arabian ceylon
+=arabian eafrica
+=ceylon bengal
+=ceylon indian
+=ceylon eafrica
+=ceylon andaman
+=bengal andaman
+=andaman siam singapore
+=andaman sumatra
+=eafrica madagascar
+=eafrica mauritius
+=eafrica indian
+=madagascar mauritius
+=mauritius indian
+=indian sumatra
+=indian waus
+=sumatra waus
+=sumatra java batavia
+=sumatra timor
+=waus bight
+=waus timor
+=bight tasman
+=timor java
+=timor banda
+=timor coral
+=java siam
+=java schina
+=java celebes
+=java banda
+=banda celebes
+=banda carolines
+=banda solomons
+=celebes schina
+=celebes philippine
+=celebes carolines
+=siam schina
+=schina formosa
+=formosa echina
+=formosa philippine
+=echina yellow
+=echina japan
+=echina tokyo
+=echina philippine
+=japan okhotsk
+=japan tokyo hakodate
+=okhotsk kurils
+=okhotsk tokyo
+=tokyo kurils
+=tokyo philippine
+=tokyo marianas
+=tokyo npacific
+=philippine marianas
+=philippine carolines
+=marianas carolines
+=marianas wake
+=marianas midway
+=carolines wake
+=carolines solomons
+=carolines gilberts
+=kurils kamchatka
+=kurils npacific
+=kamchatka npacific
+=kamchatka alaska
+=npacific midway
+=npacific hawaii
+=npacific alaska
+=npacific uswest
+=alaska uswest
+=uswest mexwest
+=uswest hawaii
+=mexwest epacific
+=mexwest hawaii
+=epacific chile
+=epacific caribbean panama_canal
+=epacific tahiti
+=chile drake
+=chile tahiti
+=midway hawaii
+=midway wake
+=hawaii line
+=hawaii wake
+=wake gilberts
+=gilberts solomons
+=gilberts line
+=gilberts fiji
+=line fiji
+=line tahiti
+=solomons coral
+=coral tasman
+=coral fiji
+=tasman nz
+=tasman fiji
+=nz fiji
+=nz tahiti
+=fiji tahiti
+=drake plate
+=plate brazil
+=brazil natal
+=natal guianas
+=guianas windward
+=guianas caribbean
+=caribbean windward
+=caribbean mexico
+=caribbean bahamas
+=windward bahamas
+=windward bermuda
+=mexico bahamas
+=bahamas useast
+=bahamas bermuda
+=useast bermuda
+=useast halifax
+=bermuda grandbanks
+=halifax grandbanks
+=grandbanks midatlantic
+=grandbanks labrador
+=midatlantic labrador
+=labrador hudson
+=labrador baffin
+=nz drake

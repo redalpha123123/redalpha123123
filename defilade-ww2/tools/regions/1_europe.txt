@@ -1,0 +1,308 @@
+# @ZONE CORE [OWNER]   then one region a line:  *Name (star = big city)|lon|lat|terrain|industry|population|victory points|fort|infra[|=OWNER][|#CORE]
+# terrain: p plains, u urban, m mountains, f forest, h hills, d desert, s marsh, j jungle
+@DEU DEU
+*Berlin|13.40|52.52|u|12|7|10|0|5
+Brandenburg|14.35|51.95|f|3|3|1|0|5
+Magdeburg|11.75|52.15|p|6|4|1|0|5
+*Hamburg|9.98|53.55|u|9|5|4|0|5
+Schleswig-Holstein|9.60|54.40|p|3|2|1|0|4
+Bremen|8.60|53.05|p|6|3|2|0|5
+Hanover|9.75|52.35|p|6|4|2|0|5
+*Ruhr|7.30|51.50|u|22|9|6|0|5
+Rhineland|6.80|50.55|h|10|5|3|2|5
+Saar and Palatinate|7.35|49.40|h|7|3|2|3|5
+Baden|8.20|48.40|f|5|3|1|2|4
+Frankfurt and Hesse|8.85|50.30|h|7|5|2|0|5
+Württemberg|9.30|48.65|h|7|4|2|0|4
+Nuremberg and Franconia|10.90|49.55|h|5|4|2|0|4
+*Munich|11.60|48.15|p|6|4|3|0|4
+Thuringia|11.05|50.85|f|5|3|1|0|5
+*Leipzig and Dresden|13.20|51.10|p|11|6|3|0|5
+Mecklenburg|12.30|53.85|p|2|2|1|0|4
+Stettin|14.70|53.50|p|4|2|2|0|4
+Kolberg and Pomerania|16.40|54.05|f|1|2|1|1|3
+Danzig|18.75|54.30|p|3|1|3|0|4
+*Königsberg|20.60|54.65|p|3|2|3|1|4
+Memel|21.60|55.45|p|1|1|1|0|3
+Allenstein and Masuria|20.90|53.85|f|1|1|1|1|3
+Posen March|15.40|52.55|f|1|1|1|1|4
+*Breslau|16.90|51.15|p|7|4|3|0|5
+Upper Silesia|18.00|50.55|u|9|3|2|0|5
+Sudetenland|13.90|50.65|m|5|3|1|0|4
+*Vienna|16.20|48.25|u|7|4|4|0|4
+Linz and Salzburg|13.90|48.05|h|5|2|1|0|4
+Tyrol|11.60|47.25|m|1|1|1|0|3
+Styria and Carinthia|14.70|47.10|m|3|2|1|0|3
+@BOH CZE DEU
+*Prague|14.45|50.00|u|9|5|4|0|4
+Pilsen|13.50|49.50|h|6|2|1|0|4
+Brno and Moravia|16.70|49.35|h|7|4|2|0|4
+@SVK SVK
+Bratislava|17.40|48.45|p|3|2|2|0|3
+Zilina|19.00|49.05|m|2|1|1|0|3
+Presov|21.20|49.05|m|1|1|1|0|2
+@POL POL
+*Warsaw|21.00|52.20|u|7|5|7|1|4
+Bydgoszcz and the Corridor|18.10|53.55|p|2|2|2|1|3
+Gdynia|18.30|54.45|p|2|1|2|1|3
+Poznan|17.00|52.35|p|4|3|2|0|4
+*Lodz|19.35|51.70|p|6|3|2|0|3
+Plock and Mlawa|20.20|52.90|p|1|2|1|1|3
+*Krakow|20.30|49.95|h|4|3|3|0|3
+Katowice|18.95|50.20|u|9|2|2|1|4
+Kielce|20.80|50.95|h|3|2|1|0|3
+Lublin|22.70|51.20|p|2|2|1|0|2
+Przemysl and Rzeszow|22.20|49.95|h|2|2|1|0|2
+Bialystok|22.90|53.10|f|2|2|1|0|2
+Suwalki|22.80|54.05|f|1|1|1|0|2
+Brest-Litovsk|24.10|52.30|s|1|1|1|1|2
+Pinsk Marshes|26.20|52.20|s|1|1|1|0|1
+Grodno|24.30|53.60|f|1|1|1|0|2
+Novogrudok|26.00|53.70|f|1|1|1|0|2
+*Wilno|25.40|54.70|f|2|2|2|0|2
+Glebokie|27.40|55.15|f|1|1|1|0|1
+Luck and Volhynia|25.20|50.90|p|1|2|1|0|2
+*Lwow|24.10|49.80|h|3|3|3|0|3
+Tarnopol|25.50|49.40|p|1|2|1|0|2
+Stanislawow|24.60|48.80|m|2|1|1|0|2
+@LTU LTU
+Kaunas|23.90|54.95|p|2|2|3|0|3
+Siauliai|23.20|55.95|p|1|1|1|0|2
+@LVA LVA
+*Riga|24.40|56.95|p|3|2|3|0|3
+Courland|21.95|56.85|f|1|1|1|0|2
+Daugavpils|26.90|56.20|f|1|1|1|0|2
+@EST EST
+*Tallinn|24.90|59.25|p|2|1|3|0|3
+Tartu|26.40|58.25|f|1|1|1|0|2
+Estonian Islands|22.70|58.40|p|1|1|1|0|2
+@FIN FIN
+*Helsinki|25.00|60.40|f|4|2|5|0|3
+Turku|22.50|60.65|f|3|1|2|0|3
+Tampere|23.60|61.75|f|3|1|1|0|3
+Viipuri|29.10|60.75|f|2|1|2|3|3
+Sortavala|31.10|61.75|f|1|1|1|1|2
+Kuopio|27.60|62.90|f|1|1|1|0|2
+Oulu|26.20|64.90|f|1|1|1|0|2
+Vaasa|22.90|63.00|f|1|1|1|0|2
+Lapland|26.50|67.40|f|1|1|1|0|1
+Petsamo|30.20|69.10|m|2|1|1|0|1
+@SWE SWE
+*Stockholm|17.60|59.45|u|6|3|5|0|4
+Gothenburg|12.60|58.10|f|5|2|2|0|4
+Scania|13.60|55.90|p|4|2|1|0|4
+Småland|15.40|57.20|f|3|2|1|0|3
+Dalarna|14.70|60.80|f|3|1|1|0|3
+Sundsvall|16.20|62.60|f|2|1|1|0|3
+Umeå|17.80|64.60|f|1|1|1|0|2
+Kiruna and Luleå|20.90|67.00|f|5|1|2|0|3
+Gotland|18.50|57.50|p|1|1|1|0|2
+@NOR NOR
+*Oslo|10.90|59.95|u|4|2|5|0|3
+Kristiansand|8.00|58.50|m|2|1|1|0|2
+Bergen|6.00|60.60|m|2|1|2|0|2
+Lillehammer|10.00|61.40|m|1|1|1|0|2
+Trondheim|10.60|63.50|m|2|1|2|0|2
+Narvik|16.30|68.20|m|2|1|3|0|2
+Tromsø and Finnmark|23.30|69.70|m|1|1|1|0|1
+Svalbard|16.50|78.60|m|1|1|1|0|1
+@DNK DNK
+*Copenhagen|11.95|55.55|u|4|2|5|0|4
+Jutland|9.30|56.10|p|3|2|2|0|4
+@FRO DNK
+Faroe Islands|-6.90|62.05|h|1|1|1|0|1
+@ISL ISL
+Reykjavik|-20.50|64.10|h|1|1|2|0|2
+Akureyri|-17.00|65.40|m|1|1|1|0|1
+@NLD NLD
+*Amsterdam and Rotterdam|4.75|52.20|u|9|5|6|1|5
+Brabant and Limburg|5.50|51.55|p|4|2|1|1|5
+Groningen and Friesland|6.30|52.80|p|2|2|1|0|4
+@BEL BEL
+*Brussels|4.35|50.85|u|7|4|5|0|5
+Antwerp and Flanders|3.70|51.15|p|6|3|2|1|5
+Liège|5.70|50.70|h|7|2|2|2|5
+Ardennes|5.45|50.05|f|1|1|1|1|3
+@LUX LUX
+Luxembourg|6.10|49.75|h|3|1|2|0|4
+@GBR GBR
+*London|-0.10|51.50|u|14|9|12|1|5
+Kent and Sussex|0.60|51.10|p|4|4|2|1|5
+Southampton and Portsmouth|-1.30|51.05|p|5|3|2|1|5
+Plymouth and Cornwall|-4.10|50.60|h|3|2|2|0|4
+Bristol|-2.40|51.40|p|5|3|2|0|5
+South Wales|-3.60|51.80|h|7|3|1|0|4
+North Wales|-3.60|52.90|m|2|1|1|0|3
+*Birmingham|-1.90|52.50|u|15|6|4|0|5
+East Anglia|0.90|52.50|p|2|2|1|0|4
+Lincoln and Nottingham|-0.80|53.15|p|6|3|1|0|5
+*Manchester and Liverpool|-2.60|53.55|u|15|7|4|0|5
+Yorkshire|-1.30|53.95|h|11|5|2|0|5
+Newcastle|-1.90|54.95|h|8|3|2|0|4
+*Glasgow|-4.50|55.60|u|10|4|3|0|4
+Edinburgh|-3.00|56.10|h|4|2|2|0|4
+Aberdeen and the Highlands|-4.30|57.40|m|1|1|1|0|2
+Hebrides|-6.90|57.60|h|1|1|1|0|1
+Orkney and Shetland|-2.90|59.00|h|1|1|3|2|2
+Northern Ireland|-6.60|54.65|h|4|2|2|0|3
+@IRL IRL
+*Dublin|-6.70|53.30|p|2|2|3|0|3
+Cork|-8.80|52.10|p|1|1|1|0|2
+Galway|-8.80|53.60|h|1|1|1|0|2
+@FRA FRA
+*Paris|2.35|48.80|u|14|9|12|0|5
+Lille and Dunkirk|2.60|50.50|p|9|4|3|1|5
+Amiens and the Somme|2.30|49.80|p|3|2|1|0|5
+Reims and Champagne|4.30|48.95|p|3|2|1|0|4
+Sedan and the Meuse|5.10|49.45|f|2|1|1|2|4
+Metz and Lorraine|6.30|48.95|h|9|3|3|3|5
+Strasbourg and Alsace|7.45|48.35|p|4|2|2|3|4
+Belfort and Franche-Comté|6.35|47.30|h|4|2|1|1|4
+Dijon and Burgundy|4.60|47.20|h|3|2|1|0|4
+Orléans|1.90|47.75|p|2|2|1|0|4
+Rouen and Le Havre|0.90|49.45|p|5|2|2|0|4
+Normandy|-0.70|49.00|p|2|2|2|0|4
+Cherbourg|-1.60|49.45|h|1|1|1|1|3
+Brest|-4.10|48.30|h|2|2|2|1|3
+Rennes and Brittany|-2.30|48.15|p|2|2|1|0|3
+Nantes and Saint-Nazaire|-1.40|47.20|p|4|2|2|0|4
+Tours and Poitiers|0.40|46.90|p|2|2|1|0|4
+*Bordeaux|-0.50|44.75|p|4|2|3|0|4
+Limoges|1.60|45.60|h|2|2|1|0|3
+Vichy and Auvergne|3.20|45.90|m|3|2|2|0|3
+*Lyon|4.90|45.65|p|8|3|3|0|5
+Savoy|6.40|45.55|m|2|1|1|2|3
+*Toulouse|1.50|43.60|h|4|2|2|0|3
+Montpellier|3.50|43.65|h|2|2|1|0|4
+*Marseille|5.40|43.55|h|5|2|4|1|4
+Nice|6.90|43.75|m|1|1|1|2|3
+Corsica|9.10|42.15|m|1|1|1|0|2
+@CHE CHE
+*Zurich|8.60|47.30|m|6|3|3|1|4
+Geneva and Bern|7.20|46.70|m|4|2|2|1|4
+Saint Gotthard|9.10|46.45|m|2|1|1|3|3
+@ESP ESP
+*Madrid|-3.70|40.40|u|4|3|6|0|3
+Toledo and La Mancha|-3.60|39.20|p|1|2|1|0|2
+Burgos|-3.70|42.20|p|1|1|1|0|2
+Salamanca|-5.80|41.30|p|1|1|1|0|2
+Galicia|-8.10|42.80|h|1|2|1|0|2
+Asturias|-5.90|43.20|m|3|1|1|0|2
+Bilbao|-2.70|43.05|m|5|2|2|0|3
+Zaragoza|-0.80|41.60|h|2|1|1|0|2
+*Barcelona|1.90|41.70|h|7|3|3|0|3
+Valencia|-0.60|39.60|h|3|2|2|0|3
+Cartagena and Murcia|-1.40|38.00|h|2|1|1|0|2
+Badajoz|-6.30|39.10|p|1|1|1|0|2
+Seville|-5.70|37.55|p|2|2|2|0|2
+Cádiz|-5.80|36.50|h|1|1|1|0|2
+Granada and Málaga|-3.60|37.10|m|1|2|1|0|2
+Balearic Islands|2.90|39.60|h|1|1|1|0|2
+@GIB GIB GBR
+Gibraltar|-5.36|36.15|h|1|1|4|3|3
+@PRT PRT
+*Lisbon|-8.70|39.10|p|3|3|4|0|3
+Porto|-8.10|41.20|h|2|2|2|0|2
+Algarve and Alentejo|-8.00|37.80|p|1|1|1|0|2
+@AZO PRT
+Azores|-25.50|37.80|h|1|1|2|0|1
+@MDR PRT
+Madeira|-16.95|32.75|h|1|1|1|0|1
+@CIS ESP
+Canary Islands|-15.60|28.10|h|1|1|1|0|1
+@ITA ITA
+*Rome|12.50|41.95|u|5|4|10|0|4
+*Milan|9.40|45.55|u|14|6|4|0|5
+*Turin|7.80|44.95|p|11|4|3|0|5
+Genoa|8.80|44.35|h|7|2|2|0|4
+Venice|12.20|45.60|p|5|3|2|0|4
+Bolzano and Trento|11.20|46.40|m|2|1|1|1|3
+Trieste and Istria|13.80|45.70|h|3|1|2|1|3
+Zara|15.23|44.12|h|1|1|1|0|1
+Bologna|11.20|44.55|p|5|3|2|0|4
+Florence|11.10|43.50|h|4|3|2|0|4
+Ancona and Perugia|12.90|43.20|h|2|2|1|0|3
+Pescara and Cassino|13.90|41.95|m|1|2|1|0|3
+*Naples|14.70|40.90|h|5|4|3|0|4
+Foggia|15.50|41.45|p|1|2|1|0|3
+Taranto and Bari|17.00|40.75|p|3|2|2|0|3
+Calabria|16.30|39.20|m|1|2|1|0|2
+Messina and Catania|14.90|37.70|h|2|2|1|0|3
+Palermo|13.40|37.70|h|2|2|2|0|3
+Sardinia|9.05|40.00|h|1|1|1|0|2
+@MLT MLT GBR
+Malta|14.40|35.90|h|1|1|4|2|3
+@ALB ALB ITA
+Tirana|19.90|41.45|m|1|1|2|0|1
+Vlorë|20.00|40.40|m|1|1|1|0|1
+@YUG YUG
+*Belgrade|20.40|44.50|p|4|3|6|0|3
+Novi Sad and the Banat|19.80|45.60|p|2|2|1|0|3
+*Zagreb|16.20|45.80|p|4|2|2|0|3
+Ljubljana|14.70|46.10|m|3|1|1|0|3
+Split and Dalmatia|16.30|43.70|m|1|1|1|0|2
+Banja Luka|16.60|44.60|h|1|1|1|0|2
+Sarajevo|18.30|43.90|m|2|2|2|0|2
+Montenegro|19.20|42.70|m|1|1|1|0|1
+Nis|21.60|43.50|h|1|2|1|0|2
+Pristina|20.90|42.60|m|1|1|1|0|1
+Skopje|21.60|41.60|m|1|1|1|0|2
+@HUN HUN
+*Budapest|19.10|47.50|u|7|3|6|0|4
+Györ|17.40|47.40|p|3|2|1|0|3
+Pécs|18.20|46.30|h|2|2|1|0|3
+Szeged|20.10|46.50|p|2|2|1|0|3
+Debrecen|21.40|47.50|p|2|2|1|0|3
+Miskolc and Kosice|20.80|48.40|h|3|2|1|0|3
+Uzhgorod|23.10|48.40|m|1|1|1|0|2
+@ROU ROU
+*Bucharest|26.10|44.50|p|5|4|6|0|3
+Ploiesti|25.80|45.10|h|10|2|5|0|3
+Craiova|23.60|44.40|p|1|2|1|0|2
+Timisoara|21.60|45.50|p|3|2|1|0|3
+Cluj|23.40|46.80|h|2|2|1|0|2
+Oradea|22.20|47.40|p|2|2|1|0|2
+Brasov|25.30|46.20|m|2|2|1|0|2
+Iasi|27.10|46.80|h|1|2|1|1|2
+Cernauti|25.90|47.90|h|1|1|1|0|2
+Galati|27.50|45.50|p|2|1|1|1|2
+Constanta|28.30|44.60|p|2|1|2|0|2
+Chisinau|28.60|47.10|p|1|2|1|1|2
+Izmail and Akkerman|29.40|45.80|p|1|1|1|1|1
+South Dobruja|27.80|43.70|p|1|1|1|0|2
+@BGR BGR
+*Sofia|23.40|42.75|h|3|2|5|0|3
+Pleven|24.70|43.30|p|1|1|1|0|2
+Plovdiv|24.90|42.10|p|2|2|1|0|2
+Varna and Burgas|27.30|42.80|h|1|1|1|0|2
+Ruse|26.20|43.50|p|1|1|1|0|2
+@GRC GRC
+*Athens|23.40|38.20|h|3|2|6|0|3
+*Salonika|22.90|40.70|h|2|2|2|1|3
+Thrace|25.10|41.05|h|1|1|1|2|2
+Epirus|20.80|39.60|m|1|1|1|1|1
+Larissa|22.30|39.50|p|1|1|1|0|2
+Peloponnese|22.20|37.50|m|1|1|1|0|2
+Aegean Islands|26.30|39.20|h|1|1|1|0|1
+@CRT GRC
+Crete|24.90|35.25|m|1|1|2|0|1
+@DOD DOD ITA
+Rhodes and the Dodecanese|28.00|36.20|h|1|1|2|0|1
+@CYP CYP GBR
+Cyprus|33.10|35.00|h|1|1|2|0|2
+@TUR TUR
+*Istanbul|28.70|41.10|u|4|2|5|1|3
+Edirne|26.80|41.30|p|1|1|1|2|2
+Bursa and the Dardanelles|28.40|40.00|h|2|2|1|1|2
+Izmir|27.70|38.40|h|2|2|2|0|2
+Antalya|30.60|37.10|m|1|1|1|0|1
+*Ankara|32.70|39.90|h|3|2|5|0|2
+Konya|32.70|37.80|p|1|1|1|0|2
+Adana|35.40|37.10|p|2|1|1|0|2
+Zonguldak|32.30|41.20|m|2|1|1|0|2
+Samsun and Sivas|36.40|40.40|m|1|2|1|0|1
+Trabzon|39.90|40.70|m|1|1|1|0|1
+Erzurum|41.40|39.90|m|1|1|1|1|1
+Diyarbakir|40.10|38.10|m|1|1|1|0|1
+Van|43.10|38.20|m|1|1|1|0|1
+Hatay|36.20|36.40|h|1|1|1|0|2

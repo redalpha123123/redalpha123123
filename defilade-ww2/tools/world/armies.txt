@@ -1,0 +1,163 @@
+# template: units
+%inf rifles 5 mg 1 at 1 mortar 1 artillery 1
+%big rifles 8 mg 2 at 1 mortar 2 artillery 2
+%gar rifles 3 mg 1
+%min rifles 2
+%mot rifles 4 mg 1 ifv 2 at 1 artillery 1
+%pz rifles 3 ifv 2 tank 4 at 1 artillery 1
+%arm rifles 3 tank 2 at 1 artillery 1
+%cav rifles 4 recon 2 mg 1
+%mil rifles 5 mg 1
+%mtn rifles 6 mg 1 mortar 2
+# country: template region region*2 ...
+DEU: pz kolberg upper_silesia breslau allenstein stettin leipzig
+DEU: mot upper_silesia breslau
+DEU: big kolberg posen_march breslau upper_silesia allenstein konigsberg danzig brandenburg zilina=SVK
+DEU: inf posen_march allenstein stettin memel upper_silesia breslau bratislava=SVK prague vienna
+DEU: inf saar*2 rhineland*2 baden ruhr bremen wurttemberg
+DEU: gar hamburg berlin munich brno tyrol hanover
+SVK: gar bratislava presov
+SVK: min zilina
+POL: big warsaw lodz krakow poznan bydgoszcz
+POL: inf plock katowice bialystok kielce przemysl lwow bydgoszcz
+POL: arm warsaw lublin
+POL: cav suwalki poznan luck wilno
+POL: gar gdynia brest_litovsk grodno tarnopol novogrudok pinsk_marshes
+GBR: inf london birmingham kent yorkshire glasgow
+GBR: arm southampton lincoln
+GBR: mot lille=FRA
+GBR: big lille=FRA
+GBR: gar plymouth newcastle northern_ireland orkney gibraltar malta
+GBR: arm suez_canal
+GBR: inf suez_canal jerusalem singapore hong_kong
+GBR: gar aden khartoum port_sudan nairobi kuala_lumpur rangoon berbera kuching colombo freetown lagos accra salisbury kassala mombasa marsabit
+GBR: min cyprus amman saint_john_s falkland_islands jamaica trinidad fiji dar_es_salaam bahrain kampala mandalay kano
+FRA: big metz strasbourg lille sedan reims amiens
+FRA: inf metz strasbourg belfort sedan lille paris nice savoy savoy
+FRA: arm reims amiens lille
+FRA: gar brest marseille lyon toulouse corsica
+FRA: inf tunis constantine casablanca
+FRA: gar algiers oran damascus beirut hanoi saigon dakar mareth fez
+FRA: min djibouti brazzaville tananarive noumea fort_lamy bamako cayenne martinique douala diego_suarez
+CAN: inf ottawa
+CAN: gar halifax vancouver toronto
+AUS: inf sydney
+AUS: gar melbourne darwin brisbane perth
+AUS: min port_moresby rabaul
+NZL: inf wellington
+ZAF: inf johannesburg
+ZAF: min windhoek cape_town
+IND: inf delhi rawalpindi calcutta
+IND: gar bombay madras quetta peshawar dibrugarh lahore karachi
+EGY: gar cairo alexandria
+IRQ: gar baghdad mosul
+ITA: big turin rome bolzano
+ITA: inf turin genoa milan trieste venice naples palermo
+ITA: arm milan venice
+ITA: mtn turin bolzano
+ITA: inf tripoli tripoli benghazi tobruk tirana vlore
+ITA: gar sardinia zara rhodes misrata messina florence taranto
+ITA: inf addis_ababa asmara gondar
+ITA: gar harar mogadishu jimma kismayu assab dessie ogaden
+JPN: big wuhan nanking hangchow canton taiyuan
+JPN: inf wuhan peking tsinan suchow nanchang kaifeng taiyuan canton tientsin
+JPN: arm wuhan hailar=MAN
+JPN: inf mukden=MAN hsinking=MAN harbin=MAN mutankiang=MAN hailar=MAN
+JPN: gar shanghai amoy swatow hainan tsingtao yencheng pengpu paoting hantan
+JPN: inf tokyo osaka fukuoka sendai
+JPN: gar seoul chongjin taihoku sapporo karafuto nagoya hiroshima
+JPN: min okinawa truk saipan peleliu kwajalein iwo_jima paramushir ponape
+MAN: gar mukden harbin tsitsihar chengteh hsinking kiamusze
+MEN: gar kalgan kweisui tatung
+CHI: big changsha loyang sian chungking
+CHI: mil changsha changsha yoyang siangyang nanyang chengchow hengyang kanchow shangjao shangjao kinhwa ningpo shaokwan shaokwan chankiang nanning kweilin sinyang hofei anking ichang ichang linfen linfen hanchung foochow
+CHI: gar kunming kweiyang chengtu lanchow ningsia ordos sining yulin wanhsien liuchow enshih
+CCP: mil yenan yimeng_hills changzhi changzhi
+SIK: gar tihwa kashgar
+TIB: min lhasa chamdo
+MNG: gar ulan_bator choibalsan
+SOV: big minsk kiev leningrad vinnitsa vitebsk zhitomir
+SOV: inf minsk mozyr leningrad pskov kiev kamenets_podolsky odessa moscow smolensk velikiye_luki mogilev tiraspol
+SOV: arm minsk kiev zhitomir moscow kamenets_podolsky vitebsk
+SOV: pz choibalsan=MNG
+SOV: inf vladivostok khabarovsk blagoveshchensk chita chita choibalsan=MNG
+SOV: gar murmansk petrozavodsk kharkov rostov_on_don tbilisi baku tashkent novosibirsk stalingrad kuibyshev irkutsk archangel sevastopol
+USA: inf washington atlanta san_francisco
+USA: arm kentucky
+USA: gar new_york hawaii panama_canal manila manila seattle houston
+USA: min anchorage guam puerto_rico midway wake_island aparri davao cebu
+THA: inf bangkok
+THA: gar chiang_mai korat songkhla
+NLD: inf amsterdam brabant
+NLD: gar groningen batavia surabaya palembang medan
+NLD: min balikpapan makassar hollandia paramaribo curacao ambon tarakan
+BEL: big brussels
+BEL: inf antwerp liege
+BEL: gar ardennes leopoldville
+BEL: min elisabethville
+LUX: min luxembourg
+DNK: gar copenhagen jutland
+NOR: gar oslo bergen trondheim narvik
+NOR: min kristiansand
+SWE: inf stockholm scania
+SWE: gar kiruna gothenburg gotland
+FIN: inf viipuri viipuri sortavala
+FIN: gar helsinki kuopio oulu
+FIN: min petsamo turku lapland
+EST: gar tallinn tartu
+LVA: gar riga daugavpils
+LTU: gar kaunas siauliai
+CHE: mtn zurich geneva saint_gotthard
+ESP: inf madrid barcelona seville
+ESP: gar tetuan burgos bilbao valencia canary_islands badajoz
+PRT: inf lisbon
+PRT: gar porto luanda
+PRT: min lourenco_marques azores goa dili macau
+IRL: gar dublin
+IRL: min cork
+HUN: inf budapest miskolc
+HUN: gar debrecen szeged gyor
+ROU: big bucharest chisinau
+ROU: inf iasi cluj constanta oradea
+ROU: gar timisoara cernauti ploiesti
+BGR: inf sofia
+BGR: gar plovdiv varna
+YUG: inf belgrade zagreb skopje sarajevo
+YUG: gar ljubljana novi_sad split nis
+GRC: mtn epirus salonika
+GRC: gar athens thrace crete
+TUR: inf edirne istanbul ankara erzurum
+TUR: gar izmir adana diyarbakir trabzon
+IRN: gar tehran tabriz kermanshah abadan meshed
+SAU: gar riyadh mecca
+YEM: min sanaa
+AFG: gar kabul
+AFG: min herat kandahar
+NPL: gar kathmandu
+BTN: min thimphu
+LBR: min monrovia
+MEX: inf mexico_city
+MEX: gar monterrey guadalajara veracruz
+GTM: min guatemala_city
+HND: min tegucigalpa
+SLV: min san_salvador
+NIC: min managua
+CRI: min san_jose
+PAN: min panama_city
+CUB: gar havana
+HTI: min port_au_prince
+DOM: min ciudad_trujillo
+COL: gar bogota barranquilla
+VEN: gar caracas maracaibo
+ECU: gar quito guayaquil
+PER: inf lima
+PER: gar trujillo arequipa
+BOL: gar la_paz santa_cruz
+CHL: inf santiago
+CHL: gar antofagasta punta_arenas
+ARG: inf buenos_aires cordoba
+ARG: gar mendoza corrientes comodoro_rivadavia
+URY: gar montevideo
+PRY: gar asuncion
+BRA: inf rio_de_janeiro sao_paulo
+BRA: gar porto_alegre recife belem natal campo_grande

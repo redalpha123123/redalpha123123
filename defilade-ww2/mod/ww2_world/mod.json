@@ -1,0 +1,10 @@
+{
+  "id": "gc_campaign",
+  "name": "Global Campaign: Europe",
+  "version": "1.0.0",
+  "author": "Global Campaign Europe project",
+  "description": "A strategic war over a map of Europe. Regions, armies, economy, supply and faction AI run in the mod; your battles are fought in Defilade as generated missions and their results move the front.",
+  "priority": 500,
+  "depends": [],
+  "entry": "main.gd"
+}

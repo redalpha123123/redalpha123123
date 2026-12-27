@@ -1,0 +1,239 @@
+@USA USA
+*Washington|-77.40|38.80|u|7|4|14|0|5
+*New York|-74.60|41.00|u|20|10|10|0|5
+*Boston and New England|-71.90|42.60|u|10|5|3|0|5
+Maine|-69.30|45.30|f|2|1|1|0|3
+Buffalo and Albany|-75.80|43.10|f|8|3|1|0|5
+*Philadelphia|-76.40|40.30|p|13|5|3|0|5
+*Pittsburgh|-80.20|40.20|h|15|4|3|0|5
+Norfolk|-77.80|37.00|p|5|2|3|1|4
+West Virginia|-81.00|38.40|m|4|2|1|0|3
+Carolinas|-79.60|34.80|p|5|3|1|0|4
+*Atlanta|-83.80|32.90|p|4|3|2|0|4
+Jacksonville|-82.60|29.80|s|2|1|1|0|3
+Miami|-81.10|26.80|s|1|1|2|0|3
+Birmingham, Alabama|-86.80|32.90|h|5|2|1|0|4
+*New Orleans|-91.60|31.00|s|4|2|3|0|4
+Memphis|-89.90|34.60|p|2|2|1|0|4
+Tennessee and Oak Ridge|-86.00|35.90|h|4|2|2|0|4
+Kentucky|-85.40|37.60|h|3|2|1|0|4
+*Cleveland and Cincinnati|-82.80|40.30|p|15|5|3|0|5
+*Detroit|-84.40|43.10|p|20|4|5|0|5
+*Chicago|-88.70|41.30|u|20|7|6|0|5
+Indianapolis|-86.20|39.90|p|8|3|1|0|5
+Milwaukee|-89.60|44.10|p|7|2|1|0|4
+Upper Michigan|-87.60|46.40|f|3|1|1|0|3
+Minneapolis|-94.60|45.60|p|5|2|1|0|4
+Des Moines|-93.40|42.00|p|3|2|1|0|4
+*Saint Louis|-92.00|38.50|p|7|3|2|0|5
+Little Rock|-92.60|34.90|f|1|2|1|0|3
+Kansas City|-97.40|38.60|p|5|2|1|0|4
+Omaha|-98.80|41.40|p|3|1|1|0|4
+Dakotas|-100.00|46.00|p|1|1|1|0|3
+Oklahoma|-97.50|35.50|p|6|2|1|0|4
+*Dallas|-97.60|32.40|p|5|3|2|0|4
+*Houston|-96.00|29.80|p|10|2|4|0|4
+San Antonio|-98.80|28.40|p|2|1|1|0|3
+Lubbock and Midland|-102.00|32.60|d|5|1|1|0|3
+El Paso|-104.60|30.80|d|1|1|1|0|3
+Albuquerque and Los Alamos|-106.40|34.60|d|1|1|2|0|3
+Denver|-105.40|39.00|m|3|1|2|0|3
+Wyoming|-107.60|43.00|m|2|1|1|0|3
+Montana|-109.60|47.00|m|2|1|1|0|2
+Boise|-114.60|43.80|m|1|1|1|0|2
+Salt Lake City|-111.60|39.60|m|3|1|1|0|3
+Phoenix|-111.90|34.20|d|2|1|1|0|3
+Nevada|-116.80|39.40|d|1|1|1|0|2
+*Seattle|-122.00|47.60|f|7|2|4|0|4
+Spokane and Hanford|-118.80|47.30|p|3|1|1|0|3
+Portland|-121.40|44.40|f|3|1|1|0|3
+*San Francisco|-121.60|38.40|u|9|3|5|1|4
+Fresno|-119.80|36.60|p|3|1|1|0|4
+*Los Angeles and San Diego|-117.40|34.00|u|14|4|5|0|4
+@ALA ALA USA
+Anchorage|-150.00|61.60|m|1|1|2|0|1
+Fairbanks|-147.50|65.20|f|1|1|1|0|1
+Nome|-162.00|65.60|m|1|1|1|0|1
+Juneau|-134.50|58.20|m|1|1|1|0|1
+Kodiak and Dutch Harbor|-158.50|56.30|m|1|1|1|0|1
+Attu and Kiska|-181.50|52.00|m|1|1|1|0|1
+@HAW HAW USA
+*Hawaii and Pearl Harbor|-157.90|21.40|h|2|1|9|1|3
+@CAN CAN
+*Ottawa|-76.60|45.20|f|5|2|6|0|4
+*Toronto|-80.40|43.70|p|12|3|3|0|5
+Sudbury|-82.00|47.20|f|5|1|1|0|3
+Thunder Bay|-89.00|49.60|f|2|1|1|0|2
+Hudson Bay Lowland|-86.00|52.60|s|1|1|1|0|1
+*Montreal|-73.20|46.00|p|10|3|3|0|5
+Quebec City|-70.80|47.60|f|4|2|2|0|4
+Saguenay and Gaspe|-68.00|49.60|f|3|1|1|0|2
+Northern Quebec|-73.00|55.00|f|1|1|1|0|1
+Ungava|-73.50|60.00|m|1|1|1|0|1
+*Halifax|-63.60|45.00|f|3|1|4|1|3
+New Brunswick|-66.40|46.60|f|2|1|1|0|3
+Winnipeg|-97.60|50.40|p|3|1|1|0|3
+Churchill|-96.50|56.40|f|1|1|1|0|1
+Regina|-104.80|51.00|p|2|1|1|0|3
+Prince Albert|-106.00|56.00|f|1|1|1|0|1
+Calgary|-112.60|51.00|p|3|1|1|0|3
+Edmonton|-114.60|55.60|f|2|1|1|0|2
+*Vancouver|-121.60|50.20|m|4|1|3|0|3
+Prince Rupert|-126.60|55.20|m|1|1|1|0|1
+Yukon|-135.50|63.80|m|1|1|1|0|1
+Yellowknife|-114.00|63.60|f|1|1|1|0|1
+Keewatin|-96.00|64.50|m|1|1|1|0|1
+Mackenzie Delta|-126.00|66.60|f|1|1|1|0|1
+Baffin Island|-72.00|67.00|m|1|1|1|0|1
+Victoria Island|-108.00|71.00|m|1|1|1|0|1
+Ellesmere Island|-82.00|78.50|m|1|1|1|0|1
+@NFL NFL GBR
+Saint John's|-55.80|48.60|f|1|1|2|0|2
+Labrador and Goose Bay|-61.50|53.60|f|1|1|1|0|1
+@GRL GRL DNK
+Godthaab|-50.50|64.60|m|1|1|2|0|1
+Thule|-60.00|77.00|m|1|1|1|0|1
+Angmagssalik|-36.00|67.20|m|1|1|1|0|1
+Scoresbysund|-27.00|74.00|m|1|1|1|0|1
+@BMU BMU GBR
+Bermuda|-64.78|32.31|h|1|1|2|0|2
+@MEX MEX
+*Mexico City|-99.20|19.40|u|5|4|6|0|3
+Veracruz|-96.80|19.40|j|2|2|2|0|3
+Tampico|-98.80|23.00|p|4|1|2|0|3
+*Monterrey|-100.60|25.60|d|4|1|1|0|3
+Chihuahua|-106.00|28.60|d|1|1|1|0|2
+Sonora|-110.60|29.60|d|1|1|1|0|2
+Baja California|-113.40|28.00|d|1|1|1|0|1
+Mazatlan|-106.60|24.60|h|1|1|1|0|2
+Guadalajara|-103.40|20.60|h|2|2|1|0|3
+San Luis Potosi|-101.80|22.60|d|1|1|1|0|3
+Acapulco and Oaxaca|-98.00|17.10|m|1|2|1|0|2
+Chiapas|-93.00|16.80|j|1|1|1|0|2
+Yucatan|-89.20|19.80|j|1|1|1|0|1
+@GTM GTM
+Guatemala City|-90.60|14.90|m|1|2|2|0|2
+@BLZ BLZ GBR
+Belize|-88.60|17.20|j|1|1|1|0|1
+@SLV SLV
+San Salvador|-88.90|13.70|h|1|1|1|0|2
+@HND HND
+Tegucigalpa|-87.00|14.70|h|1|1|1|0|1
+@NIC NIC
+Managua|-85.60|12.70|j|1|1|1|0|1
+@CRI CRI
+San Jose|-84.00|9.90|h|1|1|1|0|2
+@PAN PAN
+Panama City|-81.40|8.40|j|1|1|1|0|2
+Panama Canal|-79.60|9.10|j|2|1|8|2|4|=USA
+@CUB CUB
+*Havana|-82.40|22.70|p|2|2|3|0|3
+Santiago de Cuba|-76.60|20.60|h|1|1|1|0|2
+Guantanamo|-75.20|20.10|h|1|1|1|0|2
+@JAM JAM GBR
+Jamaica|-77.30|18.10|h|1|1|1|0|2
+@HTI HTI
+Port-au-Prince|-72.60|19.00|m|1|1|1|0|1
+@DOM DOM
+Ciudad Trujillo|-70.20|18.80|h|1|1|1|0|1
+@PRI PRI USA
+Puerto Rico|-66.40|18.25|h|1|1|2|0|2
+@BHS BHS GBR
+Bahamas|-77.90|24.60|p|1|1|1|0|1
+@MTQ MTQ FRA
+Martinique and Guadeloupe|-61.00|14.65|j|1|1|1|0|1
+@TTO TTO GBR
+Barbados and Saint Lucia|-59.55|13.18|h|1|1|1|0|1
+Trinidad|-61.30|10.45|j|3|1|2|0|2
+@ANT ANT NLD
+Curacao and Aruba|-69.00|12.20|d|5|1|3|0|2
+@COL COL
+*Bogota|-74.00|4.80|m|2|2|4|0|2
+Barranquilla and Cartagena|-74.80|9.80|p|2|1|1|0|2
+Medellin|-75.60|6.80|m|2|2|1|0|2
+Cali|-76.60|3.20|m|1|1|1|0|2
+Bucaramanga|-72.80|6.80|m|2|1|1|0|1
+Llanos and Leticia|-71.60|2.60|j|1|1|1|0|1
+@VEN VEN
+*Caracas|-66.80|10.20|h|2|2|4|0|2
+*Maracaibo|-71.40|9.60|p|12|1|4|0|2
+Barinas and Apure|-68.60|7.80|p|1|1|1|0|1
+Ciudad Bolivar|-63.40|7.40|j|1|1|1|0|1
+Maturin|-63.60|9.60|p|3|1|1|0|1
+Amazonas|-65.80|4.00|j|1|1|1|0|1
+@GUY GUY GBR
+Georgetown|-58.60|5.60|j|3|1|1|0|1
+Paramaribo|-55.60|4.60|j|4|1|2|0|1|=NLD
+@CAY CAY FRA
+Cayenne|-53.00|4.00|j|1|1|1|0|1
+@ECU ECU
+*Quito|-78.60|-0.40|m|1|1|2|0|2
+Guayaquil|-79.90|-2.20|p|1|1|1|0|2
+@GAL ECU
+Galapagos|-90.90|-0.60|h|1|1|1|0|1
+@PER PER
+*Lima|-76.40|-11.80|m|2|2|4|0|2
+Trujillo|-78.20|-7.60|m|2|2|1|0|2
+Arequipa|-72.60|-15.60|m|1|1|1|0|2
+Cuzco|-72.20|-12.80|m|1|1|1|0|1
+Iquitos|-74.60|-4.80|j|1|1|1|0|1
+@BOL BOL
+*La Paz|-67.60|-15.60|m|2|1|3|0|2
+Potosi|-66.40|-20.40|m|3|1|1|0|2
+Cochabamba|-65.60|-17.20|m|1|1|1|0|1
+Santa Cruz|-61.60|-17.40|j|1|1|1|0|1
+Beni|-65.40|-13.00|j|1|1|1|0|1
+@CHL CHL
+*Santiago|-70.90|-33.60|h|4|2|4|0|3
+Antofagasta|-69.40|-22.60|d|5|1|2|0|2
+La Serena|-70.60|-28.60|d|2|1|1|0|2
+Concepcion|-72.00|-37.40|f|2|1|1|0|3
+Puerto Montt|-72.60|-42.00|f|1|1|1|0|1
+Punta Arenas|-71.80|-51.00|m|1|1|1|0|1
+@ARG ARG
+*Buenos Aires|-59.40|-35.60|p|9|5|6|0|4
+Bahia Blanca|-62.00|-38.40|p|2|1|1|0|3
+*Rosario and Santa Fe|-60.90|-31.40|p|5|2|2|0|3
+Cordoba|-64.00|-32.20|p|3|2|1|0|3
+Mendoza|-68.00|-33.60|m|2|1|1|0|3
+La Pampa|-65.60|-37.20|p|1|1|1|0|2
+Tucuman|-65.40|-27.20|p|2|1|1|0|2
+Salta and Jujuy|-65.00|-24.20|m|1|1|1|0|2
+Chaco|-60.60|-25.80|p|1|1|1|0|2
+Corrientes and Misiones|-57.80|-28.80|p|1|1|1|0|2
+Neuquen|-69.40|-39.40|p|1|1|1|0|2
+Comodoro Rivadavia|-68.60|-44.60|d|4|1|1|0|1
+Santa Cruz, Patagonia|-70.00|-49.40|d|1|1|1|0|1
+Tierra del Fuego|-67.80|-54.10|m|1|1|1|0|1
+@FLK FLK GBR
+Falkland Islands|-59.00|-51.75|h|1|1|2|0|1
+@URY URY
+Montevideo|-55.80|-33.60|p|2|2|3|0|3
+@PRY PRY
+Asuncion|-56.80|-25.60|p|1|1|2|0|2
+Gran Chaco|-60.00|-22.40|d|1|1|1|0|1
+@BRA BRA
+*Rio de Janeiro|-42.90|-22.30|u|6|4|8|0|3
+*Sao Paulo|-48.60|-22.40|p|8|5|4|0|3
+Belo Horizonte|-44.40|-19.60|h|3|3|1|0|2
+Vitoria|-40.60|-19.60|j|1|1|1|0|2
+Curitiba|-51.40|-24.80|f|2|2|1|0|2
+Florianopolis|-50.40|-27.20|f|1|1|1|0|2
+Porto Alegre|-53.20|-29.80|p|3|2|2|0|3
+*Salvador|-40.80|-12.60|p|2|3|2|0|2
+*Recife|-36.80|-8.80|p|2|3|2|0|2
+Natal|-36.40|-5.90|p|1|1|3|0|2
+Fortaleza|-39.40|-5.20|d|1|2|1|0|2
+Teresina|-43.00|-7.60|p|1|1|1|0|1
+Sao Luis|-45.20|-4.60|j|1|1|1|0|1
+Belem|-49.00|-2.60|j|1|1|2|0|1
+Altamira|-53.60|-5.60|j|1|1|1|0|1
+Goias|-49.40|-15.80|p|1|1|1|0|1
+Tocantins|-48.20|-10.20|p|1|1|1|0|1
+Cuiaba|-56.00|-13.00|j|1|1|1|0|1
+Campo Grande|-54.60|-20.40|p|1|1|1|0|2
+*Manaus|-61.00|-3.40|j|1|1|1|0|1
+Upper Amazon|-67.40|-4.80|j|1|1|1|0|1
+Porto Velho and Acre|-64.60|-9.60|j|1|1|1|0|1
+Boa Vista|-61.20|2.20|j|1|1|1|0|1
+Amapa|-51.80|1.20|j|1|1|1|0|1

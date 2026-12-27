@@ -1,0 +1,75 @@
+@AUS AUS
+*Sydney and Canberra|149.60|-33.80|p|10|4|8|0|4
+Newcastle and New England|151.40|-30.60|h|5|1|1|0|3
+Broken Hill|143.40|-32.00|d|2|1|1|0|2
+*Melbourne|145.40|-37.20|p|8|3|4|0|4
+Mildura and Ballarat|142.40|-36.60|p|2|1|1|0|3
+*Brisbane|152.00|-26.60|p|3|1|2|0|3
+Rockhampton|148.60|-23.00|p|1|1|1|0|2
+Townsville and Cairns|145.60|-18.80|j|1|1|2|0|2
+Cape York|142.60|-13.60|j|1|1|1|0|1
+Mount Isa|140.60|-21.60|d|2|1|1|0|1
+Charleville|144.60|-26.60|d|1|1|1|0|2
+*Adelaide|138.80|-34.00|p|4|1|2|0|3
+Whyalla|135.60|-31.60|d|2|1|1|0|2
+Oodnadatta|135.40|-27.60|d|1|1|1|0|1
+*Darwin|131.80|-13.40|j|1|1|4|0|2
+Katherine|133.60|-16.80|d|1|1|1|0|2
+Alice Springs|133.60|-22.80|d|1|1|1|0|2
+*Perth|117.20|-32.20|p|3|1|3|0|3
+Kalgoorlie|122.60|-30.20|d|3|1|1|0|2
+Geraldton|116.60|-27.20|d|1|1|1|0|1
+Port Hedland|118.60|-22.20|d|1|1|1|0|1
+Broome|125.20|-17.60|d|1|1|1|0|1
+Gibson Desert|126.00|-24.60|d|1|1|1|0|1
+Tasmania|146.60|-42.00|f|1|1|1|0|3
+@NZL NZL
+*Auckland|175.30|-37.20|h|2|1|3|0|3
+Wellington|175.60|-40.20|h|2|1|4|0|3
+Christchurch|171.80|-43.00|h|1|1|1|0|3
+Dunedin|169.20|-45.40|h|1|1|1|0|2
+@PNG PNG AUS
+Port Moresby|147.20|-8.90|j|1|1|4|0|1
+Lae and Madang|146.20|-5.90|j|1|1|2|0|1
+Wewak|142.80|-4.10|j|1|1|1|0|1
+Fly River|142.40|-7.20|j|1|1|1|0|1
+Milne Bay|150.20|-10.30|j|1|1|1|0|1
+@NBR PNG AUS
+*Rabaul|152.00|-4.60|j|1|1|4|0|1
+Cape Gloucester|149.40|-5.80|j|1|1|1|0|1
+Admiralty Islands|147.00|-2.10|j|1|1|1|0|1
+@BUG PNG AUS
+Bougainville|155.20|-6.20|j|1|1|1|0|1
+@SLB SLB GBR
+Guadalcanal|160.10|-9.60|j|1|1|3|0|1
+New Georgia|157.40|-8.10|j|1|1|1|0|1
+Santa Cruz Islands|166.00|-10.70|j|1|1|1|0|1
+@VUT VUT GBR
+Espiritu Santo|167.10|-15.40|j|1|1|1|0|1
+@NCL NCL FRA
+Noumea|165.40|-21.40|h|3|1|2|0|1
+@FJI FJI GBR
+Fiji|178.00|-17.80|j|1|1|2|0|1
+@WSM WSM NZL
+Samoa|-172.40|-13.65|j|1|1|1|0|1
+@TON TON GBR
+Tonga|-175.20|-21.18|j|1|1|1|0|1
+@PYF PYF FRA
+Tahiti|-149.40|-17.65|j|1|1|1|0|1
+@KIR KIR GBR
+Tarawa and the Gilberts|173.10|1.40|j|1|1|2|0|1
+Christmas Island|-157.40|1.85|j|1|1|1|0|1
+@MHL MHL JPN
+Kwajalein and Eniwetok|167.70|9.10|j|1|1|2|1|1
+@FSM FSM JPN
+Truk|151.80|7.40|j|1|1|4|1|1
+Ponape|158.20|6.90|j|1|1|1|0|1
+@PLW PLW JPN
+Peleliu and Palau|134.55|7.45|j|1|1|2|1|1
+@MNP MNP JPN
+Saipan and Tinian|145.70|15.10|j|1|1|3|1|1
+@GUM GUM USA
+Guam|144.75|13.45|j|1|1|2|0|1
+@UMI UMI USA
+Midway|-177.35|28.20|p|1|1|4|1|1
+Wake Island|166.60|19.30|p|1|1|2|1|1

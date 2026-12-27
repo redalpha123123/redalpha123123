@@ -1,0 +1,80 @@
+# id|name|adjective|colour|capital|alliance|regime|title|leader|supply a week|men a week (tens)|economy|stability|war support|debt|names
+# regime: full_democracy flawed_democracy hybrid authoritarian ; names: list of invented officers in names.txt
+DEU|Germany|German|#6b7268|berlin|AXIS|authoritarian|Chancellor|Adolf Hitler|2600|105|mobilised|72|78|90|deu
+SVK|Slovakia|Slovak|#5f86a8|bratislava|AXIS|authoritarian|Prime Minister|Jozef Tiso|70|3|mobilised|55|45|40|cze
+ITA|Italy|Italian|#5d8f4e|rome|AXIS|authoritarian|Prime Minister|Benito Mussolini|900|45|mobilised|62|48|110|ita
+JPN|Japan|Japanese|#c9564a|tokyo|SPHERE|authoritarian|Prime Minister|Nobuyuki Abe|1700|80|war|72|82|100|jpn
+MAN|Manchukuo|Manchurian|#b6643f|hsinking|SPHERE|authoritarian|Emperor|Puyi|300|12|mobilised|50|50|30|chn
+MEN|Mengjiang|Inner Mongolian|#a9824c|kalgan|SPHERE|authoritarian|Chairman|Demchugdongrub|35|2|war|45|50|20|mng
+GBR|United Kingdom|British|#c98a8f|london|ALLIES|full_democracy|Prime Minister|Neville Chamberlain|1900|46|mobilised|80|68|140|gbr
+FRA|France|French|#5b7fc7|paris|ALLIES|flawed_democracy|Prime Minister|Édouard Daladier|1300|45|mobilised|50|48|110|fra
+POL|Poland|Polish|#d8879c|warsaw|ALLIES|authoritarian|President|Ignacy Mościcki|480|34|mobilised|66|85|40|pol
+CAN|Canada|Canadian|#b06a56|ottawa|ALLIES|full_democracy|Prime Minister|William Lyon Mackenzie King|420|12|mobilised|78|60|80|gbr
+AUS|Australia|Australian|#5aa07f|sydney|ALLIES|full_democracy|Prime Minister|Robert Menzies|300|9|mobilised|80|66|90|gbr
+NZL|New Zealand|New Zealand|#7fb7a3|wellington|ALLIES|full_democracy|Prime Minister|Michael Joseph Savage|90|3|mobilised|80|66|90|gbr
+ZAF|South Africa|South African|#a58fc0|cape_town|ALLIES|flawed_democracy|Prime Minister|Jan Smuts|150|5|mobilised|60|50|60|gbr
+IND|British Raj|Indian|#a8674f|delhi|ALLIES|hybrid|Viceroy|Lord Linlithgow|350|42|mobilised|50|45|50|ind
+EGY|Egypt|Egyptian|#c9b45e|cairo|ALLIES|hybrid|King|Farouk I|120|8|peace|52|30|50|arb
+IRQ|Iraq|Iraqi|#a89a5a|baghdad|ALLIES|hybrid|Regent|Abd al-Ilah|80|3|peace|45|25|40|arb
+SOV|Soviet Union|Soviet|#a83a32|moscow|COMINTERN|authoritarian|General Secretary|Joseph Stalin|2400|165|peace|70|66|10|rus
+MNG|Mongolia|Mongolian|#b9784a|ulan_bator|COMINTERN|authoritarian|Prime Minister|Khorloogiin Choibalsan|15|1|mobilised|60|60|10|mng
+USA|United States|American|#4f79a8|washington|AMERICA|full_democracy|President|Franklin D. Roosevelt|3600|72|peace|80|22|50|usa
+CHI|China|Chinese|#7d9bc9|chungking|CHINA|authoritarian|Chairman|Chiang Kai-shek|800|115|war|52|84|80|chn
+CCP|Chinese Communists|Chinese Communist|#c4544f|yenan|CHINA|authoritarian|Chairman|Mao Zedong|90|16|war|70|92|0|chn
+SIK|Sinkiang|Sinkiang|#93a56a|tihwa||authoritarian|Governor|Sheng Shicai|20|3|peace|50|40|10|chn
+TIB|Tibet|Tibetan|#c2a86b|lhasa||authoritarian|Regent|Reting Rinpoche|6|1|peace|60|40|0|mng
+THA|Siam|Siamese|#8fa6c9|bangkok||authoritarian|Prime Minister|Plaek Phibunsongkhram|120|8|peace|66|45|30|tha
+NLD|Netherlands|Dutch|#d79a4e|amsterdam||full_democracy|Prime Minister|Dirk Jan de Geer|420|9|peace|82|30|70|nld
+BEL|Belgium|Belgian|#c9b04a|brussels||full_democracy|Prime Minister|Hubert Pierlot|420|9|mobilised|70|35|90|bel
+LUX|Luxembourg|Luxembourg|#7fc0c9|luxembourg||full_democracy|Prime Minister|Pierre Dupong|15|1|peace|80|20|20|bel
+DNK|Denmark|Danish|#b9686a|copenhagen||full_democracy|Prime Minister|Thorvald Stauning|160|4|peace|82|20|40|nor
+NOR|Norway|Norwegian|#7d6f9e|oslo||full_democracy|Prime Minister|Johan Nygaardsvold|140|3|peace|82|30|40|nor
+SWE|Sweden|Swedish|#5fa3c2|stockholm||full_democracy|Prime Minister|Per Albin Hansson|380|7|mobilised|85|40|30|swe
+FIN|Finland|Finnish|#9fc1d6|helsinki||full_democracy|Prime Minister|Aimo Cajander|160|6|mobilised|80|90|30|fin
+EST|Estonia|Estonian|#6d95b5|tallinn||authoritarian|President|Konstantin Päts|35|1|peace|60|35|20|fin
+LVA|Latvia|Latvian|#9e6f7a|riga||authoritarian|President|Kārlis Ulmanis|50|2|peace|60|35|20|lva
+LTU|Lithuania|Lithuanian|#a9a95a|kaunas||authoritarian|President|Antanas Smetona|50|2|peace|60|35|20|lva
+CHE|Switzerland|Swiss|#b8574f|zurich||full_democracy|President|Philipp Etter|260|6|mobilised|92|70|30|deu
+ESP|Spain|Spanish|#c7a24a|madrid||authoritarian|Head of State|Francisco Franco|300|20|peace|48|20|120|esp
+PRT|Portugal|Portuguese|#5a9a6a|lisbon||authoritarian|Prime Minister|António de Oliveira Salazar|110|6|peace|66|22|40|esp
+IRL|Ireland|Irish|#5fae6a|dublin||full_democracy|Taoiseach|Éamon de Valera|70|2|peace|78|15|30|irl
+ISL|Iceland|Icelandic|#86a0b8|reykjavik||full_democracy|Prime Minister|Hermann Jónasson|5|1|peace|85|10|20|nor
+HUN|Hungary|Hungarian|#6f9a62|budapest||authoritarian|Regent|Miklós Horthy|230|12|peace|60|45|60|hun
+ROU|Romania|Romanian|#c9b352|bucharest||authoritarian|King|Carol II|320|22|mobilised|48|42|60|rou
+BGR|Bulgaria|Bulgarian|#7a9a72|sofia||authoritarian|Tsar|Boris III|130|9|peace|60|38|40|yug
+YUG|Yugoslavia|Yugoslav|#5f77b0|belgrade||authoritarian|Prince Regent|Paul Karađorđević|230|18|mobilised|42|50|50|yug
+GRC|Greece|Greek|#6fa9cf|athens||authoritarian|Prime Minister|Ioannis Metaxas|130|9|mobilised|62|80|90|grc
+TUR|Turkey|Turkish|#b56f63|ankara||authoritarian|President|İsmet İnönü|260|20|mobilised|66|45|40|tur
+IRN|Iran|Iranian|#7fa08a|tehran||authoritarian|Shah|Reza Pahlavi|140|8|peace|52|30|30|irn
+SAU|Saudi Arabia|Saudi|#6f9a7f|riyadh||authoritarian|King|Ibn Saud|40|3|peace|66|30|10|arb
+YEM|Yemen|Yemeni|#8f7a5a|sanaa||authoritarian|Imam|Yahya Muhammad Hamid ed-Din|8|2|peace|55|30|0|arb
+AFG|Afghanistan|Afghan|#7a8a72|kabul||authoritarian|King|Mohammed Zahir Shah|25|4|peace|55|30|10|irn
+NPL|Nepal|Nepalese|#b0727f|kathmandu||authoritarian|Prime Minister|Juddha Shumsher Rana|10|3|peace|66|40|0|ind
+BTN|Bhutan|Bhutanese|#c08a5a|thimphu||authoritarian|King|Jigme Wangchuck|2|1|peace|70|30|0|ind
+LBR|Liberia|Liberian|#8ab0b8|monrovia||hybrid|President|Edwin Barclay|5|1|peace|55|20|30|usa
+MEX|Mexico|Mexican|#8a9a52|mexico_city||hybrid|President|Lázaro Cárdenas|260|14|peace|60|20|50|esp
+GTM|Guatemala|Guatemalan|#8f86c0|guatemala_city||authoritarian|President|Jorge Ubico|14|1|peace|55|20|20|esp
+HND|Honduras|Honduran|#a5b5c5|tegucigalpa||authoritarian|President|Tiburcio Carías Andino|10|1|peace|55|20|20|esp
+SLV|El Salvador|Salvadoran|#8a6f9a|san_salvador||authoritarian|President|Maximiliano Hernández Martínez|10|1|peace|55|20|20|esp
+NIC|Nicaragua|Nicaraguan|#8f7ad0|managua||authoritarian|President|Anastasio Somoza García|10|1|peace|55|20|20|esp
+CRI|Costa Rica|Costa Rican|#9ac46a|san_jose||full_democracy|President|León Cortés Castro|10|1|peace|75|15|20|esp
+PAN|Panama|Panamanian|#b5a0c5|panama_city||hybrid|President|Juan Demóstenes Arosemena|12|1|peace|60|20|20|esp
+CUB|Cuba|Cuban|#7fc9c9|havana||hybrid|President|Federico Laredo Brú|70|4|peace|55|20|40|esp
+HTI|Haiti|Haitian|#7ab0c0|port_au_prince||authoritarian|President|Sténio Vincent|6|2|peace|45|20|40|fra
+DOM|Dominican Republic|Dominican|#d08a8a|ciudad_trujillo||authoritarian|President|Jacinto Peynado|10|1|peace|55|20|40|esp
+COL|Colombia|Colombian|#8aa85f|bogota||flawed_democracy|President|Eduardo Santos|120|8|peace|66|20|40|esp
+VEN|Venezuela|Venezuelan|#7fb0a8|caracas||authoritarian|President|Eleazar López Contreras|140|4|peace|60|20|10|esp
+ECU|Ecuador|Ecuadorian|#7fb58f|quito||hybrid|President|Aurelio Mosquera Narváez|30|3|peace|45|25|50|esp
+PER|Peru|Peruvian|#b5707f|lima||authoritarian|President|Óscar Benavides|90|7|peace|58|35|50|esp
+BOL|Bolivia|Bolivian|#cbb87f|la_paz||authoritarian|President|Carlos Quintanilla|40|4|peace|45|25|60|esp
+CHL|Chile|Chilean|#7f7f95|santiago||flawed_democracy|President|Pedro Aguirre Cerda|130|5|peace|64|20|60|esp
+ARG|Argentina|Argentine|#79a9cf|buenos_aires||hybrid|President|Roberto Ortiz|480|9|peace|62|20|50|esp
+URY|Uruguay|Uruguayan|#9a9fb0|montevideo||flawed_democracy|President|Alfredo Baldomir|60|2|peace|70|20|40|esp
+PRY|Paraguay|Paraguayan|#95ad6a|asuncion||authoritarian|President|José Félix Estigarribia|20|3|peace|50|35|40|esp
+BRA|Brazil|Brazilian|#6fbf6a|rio_de_janeiro||authoritarian|President|Getúlio Vargas|350|24|peace|62|20|50|esp
+# not on the map at the start: exiles come back when an ally frees their land, the others are born by events
+CZE|Czechoslovakia|Czechoslovak|#7f9fc4|prague|ALLIES|flawed_democracy|President in exile|Edvard Beneš|360|9|mobilised|60|70|50|cze|exile
+ETH|Ethiopia|Ethiopian|#8a9a4a|addis_ababa|ALLIES|authoritarian|Emperor in exile|Haile Selassie|60|9|mobilised|55|80|20|eth|exile
+ALB|Albania|Albanian|#a5584a|tirana||authoritarian|King in exile|Zog I|14|1|mobilised|45|60|20|yug|exile
+KOR|Korea|Korean|#8fb5a0|seoul|ALLIES|authoritarian|President in exile|Kim Koo|170|14|mobilised|50|70|20|kor|exile
+VIC|Vichy France|Vichy French|#7f8fae|vichy||authoritarian|Head of State|Philippe Pétain|420|14|peace|45|30|110|fra|dormant

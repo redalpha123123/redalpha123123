@@ -1,0 +1,6 @@
+; Test-only project: lets stock Godot 4.7 run the core's tests headless.
+; Inside Defilade this folder is a DefiladeSE mod and this file is ignored.
+config_version=5
+
+[application]
+config/name="gc_campaign core tests"

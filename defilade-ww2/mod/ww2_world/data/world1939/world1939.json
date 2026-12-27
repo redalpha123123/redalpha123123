@@ -1,0 +1,3959 @@
+{
+ "_note": "Countries of 1939: rounded game numbers after their real size, written for this mod. Leaders and commanders are historical persons.",
+ "alliances": {
+  "ALLIES": {
+   "defence_pact": true
+  },
+  "AXIS": {
+   "defence_pact": true
+  },
+  "COMINTERN": {
+   "defence_pact": true
+  },
+  "SPHERE": {
+   "defence_pact": true
+  },
+  "CHINA": {
+   "defence_pact": true
+  },
+  "AMERICA": {
+   "defence_pact": true
+  }
+ },
+ "countries": {
+  "DEU": {
+   "name_en": "Germany",
+   "adjective": "German",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Adolf Hitler"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Chancellor",
+   "alliances": [
+    "AXIS"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 90.0
+   },
+   "names": "deu",
+   "game": {
+    "supply_per_turn": 2600.0,
+    "manpower_per_turn": 105.0,
+    "posture": "mobilised",
+    "stability": 72.0,
+    "war_support": 78.0
+   }
+  },
+  "SVK": {
+   "name_en": "Slovakia",
+   "adjective": "Slovak",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Jozef Tiso"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [
+    "AXIS"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 40.0
+   },
+   "names": "cze",
+   "game": {
+    "supply_per_turn": 70.0,
+    "manpower_per_turn": 3.0,
+    "posture": "mobilised",
+    "stability": 55.0,
+    "war_support": 45.0
+   }
+  },
+  "ITA": {
+   "name_en": "Italy",
+   "adjective": "Italian",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Benito Mussolini"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [
+    "AXIS"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 110.0
+   },
+   "names": "ita",
+   "game": {
+    "supply_per_turn": 900.0,
+    "manpower_per_turn": 45.0,
+    "posture": "mobilised",
+    "stability": 62.0,
+    "war_support": 48.0
+   }
+  },
+  "JPN": {
+   "name_en": "Japan",
+   "adjective": "Japanese",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Nobuyuki Abe"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [
+    "SPHERE"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 100.0
+   },
+   "names": "jpn",
+   "game": {
+    "supply_per_turn": 1700.0,
+    "manpower_per_turn": 80.0,
+    "posture": "war",
+    "stability": 72.0,
+    "war_support": 82.0
+   }
+  },
+  "MAN": {
+   "name_en": "Manchukuo",
+   "adjective": "Manchurian",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Puyi"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Emperor",
+   "alliances": [
+    "SPHERE"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 30.0
+   },
+   "names": "chn",
+   "game": {
+    "supply_per_turn": 300.0,
+    "manpower_per_turn": 12.0,
+    "posture": "mobilised",
+    "stability": 50.0,
+    "war_support": 50.0
+   }
+  },
+  "MEN": {
+   "name_en": "Mengjiang",
+   "adjective": "Inner Mongolian",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Demchugdongrub"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Chairman",
+   "alliances": [
+    "SPHERE"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 20.0
+   },
+   "names": "mng",
+   "game": {
+    "supply_per_turn": 35.0,
+    "manpower_per_turn": 2.0,
+    "posture": "war",
+    "stability": 45.0,
+    "war_support": 50.0
+   }
+  },
+  "GBR": {
+   "name_en": "United Kingdom",
+   "adjective": "British",
+   "government": {
+    "regime": "full_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Neville Chamberlain"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [
+    "ALLIES"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 140.0
+   },
+   "names": "gbr",
+   "game": {
+    "supply_per_turn": 1900.0,
+    "manpower_per_turn": 46.0,
+    "posture": "mobilised",
+    "stability": 80.0,
+    "war_support": 68.0
+   }
+  },
+  "FRA": {
+   "name_en": "France",
+   "adjective": "French",
+   "government": {
+    "regime": "flawed_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Édouard Daladier"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [
+    "ALLIES"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 110.0
+   },
+   "names": "fra",
+   "game": {
+    "supply_per_turn": 1300.0,
+    "manpower_per_turn": 45.0,
+    "posture": "mobilised",
+    "stability": 50.0,
+    "war_support": 48.0
+   }
+  },
+  "POL": {
+   "name_en": "Poland",
+   "adjective": "Polish",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Ignacy Mościcki"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [
+    "ALLIES"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 40.0
+   },
+   "names": "pol",
+   "game": {
+    "supply_per_turn": 480.0,
+    "manpower_per_turn": 34.0,
+    "posture": "mobilised",
+    "stability": 66.0,
+    "war_support": 85.0
+   }
+  },
+  "CAN": {
+   "name_en": "Canada",
+   "adjective": "Canadian",
+   "government": {
+    "regime": "full_democracy"
+   },
+   "head_of_state": {
+    "name_en": "William Lyon Mackenzie King"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [
+    "ALLIES"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 80.0
+   },
+   "names": "gbr",
+   "game": {
+    "supply_per_turn": 420.0,
+    "manpower_per_turn": 12.0,
+    "posture": "mobilised",
+    "stability": 78.0,
+    "war_support": 60.0
+   }
+  },
+  "AUS": {
+   "name_en": "Australia",
+   "adjective": "Australian",
+   "government": {
+    "regime": "full_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Robert Menzies"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [
+    "ALLIES"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 90.0
+   },
+   "names": "gbr",
+   "game": {
+    "supply_per_turn": 300.0,
+    "manpower_per_turn": 9.0,
+    "posture": "mobilised",
+    "stability": 80.0,
+    "war_support": 66.0
+   }
+  },
+  "NZL": {
+   "name_en": "New Zealand",
+   "adjective": "New Zealand",
+   "government": {
+    "regime": "full_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Michael Joseph Savage"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [
+    "ALLIES"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 90.0
+   },
+   "names": "gbr",
+   "game": {
+    "supply_per_turn": 90.0,
+    "manpower_per_turn": 3.0,
+    "posture": "mobilised",
+    "stability": 80.0,
+    "war_support": 66.0
+   }
+  },
+  "ZAF": {
+   "name_en": "South Africa",
+   "adjective": "South African",
+   "government": {
+    "regime": "flawed_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Jan Smuts"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [
+    "ALLIES"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 60.0
+   },
+   "names": "gbr",
+   "game": {
+    "supply_per_turn": 150.0,
+    "manpower_per_turn": 5.0,
+    "posture": "mobilised",
+    "stability": 60.0,
+    "war_support": 50.0
+   }
+  },
+  "IND": {
+   "name_en": "British Raj",
+   "adjective": "Indian",
+   "government": {
+    "regime": "hybrid"
+   },
+   "head_of_state": {
+    "name_en": "Lord Linlithgow"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Viceroy",
+   "alliances": [
+    "ALLIES"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 50.0
+   },
+   "names": "ind",
+   "game": {
+    "supply_per_turn": 350.0,
+    "manpower_per_turn": 42.0,
+    "posture": "mobilised",
+    "stability": 50.0,
+    "war_support": 45.0
+   }
+  },
+  "EGY": {
+   "name_en": "Egypt",
+   "adjective": "Egyptian",
+   "government": {
+    "regime": "hybrid"
+   },
+   "head_of_state": {
+    "name_en": "Farouk I"
+   },
+   "leader": "head_of_state",
+   "leader_title": "King",
+   "alliances": [
+    "ALLIES"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 50.0
+   },
+   "names": "arb",
+   "game": {
+    "supply_per_turn": 120.0,
+    "manpower_per_turn": 8.0,
+    "posture": "peace",
+    "stability": 52.0,
+    "war_support": 30.0
+   }
+  },
+  "IRQ": {
+   "name_en": "Iraq",
+   "adjective": "Iraqi",
+   "government": {
+    "regime": "hybrid"
+   },
+   "head_of_state": {
+    "name_en": "Abd al-Ilah"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Regent",
+   "alliances": [
+    "ALLIES"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 40.0
+   },
+   "names": "arb",
+   "game": {
+    "supply_per_turn": 80.0,
+    "manpower_per_turn": 3.0,
+    "posture": "peace",
+    "stability": 45.0,
+    "war_support": 25.0
+   }
+  },
+  "SOV": {
+   "name_en": "Soviet Union",
+   "adjective": "Soviet",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Joseph Stalin"
+   },
+   "leader": "head_of_state",
+   "leader_title": "General Secretary",
+   "alliances": [
+    "COMINTERN"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 10.0
+   },
+   "names": "rus",
+   "game": {
+    "supply_per_turn": 2400.0,
+    "manpower_per_turn": 165.0,
+    "posture": "peace",
+    "stability": 70.0,
+    "war_support": 66.0
+   }
+  },
+  "MNG": {
+   "name_en": "Mongolia",
+   "adjective": "Mongolian",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Khorloogiin Choibalsan"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [
+    "COMINTERN"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 10.0
+   },
+   "names": "mng",
+   "game": {
+    "supply_per_turn": 15.0,
+    "manpower_per_turn": 1.0,
+    "posture": "mobilised",
+    "stability": 60.0,
+    "war_support": 60.0
+   }
+  },
+  "USA": {
+   "name_en": "United States",
+   "adjective": "American",
+   "government": {
+    "regime": "full_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Franklin D. Roosevelt"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [
+    "AMERICA"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 50.0
+   },
+   "names": "usa",
+   "game": {
+    "supply_per_turn": 3600.0,
+    "manpower_per_turn": 72.0,
+    "posture": "peace",
+    "stability": 80.0,
+    "war_support": 22.0
+   }
+  },
+  "CHI": {
+   "name_en": "China",
+   "adjective": "Chinese",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Chiang Kai-shek"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Chairman",
+   "alliances": [
+    "CHINA"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 80.0
+   },
+   "names": "chn",
+   "game": {
+    "supply_per_turn": 800.0,
+    "manpower_per_turn": 115.0,
+    "posture": "war",
+    "stability": 52.0,
+    "war_support": 84.0
+   }
+  },
+  "CCP": {
+   "name_en": "Chinese Communists",
+   "adjective": "Chinese Communist",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Mao Zedong"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Chairman",
+   "alliances": [
+    "CHINA"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 0.0
+   },
+   "names": "chn",
+   "game": {
+    "supply_per_turn": 90.0,
+    "manpower_per_turn": 16.0,
+    "posture": "war",
+    "stability": 70.0,
+    "war_support": 92.0
+   }
+  },
+  "SIK": {
+   "name_en": "Sinkiang",
+   "adjective": "Sinkiang",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Sheng Shicai"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Governor",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 10.0
+   },
+   "names": "chn",
+   "game": {
+    "supply_per_turn": 20.0,
+    "manpower_per_turn": 3.0,
+    "posture": "peace",
+    "stability": 50.0,
+    "war_support": 40.0
+   }
+  },
+  "TIB": {
+   "name_en": "Tibet",
+   "adjective": "Tibetan",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Reting Rinpoche"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Regent",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 0.0
+   },
+   "names": "mng",
+   "game": {
+    "supply_per_turn": 6.0,
+    "manpower_per_turn": 1.0,
+    "posture": "peace",
+    "stability": 60.0,
+    "war_support": 40.0
+   }
+  },
+  "THA": {
+   "name_en": "Siam",
+   "adjective": "Siamese",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Plaek Phibunsongkhram"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 30.0
+   },
+   "names": "tha",
+   "game": {
+    "supply_per_turn": 120.0,
+    "manpower_per_turn": 8.0,
+    "posture": "peace",
+    "stability": 66.0,
+    "war_support": 45.0
+   }
+  },
+  "NLD": {
+   "name_en": "Netherlands",
+   "adjective": "Dutch",
+   "government": {
+    "regime": "full_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Dirk Jan de Geer"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 70.0
+   },
+   "names": "nld",
+   "game": {
+    "supply_per_turn": 420.0,
+    "manpower_per_turn": 9.0,
+    "posture": "peace",
+    "stability": 82.0,
+    "war_support": 30.0
+   }
+  },
+  "BEL": {
+   "name_en": "Belgium",
+   "adjective": "Belgian",
+   "government": {
+    "regime": "full_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Hubert Pierlot"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 90.0
+   },
+   "names": "bel",
+   "game": {
+    "supply_per_turn": 420.0,
+    "manpower_per_turn": 9.0,
+    "posture": "mobilised",
+    "stability": 70.0,
+    "war_support": 35.0
+   }
+  },
+  "LUX": {
+   "name_en": "Luxembourg",
+   "adjective": "Luxembourg",
+   "government": {
+    "regime": "full_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Pierre Dupong"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 20.0
+   },
+   "names": "bel",
+   "game": {
+    "supply_per_turn": 15.0,
+    "manpower_per_turn": 1.0,
+    "posture": "peace",
+    "stability": 80.0,
+    "war_support": 20.0
+   }
+  },
+  "DNK": {
+   "name_en": "Denmark",
+   "adjective": "Danish",
+   "government": {
+    "regime": "full_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Thorvald Stauning"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 40.0
+   },
+   "names": "nor",
+   "game": {
+    "supply_per_turn": 160.0,
+    "manpower_per_turn": 4.0,
+    "posture": "peace",
+    "stability": 82.0,
+    "war_support": 20.0
+   }
+  },
+  "NOR": {
+   "name_en": "Norway",
+   "adjective": "Norwegian",
+   "government": {
+    "regime": "full_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Johan Nygaardsvold"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 40.0
+   },
+   "names": "nor",
+   "game": {
+    "supply_per_turn": 140.0,
+    "manpower_per_turn": 3.0,
+    "posture": "peace",
+    "stability": 82.0,
+    "war_support": 30.0
+   }
+  },
+  "SWE": {
+   "name_en": "Sweden",
+   "adjective": "Swedish",
+   "government": {
+    "regime": "full_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Per Albin Hansson"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 30.0
+   },
+   "names": "swe",
+   "game": {
+    "supply_per_turn": 380.0,
+    "manpower_per_turn": 7.0,
+    "posture": "mobilised",
+    "stability": 85.0,
+    "war_support": 40.0
+   }
+  },
+  "FIN": {
+   "name_en": "Finland",
+   "adjective": "Finnish",
+   "government": {
+    "regime": "full_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Aimo Cajander"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 30.0
+   },
+   "names": "fin",
+   "game": {
+    "supply_per_turn": 160.0,
+    "manpower_per_turn": 6.0,
+    "posture": "mobilised",
+    "stability": 80.0,
+    "war_support": 90.0
+   }
+  },
+  "EST": {
+   "name_en": "Estonia",
+   "adjective": "Estonian",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Konstantin Päts"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 20.0
+   },
+   "names": "fin",
+   "game": {
+    "supply_per_turn": 35.0,
+    "manpower_per_turn": 1.0,
+    "posture": "peace",
+    "stability": 60.0,
+    "war_support": 35.0
+   }
+  },
+  "LVA": {
+   "name_en": "Latvia",
+   "adjective": "Latvian",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Kārlis Ulmanis"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 20.0
+   },
+   "names": "lva",
+   "game": {
+    "supply_per_turn": 50.0,
+    "manpower_per_turn": 2.0,
+    "posture": "peace",
+    "stability": 60.0,
+    "war_support": 35.0
+   }
+  },
+  "LTU": {
+   "name_en": "Lithuania",
+   "adjective": "Lithuanian",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Antanas Smetona"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 20.0
+   },
+   "names": "lva",
+   "game": {
+    "supply_per_turn": 50.0,
+    "manpower_per_turn": 2.0,
+    "posture": "peace",
+    "stability": 60.0,
+    "war_support": 35.0
+   }
+  },
+  "CHE": {
+   "name_en": "Switzerland",
+   "adjective": "Swiss",
+   "government": {
+    "regime": "full_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Philipp Etter"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 30.0
+   },
+   "names": "deu",
+   "game": {
+    "supply_per_turn": 260.0,
+    "manpower_per_turn": 6.0,
+    "posture": "mobilised",
+    "stability": 92.0,
+    "war_support": 70.0
+   }
+  },
+  "ESP": {
+   "name_en": "Spain",
+   "adjective": "Spanish",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Francisco Franco"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Head of State",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 120.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 300.0,
+    "manpower_per_turn": 20.0,
+    "posture": "peace",
+    "stability": 48.0,
+    "war_support": 20.0
+   }
+  },
+  "PRT": {
+   "name_en": "Portugal",
+   "adjective": "Portuguese",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "António de Oliveira Salazar"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 40.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 110.0,
+    "manpower_per_turn": 6.0,
+    "posture": "peace",
+    "stability": 66.0,
+    "war_support": 22.0
+   }
+  },
+  "IRL": {
+   "name_en": "Ireland",
+   "adjective": "Irish",
+   "government": {
+    "regime": "full_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Éamon de Valera"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Taoiseach",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 30.0
+   },
+   "names": "irl",
+   "game": {
+    "supply_per_turn": 70.0,
+    "manpower_per_turn": 2.0,
+    "posture": "peace",
+    "stability": 78.0,
+    "war_support": 15.0
+   }
+  },
+  "ISL": {
+   "name_en": "Iceland",
+   "adjective": "Icelandic",
+   "government": {
+    "regime": "full_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Hermann Jónasson"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 20.0
+   },
+   "names": "nor",
+   "game": {
+    "supply_per_turn": 5.0,
+    "manpower_per_turn": 1.0,
+    "posture": "peace",
+    "stability": 85.0,
+    "war_support": 10.0
+   }
+  },
+  "HUN": {
+   "name_en": "Hungary",
+   "adjective": "Hungarian",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Miklós Horthy"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Regent",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 60.0
+   },
+   "names": "hun",
+   "game": {
+    "supply_per_turn": 230.0,
+    "manpower_per_turn": 12.0,
+    "posture": "peace",
+    "stability": 60.0,
+    "war_support": 45.0
+   }
+  },
+  "ROU": {
+   "name_en": "Romania",
+   "adjective": "Romanian",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Carol II"
+   },
+   "leader": "head_of_state",
+   "leader_title": "King",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 60.0
+   },
+   "names": "rou",
+   "game": {
+    "supply_per_turn": 320.0,
+    "manpower_per_turn": 22.0,
+    "posture": "mobilised",
+    "stability": 48.0,
+    "war_support": 42.0
+   }
+  },
+  "BGR": {
+   "name_en": "Bulgaria",
+   "adjective": "Bulgarian",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Boris III"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Tsar",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 40.0
+   },
+   "names": "yug",
+   "game": {
+    "supply_per_turn": 130.0,
+    "manpower_per_turn": 9.0,
+    "posture": "peace",
+    "stability": 60.0,
+    "war_support": 38.0
+   }
+  },
+  "YUG": {
+   "name_en": "Yugoslavia",
+   "adjective": "Yugoslav",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Paul Karađorđević"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prince Regent",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 50.0
+   },
+   "names": "yug",
+   "game": {
+    "supply_per_turn": 230.0,
+    "manpower_per_turn": 18.0,
+    "posture": "mobilised",
+    "stability": 42.0,
+    "war_support": 50.0
+   }
+  },
+  "GRC": {
+   "name_en": "Greece",
+   "adjective": "Greek",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Ioannis Metaxas"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 90.0
+   },
+   "names": "grc",
+   "game": {
+    "supply_per_turn": 130.0,
+    "manpower_per_turn": 9.0,
+    "posture": "mobilised",
+    "stability": 62.0,
+    "war_support": 80.0
+   }
+  },
+  "TUR": {
+   "name_en": "Turkey",
+   "adjective": "Turkish",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "İsmet İnönü"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 40.0
+   },
+   "names": "tur",
+   "game": {
+    "supply_per_turn": 260.0,
+    "manpower_per_turn": 20.0,
+    "posture": "mobilised",
+    "stability": 66.0,
+    "war_support": 45.0
+   }
+  },
+  "IRN": {
+   "name_en": "Iran",
+   "adjective": "Iranian",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Reza Pahlavi"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Shah",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 30.0
+   },
+   "names": "irn",
+   "game": {
+    "supply_per_turn": 140.0,
+    "manpower_per_turn": 8.0,
+    "posture": "peace",
+    "stability": 52.0,
+    "war_support": 30.0
+   }
+  },
+  "SAU": {
+   "name_en": "Saudi Arabia",
+   "adjective": "Saudi",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Ibn Saud"
+   },
+   "leader": "head_of_state",
+   "leader_title": "King",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 10.0
+   },
+   "names": "arb",
+   "game": {
+    "supply_per_turn": 40.0,
+    "manpower_per_turn": 3.0,
+    "posture": "peace",
+    "stability": 66.0,
+    "war_support": 30.0
+   }
+  },
+  "YEM": {
+   "name_en": "Yemen",
+   "adjective": "Yemeni",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Yahya Muhammad Hamid ed-Din"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Imam",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 0.0
+   },
+   "names": "arb",
+   "game": {
+    "supply_per_turn": 8.0,
+    "manpower_per_turn": 2.0,
+    "posture": "peace",
+    "stability": 55.0,
+    "war_support": 30.0
+   }
+  },
+  "AFG": {
+   "name_en": "Afghanistan",
+   "adjective": "Afghan",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Mohammed Zahir Shah"
+   },
+   "leader": "head_of_state",
+   "leader_title": "King",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 10.0
+   },
+   "names": "irn",
+   "game": {
+    "supply_per_turn": 25.0,
+    "manpower_per_turn": 4.0,
+    "posture": "peace",
+    "stability": 55.0,
+    "war_support": 30.0
+   }
+  },
+  "NPL": {
+   "name_en": "Nepal",
+   "adjective": "Nepalese",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Juddha Shumsher Rana"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Prime Minister",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 0.0
+   },
+   "names": "ind",
+   "game": {
+    "supply_per_turn": 10.0,
+    "manpower_per_turn": 3.0,
+    "posture": "peace",
+    "stability": 66.0,
+    "war_support": 40.0
+   }
+  },
+  "BTN": {
+   "name_en": "Bhutan",
+   "adjective": "Bhutanese",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Jigme Wangchuck"
+   },
+   "leader": "head_of_state",
+   "leader_title": "King",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 0.0
+   },
+   "names": "ind",
+   "game": {
+    "supply_per_turn": 2.0,
+    "manpower_per_turn": 1.0,
+    "posture": "peace",
+    "stability": 70.0,
+    "war_support": 30.0
+   }
+  },
+  "LBR": {
+   "name_en": "Liberia",
+   "adjective": "Liberian",
+   "government": {
+    "regime": "hybrid"
+   },
+   "head_of_state": {
+    "name_en": "Edwin Barclay"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 30.0
+   },
+   "names": "usa",
+   "game": {
+    "supply_per_turn": 5.0,
+    "manpower_per_turn": 1.0,
+    "posture": "peace",
+    "stability": 55.0,
+    "war_support": 20.0
+   }
+  },
+  "MEX": {
+   "name_en": "Mexico",
+   "adjective": "Mexican",
+   "government": {
+    "regime": "hybrid"
+   },
+   "head_of_state": {
+    "name_en": "Lázaro Cárdenas"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 50.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 260.0,
+    "manpower_per_turn": 14.0,
+    "posture": "peace",
+    "stability": 60.0,
+    "war_support": 20.0
+   }
+  },
+  "GTM": {
+   "name_en": "Guatemala",
+   "adjective": "Guatemalan",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Jorge Ubico"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 20.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 14.0,
+    "manpower_per_turn": 1.0,
+    "posture": "peace",
+    "stability": 55.0,
+    "war_support": 20.0
+   }
+  },
+  "HND": {
+   "name_en": "Honduras",
+   "adjective": "Honduran",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Tiburcio Carías Andino"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 20.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 10.0,
+    "manpower_per_turn": 1.0,
+    "posture": "peace",
+    "stability": 55.0,
+    "war_support": 20.0
+   }
+  },
+  "SLV": {
+   "name_en": "El Salvador",
+   "adjective": "Salvadoran",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Maximiliano Hernández Martínez"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 20.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 10.0,
+    "manpower_per_turn": 1.0,
+    "posture": "peace",
+    "stability": 55.0,
+    "war_support": 20.0
+   }
+  },
+  "NIC": {
+   "name_en": "Nicaragua",
+   "adjective": "Nicaraguan",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Anastasio Somoza García"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 20.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 10.0,
+    "manpower_per_turn": 1.0,
+    "posture": "peace",
+    "stability": 55.0,
+    "war_support": 20.0
+   }
+  },
+  "CRI": {
+   "name_en": "Costa Rica",
+   "adjective": "Costa Rican",
+   "government": {
+    "regime": "full_democracy"
+   },
+   "head_of_state": {
+    "name_en": "León Cortés Castro"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 20.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 10.0,
+    "manpower_per_turn": 1.0,
+    "posture": "peace",
+    "stability": 75.0,
+    "war_support": 15.0
+   }
+  },
+  "PAN": {
+   "name_en": "Panama",
+   "adjective": "Panamanian",
+   "government": {
+    "regime": "hybrid"
+   },
+   "head_of_state": {
+    "name_en": "Juan Demóstenes Arosemena"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 20.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 12.0,
+    "manpower_per_turn": 1.0,
+    "posture": "peace",
+    "stability": 60.0,
+    "war_support": 20.0
+   }
+  },
+  "CUB": {
+   "name_en": "Cuba",
+   "adjective": "Cuban",
+   "government": {
+    "regime": "hybrid"
+   },
+   "head_of_state": {
+    "name_en": "Federico Laredo Brú"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 40.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 70.0,
+    "manpower_per_turn": 4.0,
+    "posture": "peace",
+    "stability": 55.0,
+    "war_support": 20.0
+   }
+  },
+  "HTI": {
+   "name_en": "Haiti",
+   "adjective": "Haitian",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Sténio Vincent"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 40.0
+   },
+   "names": "fra",
+   "game": {
+    "supply_per_turn": 6.0,
+    "manpower_per_turn": 2.0,
+    "posture": "peace",
+    "stability": 45.0,
+    "war_support": 20.0
+   }
+  },
+  "DOM": {
+   "name_en": "Dominican Republic",
+   "adjective": "Dominican",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Jacinto Peynado"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 40.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 10.0,
+    "manpower_per_turn": 1.0,
+    "posture": "peace",
+    "stability": 55.0,
+    "war_support": 20.0
+   }
+  },
+  "COL": {
+   "name_en": "Colombia",
+   "adjective": "Colombian",
+   "government": {
+    "regime": "flawed_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Eduardo Santos"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 40.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 120.0,
+    "manpower_per_turn": 8.0,
+    "posture": "peace",
+    "stability": 66.0,
+    "war_support": 20.0
+   }
+  },
+  "VEN": {
+   "name_en": "Venezuela",
+   "adjective": "Venezuelan",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Eleazar López Contreras"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 10.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 140.0,
+    "manpower_per_turn": 4.0,
+    "posture": "peace",
+    "stability": 60.0,
+    "war_support": 20.0
+   }
+  },
+  "ECU": {
+   "name_en": "Ecuador",
+   "adjective": "Ecuadorian",
+   "government": {
+    "regime": "hybrid"
+   },
+   "head_of_state": {
+    "name_en": "Aurelio Mosquera Narváez"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 50.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 30.0,
+    "manpower_per_turn": 3.0,
+    "posture": "peace",
+    "stability": 45.0,
+    "war_support": 25.0
+   }
+  },
+  "PER": {
+   "name_en": "Peru",
+   "adjective": "Peruvian",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Óscar Benavides"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 50.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 90.0,
+    "manpower_per_turn": 7.0,
+    "posture": "peace",
+    "stability": 58.0,
+    "war_support": 35.0
+   }
+  },
+  "BOL": {
+   "name_en": "Bolivia",
+   "adjective": "Bolivian",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Carlos Quintanilla"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 60.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 40.0,
+    "manpower_per_turn": 4.0,
+    "posture": "peace",
+    "stability": 45.0,
+    "war_support": 25.0
+   }
+  },
+  "CHL": {
+   "name_en": "Chile",
+   "adjective": "Chilean",
+   "government": {
+    "regime": "flawed_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Pedro Aguirre Cerda"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 60.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 130.0,
+    "manpower_per_turn": 5.0,
+    "posture": "peace",
+    "stability": 64.0,
+    "war_support": 20.0
+   }
+  },
+  "ARG": {
+   "name_en": "Argentina",
+   "adjective": "Argentine",
+   "government": {
+    "regime": "hybrid"
+   },
+   "head_of_state": {
+    "name_en": "Roberto Ortiz"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 50.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 480.0,
+    "manpower_per_turn": 9.0,
+    "posture": "peace",
+    "stability": 62.0,
+    "war_support": 20.0
+   }
+  },
+  "URY": {
+   "name_en": "Uruguay",
+   "adjective": "Uruguayan",
+   "government": {
+    "regime": "flawed_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Alfredo Baldomir"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 40.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 60.0,
+    "manpower_per_turn": 2.0,
+    "posture": "peace",
+    "stability": 70.0,
+    "war_support": 20.0
+   }
+  },
+  "PRY": {
+   "name_en": "Paraguay",
+   "adjective": "Paraguayan",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "José Félix Estigarribia"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 40.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 20.0,
+    "manpower_per_turn": 3.0,
+    "posture": "peace",
+    "stability": 50.0,
+    "war_support": 35.0
+   }
+  },
+  "BRA": {
+   "name_en": "Brazil",
+   "adjective": "Brazilian",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Getúlio Vargas"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 50.0
+   },
+   "names": "esp",
+   "game": {
+    "supply_per_turn": 350.0,
+    "manpower_per_turn": 24.0,
+    "posture": "peace",
+    "stability": 62.0,
+    "war_support": 20.0
+   }
+  },
+  "CZE": {
+   "name_en": "Czechoslovakia",
+   "adjective": "Czechoslovak",
+   "government": {
+    "regime": "flawed_democracy"
+   },
+   "head_of_state": {
+    "name_en": "Edvard Beneš"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President in exile",
+   "alliances": [
+    "ALLIES"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 50.0
+   },
+   "names": "cze",
+   "game": {
+    "supply_per_turn": 360.0,
+    "manpower_per_turn": 9.0,
+    "posture": "mobilised",
+    "stability": 60.0,
+    "war_support": 70.0
+   }
+  },
+  "ETH": {
+   "name_en": "Ethiopia",
+   "adjective": "Ethiopian",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Haile Selassie"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Emperor in exile",
+   "alliances": [
+    "ALLIES"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 20.0
+   },
+   "names": "eth",
+   "game": {
+    "supply_per_turn": 60.0,
+    "manpower_per_turn": 9.0,
+    "posture": "mobilised",
+    "stability": 55.0,
+    "war_support": 80.0
+   }
+  },
+  "ALB": {
+   "name_en": "Albania",
+   "adjective": "Albanian",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Zog I"
+   },
+   "leader": "head_of_state",
+   "leader_title": "King in exile",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 20.0
+   },
+   "names": "yug",
+   "game": {
+    "supply_per_turn": 14.0,
+    "manpower_per_turn": 1.0,
+    "posture": "mobilised",
+    "stability": 45.0,
+    "war_support": 60.0
+   }
+  },
+  "KOR": {
+   "name_en": "Korea",
+   "adjective": "Korean",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Kim Koo"
+   },
+   "leader": "head_of_state",
+   "leader_title": "President in exile",
+   "alliances": [
+    "ALLIES"
+   ],
+   "economy": {
+    "debt_pct_gdp_2025": 20.0
+   },
+   "names": "kor",
+   "game": {
+    "supply_per_turn": 170.0,
+    "manpower_per_turn": 14.0,
+    "posture": "mobilised",
+    "stability": 50.0,
+    "war_support": 70.0
+   }
+  },
+  "VIC": {
+   "name_en": "Vichy France",
+   "adjective": "Vichy French",
+   "government": {
+    "regime": "authoritarian"
+   },
+   "head_of_state": {
+    "name_en": "Philippe Pétain"
+   },
+   "leader": "head_of_state",
+   "leader_title": "Head of State",
+   "alliances": [],
+   "economy": {
+    "debt_pct_gdp_2025": 110.0
+   },
+   "names": "fra",
+   "game": {
+    "supply_per_turn": 420.0,
+    "manpower_per_turn": 14.0,
+    "posture": "peace",
+    "stability": 45.0,
+    "war_support": 30.0
+   }
+  }
+ },
+ "commanders": [
+  {
+   "country": "DEU",
+   "name_en": "Walther von Brauchitsch",
+   "game": {
+    "level": 4,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "DEU",
+   "name_en": "Fedor von Bock",
+   "game": {
+    "level": 5,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "DEU",
+   "name_en": "Gerd von Rundstedt",
+   "game": {
+    "level": 5,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "DEU",
+   "name_en": "Wilhelm von Leeb",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "DEU",
+   "name_en": "Walther von Reichenau",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "DEU",
+   "name_en": "Wilhelm List",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "DEU",
+   "name_en": "Günther von Kluge",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "DEU",
+   "name_en": "Heinz Guderian",
+   "game": {
+    "level": 5,
+    "trait": "armor"
+   }
+  },
+  {
+   "country": "DEU",
+   "name_en": "Ewald von Kleist",
+   "game": {
+    "level": 4,
+    "trait": "armor"
+   }
+  },
+  {
+   "country": "DEU",
+   "name_en": "Hermann Hoth",
+   "game": {
+    "level": 5,
+    "trait": "armor"
+   }
+  },
+  {
+   "country": "DEU",
+   "name_en": "Erich Hoepner",
+   "game": {
+    "level": 4,
+    "trait": "armor"
+   }
+  },
+  {
+   "country": "DEU",
+   "name_en": "Georg von Küchler",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "DEU",
+   "name_en": "Johannes Blaskowitz",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "DEU",
+   "name_en": "Maximilian von Weichs",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "DEU",
+   "name_en": "Erwin von Witzleben",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "DEU",
+   "name_en": "Friedrich Paulus",
+   "game": {
+    "level": 3,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "DEU",
+   "name_en": "Erich von Manstein",
+   "game": {
+    "level": 5,
+    "trait": "armor"
+   }
+  },
+  {
+   "country": "DEU",
+   "name_en": "Erwin Rommel",
+   "game": {
+    "level": 5,
+    "trait": "armor"
+   }
+  },
+  {
+   "country": "ITA",
+   "name_en": "Pietro Badoglio",
+   "game": {
+    "level": 3,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "ITA",
+   "name_en": "Rodolfo Graziani",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "ITA",
+   "name_en": "Ugo Cavallero",
+   "game": {
+    "level": 3,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "ITA",
+   "name_en": "Giovanni Messe",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "ITA",
+   "name_en": "Italo Gariboldi",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "ITA",
+   "name_en": "Ettore Bastico",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "ITA",
+   "name_en": "Mario Vercellino",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "ITA",
+   "name_en": "Alfredo Guzzoni",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "ITA",
+   "name_en": "Amedeo di Savoia-Aosta",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "JPN",
+   "name_en": "Hajime Sugiyama",
+   "game": {
+    "level": 4,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "JPN",
+   "name_en": "Toshizo Nishio",
+   "game": {
+    "level": 3,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "JPN",
+   "name_en": "Yasuji Okamura",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "JPN",
+   "name_en": "Tomoyuki Yamashita",
+   "game": {
+    "level": 5,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "JPN",
+   "name_en": "Masaharu Homma",
+   "game": {
+    "level": 3,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "JPN",
+   "name_en": "Yoshijiro Umezu",
+   "game": {
+    "level": 4,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "JPN",
+   "name_en": "Shunroku Hata",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "JPN",
+   "name_en": "Hisaichi Terauchi",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "JPN",
+   "name_en": "Kiichiro Higuchi",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "JPN",
+   "name_en": "Hitoshi Imamura",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "JPN",
+   "name_en": "Mitsuru Ushijima",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "JPN",
+   "name_en": "Korechika Anami",
+   "game": {
+    "level": 3,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "GBR",
+   "name_en": "Edmund Ironside",
+   "game": {
+    "level": 3,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "GBR",
+   "name_en": "John Vere, Lord Gort",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "GBR",
+   "name_en": "Alan Brooke",
+   "game": {
+    "level": 5,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "GBR",
+   "name_en": "Archibald Wavell",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "GBR",
+   "name_en": "Harold Alexander",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "GBR",
+   "name_en": "Bernard Montgomery",
+   "game": {
+    "level": 5,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "GBR",
+   "name_en": "Claude Auchinleck",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "GBR",
+   "name_en": "William Slim",
+   "game": {
+    "level": 5,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "GBR",
+   "name_en": "Richard O'Connor",
+   "game": {
+    "level": 5,
+    "trait": "armor"
+   }
+  },
+  {
+   "country": "GBR",
+   "name_en": "Arthur Percival",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "GBR",
+   "name_en": "Henry Maitland Wilson",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "GBR",
+   "name_en": "Neil Ritchie",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "FRA",
+   "name_en": "Maurice Gamelin",
+   "game": {
+    "level": 2,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "FRA",
+   "name_en": "Maxime Weygand",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "FRA",
+   "name_en": "Alphonse Georges",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "FRA",
+   "name_en": "Gaston Billotte",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "FRA",
+   "name_en": "Charles Huntziger",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "FRA",
+   "name_en": "Henri Giraud",
+   "game": {
+    "level": 3,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "FRA",
+   "name_en": "André Corap",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "FRA",
+   "name_en": "Georges Blanchard",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "FRA",
+   "name_en": "Charles de Gaulle",
+   "game": {
+    "level": 4,
+    "trait": "armor"
+   }
+  },
+  {
+   "country": "FRA",
+   "name_en": "Jean de Lattre de Tassigny",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "FRA",
+   "name_en": "Philippe Leclerc",
+   "game": {
+    "level": 4,
+    "trait": "armor"
+   }
+  },
+  {
+   "country": "FRA",
+   "name_en": "Alphonse Juin",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "POL",
+   "name_en": "Edward Rydz-Śmigły",
+   "game": {
+    "level": 3,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "POL",
+   "name_en": "Tadeusz Kutrzeba",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "POL",
+   "name_en": "Władysław Bortnowski",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "POL",
+   "name_en": "Juliusz Rómmel",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "POL",
+   "name_en": "Antoni Szylling",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "POL",
+   "name_en": "Kazimierz Fabrycy",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "POL",
+   "name_en": "Władysław Anders",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "POL",
+   "name_en": "Stanisław Maczek",
+   "game": {
+    "level": 5,
+    "trait": "armor"
+   }
+  },
+  {
+   "country": "POL",
+   "name_en": "Franciszek Kleeberg",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "POL",
+   "name_en": "Emil Przedrzymirski-Krukowicz",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Boris Shaposhnikov",
+   "game": {
+    "level": 4,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Georgy Zhukov",
+   "game": {
+    "level": 5,
+    "trait": "armor"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Semyon Timoshenko",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Konstantin Rokossovsky",
+   "game": {
+    "level": 5,
+    "trait": "armor"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Ivan Konev",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Aleksandr Vasilevsky",
+   "game": {
+    "level": 5,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Nikolai Vatutin",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Kirill Meretskov",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Mikhail Kirponos",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Dmitry Pavlov",
+   "game": {
+    "level": 1,
+    "trait": "armor"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Fyodor Kuznetsov",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Vasily Chuikov",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Andrei Yeryomenko",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Rodion Malinovsky",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Fyodor Tolbukhin",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Leonid Govorov",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Grigory Shtern",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Ivan Bagramyan",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Semyon Budyonny",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "SOV",
+   "name_en": "Kliment Voroshilov",
+   "game": {
+    "level": 1,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "MNG",
+   "name_en": "Jamyangiin Lkhagvasüren",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "USA",
+   "name_en": "George Marshall",
+   "game": {
+    "level": 5,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "USA",
+   "name_en": "Dwight D. Eisenhower",
+   "game": {
+    "level": 5,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "USA",
+   "name_en": "Douglas MacArthur",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "USA",
+   "name_en": "Omar Bradley",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "USA",
+   "name_en": "George Patton",
+   "game": {
+    "level": 5,
+    "trait": "armor"
+   }
+  },
+  {
+   "country": "USA",
+   "name_en": "Mark Clark",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "USA",
+   "name_en": "Courtney Hodges",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "USA",
+   "name_en": "William Simpson",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "USA",
+   "name_en": "Walter Krueger",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "USA",
+   "name_en": "Robert Eichelberger",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "USA",
+   "name_en": "Jacob Devers",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "USA",
+   "name_en": "Alexander Patch",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "USA",
+   "name_en": "Lucian Truscott",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "USA",
+   "name_en": "Joseph Stilwell",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "USA",
+   "name_en": "Simon Bolivar Buckner",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "CHI",
+   "name_en": "He Yingqin",
+   "game": {
+    "level": 3,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "CHI",
+   "name_en": "Chen Cheng",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "CHI",
+   "name_en": "Li Zongren",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "CHI",
+   "name_en": "Bai Chongxi",
+   "game": {
+    "level": 5,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "CHI",
+   "name_en": "Xue Yue",
+   "game": {
+    "level": 5,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "CHI",
+   "name_en": "Zhang Fakui",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "CHI",
+   "name_en": "Wei Lihuang",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "CHI",
+   "name_en": "Hu Zongnan",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "CHI",
+   "name_en": "Tang Enbo",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "CHI",
+   "name_en": "Yan Xishan",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "CHI",
+   "name_en": "Gu Zhutong",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "CHI",
+   "name_en": "Du Yuming",
+   "game": {
+    "level": 3,
+    "trait": "armor"
+   }
+  },
+  {
+   "country": "CHI",
+   "name_en": "Sun Li-jen",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "CHI",
+   "name_en": "Fu Zuoyi",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "CHI",
+   "name_en": "Yu Hanmou",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "CHI",
+   "name_en": "Long Yun",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "CCP",
+   "name_en": "Zhu De",
+   "game": {
+    "level": 4,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "CCP",
+   "name_en": "Peng Dehuai",
+   "game": {
+    "level": 5,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "CCP",
+   "name_en": "Lin Biao",
+   "game": {
+    "level": 5,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "CCP",
+   "name_en": "Liu Bocheng",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "CCP",
+   "name_en": "He Long",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "CCP",
+   "name_en": "Nie Rongzhen",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "CCP",
+   "name_en": "Chen Yi",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "IND",
+   "name_en": "Robert Cassels",
+   "game": {
+    "level": 3,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "IND",
+   "name_en": "Philip Christison",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "IND",
+   "name_en": "Frank Messervy",
+   "game": {
+    "level": 3,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "IND",
+   "name_en": "Kodandera Subayya Thimayya",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "CAN",
+   "name_en": "Andrew McNaughton",
+   "game": {
+    "level": 3,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "CAN",
+   "name_en": "Harry Crerar",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "CAN",
+   "name_en": "Guy Simonds",
+   "game": {
+    "level": 5,
+    "trait": "armor"
+   }
+  },
+  {
+   "country": "CAN",
+   "name_en": "Bert Hoffmeister",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "AUS",
+   "name_en": "Thomas Blamey",
+   "game": {
+    "level": 3,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "AUS",
+   "name_en": "Leslie Morshead",
+   "game": {
+    "level": 5,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "AUS",
+   "name_en": "Iven Mackay",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "AUS",
+   "name_en": "John Lavarack",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "AUS",
+   "name_en": "George Vasey",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "NZL",
+   "name_en": "Bernard Freyberg",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "ZAF",
+   "name_en": "George Brink",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "ZAF",
+   "name_en": "Dan Pienaar",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "FIN",
+   "name_en": "Gustaf Mannerheim",
+   "game": {
+    "level": 5,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "FIN",
+   "name_en": "Hugo Österman",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "FIN",
+   "name_en": "Erik Heinrichs",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "FIN",
+   "name_en": "Woldemar Hägglund",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "FIN",
+   "name_en": "Paavo Talvela",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "FIN",
+   "name_en": "Hjalmar Siilasvuo",
+   "game": {
+    "level": 5,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "ROU",
+   "name_en": "Ion Antonescu",
+   "game": {
+    "level": 3,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "ROU",
+   "name_en": "Petre Dumitrescu",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "ROU",
+   "name_en": "Constantin Constantinescu-Claps",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "ROU",
+   "name_en": "Gheorghe Avramescu",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "HUN",
+   "name_en": "Gusztáv Jány",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "HUN",
+   "name_en": "Lajos Veress",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "HUN",
+   "name_en": "Géza Lakatos",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "HUN",
+   "name_en": "Ferenc Szombathelyi",
+   "game": {
+    "level": 3,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "BGR",
+   "name_en": "Nikola Mihov",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "BGR",
+   "name_en": "Vladimir Stoychev",
+   "game": {
+    "level": 3,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "YUG",
+   "name_en": "Dušan Simović",
+   "game": {
+    "level": 2,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "YUG",
+   "name_en": "Draža Mihailović",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "YUG",
+   "name_en": "Milan Nedić",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "GRC",
+   "name_en": "Alexandros Papagos",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "GRC",
+   "name_en": "Charalambos Katsimitros",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "GRC",
+   "name_en": "Georgios Tsolakoglou",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "TUR",
+   "name_en": "Fevzi Çakmak",
+   "game": {
+    "level": 4,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "TUR",
+   "name_en": "Fahrettin Altay",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "TUR",
+   "name_en": "Kazım Orbay",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "NLD",
+   "name_en": "Henri Winkelman",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "NLD",
+   "name_en": "Izaak Reijnders",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "NLD",
+   "name_en": "Hein ter Poorten",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "BEL",
+   "name_en": "Raoul Van Overstraeten",
+   "game": {
+    "level": 2,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "BEL",
+   "name_en": "Maurice Keyaerts",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "BEL",
+   "name_en": "Auguste-Édouard Gilliaert",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "NOR",
+   "name_en": "Otto Ruge",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "NOR",
+   "name_en": "Carl Gustav Fleischer",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "NOR",
+   "name_en": "Kristian Laake",
+   "game": {
+    "level": 1,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "DNK",
+   "name_en": "William Wain Prior",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "SWE",
+   "name_en": "Olof Thörnell",
+   "game": {
+    "level": 3,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "SWE",
+   "name_en": "Archibald Douglas",
+   "game": {
+    "level": 3,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "CHE",
+   "name_en": "Henri Guisan",
+   "game": {
+    "level": 5,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "ESP",
+   "name_en": "Juan Vigón",
+   "game": {
+    "level": 3,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "ESP",
+   "name_en": "Agustín Muñoz Grandes",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "ESP",
+   "name_en": "Juan Yagüe",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "THA",
+   "name_en": "Mangkorn Phromyothi",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "THA",
+   "name_en": "Phraya Phahon",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "MAN",
+   "name_en": "Zhang Jinghui",
+   "game": {
+    "level": 1,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "MAN",
+   "name_en": "Yu Zhishan",
+   "game": {
+    "level": 1,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "IRN",
+   "name_en": "Fazlollah Zahedi",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "IRN",
+   "name_en": "Ahmad Nakhjavan",
+   "game": {
+    "level": 1,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "EGY",
+   "name_en": "Aziz Ali al-Misri",
+   "game": {
+    "level": 2,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "IRQ",
+   "name_en": "Husayn Fawzi",
+   "game": {
+    "level": 1,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "BRA",
+   "name_en": "Eurico Gaspar Dutra",
+   "game": {
+    "level": 2,
+    "trait": "staff"
+   }
+  },
+  {
+   "country": "BRA",
+   "name_en": "João Baptista Mascarenhas de Morais",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "PER",
+   "name_en": "Eloy Ureta",
+   "game": {
+    "level": 4,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "CZE",
+   "name_en": "Ludvík Svoboda",
+   "game": {
+    "level": 4,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "CZE",
+   "name_en": "Alois Liška",
+   "game": {
+    "level": 3,
+    "trait": "armor"
+   }
+  },
+  {
+   "country": "ETH",
+   "name_en": "Ras Abebe Aregai",
+   "game": {
+    "level": 3,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "KOR",
+   "name_en": "Ji Cheong-cheon",
+   "game": {
+    "level": 3,
+    "trait": "assault"
+   }
+  },
+  {
+   "country": "VIC",
+   "name_en": "Maxime Weygand",
+   "game": {
+    "level": 3,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "VIC",
+   "name_en": "Henri Dentz",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  },
+  {
+   "country": "VIC",
+   "name_en": "Charles Noguès",
+   "game": {
+    "level": 2,
+    "trait": "line"
+   }
+  }
+ ],
+ "names": {
+  "deu": [
+   "Bauer",
+   "Fischer",
+   "Hartmann",
+   "Hoffmann",
+   "Keller",
+   "Krause",
+   "Lang",
+   "Neumann",
+   "Richter",
+   "Schreiber",
+   "Vogel",
+   "Weber",
+   "Winkler",
+   "Ziegler",
+   "von Arnsberg",
+   "von Lindau"
+  ],
+  "cze": [
+   "Novák",
+   "Dvořák",
+   "Horák",
+   "Kučera",
+   "Marek",
+   "Pokorný",
+   "Svoboda",
+   "Urban",
+   "Hruška",
+   "Kováč"
+  ],
+  "ita": [
+   "Bianchi",
+   "Colombo",
+   "Conti",
+   "De Luca",
+   "Ferrara",
+   "Gallo",
+   "Greco",
+   "Lombardi",
+   "Mancini",
+   "Marino",
+   "Ricci",
+   "Romano",
+   "Villa"
+  ],
+  "jpn": [
+   "Arai",
+   "Fujita",
+   "Hayashi",
+   "Inoue",
+   "Ishikawa",
+   "Kato",
+   "Kimura",
+   "Kobayashi",
+   "Matsuda",
+   "Mori",
+   "Nakamura",
+   "Saito",
+   "Sasaki",
+   "Takahashi",
+   "Tanaka",
+   "Ueda",
+   "Watanabe"
+  ],
+  "chn": [
+   "Chen",
+   "Deng",
+   "Feng",
+   "Gao",
+   "Guo",
+   "Han",
+   "He",
+   "Hu",
+   "Huang",
+   "Liang",
+   "Liu",
+   "Luo",
+   "Ma",
+   "Song",
+   "Sun",
+   "Tang",
+   "Wang",
+   "Wu",
+   "Xu",
+   "Yang",
+   "Zhang",
+   "Zhao",
+   "Zhou"
+  ],
+  "mng": [
+   "Batbayar",
+   "Dorji",
+   "Ganbold",
+   "Luvsan",
+   "Sükh",
+   "Tömör"
+  ],
+  "gbr": [
+   "Allen",
+   "Ashworth",
+   "Barrett",
+   "Campbell",
+   "Crawford",
+   "Dalton",
+   "Fraser",
+   "Graham",
+   "Harding",
+   "Holloway",
+   "Kerr",
+   "Lawson",
+   "Marsh",
+   "Norwood",
+   "Palmer",
+   "Reid",
+   "Stirling",
+   "Turner",
+   "Whitmore",
+   "Wyndham"
+  ],
+  "fra": [
+   "Bernard",
+   "Blanchet",
+   "Carpentier",
+   "Delorme",
+   "Dubois",
+   "Fournier",
+   "Garnier",
+   "Lambert",
+   "Laurent",
+   "Lefèvre",
+   "Marchand",
+   "Moreau",
+   "Perrin",
+   "Renaud",
+   "Rousseau",
+   "Vidal"
+  ],
+  "pol": [
+   "Borkowski",
+   "Czarnecki",
+   "Jankowski",
+   "Kamiński",
+   "Kowalski",
+   "Lewandowski",
+   "Malinowski",
+   "Nowak",
+   "Sadowski",
+   "Wiśniewski",
+   "Wójcik",
+   "Zieliński"
+  ],
+  "ind": [
+   "Banerjee",
+   "Bhatt",
+   "Khan",
+   "Kapoor",
+   "Mehta",
+   "Rana",
+   "Singh",
+   "Thapa",
+   "Gurung",
+   "Rao"
+  ],
+  "arb": [
+   "Aziz",
+   "Farouk",
+   "Haddad",
+   "Khalil",
+   "Mansour",
+   "Rahman",
+   "Saleh",
+   "Nasri"
+  ],
+  "rus": [
+   "Baranov",
+   "Belov",
+   "Frolov",
+   "Gusev",
+   "Ivanov",
+   "Komarov",
+   "Kuznetsov",
+   "Lebedev",
+   "Morozov",
+   "Orlov",
+   "Pavlov",
+   "Petrov",
+   "Sokolov",
+   "Tarasov",
+   "Volkov",
+   "Zaitsev",
+   "Melnyk",
+   "Kravchenko"
+  ],
+  "usa": [
+   "Anderson",
+   "Baker",
+   "Brooks",
+   "Carter",
+   "Coleman",
+   "Davis",
+   "Foster",
+   "Hughes",
+   "Jackson",
+   "Miller",
+   "Morgan",
+   "Parker",
+   "Reynolds",
+   "Sullivan",
+   "Taylor",
+   "Thompson",
+   "Walker",
+   "Wilson"
+  ],
+  "tha": [
+   "Boonmee",
+   "Chaiyasit",
+   "Kittikhun",
+   "Prasert",
+   "Somchai",
+   "Suwan",
+   "Thongchai"
+  ],
+  "nld": [
+   "Bakker",
+   "de Boer",
+   "de Vries",
+   "Jansen",
+   "Kuipers",
+   "Mulder",
+   "Smit",
+   "van Dijk",
+   "Visser"
+  ],
+  "bel": [
+   "Claes",
+   "Dupont",
+   "Janssens",
+   "Lambert",
+   "Maes",
+   "Peeters",
+   "Wouters"
+  ],
+  "nor": [
+   "Berg",
+   "Dahl",
+   "Eriksen",
+   "Hansen",
+   "Haugen",
+   "Larsen",
+   "Nilsen",
+   "Olsen",
+   "Sørensen"
+  ],
+  "swe": [
+   "Andersson",
+   "Bergström",
+   "Holm",
+   "Karlsson",
+   "Lindberg",
+   "Lundqvist",
+   "Nyström"
+  ],
+  "fin": [
+   "Heikkinen",
+   "Järvinen",
+   "Korhonen",
+   "Laine",
+   "Mäkinen",
+   "Nieminen",
+   "Saar",
+   "Virtanen"
+  ],
+  "lva": [
+   "Bērziņš",
+   "Kalniņš",
+   "Kazlauskas",
+   "Ozols",
+   "Petrauskas",
+   "Liepa"
+  ],
+  "esp": [
+   "Álvarez",
+   "Castillo",
+   "Díaz",
+   "Fernández",
+   "García",
+   "Herrera",
+   "López",
+   "Martínez",
+   "Morales",
+   "Navarro",
+   "Ortega",
+   "Ramírez",
+   "Rojas",
+   "Silva",
+   "Torres",
+   "Vargas"
+  ],
+  "irl": [
+   "Byrne",
+   "Doyle",
+   "Kelly",
+   "Murphy",
+   "Nolan",
+   "O'Brien"
+  ],
+  "hun": [
+   "Balogh",
+   "Farkas",
+   "Kovács",
+   "Molnár",
+   "Nagy",
+   "Szabó",
+   "Tóth",
+   "Varga"
+  ],
+  "rou": [
+   "Dumitru",
+   "Ionescu",
+   "Marin",
+   "Popescu",
+   "Radu",
+   "Stan",
+   "Vasilescu"
+  ],
+  "yug": [
+   "Dimitrov",
+   "Horvat",
+   "Ivanović",
+   "Jovanović",
+   "Kovačević",
+   "Marković",
+   "Nikolov",
+   "Petrović",
+   "Stojanov",
+   "Hoxha"
+  ],
+  "grc": [
+   "Dimitriou",
+   "Georgiou",
+   "Karras",
+   "Makris",
+   "Nikolaou",
+   "Papadakis",
+   "Vlachos"
+  ],
+  "tur": [
+   "Arslan",
+   "Aydın",
+   "Demir",
+   "Kaya",
+   "Şahin",
+   "Yılmaz"
+  ],
+  "irn": [
+   "Ahmadi",
+   "Karimi",
+   "Moradi",
+   "Rezaei",
+   "Sharifi",
+   "Tehrani"
+  ],
+  "eth": [
+   "Abebe",
+   "Bekele",
+   "Desta",
+   "Kebede",
+   "Tesfaye"
+  ],
+  "kor": [
+   "Choi",
+   "Han",
+   "Kim",
+   "Lee",
+   "Park",
+   "Yun"
+  ]
+ },
+ "wars": []
+}
