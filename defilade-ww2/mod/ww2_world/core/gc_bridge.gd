@@ -13,6 +13,7 @@ const Difficulty := preload("gc_difficulty.gd")
 const Ground := preload("gc_ground.gd")
 const Layout := preload("gc_layout.gd")
 const Purse := preload("gc_purse.gd")
+const Raids := preload("gc_raids.gd")
 const MACHINES := ["tanks", "ifv", "artillery"]     # Defilade's squads that are vehicles or guns
 const DEFAULT_MAP := "W2-1C4T-R1H1W1-F-4ZK2"
 
@@ -120,12 +121,16 @@ static func waves_of(units: Array, infantry := false) -> Array:
 func sortie_order(b: Dictionary) -> Dictionary:
 	## The order of a raid or an ambush (gc_sortie.gd): a party on foot against a camp or a convoy.
 	var r: Dictionary = w.regions[b["region"]]
-	var mine := _party(b["attackers"], 6 if b["sortie"] == "raid" else 4, State.condition(w, b["attackers"], b["attacker"])).filter(func(u): return u != "mortar")
-	while mine.size() < (5 if b["sortie"] == "raid" else 3):
+	## A raid with one task (gc_raids.gd) is a raid on another kind of camp.
+	var aimed: bool = Raids.has(b["sortie"])
+	var raid: bool = aimed or b["sortie"] == "raid"
+	var cap := int(Raids.SPECS[b["sortie"]]["party"]) if aimed else (6 if raid else 4)
+	var mine := _party(b["attackers"], cap, State.condition(w, b["attackers"], b["attacker"])).filter(func(u): return u != "mortar")
+	while mine.size() < (cap if aimed else cap - 1):
 		mine.append("rifles")
 	if not "at" in mine:
 		mine[mine.size() - 1] = "at"       # somebody has to stop the vehicles
-	if b["sortie"] == "ambush" and mine.count("at") < 2 and "rifles" in mine:
+	while mine.count("at") < int({"ambush": 2, "tanks": Raids.KILLERS}.get(str(b["sortie"]), 0)) and "rifles" in mine:
 		mine[mine.rfind("rifles")] = "at"       # a truck and a carrier: one rocket team got only one of them (Bakhmut)
 	var theirs := ["apc", "ammo_truck", "rifles"]
 	var late := []
@@ -135,10 +140,13 @@ func sortie_order(b: Dictionary) -> Dictionary:
 			theirs.append("rifles")
 		late = ["rifles", "rifles"]
 	var order := {"name": "gc_t%d_%s_%s" % [int(b["turn"]), b["region"], b["sortie"]], "region": b["region"], "turn": b["turn"],
-		"type": b["sortie"], "title": "%s: %s" % [Words.pick({"raid": "РЕЙД", "ambush": "ЗАСАДА"}.get(str(b["sortie"]), ""), str(b["sortie"]).to_upper()), str(r["name"]).to_upper()],
-		"player": mine, "cover": ["mortar"] if b["sortie"] == "raid" else [], "enemy": theirs, "late": late, "sent": {"player": mine.size() + (1 if b["sortie"] == "raid" else 0), "enemy": theirs.size() + late.size()},
+		"type": "raid" if aimed else b["sortie"], "title": "%s: %s" % [Words.pick({"raid": "РЕЙД", "ambush": "ЗАСАДА"}.get(str(b["sortie"]), ""), str(b["sortie"]).to_upper()) if not aimed else Words.pick(Raids.TITLES[b["sortie"]][0], Raids.TITLES[b["sortie"]][1]), str(r["name"]).to_upper()],
+		"player": mine, "cover": ["mortar"] if raid else [], "enemy": theirs, "late": late, "sent": {"player": mine.size() + (1 if raid else 0), "enemy": theirs.size() + late.size()},
 		"state": [], "look": battle_look(b["region"]), "map": map_code(b["region"]), "ground": r.get("ground", {}).duplicate(true),
-		"side": side_of(b) if b["sortie"] == "raid" else 0}      # an ambush waits by the road of the map: it cannot be turned
+		"side": side_of(b) if raid else 0}      # an ambush waits by the road of the map: it cannot be turned
+	if aimed:
+		order.merge(Raids.order(self, b), true)
+		order["sent"]["enemy"] = order["enemy"].size() + order["prize"].size() + order["late"].size()
 	b["order"] = order
 	b["player"] = b["attacker"]
 	return order

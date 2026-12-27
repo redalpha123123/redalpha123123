@@ -38,8 +38,29 @@ const RU := {
 	"Reconnaissance: the second wave comes from the east.": "Разведка: вторая волна придёт с востока.",
 	"Hold them up here, then everybody back.": "Задержать их здесь, потом всем отходить.",
 	"Ours. Hold it.": "Наша позиция. Удержать.",
+	"Other targets are marked on your map. A team can go for them.": "На карте отмечены другие цели. К ним можно послать группу.",
+	"Other targets are marked on your map. You can send men at them.": "На карте отмечены другие цели. К ним можно послать людей.",
+	"Their outpost.": "Их передовой пост.",
+	"Take out the outpost, then straight back. Their reserve is minutes away.": "Возьмите передовой пост и сразу назад. Их резерв в нескольких минутах отсюда.",
+	"Get in among the guns and silence them, then straight back. Their reserve is minutes away.": "Прорвитесь к орудиям, заставьте их замолчать и сразу назад. Их резерв в нескольких минутах отсюда.",
+	"Burn the tanks where they stand, then straight back. Their reserve is minutes away.": "Сожгите танки на стоянке и сразу назад. Их резерв в нескольких минутах отсюда.",
+	"Get onto the airfield and wreck it, then straight back. Their reserve is minutes away.": "Ворвитесь на аэродром, выведите его из строя и сразу назад. Их резерв в нескольких минутах отсюда.",
+	"The mortar waits for your order: put its fire on them, go in while they keep their heads down.": "Миномёт ждёт вашего приказа. Накройте их и входите, пока они не подняли головы.",
+	"Their outpost. Take it out and come home.": "Их передовой пост. Взять и вернуться.",
+	"Their guns. Silence them and come home.": "Их орудия. Подавить и вернуться.",
+	"Their tanks. Burn them and come home.": "Их танки. Сжечь и вернуться.",
+	"Their airfield. Wreck it and come home.": "Их аэродром. Вывести из строя и вернуться.",
+	"Machine gun here.": "Здесь пулемёт.",
+	"Anti-tank position.": "Противотанковая позиция.",
+	"A tank is dug in here.": "Здесь окопан танк.",
+	"Their command post.": "Их командный пункт.",
+	"Their supply dump.": "Их склад.",
+	"Their airfield.": "Их аэродром.",
+	"Their guns.": "Их орудия.",
+	"Our forward post. Keep it.": "Наш передовой пост. Удержать.",
 }
-const PLACES := {"OBJECTIVE": "ПОЗИЦИЯ", "THE REAR": "ТЫЛ", "CAMP": "ЛАГЕРЬ", "HOME": "ТОЧКА СБОРА", "EXIT": "ВЫЕЗД"}
+const PLACES := {"OBJECTIVE": "ПОЗИЦИЯ", "THE REAR": "ТЫЛ", "CAMP": "ЛАГЕРЬ", "HOME": "ТОЧКА СБОРА", "EXIT": "ВЫЕЗД",
+	"OUTPOST": "ПЕРЕДОВОЙ ПОСТ", "GUN POSITIONS": "ОГНЕВАЯ ПОЗИЦИЯ", "TANK PARK": "СТОЯНКА ТАНКОВ", "AIRFIELD": "АЭРОДРОМ"}
 ## The sentences of the task card by what Defilade is told to do; %p the place, %t the time, %n how many men.
 const TASKS := {"TAKE": "Взять: %p.", "HOLD": "Удержать: %p. Время: %t.", "DEFEND": "Оборонять: %p. Время: %t.", "DELAY": "Не пускать врага: %p. Время: %t.",
 	"REACH": "Вывести в тыл людей: %n.", "RAID": "Уничтожить лагерь и вернуться к точке сбора.", "STOP THE CONVOY": "Не выпустить колонну."}
@@ -82,5 +103,5 @@ static func place(name: String) -> String:
 
 static func tasks(m: Dictionary) -> Array:
 	## [{name, text}] for the card, in the order of the mission.
-	return m.get("objectives", []).map(func(o): return {"name": str(o["name"]), "text": str(TASKS.get(str(o["do"]), "")).replace("%p", place(str(o.get("place", "")))).replace(
+	return m.get("objectives", []).map(func(o): return {"name": str(o["name"]), "text": (str(TASKS.get(str(o["do"]), "")) if str(o["do"]) != "RAID" or str(o["place"]) == "CAMP" else "Цель: %p. Уничтожить и вернуться к точке сбора.").replace("%p", place(str(o.get("place", "")))).replace(
 		"%t", str(o.get("for", ""))).replace("%n", str(o.get("count", "")))})

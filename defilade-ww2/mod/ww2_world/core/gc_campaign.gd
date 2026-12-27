@@ -3,6 +3,7 @@ extends RefCounted
 ## hands chosen battles to the tactical layer and takes their results back.
 
 const Tx := preload("gc_text.gd")
+const Words := preload("gc_staff_words.gd")
 const Lang := preload("gc_lang.gd")
 const World := preload("gc_world.gd")
 const Sim := preload("gc_sim.gd")
@@ -271,7 +272,7 @@ func _close_battle(b: Dictionary) -> void:
 func start_sortie(kind: String, region: String, op_id := "") -> Dictionary:
 	## A raid or an ambush (gc_sortie.gd): waits as a battle for Defilade, then the turn goes on. Only in ORDERS.
 	if phase != Phase.ORDERS or player == "":
-		return {"ok": false, "text": ""}
+		return {"ok": false, "text": Words.pick("Сначала решите сражения этой недели.", "First settle the battles of this week.")}
 	var chk: Dictionary = sim.sortie.can(player, kind, region)
 	if chk["ok"]:
 		var b: Dictionary = sim.sortie.battle(player, kind, region, op_id)

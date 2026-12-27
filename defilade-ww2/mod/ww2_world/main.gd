@@ -41,6 +41,7 @@ var _hint_until := 0
 var _news: Label = null        # how the battle stands: reinforcements on their way, they surrender
 var _task: Button = null       # shows and hides the task card
 var _quit: Button = null       # leaves a battle the player gives up: Defilade itself has no such button in a mission
+var _aims = null               # ui/gc_aims.gd: the list of the side targets in the running battle, null when it has none
 var _tactical := true                # the player's battles wait: AUTO-RESOLVE (default) or FIGHT in Defilade; settings.json {"tactical": false} auto-resolves them silently
 var _phase := "menu"                # menu | battle | leaving | film
 var _film = null                     # ui/gc_film.gd while it films the strikes
@@ -419,7 +420,7 @@ func _raw_state(w, sy) -> Dictionary:
 		var hulls = u.get("hulls")
 		units.append({"id": int(u.get("id")), "side": int(u.get("side")), "kind": int(u.get("kind")), "men": men.size() if men is Array else 0,
 			"who": men.filter(func(x): return x is Dictionary and x.has("id")).map(func(x): return int(x["id"])) if men is Array else [],
-			"hulls": hulls.filter(func(h): return not (h is Dictionary) or float(h.get("hp", 1.0)) > 0.0).size() if hulls is Array else 0})
+			"hulls": hulls.filter(func(h): return not (h is Dictionary) or float(h.get("hp", 1.0)) > 0.0).size() if hulls is Array else 0, "pos": u.get("pos")})
 	return {"mission": mf.call("mission_name") if mf is Object else "", "t": float(sy.get("t")),
 		"started": sy.get("started"), "ended": str(sy.get("ended")) if sy.get("ended") != null else "",
 		"why": str(sy.get("why")) if sy.get("why") != null else "", "objectives": objectives, "groups": groups, "units": units, "wounded": hurt,
@@ -455,6 +456,7 @@ func _watch_battle() -> void:
 			_take_command(_battle["player_first"])
 			_show_panels()
 			_mark_goals()
+			_side_targets(ws[1])
 			_task_card()
 			_quit.text = load(MOD_DIR + "core/gc_text.gd").t("End the battle")
 			_quit.visible = true
@@ -469,9 +471,17 @@ func _watch_battle() -> void:
 				_api.log_info("gc_campaign: tank pits %s" % JSON.stringify(pits))
 		if not _battle.get("lines", false):
 			_battle["lines"] = load(MOD_DIR + "ui/gc_rear.gd").mend_lines(_api.get_game(), MOD_DIR)
+		# The targets first: what has fallen in this second lets the officers take the next step of their plan, and that is the order that stands.
+		if _aims != null and float(_battle["ended_at"]) < 0.0:
+			for line in _aims.tick(raw["units"], float(raw["t"]), _battle.get("mine", true), _taken(raw)):
+				_say(line, 6000)
+				_api.log_info("gc_campaign: target: " + line)
 		if not _battle.get("mine", false):
-			for s in load(MOD_DIR + "core/gc_lead.gd").due(_battle["plan"], float(raw["t"]), func(g): return ws[1].call("alive", g), _foot_away(ws[0])):
+			# A target that has fallen counts as dead for the plan, also when some of its men ran away.
+			for s in load(MOD_DIR + "core/gc_lead.gd").due(_battle["plan"], float(raw["t"]), func(g): return 0 if _aims != null and _aims.watch.gone(str(g)) else ws[1].call("alive", g), _foot_away(ws[0]), _taken(raw)):
 				ws[1].call("give", s["group"], s["order"])
+				if _aims != null:
+					_aims.watch.sent(str(s["group"]), s["order"])
 		_officers_work(raw)
 		# Everybody who ever stood on the field: the waves come one after another, a count of one moment would miss the dead of the first.
 		Mission.enlist(_battle["roster"], raw["units"])
@@ -518,10 +528,16 @@ func _watch_battle() -> void:
 			ended = f["end"]
 			raw["ended"] = ended
 			raw["why"] = f["why"]
+	if (ended == "" or ended == "<null>") and _aims != null and _battle["order"].has("aim") and load(MOD_DIR + "core/gc_raids.gd").over(_battle["mission"], raw["units"], _aims.watch.open().is_empty()):
+		ended = "won"
+		raw["ended"] = ended
+		raw["why"] = "the target is gone and the party is back"
 	if ended != "" and ended != "<null>":
 		if float(_battle["ended_at"]) < 0.0:
 			_battle["ended_at"] = Time.get_ticks_msec()
 			_battle["result"] = Mission.battle_result(raw, _battle["men_start"], _battle["roster"])
+			if _aims != null:
+				_battle["result"]["targets"] = _aims.close(ended == "won", raw["units"])
 			if rear != null:
 				rear.pulse()
 				_battle["result"].merge({"called": rear.on_field(), "points": rear.points(), "strikes": rear.flown})
@@ -643,17 +659,54 @@ func _officers_lead() -> bool:
 func _input(e: InputEvent) -> void:
 	## Building needs nobody picked, so under the officers a click on that panel must not arrive at all.
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and _officers_lead() \
-			and e.position.x > get_viewport().get_visible_rect().size.x - BUILD_PANEL.x and e.position.y > BUILD_PANEL.y:
+			and e.position.x > get_viewport().get_visible_rect().size.x - BUILD_PANEL.x and e.position.y > BUILD_PANEL.y \
+			and not (is_instance_valid(_aims) and _aims.has(get_viewport().gui_get_hovered_control())):
 		get_viewport().set_input_as_handled()
 		if e.pressed:
 			_say_who_leads()
+
+func _taken(raw: Dictionary) -> bool:
+	## The first task of the battle is done; in an attack that means their position is ours.
+	return raw["objectives"].any(func(x): return not x["optional"] and x["state"] == "done")
+
+func _say(text: String, ms: int) -> void:
+	_hint.text = text
+	_hint.visible = true
+	_hint_until = Time.get_ticks_msec() + ms
+
+func _side_targets(sy: Object) -> void:
+	## What else can be taken out on this field (core/gc_targets.gd): the list with its orders, and the marks over the places.
+	var g = _api.get_game()
+	var give := func(group: String, order: Dictionary, own: bool):
+		if _phase != "battle" or not is_instance_valid(sy):
+			return
+		# The player's word goes before the officers' plan, and whoever is sent home is not sent out again; but the word to go home always comes.
+		if own or order["do"] == "WITHDRAW":
+			for s in _battle["plan"]:
+				if s["group"] == group and s["order"]["do"] != "WITHDRAW":
+					s["given"] = true
+		sy.call("give", group, order)
+	_aims = load(MOD_DIR + "ui/gc_aims.gd").start(_layer, _battle["mission"], str(_battle["order"].get("airfield", _battle["order"].get("field", {}).get("aims", {}).get("airfield", ""))),
+		give, func(group): return int(sy.call("alive", group)) if is_instance_valid(sy) else 0,
+		func(at: Vector2): g.call("look_at_ground", _scene(at)) if g.has_method("look_at_ground") else null)
+	var c = g.get("campaign")
+	if _aims != null and c is Node:
+		_aims.mark(c, _scene, _battle["goals"].keys())
+
+func _scene(at: Vector2) -> Vector3:
+	## Metres of a mission to the scene, which counts them from the middle of the map.
+	return Vector3(at.x - Ground.CENTRE, 0.0, at.y - Ground.CENTRE)
+
+func _drop_targets() -> void:
+	if is_instance_valid(_aims):
+		_aims.queue_free()
+	_aims = null
 
 func _officers_work(raw: Dictionary) -> void:
 	## Trenches of both sides, and our reserve while the officers command.
 	var o = _battle["officers"]
 	var mine: bool = _battle.get("mine", true)
-	var taken: bool = raw["objectives"].any(func(x): return not x["optional"] and x["state"] == "done")
-	for name in o.tick(_api.get_game(), _battle["order"], mine, taken):
+	for name in o.tick(_api.get_game(), _battle["order"], mine, _taken(raw)):
 		_api.log_info("gc_campaign: a trench is staked: " + name)
 	var rear = _battle.get("rear")
 	if mine or rear == null or not _battle.has("men_start"):
@@ -728,6 +781,8 @@ func _take_command(mine: bool) -> void:
 	_battle["mine"] = mine
 	for s in _battle["plan"]:
 		s.erase("given")
+	if mine and _aims != null:
+		_aims.watch.forget()
 	_lead.text = load(MOD_DIR + "core/gc_text.gd").t("You are in command. Hand over to the officers" if mine else "The officers are in command. Take over")
 	_hint.visible = false
 	var g = _api.get_game()
@@ -752,7 +807,8 @@ func _give_up() -> void:
 		_quit.visible = false
 		return
 	_battle["asked"] = true
-	_quit.text = tx.t("Leave the field? The battle is lost")
+	var hit: bool = _aims != null and _battle["order"].has("aim") and _aims.watch.open().is_empty()
+	_quit.text = tx.t("Leave the field? The battle is lost") if not hit else tx.t("Leave now? The target is destroyed, but the party is not back yet")
 	_later(6.0, func():
 		_battle.erase("asked")
 		_quit.text = tx.t("End the battle"))
@@ -825,6 +881,7 @@ func _mark_goals() -> void:
 
 func _leave_match() -> void:
 	_phase = "leaving"
+	_drop_targets()
 	_quit.visible = false
 	_lead.visible = false
 	_task.visible = false
@@ -869,6 +926,7 @@ func _finish_battle(result: Dictionary) -> void:
 	load(MOD_DIR + "ui/gc_rear.gd").show_again(_battle.get("hidden", {}))
 	load(MOD_DIR + "ui/gc_rear.gd").room_back(int(_battle.get("room", 0)))
 	_battle = {}
+	_drop_targets()
 	_quit.visible = false
 	_lead.visible = false
 	_task.visible = false

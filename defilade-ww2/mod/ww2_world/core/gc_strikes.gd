@@ -9,6 +9,7 @@ extends RefCounted
 
 const Tx := preload("gc_text.gd")
 const Words := preload("gc_staff_words.gd")
+const Airfields := preload("gc_airfields.gd")
 const WEAPONS := {
 	"rockets": {"tier": "mid", "name": "Rocket artillery", "supply": 35, "loss": 0.07, "stores": 50, "roads": 0.0, "stopped": 0.10},
 	"bomb": {"tier": "mid", "name": "Guided bomb", "supply": 50, "loss": 0.09, "stores": 60, "roads": 0.1, "stopped": 0.15},
@@ -57,7 +58,7 @@ func refill(f: String, tier: String) -> float:
 	for id in w.regions_of(f):
 		if w.regions[id].get("supplied", true):
 			ind += float(w.regions[id].get("industry", 0))
-	return clampf(ind / float(INDUSTRY_PER_CHARGE[tier]), MIN_REFILL, float(MAX_REFILL[tier]))
+	return clampf(ind / float(INDUSTRY_PER_CHARGE[tier]), MIN_REFILL, float(MAX_REFILL[tier])) * Airfields.factor(w, f)
 
 # ------------------------------------------------------------------ targets
 

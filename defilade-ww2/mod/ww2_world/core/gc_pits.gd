@@ -2,6 +2,7 @@ extends RefCounted
 ## Tank pits for our machines when we defend. Machines standing in the open ahead of the trench were shot in half a minute by eight tanks
 ## that came from the flank (Sumy: 9 of 9 lost, then the trench was overrun). Defilade digs its own pits 28 m behind the fire trench
 ## (defence_line.gd PIT_BACK); the pit, its bank and the way a machine sits in it are the game's (world/tank_pit.gd).
+## A dug-in tank of theirs (gc_targets.gd) gets one too; if it will not sit in it, the pit goes away again.
 
 const Ground := preload("gc_ground.gd")
 const SCRIPT := "res://scripts/world/tank_pit.gd"
@@ -36,7 +37,7 @@ static func dig(game: Object, mission: Dictionary) -> Dictionary:
 			continue
 		var here := _world(g["at"])
 		var there := _world(mission["names"][g["pit"]]["point"])
-		var car = _nearest(game.get("vehicles"), here, taken)
+		var car = _nearest(game.get("vehicles"), here, taken, 0 if g["side"] == "PLAYER" else 1)
 		if car == null:
 			continue
 		taken.append(car)
@@ -50,6 +51,10 @@ static func dig(game: Object, mission: Dictionary) -> Dictionary:
 		if car.get("pit") != pit:
 			car.call("enter_pit", pit)
 		out["seated"] += 1 if car.get("pit") == pit else 0
+		if car.get("pit") != pit and g["side"] != "PLAYER":
+			pit.call("demolish")
+			out["dug"] -= 1
+			out["left"] += 1
 	return out
 
 static func _build(game: Object, pits, here: Vector3, there: Vector3, kind: int) -> Variant:
@@ -72,11 +77,11 @@ static func _build(game: Object, pits, here: Vector3, there: Vector3, kind: int)
 		return null
 	return null
 
-static func _nearest(cars: Array, at: Vector3, taken: Array) -> Variant:
+static func _nearest(cars: Array, at: Vector3, taken: Array, team := 0) -> Variant:
 	var best = null
 	var far := NEAR
 	for v in cars:
-		if not is_instance_valid(v) or v.get("team") != 0 or v.get("dead") == true or v in taken:
+		if not is_instance_valid(v) or v.get("team") != team or v.get("dead") == true or v in taken:
 			continue
 		var d := Vector2(v.global_position.x - at.x, v.global_position.z - at.z).length()
 		if d < far:

@@ -26,6 +26,8 @@ extends SceneTree
 ##   --staff PAGE    the Russian General Staff, with --player RUS (choice, tree, money, kremlin, army, europe, peace, fork, card, order, report, blame, end; --path reform)
 ##   --cabinet PAGE  a small window: focus, countries, papers, or a country id for its embassy
 ##   --supply PAGE   open the supply desk (troops, enemy)
+##   --targets       open the desk of the targets along the front
+##   --sortie KIND   the card of a raid with one task (outpost, battery, tanks, airfield)
 ##   --event ID      put this scenario event before the player (for screenshots of the decision window)
 
 const Campaign := preload("res://core/gc_campaign.gd")
@@ -156,6 +158,19 @@ func _setup() -> void:
 		c.world.player_events.clear()
 		screen.campaign.tactical_battles = true     # the ambush button is there only when battles are played
 		screen.open_supply.call_deferred(str(_opts["supply"]))
+	if _opts.has("targets") or _opts.has("sortie"):
+		screen.news_queue.clear()
+		screen.strike_queue.clear()
+		screen.report_queue.clear()
+		c.world.player_events.clear()
+		screen.tactical = true
+		if _opts.has("targets"):
+			screen.open_targets.call_deferred()
+		else:
+			for x in c.sim.sortie.board(player):
+				if str(_opts["sortie"]) in x["kinds"] and c.start_sortie(str(_opts["sortie"]), x["region"])["ok"]:
+					break
+			screen.open_battle.call_deferred()
 	if _opts.has("strike"):
 		_strike(str(_opts["strike"]))
 	if _opts.has("event"):
