@@ -291,7 +291,9 @@ func ai_option(e: Dictionary) -> int:
 	var total: float = odds.reduce(func(x, y): return x + y, 0.0)
 	if total <= 0.0:
 		return 0
-	if not w.flags.has("free_history") and odds.max() >= 0.8 * total:
+	var next: Array = odds.duplicate()
+	next.sort()
+	if not w.flags.has("free_history") and str(e.get("country", "")) != "ANY" and odds.size() > 1 and odds.max() >= 1.5 * next[-2]:
 		var real: int = odds.find(odds.max())
 		for i in odds.size():
 			if i != real:
