@@ -33,7 +33,7 @@ const EN := {"news:all": "all", "news:main": "main", "news:off": "none", "AUTO O
 	"OPERATIONS HEADQUARTERS": "OPERATIONS", "RECRUIT IN SELECTED": "RECRUIT", "Focus: %s (%d)": "%s (%d wk)",
 	"BACK TO DEFILADE": "CLOSE THE MAP",
 	"mg": "machine guns", "at": "anti-tank guns", "ifv": "armoured carriers", "tank": "tanks", "artillery": "guns", "mortar": "mortars", "rifles": "riflemen", "infantry": "infantry",
-	"apc": "armoured carrier", "ammo_truck": "ammunition lorry", "turn %d: %s": "week %d: %s",
+	"IFVs": "Carriers", "IFVs %d": "carriers %d", "apc": "armoured carrier", "ammo_truck": "ammunition lorry", "turn %d: %s": "week %d: %s",
 	# a campaign map of the whole world
 	"Highway (zoom in)": "Main road (zoom in)", "Strike last turn (ring: shot down)": "Raid or shelling last week (ring: it failed)",
 	"Click your region, then a neighbour, to move every army there; from a port, click a friendly port to ship them, or an enemy port to land.":

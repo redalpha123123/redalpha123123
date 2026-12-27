@@ -30,7 +30,7 @@ func _armies() -> Array:
 	return out
 
 static func kind_name(k: String) -> String:
-	return {"people": Say.pick("Люди", "Men"), "tank": Say.pick("Танки", "Tanks"), "ifv": Say.pick("БМП", "IFVs"), "artillery": Say.pick("Орудия", "Guns")}[k]
+	return {"people": Say.pick("Люди", "Men"), "tank": Say.pick("Танки", "Tanks"), "ifv": Say.pick("БМП", "Carriers"), "artillery": Say.pick("Орудия", "Guns")}[k]
 
 static func num(n: float) -> String:
 	## 12 480: thousands apart.
@@ -286,9 +286,9 @@ func _next(list: Control) -> void:
 			for s in plan[i]:
 				n += float(plan[i][s].get(k, 0))
 			_cell(g, "+" + num(n) if n >= 0.5 else "·", GOOD if n >= 0.5 else DIM)
-	_text(v, Say.pick("Это прогноз при нынешних условиях. Удары по заводам, беспорядки и потеря городов уменьшат поступления, помощь союзников увеличит их.", "This is a forecast under present conditions. Strikes on factories, unrest and the loss of cities will reduce deliveries; help from the allies will increase them."), 13, DIM)
+	_text(v, Say.pick("Это прогноз при нынешних условиях. Удары по заводам, беспорядки и потеря городов уменьшат поступления, помощь союзников увеличит их.", "This is a forecast under present conditions. Raids on factories, unrest and the loss of cities will reduce deliveries; help from the allies will increase them."), 13, DIM)
 	if _m().running(player) < 0.999:
-		_text(v, Say.pick("Часть заводов стоит после ударов.", "Some of the works stand still after strikes."), 14, BAD)
+		_text(v, Say.pick("Часть заводов стоит после ударов.", "Some of the works stand still after air raids."), 14, BAD)
 	var s := _v(_panel(list, CARD, EDGE, 10), 5)
 	_text(s, Say.pick("Где ещё есть люди и машины", "Where else there are men and machines"), 16, GOLD)
 	var gs := _grid(s, 5)
@@ -317,5 +317,5 @@ static func brief(c, f: String) -> String:
 				came += float(n.get(l[0], 0.0)) if k == "people" else float(n.get("%s_%s" % [k, l[1]], 0.0))
 		var lost := float(n.get("men_lost" if k == "people" else k + "_lost", 0.0))
 		if came >= 0.5 or lost >= 0.5:
-			out.append("%s %s" % [kind_name(k).to_lower() if k != "ifv" else kind_name(k), " ".join(([("+" + num(came))] if came >= 0.5 else []) + ([("−" + num(lost))] if lost >= 0.5 else []))])
+			out.append("%s %s" % [kind_name(k).to_lower(), " ".join(([("+" + num(came))] if came >= 0.5 else []) + ([("−" + num(lost))] if lost >= 0.5 else []))])
 	return ", ".join(out)

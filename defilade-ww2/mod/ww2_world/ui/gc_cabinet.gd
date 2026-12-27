@@ -86,7 +86,7 @@ func open_embassy(target: String, actions: Callable, says := "") -> void:
 		var l: Dictionary = fd["leader"] if fd.get("leader") is Dictionary else {}
 		var row := _h(_panel(list, CARD, EDGE, 10), 14)
 		var file: String = Faces.leader(l, target)
-		Look.photo(row, texture.call(campaign.photo_path(file)) if texture.is_valid() and file != "" else null, 130.0, -2.0).clip = true
+		Look.photo(row, texture.call(campaign.photo_path(file)) if texture.is_valid() and file != "" else null, 130.0, -2.0, str(l.get("name", "")), true).clip = true
 		var v := _v(row, 4)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if str(l.get("name", "")) not in ["", "<null>"]:
