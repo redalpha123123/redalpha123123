@@ -153,6 +153,9 @@ func can_declare(f: String, target: String) -> Dictionary:
 		return _r(false, "%s fights on our side." % upper(the(target)))
 	if w.in_truce(f, target):
 		return _r(false, "A truce with %s holds until %s." % [the(target), date_of(int(w.factions[f]["truce"][target]))])
+	for g in coalition(target, f).slice(1):
+		if w.in_truce(f, g) and not w.at_war(f, g):
+			return _r(false, "%s would come to its defence, and our truce with that country holds until %s." % [upper(the(g)), date_of(int(w.factions[f]["truce"][g]))])
 	var with: Array = coalition(target, f).slice(1).filter(func(g): return not w.at_war(f, g) and not w.allied(f, g))
 	var t := "%s comes to its defence." % upper(several(with)) if with.size() == 1 else ("%s come to its defence." % upper(several(with)) if not with.is_empty() else "")
 	var to := _drawn_to(f, target)
@@ -196,11 +199,11 @@ const TIRED := 50.0               # an enemy whose will to go on is below this s
 const WORN_OUT := 20.0            # a people that backs the war as little as this wants peace at any price
 
 func speaks_for(f: String) -> Array:
-	## Whom the signature of f binds: the leader of a bloc signs for all of it, every other country for itself.
+	## Whom the signature of f binds: the leader of a bloc signs for all of it, also for the governments in exile; every other country for itself.
 	var t = _total()
 	var al: String = w.alliance_of(f)
 	if t != null and al != "" and t.leader(al) == f:
-		return t.members(al)
+		return w.factions.keys().filter(func(g): return w.alliance_of(g) == al and t.living(g))
 	return [f]
 
 func peace_mood(f: String, enemy: String) -> Dictionary:
@@ -297,6 +300,8 @@ func mood(f: String, al: String) -> Dictionary:
 	var common: Array = w.enemies_of(f).filter(func(e): return w.at_war(e, head))
 	if not common.is_empty():
 		plus.append([25, "we have the same enemy, %s" % the(common[0])])
+	if t.state(f) == "exile" and w.enemies_of(head).any(func(e): return t.home_share_by(f, e) >= 0.5):
+		plus.append([35, "our homeland is in the hands of its enemies"])
 	var ours: bool = regime_of(f) in DEMOCRACIES
 	var theirs: bool = regime_of(head) in DEMOCRACIES
 	if ours and theirs:
@@ -341,7 +346,7 @@ func can_join(f: String, al: String) -> Dictionary:
 		return _r(false, "We lead %s." % t.name_of(now) if t.leader(now) == f else "We belong to %s and would have to leave it first." % t.name_of(now))
 	var new_foes: Array = w.enemies_of(t.leader(al)).filter(func(g): return g != f and not w.at_war(f, g) and w.alliance_of(g) != al)
 	for g in new_foes:
-		if w.in_truce(f, g):
+		if w.in_truce(f, g) and t.state(f) != "exile":       # a peace that the occupier has dictated binds nobody
 			return _r(false, "%s is at war with %s, and we have signed a truce with that country until %s." % [upper(the(t.leader(al))), the(g), date_of(int(w.factions[f]["truce"][g]))])
 	var m := mood(f, al)
 	if int(m["score"]) < WELCOME:
@@ -354,6 +359,9 @@ func join(f: String, al: String) -> Dictionary:
 		return c
 	var t = _total()
 	t.enter(f, al)
+	for g in w.factions:             # also with a government in exile that belongs to the bloc
+		if w.alliance_of(g) == al and w.at_war(f, g):
+			w.make_peace(f, g)
 	w.factions[f]["bloc_turn"] = w.turn
 	_settle(f)
 	return _r(true, "%s joins %s." % [upper(the(f)), t.name_of(al)])

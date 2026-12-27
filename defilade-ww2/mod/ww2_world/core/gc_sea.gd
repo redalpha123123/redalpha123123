@@ -208,7 +208,7 @@ func build(f: String, points: float) -> Dictionary:
 
 func move_station(f: String, to: String, share := 0.1) -> void:
 	## A tenth of the fleet more to one of the waters, taken from the others in proportion.
-	var st: Dictionary = w.factions[f].get_or_add("stations", {"ATL": 1.0})
+	var st: Dictionary = _stations(f)
 	var now := float(st.get(to, 0.0))
 	var goal := minf(1.0, now + share)
 	for k in st.keys():
@@ -297,6 +297,21 @@ func refresh() -> void:
 	## Somebody has changed sides between two weeks: strength, dangers and ways are counted anew.
 	_key = ""
 
+func _stations(f: String) -> Dictionary:
+	## Where the ships of f lie. A country that has never had a navy begins in the waters off its capital, or off most of its coast.
+	var st: Dictionary = w.factions[f].get_or_add("stations", {})
+	if st.is_empty():
+		var n := {}
+		for id in w.regions_of(f):
+			for z in coasts(id):
+				n[water(z)] = n.get(water(z), 0) + (100 if id == w.factions[f]["capital"] else 1)
+		var home := "ATL"
+		for wt in n:
+			if n[wt] > n.get(home, 0):
+				home = wt
+		st[home] = 1.0
+	return st
+
 func has_coast(f: String) -> bool:
 	return w.regions_of(f).any(func(id): return not coasts(id).is_empty())
 
@@ -320,7 +335,7 @@ func waters(f: String) -> Array:
 		s[1] += 1
 	var out := []
 	for id in WATERS:
-		var x := {"id": id, "name": WATERS[id], "share": float(w.factions.get(f, {}).get("stations", {}).get(id, 0.0)), "ours": station(f, id), "friends": 0.0, "foes": 0.0, "by": {},
+		var x := {"id": id, "name": WATERS[id], "share": float(w.factions.get(f, {}).get("stations", {}).get(id, 0.0)), "ours": station(f, id) if w.factions[f]["alive"] else 0.0, "friends": 0.0, "foes": 0.0, "by": {},
 			"danger": float(sums[id][0]) / float(sums[id][1]) if sums.has(id) else 0.0, "rule": "calm"}
 		for g in w.factions:
 			if g == f or not w.factions[g]["alive"] or station(g, id) < 0.05:
@@ -371,6 +386,7 @@ func order_ships(f: String, id: String, n: float) -> Dictionary:
 		if not r["ok"]:
 			return {"ok": false, "text": "This order costs %d supplies, and the depots hold %d." % [roundi(points * SHIP_COST), int(w.factions[f]["stock"]["supply"])]}
 		w.factions[f]["slips"] = {"turn": w.turn, "free": maxf(0.0, free - points)}
+		_stations(f)
 		_key = ""
 		return {"ok": true, "text": "The yards deliver %.1f more. The strength of our fleet is now %.1f." % [points, fleet(f)]}
 	return {"ok": false, "text": ""}

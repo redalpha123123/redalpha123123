@@ -12,6 +12,9 @@ const VERDICTS := {
 	"defeat": ["Defeat", "Our country has fallen. Its government has surrendered, and the victors set the terms."]}
 const NEUTRAL_VICTORY := ["The country has come through", "The great war has passed our country by or has been beaten off. At the end of 1947 the homeland is whole. That was the aim, and it has been reached."]
 
+## What the agents of 1939 are sent to do; the names in gc_ops are still those of a later time. What is not named here is not offered.
+const AGENTS := {"sabotage": "Sabotage", "disinfo": "Spread rumours and propaganda", "unmarked": "Stir up a border region", "arm_rebels": "Arm the insurgents"}
+
 var target := ""                 # the country the right side speaks of, "" for our own
 var _sure := ""                  # the step that waits for a second click
 
@@ -219,7 +222,8 @@ func _talk(list: Control) -> void:
 	else:
 		_text(v, "War", 17, GOLD)
 		_step(v, "war:" + target, "Declare war on %s" % D.the(target), D.can_declare(player, target), func(): return D.declare(player, target), BAD)
-	_agents(list)
+	if w.factions[player]["alive"] and not w.allied(player, target):       # nobody sends agents against his own friends
+		_agents(list)
 	_back(list)
 
 func _back(list: Control) -> void:
@@ -230,14 +234,14 @@ func _agents(list: Control) -> void:
 	var v := _v(_panel(list, CARD, EDGE, 10), 5)
 	_text(v, "Our agents", 17, GOLD)
 	var shut := {}                  # one reason for several orders is said once
-	for op in ops.OPS:
-		if ops.OPS[op].get("own", false):
+	for op in AGENTS:
+		if not ops.OPS.has(op):
 			continue
 		var chk: Dictionary = ops.can_run(player, op, target)
 		if not chk["ok"]:
-			shut.get_or_add(str(chk["text"]), []).append(Tx.t(ops.OPS[op]["name"]))
+			shut.get_or_add(str(chk["text"]), []).append(AGENTS[op])
 			continue
-		_wide(v, Tx.t(ops.OPS[op]["name"]), func(): _do(ops.run(player, op, target)))
+		_wide(v, AGENTS[op], func(): _do(ops.run(player, op, target)))
 		_text(v, str(chk["text"]).trim_prefix(Tx.t(ops.OPS[op]["name"]) + ". "), 13, DIM)
 	for why in shut:
 		_text(v, "%s: %s." % [", ".join(shut[why]), why.trim_suffix(".")], 13, DIM)
@@ -263,6 +267,10 @@ func _ourselves(list: Control) -> void:
 	v = _v(_panel(list, CARD, EDGE, 10), 5)
 	_text(v, "At home", 17, GOLD)
 	var fd: Dictionary = w.factions[player]
+	if not fd["alive"]:
+		_text(v, "The country is occupied, and its government can only wait abroad for the victory of its friends." if campaign.sim.total.state(player) == "exile" else "Our state does not exist any more.", 14, DIM)
+		_text(list, "Click a country on the left to see how it stands.", 14, DIM)
+		return
 	_bar(v, "The country", float(fd["stability"]) / 100.0, Say.steady(float(fd["stability"])), GOOD if float(fd["stability"]) >= 55.0 else (GOLD if float(fd["stability"]) >= 35.0 else BAD))
 	_bar(v, "Will to fight", float(fd["war_support"]) / 100.0, Say.will(float(fd["war_support"])), GOOD if float(fd["war_support"]) >= 55.0 else (GOLD if float(fd["war_support"]) >= 35.0 else BAD))
 	_wide(v, Say.pick("Поддержать дух страны", "Raise the country's spirits"), func(): _do(D.propaganda(player)))

@@ -169,11 +169,11 @@ func _ready() -> void:
 	side.add_child(grid)
 	for spec in [["advisor", "AUTO ORDERS (AI ADVISOR)", advisor], ["diplomacy", "DIPLOMACY & AGENTS", open_diplomacy],
 			["armies", "ARMIES AND FRONTS", open_fronts],
-			["navy", "NAVY", open_navy],
 			["offensive", "MILITARY OPERATIONS", open_offensives], ["strike", "STRIKES", open_strikes], ["supply", "SUPPLY", open_supply],
 			["forces", "MEN AND MACHINES", open_forces], ["politics", "POLITICS", open_politics], ["staff", "GENERAL STAFF", open_staff],
 			["posture", "ECONOMY", cycle_posture], ["focus", "PROGRAMME", open_focus],
 			["recruit", "RECRUIT IN SELECTED", recruit], ["build", "BUILD ROADS", build_selected],
+			["navy", "NAVY", open_navy],
 			["aid", "AID", cycle_aid], ["clear", "CLEAR ORDERS", clear_orders],
 			["new", "NEW CAMPAIGN", choose_country], ["credits", "CREDITS", show_credits],
 			["lang", "English", toggle_lang], ["news", "NEWS", cycle_news],
@@ -192,6 +192,8 @@ func _add_button(parent: Control, spec: Array) -> void:
 	b.custom_minimum_size = Vector2(0, 28)
 	b.pressed.connect(spec[2])
 	parent.add_child(b)
+	if spec[0] == "navy":            # its place is next to the armies
+		parent.move_child(b, _buttons["armies"].get_index() + 1)
 	_buttons[spec[0]] = b
 
 func toggle_lang() -> void:
