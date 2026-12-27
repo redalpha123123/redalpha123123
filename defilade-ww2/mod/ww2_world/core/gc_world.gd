@@ -234,8 +234,9 @@ func _index() -> void:
 			_sides[a["faction"]] = [a]
 
 func move_army(a: Dictionary, region: String) -> void:
-	## The only place where an army comes to stand elsewhere.
+	## The only place where an army comes to stand elsewhere. Whoever stands somewhere is not at sea any more.
 	a["region"] = region
+	a.erase("voyage")
 	_stale = true
 
 func remove_army(id: String) -> void:
@@ -243,13 +244,11 @@ func remove_army(id: String) -> void:
 	_stale = true
 
 func armies_in(region: String, faction = null) -> Array:
+	## Who stands there. An army at sea ("voyage", gc_sim) has left its port: it holds nothing there, and nobody can fight it there.
 	_index()
-	var here: Array = _spots.get(region, NONE)
-	if faction == null:
-		return here.duplicate()
 	var out := []
-	for a in here:
-		if a["faction"] == faction:
+	for a in _spots.get(region, NONE):
+		if (faction == null or a["faction"] == faction) and not a.has("voyage"):
 			out.append(a)
 	return out
 

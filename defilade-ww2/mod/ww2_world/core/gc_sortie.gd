@@ -47,7 +47,7 @@ func party(f: String, region: String) -> String:
 	var best := ""
 	var p := 0.0
 	for a in w.armies_of(f):
-		if float(a["org"]) >= 0.3 and region in w.regions[a["region"]]["neighbors"] and w.army_power(a) > p:
+		if float(a["org"]) >= 0.3 and not a.has("voyage") and region in w.regions[a["region"]]["neighbors"] and w.army_power(a) > p:
 			p = w.army_power(a)
 			best = a["id"]
 	return best

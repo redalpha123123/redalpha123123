@@ -360,7 +360,7 @@ func _exile(f: String, by: String) -> void:
 		w.note("exile", "The government of %s goes on from %s" % [w._fname(f), w.regions[fd["capital"]]["name"]], {"faction": f})
 
 func _hand_army(a: Dictionary, to: String) -> void:
-	## Free Poles, Czechs, Norwegians: they fight on under the flag of the leading ally.
+	## Free Poles, Czechs, Norwegians: they fight on under the flag of the leading ally. Those at sea sail on, if their port is open to him.
 	if to == "" or to == a["faction"]:
 		sim.dissolve(a, true)
 		return
@@ -549,7 +549,7 @@ func evacuate(of: Array, lands: Array, lose := {"men": 0.15, "arms": 0.6}) -> in
 	## The armies of these countries leave these lands by sea for home; the heavy weapons stay on the beach. Returns how many came home.
 	var n := 0
 	for a in w.armies.values():
-		if not a["faction"] in of or not str(w.regions[a["region"]].get("country", "")) in lands or w.factions[a["faction"]]["capital"] == a["region"]:
+		if not a["faction"] in of or a.has("voyage") or not str(w.regions[a["region"]].get("country", "")) in lands or w.factions[a["faction"]]["capital"] == a["region"]:
 			continue
 		var home := harbour(a["faction"])
 		if home == "":
@@ -564,7 +564,6 @@ func evacuate(of: Array, lands: Array, lose := {"men": 0.15, "arms": 0.6}) -> in
 		if not w.armies.has(a["id"]):
 			continue
 		a["org"] = minf(float(a["org"]), 0.35)
-		a.erase("voyage")
 		w.move_army(a, home)
 		n += 1
 	return n
@@ -602,10 +601,9 @@ func strays() -> void:
 			continue
 		if not w.factions[a["faction"]]["alive"]:
 			sim.dissolve(a, true)
-		elif not w.may_enter(a["faction"], a["region"]):
+		elif not w.may_enter(a["faction"], a["region"]) and not a.has("voyage"):     # ships look for a port themselves (gc_sim._voyages)
 			send_home(a)
 			a.erase("goal")
-			a.erase("voyage")
 			a["move_to"] = ""
 
 func cede(ids: Array, to: String, for_good := true) -> void:

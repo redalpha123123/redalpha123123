@@ -1,10 +1,11 @@
 extends RefCounted
 ## The seas: 91 zones with lanes between them (seas.json), straits that somebody holds, fleets and what they do to each other.
-##   way(f, a, b)      the way of a convoy from one coast to another: {ok, zones, weeks, danger, text}
+##   way(f, a, b)      the way of a convoy from one coast to another: {ok, zones, miles, weeks, danger, text}
 ##   danger(f, zone)   0..1: how much of the strength at sea there belongs to the enemies of f
 ## Navies are one number a country (factions[f].fleet), shared out over four waters (factions[f].stations, the shares add up to 1).
 ## Near coasts of its own side a fleet counts for more: aircraft, mines, coastal guns.
-## A convoy needs a week for ZONES_A_WEEK zones. On the way it loses men by the danger of the worst zone it crosses.
+## A convoy makes MILES_A_WEEK; the way is measured from the middle of one zone to the middle of the next. On it the convoy loses men by the
+## danger of the worst zone it crosses.
 
 const Words := preload("gc_staff_words.gd")
 const WATERS := {"ATL": "Atlantic and northern seas", "MED": "Mediterranean and Black Sea", "IND": "Indian Ocean", "PAC": "Pacific"}
@@ -13,8 +14,12 @@ const OF_IND := ["redsea", "aden", "gulf", "arabian", "ceylon", "bengal", "andam
 const OF_PAC := ["sumatra", "bight", "timor", "java", "banda", "celebes", "siam", "schina", "formosa", "echina", "yellow", "japan", "okhotsk", "tokyo", "philippine",
 	"marianas", "carolines", "kurils", "kamchatka", "npacific", "alaska", "uswest", "mexwest", "epacific", "chile", "midway", "hawaii", "wake", "gilberts", "line",
 	"solomons", "coral", "tasman", "nz", "fiji", "tahiti"]
-const ZONES_A_WEEK := 5
-const LANDING_ZONES := 5          # a landing fleet does not go further than this
+const MILES_A_WEEK := 1700.0      # sea miles a convoy makes at ten knots, by day and by night
+const COAST_MILES := 400.0        # out of the port at one end and into the port at the other
+const ZONE_MILES := 1100.0        # an average step from zone to zone; a safe step of this length costs 1 on the way, danger comes on top
+const LANDING_ZONES := 5          # a landing fleet does not go further than this ...
+const LANDING_MILES := 2900.0     # ... nor further than this, which is about as far as the longest landing of the war (Norfolk to Morocco)
+const CLOSED := {"arctic_ru": "SOV"}      # the ice of Siberia: only this country and its allies have the stations and icebreakers for a way through
 const OPEN_SEA := 0.4             # what a fleet is worth far from its own coasts ...
 const HOME_SEA := 1.2             # ... and what a coast that is all its own adds
 const SAIL_LIMIT := 0.88          # nobody sends a convoy into this much danger
@@ -28,7 +33,8 @@ var w = null
 var sim = null
 var zones := {}
 var _key := ""
-var _ways := {}                   # "f|region" -> {zone: [cost, steps, previous zone, worst danger]}
+var _miles := {}                  # zone -> {next zone: sea miles from middle to middle}
+var _ways := {}                   # "f|region" -> {zone: [cost, steps, previous zone, worst danger, miles]}
 var _force := {}                  # zone -> {country: strength}
 var _danger := {}                 # "f|zone" -> 0..1
 
@@ -39,6 +45,16 @@ func _init(world, simulation) -> void:
 	if w.data_dir != "" and FileAccess.file_exists(path):
 		var d = w.read_json(path)
 		zones = d.get("seas", d) if d is Dictionary else {}
+	for z in zones:
+		_miles[z] = {}
+		for n in zones[z]["lanes"]:
+			_miles[z][n] = miles(zones[z]["lonlat"], zones[n]["lonlat"])
+
+static func miles(a: Array, b: Array) -> float:
+	## Sea miles between two places given as [longitude, latitude], along the great circle.
+	var y := sin(deg_to_rad(float(b[1]) - float(a[1])) / 2.0)
+	var x := sin(deg_to_rad(float(b[0]) - float(a[0])) / 2.0)
+	return 6880.0 * asin(minf(1.0, sqrt(y * y + cos(deg_to_rad(float(a[1]))) * cos(deg_to_rad(float(b[1]))) * x * x)))
 
 static func water(zone: String) -> String:
 	return "MED" if zone in OF_MED else ("IND" if zone in OF_IND else ("PAC" if zone in OF_PAC else "ATL"))
@@ -118,10 +134,13 @@ func gate_open(f: String, gate: String) -> bool:
 		return true
 	return not w.at_war(f, o) and (gate != "istanbul" or w.enemies_of(f).is_empty())
 
+func open_to(f: String, zone: String) -> bool:
+	return not CLOSED.has(zone) or w.allied(f, CLOSED[zone])
+
 # ------------------------------------------------------------------ the way
 
 func reach(f: String, from: String) -> Dictionary:
-	## Every zone a convoy of f can come to from a coastal region: zone -> [cost, steps, previous zone, worst danger].
+	## Every zone a convoy of f can come to from a coastal region: zone -> [cost, steps, previous zone, worst danger, miles].
 	_fresh()
 	var key := f + "|" + from
 	if _ways.has(key):
@@ -129,8 +148,8 @@ func reach(f: String, from: String) -> Dictionary:
 	var out := {}
 	var open := {}
 	for z in coasts(from):
-		if zones.has(z):
-			out[z] = [1.0 + 3.0 * danger(f, z), 1, "", danger(f, z)]
+		if zones.has(z) and open_to(f, z):
+			out[z] = [1.0 + 3.0 * danger(f, z), 1, "", danger(f, z), 0.0]
 			open[z] = true
 	while not open.is_empty():
 		var cur := ""
@@ -140,18 +159,18 @@ func reach(f: String, from: String) -> Dictionary:
 		open.erase(cur)
 		var here: Array = out[cur]
 		for n in zones[cur]["lanes"]:
-			if out.has(n) and not open.has(n) or not gate_open(f, str(zones[cur]["lanes"][n])):
+			if out.has(n) and not open.has(n) or not open_to(f, n) or not gate_open(f, str(zones[cur]["lanes"][n])):
 				continue
 			var bad := danger(f, n)
-			var c: float = here[0] + 1.0 + 3.0 * bad
+			var c: float = here[0] + _miles[cur][n] / ZONE_MILES + 3.0 * bad
 			if not out.has(n) or c < out[n][0]:
-				out[n] = [c, here[1] + 1, cur, maxf(here[3], bad)]
+				out[n] = [c, here[1] + 1, cur, maxf(here[3], bad), here[4] + _miles[cur][n]]
 				open[n] = true
 	_ways[key] = out
 	return out
 
 func way(f: String, from: String, to: String) -> Dictionary:
-	var out := {"ok": false, "zones": [], "weeks": 0, "danger": 0.0, "text": Words.pick("Туда не дойти морем", "There is no way there by sea")}
+	var out := {"ok": false, "zones": [], "miles": 0.0, "weeks": 0, "danger": 0.0, "text": Words.pick("Туда не дойти морем", "There is no way there by sea")}
 	var goals := coasts(to)
 	if coasts(from).is_empty() or goals.is_empty():
 		out["text"] = Words.pick("Оба района должны лежать у моря", "Both places must lie on the coast")
@@ -166,7 +185,11 @@ func way(f: String, from: String, to: String) -> Dictionary:
 	var path := [best]
 	while r[path[0]][2] != "":
 		path.push_front(r[path[0]][2])
-	return {"ok": true, "zones": path, "weeks": ceili(path.size() / float(ZONES_A_WEEK)), "danger": r[best][3], "text": ""}
+	return {"ok": true, "zones": path, "miles": r[best][4], "weeks": ceili((float(r[best][4]) + COAST_MILES) / MILES_A_WEEK), "danger": r[best][3], "text": ""}
+
+func too_far(steps: int, sea_miles: float) -> bool:
+	## For a landing: from a port of ours straight onto an enemy coast.
+	return steps > LANDING_ZONES or sea_miles > LANDING_MILES
 
 static func danger_word(d: float) -> String:
 	return "safe waters" if d < SAFE else ("some danger" if d < 0.5 else ("dangerous waters" if d < 0.7 else "the enemy rules the sea"))
@@ -190,7 +213,7 @@ func linked(f: String) -> Dictionary:
 	var out := {}
 	var n := 0
 	for start in zones:
-		if out.has(start) or danger(f, start) >= SAIL_LIMIT:
+		if out.has(start) or danger(f, start) >= SAIL_LIMIT or not open_to(f, start):
 			continue
 		n += 1
 		var queue := [start]
@@ -198,7 +221,7 @@ func linked(f: String) -> Dictionary:
 		while not queue.is_empty():
 			var cur: String = queue.pop_back()
 			for z in zones[cur]["lanes"]:
-				if not out.has(z) and danger(f, z) < SAIL_LIMIT and gate_open(f, str(zones[cur]["lanes"][z])):
+				if not out.has(z) and danger(f, z) < SAIL_LIMIT and open_to(f, z) and gate_open(f, str(zones[cur]["lanes"][z])):
 					out[z] = [n, danger(f, z)]
 					queue.append(z)
 	return out

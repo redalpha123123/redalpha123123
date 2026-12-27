@@ -106,6 +106,8 @@ func reinforce(id: String, army: String) -> Dictionary:
 	var op: Dictionary = _ops().find(id)
 	if op.is_empty() or not w.armies.has(army) or w.armies[army]["faction"] != op["faction"] or not _ops().op_of_army(army).is_empty():
 		return {"ok": false, "text": Tx.t("No such army or region")}
+	if w.armies[army].has("voyage"):
+		return {"ok": false, "text": sim.command.afloat(w.armies[army])}
 	w.armies[army].erase("goal")
 	w.armies[army]["move_to"] = ""
 	op["armies"].append(army)
@@ -199,7 +201,7 @@ func _raiders(op: Dictionary, f: String) -> String:
 	var best := ""
 	var p := 0.0
 	for a in w.armies_of(f):
-		if float(a["org"]) >= 0.3 and (op["staging"] in w.regions[a["region"]]["neighbors"]) and w.army_power(a) > p:
+		if float(a["org"]) >= 0.3 and not a.has("voyage") and (op["staging"] in w.regions[a["region"]]["neighbors"]) and w.army_power(a) > p:
 			p = w.army_power(a)
 			best = a["id"]
 	return best
@@ -405,7 +407,7 @@ func done(id: String) -> Dictionary:
 	return {}
 
 func survivors(d: Dictionary) -> Array:
-	return d.get("armies", []).filter(func(a): return w.armies.has(a) and w.armies[a]["faction"] == d["faction"] and _ops().op_of_army(a).is_empty())
+	return d.get("armies", []).filter(func(a): return w.armies.has(a) and w.armies[a]["faction"] == d["faction"] and not w.armies[a].has("voyage") and _ops().op_of_army(a).is_empty())
 
 func next_targets(d: Dictionary) -> Array:
 	## Enemy regions behind the one we took.

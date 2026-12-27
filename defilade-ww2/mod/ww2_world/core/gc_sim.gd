@@ -419,7 +419,7 @@ func order_move(army_id: String, to: String) -> bool:
 	if not w.armies.has(army_id) or not w.regions.has(to):
 		return false
 	var a: Dictionary = w.armies[army_id]
-	if a["faction"] == "":
+	if a["faction"] == "" or a.has("voyage"):
 		return false
 	if not w.in_march(a["region"], to, a["faction"]):
 		return false
@@ -437,6 +437,9 @@ func _aboard(army_id: String, to: String, landing: bool) -> Dictionary:
 	if not w.armies.has(army_id) or not w.regions.has(to):
 		return no
 	var a: Dictionary = w.armies[army_id]
+	if a.has("voyage"):
+		no["text"] = command.afloat(a)
+		return no
 	if not w.allied(a["faction"], w.regions[a["region"]]["owner"]):
 		no["text"] = Tx.t("Embark in our own port")
 		return no
@@ -447,7 +450,7 @@ func _aboard(army_id: String, to: String, landing: bool) -> Dictionary:
 	var cost: float = SAIL_COST * (2.0 if landing else 1.0) * w.army_size(a)
 	if float(way["danger"]) > (sea.LAND_LIMIT if landing else sea.SAIL_LIMIT):
 		no["text"] = "The enemy rules the sea on the way"
-	elif landing and way["zones"].size() > sea.LANDING_ZONES:
+	elif landing and sea.too_far(way["zones"].size(), way["miles"]):
 		no["text"] = "Too far for a landing: bring the troops to a nearer port first"
 	elif float(w.factions[a["faction"]]["stock"]["supply"]) < cost:
 		no["text"] = Tx.t("Needs %.0f supply") % cost
@@ -519,13 +522,12 @@ func _voyages() -> void:
 			continue
 		var v: Dictionary = a["voyage"]
 		if not w.allied(a["faction"], w.regions[v["to"]]["owner"]):
-			a.erase("voyage")          # the port is lost: they turn back
+			_turn_back(a)
 			continue
 		v["left"] = int(v["left"]) - 1
 		a["move_to"] = ""
 		if int(v["left"]) > 0:
 			continue
-		a.erase("voyage")
 		var name: String = command.title(a)
 		var gone: int = sea.convoy(a, float(v["danger"]))
 		if not w.armies.has(a["id"]):
@@ -535,12 +537,34 @@ func _voyages() -> void:
 			w.note("sail", "%s: the %s lost %d men at sea" % [w._fname(a["faction"]), name, gone], {"faction": a["faction"], "to": v["to"], "army": a["id"]})
 		w.move_army(a, v["to"])
 
+func _turn_back(a: Dictionary) -> void:
+	## The port it is bound for is no longer open: back to the port it has left, and when that is lost too, on to the nearest coast of our side.
+	var f: String = a["faction"]
+	var lost: String = a["voyage"]["to"]
+	a.erase("voyage")
+	if not w.allied(f, w.regions[a["region"]]["owner"]):
+		var reach: Dictionary = sea.reach(f, a["region"])
+		var best := ""
+		var near := INF
+		for z in reach:
+			for id in sea.zones[z]["coast"]:
+				if float(reach[z][0]) < near and w.allied(f, w.regions[id]["owner"]) and w.hostile_power_in(id, f) == 0.0:
+					near = float(reach[z][0])
+					best = id
+		if best == "":
+			total.send_home(a)
+		else:
+			var x: Dictionary = sea.way(f, a["region"], best)
+			a["voyage"] = {"to": best, "left": int(x["weeks"]), "danger": x["danger"], "weeks": int(x["weeks"]), "zones": x["zones"].duplicate()}
+	if not w.factions[f].get("ai", true):
+		command.turned_back(a, lost)
+
 func merge(army_id: String, into: String) -> bool:
 	if not (w.armies.has(army_id) and w.armies.has(into)) or army_id == into:
 		return false
 	var a: Dictionary = w.armies[army_id]
 	var b: Dictionary = w.armies[into]
-	if a["faction"] != b["faction"] or a["region"] != b["region"]:
+	if a["faction"] != b["faction"] or a["region"] != b["region"] or a.has("voyage") or b.has("voyage"):
 		return false
 	var na := float(w.army_size(a))
 	var nb := float(w.army_size(b))
@@ -591,7 +615,8 @@ func contested_regions() -> Array:
 	var out := []
 	var by := {}
 	for a in w.armies.values():
-		by.get_or_add(a["region"], {})[a["faction"]] = true
+		if not a.has("voyage"):
+			by.get_or_add(a["region"], {})[a["faction"]] = true
 	for id in by:
 		var fs: Array = by[id].keys()
 		if fs.size() < 2:
@@ -868,12 +893,12 @@ func capture() -> Array:
 	var ids := []                    # only where somebody stands on land that is not his
 	var seen := {}
 	for a in w.armies.values():
-		if not seen.has(a["region"]) and w.regions[a["region"]]["owner"] != a["faction"]:
+		if not seen.has(a["region"]) and w.regions[a["region"]]["owner"] != a["faction"] and not a.has("voyage"):
 			seen[a["region"]] = true
 			ids.append(a["region"])
 	ids.sort()
 	for r in w.regions.values():
-		if r.has("siege") and not w.armies.values().any(func(a): return w.regions[a["region"]] == r and a["faction"] == r["siege"]):
+		if r.has("siege") and not w.armies.values().any(func(a): return w.regions[a["region"]] == r and a["faction"] == r["siege"] and not a.has("voyage")):
 			r.erase("siege")
 	for id in ids:
 		var r: Dictionary = w.regions[id]
@@ -1059,7 +1084,7 @@ func attrition() -> void:
 			w.regions[id]["unrest"] = int(w.regions[id]["unrest"]) - 1
 	update_supply()
 	for a in w.armies.values():
-		if a["faction"] == "":
+		if a["faction"] == "" or a.has("voyage"):      # at sea it lives on what the ships carry
 			continue
 		var r: Dictionary = w.regions[a["region"]]
 		var sup: float = logistics.feed(a)

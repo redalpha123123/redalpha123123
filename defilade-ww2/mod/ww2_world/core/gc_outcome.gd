@@ -156,7 +156,7 @@ func empty_front(f: String) -> Array:
 	if foes.is_empty():
 		return []
 	return w.regions_of(f).filter(func(id): return w.regions[id]["neighbors"].any(func(n): return foes.has(w.regions[n]["owner"]) and w.hostile_power_in(n, f) > 0.0) \
-		and w.armies_in(id, f).all(func(a): return a.has("voyage")))
+		and w.armies_in(id, f).is_empty())
 
 func fought(f: String, grade: String) -> void:
 	var a := aim(f)
