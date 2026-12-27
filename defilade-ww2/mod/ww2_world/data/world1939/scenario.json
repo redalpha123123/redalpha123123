@@ -19,7 +19,12 @@
     "supply": 7800,
     "manpower": 4200
    },
-   "adjective": "German"
+   "adjective": "German",
+   "fleet": 28.0,
+   "yard": 0.17,
+   "stations": {
+    "ATL": 1.0
+   }
   },
   "SVK": {
    "name": "Slovakia",
@@ -43,7 +48,13 @@
     "supply": 2700,
     "manpower": 1800
    },
-   "adjective": "Italian"
+   "adjective": "Italian",
+   "fleet": 40.0,
+   "yard": 0.1,
+   "stations": {
+    "MED": 0.95,
+    "IND": 0.05
+   }
   },
   "JPN": {
    "name": "Japan",
@@ -55,7 +66,12 @@
     "supply": 5100,
     "manpower": 3200
    },
-   "adjective": "Japanese"
+   "adjective": "Japanese",
+   "fleet": 80.0,
+   "yard": 0.3,
+   "stations": {
+    "PAC": 1.0
+   }
   },
   "MAN": {
    "name": "Manchukuo",
@@ -91,7 +107,15 @@
     "supply": 5700,
     "manpower": 1840
    },
-   "adjective": "British"
+   "adjective": "British",
+   "fleet": 100.0,
+   "yard": 0.45,
+   "stations": {
+    "ATL": 0.52,
+    "MED": 0.24,
+    "IND": 0.1,
+    "PAC": 0.14
+   }
   },
   "FRA": {
    "name": "France",
@@ -103,7 +127,14 @@
     "supply": 3900,
     "manpower": 1800
    },
-   "adjective": "French"
+   "adjective": "French",
+   "fleet": 44.0,
+   "yard": 0.14,
+   "stations": {
+    "MED": 0.6,
+    "ATL": 0.36,
+    "PAC": 0.04
+   }
   },
   "POL": {
    "name": "Poland",
@@ -115,7 +146,12 @@
     "supply": 1440,
     "manpower": 1360
    },
-   "adjective": "Polish"
+   "adjective": "Polish",
+   "fleet": 1.5,
+   "yard": 0.0,
+   "stations": {
+    "ATL": 1.0
+   }
   },
   "CAN": {
    "name": "Canada",
@@ -127,7 +163,12 @@
     "supply": 1260,
     "manpower": 480
    },
-   "adjective": "Canadian"
+   "adjective": "Canadian",
+   "fleet": 4.0,
+   "yard": 0.06,
+   "stations": {
+    "ATL": 1.0
+   }
   },
   "AUS": {
    "name": "Australia",
@@ -139,7 +180,13 @@
     "supply": 900,
     "manpower": 360
    },
-   "adjective": "Australian"
+   "adjective": "Australian",
+   "fleet": 6.0,
+   "yard": 0.03,
+   "stations": {
+    "PAC": 0.7,
+    "IND": 0.3
+   }
   },
   "NZL": {
    "name": "New Zealand",
@@ -151,7 +198,12 @@
     "supply": 270,
     "manpower": 120
    },
-   "adjective": "New Zealand"
+   "adjective": "New Zealand",
+   "fleet": 2.0,
+   "yard": 0.01,
+   "stations": {
+    "PAC": 1.0
+   }
   },
   "ZAF": {
    "name": "South Africa",
@@ -163,7 +215,13 @@
     "supply": 450,
     "manpower": 200
    },
-   "adjective": "South African"
+   "adjective": "South African",
+   "fleet": 1.0,
+   "yard": 0.01,
+   "stations": {
+    "ATL": 0.5,
+    "IND": 0.5
+   }
   },
   "IND": {
    "name": "British Raj",
@@ -175,7 +233,12 @@
     "supply": 1050,
     "manpower": 1680
    },
-   "adjective": "Indian"
+   "adjective": "Indian",
+   "fleet": 2.0,
+   "yard": 0.01,
+   "stations": {
+    "IND": 1.0
+   }
   },
   "EGY": {
    "name": "Egypt",
@@ -211,7 +274,14 @@
     "supply": 7200,
     "manpower": 6600
    },
-   "adjective": "Soviet"
+   "adjective": "Soviet",
+   "fleet": 20.0,
+   "yard": 0.06,
+   "stations": {
+    "ATL": 0.5,
+    "MED": 0.3,
+    "PAC": 0.2
+   }
   },
   "MNG": {
    "name": "Mongolia",
@@ -235,7 +305,13 @@
     "supply": 10800,
     "manpower": 2880
    },
-   "adjective": "American"
+   "adjective": "American",
+   "fleet": 88.0,
+   "yard": 0.42,
+   "stations": {
+    "PAC": 0.6,
+    "ATL": 0.4
+   }
   },
   "CHI": {
    "name": "China",
@@ -247,7 +323,12 @@
     "supply": 2400,
     "manpower": 4600
    },
-   "adjective": "Chinese"
+   "adjective": "Chinese",
+   "fleet": 1.0,
+   "yard": 0.0,
+   "stations": {
+    "PAC": 1.0
+   }
   },
   "CCP": {
    "name": "Chinese Communists",
@@ -295,7 +376,12 @@
     "supply": 360,
     "manpower": 320
    },
-   "adjective": "Siamese"
+   "adjective": "Siamese",
+   "fleet": 2.0,
+   "yard": 0.01,
+   "stations": {
+    "PAC": 1.0
+   }
   },
   "NLD": {
    "name": "Netherlands",
@@ -307,7 +393,13 @@
     "supply": 1260,
     "manpower": 360
    },
-   "adjective": "Dutch"
+   "adjective": "Dutch",
+   "fleet": 9.0,
+   "yard": 0.03,
+   "stations": {
+    "PAC": 0.65,
+    "ATL": 0.35
+   }
   },
   "BEL": {
    "name": "Belgium",
@@ -343,7 +435,12 @@
     "supply": 480,
     "manpower": 160
    },
-   "adjective": "Danish"
+   "adjective": "Danish",
+   "fleet": 1.0,
+   "yard": 0.0,
+   "stations": {
+    "ATL": 1.0
+   }
   },
   "NOR": {
    "name": "Norway",
@@ -355,7 +452,12 @@
     "supply": 420,
     "manpower": 120
    },
-   "adjective": "Norwegian"
+   "adjective": "Norwegian",
+   "fleet": 2.0,
+   "yard": 0.0,
+   "stations": {
+    "ATL": 1.0
+   }
   },
   "SWE": {
    "name": "Sweden",
@@ -367,7 +469,12 @@
     "supply": 1140,
     "manpower": 280
    },
-   "adjective": "Swedish"
+   "adjective": "Swedish",
+   "fleet": 6.0,
+   "yard": 0.02,
+   "stations": {
+    "ATL": 1.0
+   }
   },
   "FIN": {
    "name": "Finland",
@@ -379,7 +486,12 @@
     "supply": 480,
     "manpower": 240
    },
-   "adjective": "Finnish"
+   "adjective": "Finnish",
+   "fleet": 1.0,
+   "yard": 0.0,
+   "stations": {
+    "ATL": 1.0
+   }
   },
   "EST": {
    "name": "Estonia",
@@ -439,7 +551,13 @@
     "supply": 900,
     "manpower": 800
    },
-   "adjective": "Spanish"
+   "adjective": "Spanish",
+   "fleet": 5.0,
+   "yard": 0.01,
+   "stations": {
+    "ATL": 0.5,
+    "MED": 0.5
+   }
   },
   "PRT": {
    "name": "Portugal",
@@ -451,7 +569,12 @@
     "supply": 330,
     "manpower": 240
    },
-   "adjective": "Portuguese"
+   "adjective": "Portuguese",
+   "fleet": 2.0,
+   "yard": 0.0,
+   "stations": {
+    "ATL": 1.0
+   }
   },
   "IRL": {
    "name": "Ireland",
@@ -499,7 +622,12 @@
     "supply": 960,
     "manpower": 880
    },
-   "adjective": "Romanian"
+   "adjective": "Romanian",
+   "fleet": 1.0,
+   "yard": 0.0,
+   "stations": {
+    "MED": 1.0
+   }
   },
   "BGR": {
    "name": "Bulgaria",
@@ -523,7 +651,12 @@
     "supply": 690,
     "manpower": 720
    },
-   "adjective": "Yugoslav"
+   "adjective": "Yugoslav",
+   "fleet": 1.5,
+   "yard": 0.0,
+   "stations": {
+    "MED": 1.0
+   }
   },
   "GRC": {
    "name": "Greece",
@@ -535,7 +668,12 @@
     "supply": 390,
     "manpower": 360
    },
-   "adjective": "Greek"
+   "adjective": "Greek",
+   "fleet": 3.0,
+   "yard": 0.0,
+   "stations": {
+    "MED": 1.0
+   }
   },
   "TUR": {
    "name": "Turkey",
@@ -547,7 +685,12 @@
     "supply": 780,
     "manpower": 800
    },
-   "adjective": "Turkish"
+   "adjective": "Turkish",
+   "fleet": 4.0,
+   "yard": 0.01,
+   "stations": {
+    "MED": 1.0
+   }
   },
   "IRN": {
    "name": "Iran",
@@ -799,7 +942,12 @@
     "supply": 270,
     "manpower": 280
    },
-   "adjective": "Peruvian"
+   "adjective": "Peruvian",
+   "fleet": 1.5,
+   "yard": 0.0,
+   "stations": {
+    "PAC": 1.0
+   }
   },
   "BOL": {
    "name": "Bolivia",
@@ -823,7 +971,12 @@
     "supply": 390,
     "manpower": 200
    },
-   "adjective": "Chilean"
+   "adjective": "Chilean",
+   "fleet": 4.0,
+   "yard": 0.0,
+   "stations": {
+    "PAC": 1.0
+   }
   },
   "ARG": {
    "name": "Argentina",
@@ -835,7 +988,12 @@
     "supply": 1440,
     "manpower": 360
    },
-   "adjective": "Argentine"
+   "adjective": "Argentine",
+   "fleet": 6.0,
+   "yard": 0.01,
+   "stations": {
+    "ATL": 1.0
+   }
   },
   "URY": {
    "name": "Uruguay",
@@ -871,7 +1029,12 @@
     "supply": 1050,
     "manpower": 960
    },
-   "adjective": "Brazilian"
+   "adjective": "Brazilian",
+   "fleet": 5.0,
+   "yard": 0.01,
+   "stations": {
+    "ATL": 1.0
+   }
   },
   "CZE": {
    "name": "Czechoslovakia",
@@ -936,7 +1099,14 @@
     "manpower": 560
    },
    "adjective": "Vichy French",
-   "state": "dormant"
+   "state": "dormant",
+   "fleet": 24.0,
+   "yard": 0.02,
+   "stations": {
+    "MED": 0.7,
+    "ATL": 0.25,
+    "PAC": 0.05
+   }
   }
  },
  "owners": {
@@ -3313,6 +3483,48 @@
   [
    "MEN",
    "CCP"
+  ]
+ ],
+ "quiet": [
+  [
+   "DEU",
+   "FRA",
+   40
+  ],
+  [
+   "DEU",
+   "GBR",
+   40
+  ],
+  [
+   "DEU",
+   "CAN",
+   40
+  ],
+  [
+   "DEU",
+   "AUS",
+   40
+  ],
+  [
+   "DEU",
+   "NZL",
+   40
+  ],
+  [
+   "DEU",
+   "ZAF",
+   40
+  ],
+  [
+   "DEU",
+   "IND",
+   40
+  ],
+  [
+   "JPN",
+   "CCP",
+   8
   ]
  ],
  "armies": [

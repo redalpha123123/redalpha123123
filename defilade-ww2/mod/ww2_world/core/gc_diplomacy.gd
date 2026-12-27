@@ -135,24 +135,8 @@ func _tension() -> void:
 const NO_FRONT_PEACE := 26       # turns without any contact after which two AI states end a war they cannot fight
 
 func end_turn() -> void:
-	_tension()
-	_contacts()
-	if w.turn % CHECK_EVERY != 0:
-		return
-	var ids: Array = w.factions.keys()
-	ids.sort()
-	for f in ids:
-		if not ready_for_war(f) or w.rng.randf() >= WAR_CHANCE:
-			continue
-		for t in neighbours(f):
-			var why := war_reason(f, t)
-			if why != "":
-				w.declare_war(f, t, {"claim": "claims", "provocation": Tx.t("exposed covert operations")}.get(why, Tx.t("a weak neighbour")))
-				w.factions[f]["aggression_turn"] = w.turn
-				break
-	_join_pacts()
-	_ceasefires()
-	_no_front_peace()
+	## Who goes to war in this world is told by the events (gc_events) and by the player; the countries do not start wars of their own.
+	pass
 
 func _contacts() -> void:
 	## When two states at war last touched: neighbouring regions, or one holding the other's land.

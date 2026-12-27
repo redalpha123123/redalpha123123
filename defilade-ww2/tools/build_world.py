@@ -8,6 +8,9 @@ HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "world")
 WARS = [("DEU", "POL"), ("SVK", "POL"), ("DEU", "GBR"), ("DEU", "FRA"), ("DEU", "CAN"), ("DEU", "AUS"), ("DEU", "NZL"), ("DEU", "ZAF"), ("DEU", "IND"),
         ("JPN", "CHI"), ("JPN", "CCP"), ("MAN", "CHI"), ("MAN", "CCP"), ("MEN", "CHI"), ("MEN", "CCP")]      # who attacked first stands first
 
+# at war, but nobody attacks before the spring of 1940 (the "phoney war"): the computer's generals wait until that week
+QUIET = [["DEU", x, 40] for x in ("FRA", "GBR", "CAN", "AUS", "NZL", "ZAF", "IND")] + [["JPN", "CCP", 8]]
+
 
 def lines(name):
     for n, x in enumerate(open(os.path.join(HERE, name), encoding="utf-8"), 1):
@@ -33,6 +36,9 @@ def main(out):
         if state:
             f["state"] = state          # exile: comes back when an ally frees its land; dormant: only an event brings it to life
         factions[i] = f
+    for n, x in lines("navies.txt"):
+        p = x.split()
+        factions[p[0]].update({"fleet": float(p[1]), "yard": float(p[2]), "stations": {p[k]: float(p[k + 1]) for k in range(3, len(p), 2)}})
     general = []
     for n, x in lines("commanders.txt"):
         c, rest = x.split(":", 1)
@@ -61,7 +67,7 @@ def main(out):
                "alliances": {a: {"defence_pact": True} for a in ["ALLIES", "AXIS", "COMINTERN", "SPHERE", "CHINA", "AMERICA"]},
                "countries": countries, "commanders": general, "names": names, "wars": []}, open(os.path.join(out, "world1939.json"), "w"), ensure_ascii=False, indent=1)
     json.dump({"_note": "1 September 1939. Built by tools/build_world.py.", "name": "1939", "start_turn": 1, "start_month": 9, "start_year": 1939, "events_dir": "events",
-               "rules": {"total_war": True}, "factions": factions, "owners": owners, "homes": homes, "wars": [list(x) for x in WARS], "armies": armies},
+               "rules": {"total_war": True}, "factions": factions, "owners": owners, "homes": homes, "wars": [list(x) for x in WARS], "quiet": QUIET, "armies": armies},
               open(os.path.join(out, "scenario.json"), "w"), ensure_ascii=False, indent=1)
     print(len(factions), "countries,", len(armies), "armies,", len(general), "commanders")
 

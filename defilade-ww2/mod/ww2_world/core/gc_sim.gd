@@ -9,7 +9,7 @@ extends RefCounted
 ## world.pending_battles for a BattleResult (gc_bridge.gd) before the turn can finish.
 
 const Tx := preload("gc_text.gd")
-const TERRAIN_DEFENCE := {"plains": 1.0, "forest": 1.25, "marsh": 1.3, "hills": 1.3, "urban": 1.45, "mountains": 1.6}
+const TERRAIN_DEFENCE := {"plains": 1.0, "desert": 1.0, "forest": 1.25, "jungle": 1.4, "marsh": 1.3, "hills": 1.3, "urban": 1.45, "mountains": 1.6}
 const WINTER_ATTACK := 0.85
 const LOSS_RATE := 0.18          # share of power lost per battle round at even odds
 const OUT_OF_SUPPLY_LOSS := 0.08 # strength lost per turn without supply
@@ -22,8 +22,7 @@ const STORE_LEAST := 4000.0
 const CITY_FORT := 1
 const FORT_STEP := 0.15          # what one level of fort, city or trench adds to the defence
 const GUARD_EDGE := 1.2          # an army takes a region only with this much more than its home guard
-const MILITIA_PER_POP := 2.5     # home guard power per population point in every owned region
-const CAPITULATE_WAR_SUPPORT := 45.0   # countries capitulate only when war support falls under this
+const MILITIA_PER_POP := 0.7     # home guard power per population point in every owned region: police and reservists do not stop an army
 const CORE_MILITIA := 1.0        # extra home guard factor in a faction's homeland (1.0 = off; tilts toward the bigger bloc)
 const MIN_ATTACK_ORG := 0.5      # armies below this organisation cannot advance into foreign land
 const MARCH_ORG := 0.05          # organisation lost on the road
@@ -32,11 +31,10 @@ const MAX_BATTLE_LOSS := 0.45     # share of strength one battle can cost a side
 const REPLENISH := 0.15          # strength an army at home can buy back per turn
 const UNREST_TURNS := 4          # freshly taken land yields little for this many turns
 # Positional war: a front that stands digs in (trenches, mines, drones over every road), so it crawls.
-const DUG_EVERY := 3             # turns on the front per level of digging in
-const DUG_MAX := 4
-const DUG_SIEGE := 1             # extra siege turns per level before a dug-in region falls
+const DUG_EVERY := 5             # turns on the front per level of digging in
+const DUG_MAX := 3
+const DUG_SIEGE := 2             # so many levels of trenches cost the attacker one more week
 const DUG_DEPTH := 2             # the rear of a country at war digs too (second lines), up to this level
-const CAPTURE_GAP := 4           # turns between two regions taken from the same enemy (a district takes its part of them): fronts crawl, they do not collapse
 const POCKET_WEEKS := 3           # a district cut off this long gives up when nobody inside can hold it
 const POCKET_LAND := 1.0          # a bigger piece of land lives on its own stores and does not count as a pocket
 const POCKET_HOLD := 0.35         # share of the besiegers' power inside that still holds out
@@ -64,6 +62,8 @@ var ops = null                   # gc_ops: special operations, hybrid war, riots
 var events = null                # gc_events: events, flags, movements, landings
 var focus = null                 # gc_focus: national focuses
 var diplomacy = null             # gc_diplomacy: AI war declarations and pacts
+var sea = null                   # gc_sea: fleets, straits, the way of the convoys
+var total = null                 # gc_total: blocs, exile, how great powers fall
 var nation = null                # gc_nation: country economy, politics, generals (active for factions with data)
 
 const Nation := preload("gc_nation.gd")
@@ -88,9 +88,14 @@ const Staff := preload("gc_staff.gd")
 const Machines := preload("gc_machines.gd")
 const Command := preload("gc_command.gd")
 const Words := preload("gc_staff_words.gd")
+const Sea := preload("gc_sea.gd")
+const Total := preload("gc_total.gd")
 
 func _init(world) -> void:
 	w = world
+	sea = Sea.new(world, self)
+	total = Total.new(world, self)
+	w.drawn = Callable(total, "drawn_in")
 	nation = Nation.new(world)
 	diplomacy = Diplomacy.new(world)
 	focus = Focus.new(world, self)
@@ -207,7 +212,7 @@ func local_attack() -> Dictionary:
 func _local(a: Dictionary, region: String, f: String) -> Dictionary:
 	var r: Dictionary = w.regions[region]
 	var b := {"region": region, "turn": w.turn, "attacker": a["faction"], "defender": f, "attackers": [a["id"]],
-		"defenders": w.armies_in(region, f).map(func(x): return x["id"]), "status": "new", "local": true, "terrain": r["terrain"], "season": w.season(),
+		"defenders": w.armies_in(region, f).map(func(x): return x["id"]), "status": "new", "local": true, "terrain": r["terrain"], "season": w.season_at(region),
 		"dug": dug(region), "fort": fort(region), "loss_mult": 0.5, "def_loss": 0.5}
 	b["weather"] = weather.at(region)
 	b["factor"] = offensives._weather_factor(b["attackers"], b["weather"])
@@ -229,6 +234,8 @@ func finish_turn() -> Array:
 	ops.end_turn()
 	strikes.end_turn()
 	logistics.end_turn()
+	sea.end_turn()
+	total.strays()
 	offensives.end_turn()
 	field.end_turn()
 	home.end_turn()          # before politics: the parliament and the allies speak before the dilemmas do
@@ -421,79 +428,102 @@ func order_move(army_id: String, to: String) -> bool:
 	a["move_to"] = to
 	return true
 
-const SAIL_RANGE := 30.0         # degrees between two ports an army can ship across in one turn
-const SAIL_COST := 15.0          # supply per unit
-const SAIL_ORG := 0.3            # organisation lost at sea
+const SAIL_COST := 4.0           # supply per unit
+const SAIL_ORG := 0.15           # organisation lost at sea
+
+func _aboard(army_id: String, to: String, landing: bool) -> Dictionary:
+	## What sea transport and a landing have in common: {ok, text, weeks, danger}.
+	var no := {"ok": false, "text": Tx.t("No such army or region"), "weeks": 0, "danger": 0.0}
+	if not w.armies.has(army_id) or not w.regions.has(to):
+		return no
+	var a: Dictionary = w.armies[army_id]
+	if not w.allied(a["faction"], w.regions[a["region"]]["owner"]):
+		no["text"] = Tx.t("Embark in our own port")
+		return no
+	var way: Dictionary = sea.way(a["faction"], a["region"], to)
+	if not way["ok"]:
+		no["text"] = way["text"]
+		return no
+	var cost: float = SAIL_COST * (2.0 if landing else 1.0) * w.army_size(a)
+	if float(way["danger"]) > (sea.LAND_LIMIT if landing else sea.SAIL_LIMIT):
+		no["text"] = "The enemy rules the sea on the way"
+	elif landing and way["zones"].size() > sea.LANDING_ZONES:
+		no["text"] = "Too far for a landing: bring the troops to a nearer port first"
+	elif float(w.factions[a["faction"]]["stock"]["supply"]) < cost:
+		no["text"] = Tx.t("Needs %.0f supply") % cost
+	else:
+		return {"ok": true, "text": (Tx.t("Landing: %.0f supply") if landing else Tx.t("Ship by sea: %.0f supply")) % cost + ", " + sea.danger_word(way["danger"]), "weeks": way["weeks"], "danger": way["danger"], "cost": cost}
+	return no
 
 func can_sail(army_id: String, to: String) -> Dictionary:
-	## Sea transport between friendly ports of one basin (no landings on enemy shores).
-	if not w.armies.has(army_id) or not w.regions.has(to):
-		return {"ok": false, "text": Tx.t("No such army or region")}
-	var a: Dictionary = w.armies[army_id]
-	var here: Dictionary = w.regions[a["region"]]
-	var there: Dictionary = w.regions[to]
-	if str(here.get("port", "")) == "" or str(there.get("port", "")) == "":
-		return {"ok": false, "text": Tx.t("Both regions need a port")}
-	if here["port"] != there["port"]:
-		return {"ok": false, "text": Tx.t("Different seas")}
-	if not w.allied(a["faction"], here["owner"]) or not w.allied(a["faction"], there["owner"]):
-		return {"ok": false, "text": Tx.t("Only between our or allied ports")}
-	var p: Array = here["lonlat"]
-	var q: Array = there["lonlat"]
-	if Vector2(float(p[0]) - float(q[0]), float(p[1]) - float(q[1])).length() > SAIL_RANGE:
-		return {"ok": false, "text": Tx.t("Too far by sea")}
-	var cost: float = SAIL_COST * w.army_size(a)
-	if float(w.factions[a["faction"]]["stock"]["supply"]) < cost:
-		return {"ok": false, "text": Tx.t("Needs %.0f supply") % cost}
-	return {"ok": true, "text": Tx.t("Ship by sea: %.0f supply") % cost}
+	## Sea transport from coast to coast of our side.
+	if w.regions.has(to) and w.armies.has(army_id) and not w.allied(w.armies[army_id]["faction"], w.regions[to]["owner"]):
+		return {"ok": false, "text": Tx.t("Only between our or allied ports"), "weeks": 0}
+	return _aboard(army_id, to, false)
 
 func order_sail(army_id: String, to: String) -> bool:
-	if not can_sail(army_id, to)["ok"]:
+	## Weeks at sea: the army is out of the war until it arrives (army.voyage). What the enemy sinks, he sinks on the way.
+	var c := can_sail(army_id, to)
+	if not c["ok"]:
 		return false
 	var a: Dictionary = w.armies[army_id]
 	var st: Dictionary = w.factions[a["faction"]]["stock"]
-	st["supply"] = float(st["supply"]) - SAIL_COST * w.army_size(a)
-	a["move_to"] = to
+	st["supply"] = float(st["supply"]) - float(c["cost"])
+	a["voyage"] = {"to": to, "left": int(c["weeks"]), "danger": c["danger"]}
+	a["move_to"] = ""
 	a["org"] = maxf(0.1, float(a["org"]) - SAIL_ORG)
 	w.note("sail", Tx.t("%s: the %s ships from %s to %s") % [w._fname(a["faction"]), command.title(a), w.regions[a["region"]]["name"], w.regions[to]["name"]],
-		{"army": army_id, "to": to})
+		{"army": army_id, "to": to, "faction": a["faction"]})
 	return true
 
-const LAND_ORG := 0.45           # organisation lost in a landing from the sea
+const LAND_ORG := 0.3            # organisation lost in a landing from the sea
 
 func can_land(army_id: String, to: String) -> Dictionary:
-	## Landing from the sea: from our or an allied port onto an enemy port of the same sea within range.
-	if not w.armies.has(army_id) or not w.regions.has(to):
-		return {"ok": false, "text": Tx.t("No such army or region")}
-	var a: Dictionary = w.armies[army_id]
-	var here: Dictionary = w.regions[a["region"]]
-	var there: Dictionary = w.regions[to]
-	if str(here.get("port", "")) == "" or str(there.get("port", "")) == "" or here["port"] != there["port"]:
-		return {"ok": false, "text": Tx.t("Both regions need ports on one sea")}
-	if not w.allied(a["faction"], here["owner"]):
-		return {"ok": false, "text": Tx.t("Embark in our own port")}
-	if not w.at_war(a["faction"], there["owner"]):
-		return {"ok": false, "text": Tx.t("Only on an enemy coast")}
-	var p: Array = here["lonlat"]
-	var q: Array = there["lonlat"]
-	if Vector2(float(p[0]) - float(q[0]), float(p[1]) - float(q[1])).length() > SAIL_RANGE:
-		return {"ok": false, "text": Tx.t("Too far by sea")}
-	var cost: float = SAIL_COST * 2.0 * w.army_size(a)
-	if float(w.factions[a["faction"]]["stock"]["supply"]) < cost:
-		return {"ok": false, "text": Tx.t("Needs %.0f supply") % cost}
-	return {"ok": true, "text": Tx.t("Landing: %.0f supply") % cost}
+	## Landing from the sea: from our own side's coast onto an enemy coast within a week's sail.
+	if w.regions.has(to) and w.armies.has(army_id) and not w.at_war(w.armies[army_id]["faction"], w.regions[to]["owner"]):
+		return {"ok": false, "text": Tx.t("Only on an enemy coast"), "weeks": 0}
+	return _aboard(army_id, to, true)
 
 func order_land(army_id: String, to: String) -> bool:
-	if not can_land(army_id, to)["ok"]:
+	var c := can_land(army_id, to)
+	if not c["ok"]:
 		return false
 	var a: Dictionary = w.armies[army_id]
 	var st: Dictionary = w.factions[a["faction"]]["stock"]
-	st["supply"] = float(st["supply"]) - SAIL_COST * 2.0 * w.army_size(a)
+	st["supply"] = float(st["supply"]) - float(c["cost"])
+	var name: String = command.title(a)
+	var gone: int = sea.convoy(a, float(c["danger"]), true)
+	if not w.armies.has(army_id):
+		w.note("landing", "%s: the convoy of the %s bound for %s has been sunk" % [w._fname(a["faction"]), name, w.regions[to]["name"]], {"faction": a["faction"], "to": to, "region": to})
+		return true
 	a["org"] = maxf(MIN_ATTACK_ORG, float(a["org"]) - LAND_ORG)
 	a["move_to"] = to
 	a["landing"] = true
-	w.note("landing", Tx.t("%s lands troops in %s") % [w._fname(a["faction"]), w.regions[to]["name"]], {"army": army_id, "to": to})
+	w.note("landing", Tx.t("%s lands troops in %s") % [w._fname(a["faction"]), w.regions[to]["name"]] + (", %d men lost at sea" % gone if gone > 0 else ""), {"army": army_id, "to": to, "region": to, "faction": a["faction"]})
 	return true
+
+func _voyages() -> void:
+	## Convoys under way: a week less to go; those who arrive go ashore.
+	for a in w.armies.values():
+		if not a.has("voyage"):
+			continue
+		var v: Dictionary = a["voyage"]
+		if not w.allied(a["faction"], w.regions[v["to"]]["owner"]):
+			a.erase("voyage")          # the port is lost: they turn back
+			continue
+		v["left"] = int(v["left"]) - 1
+		a["move_to"] = ""
+		if int(v["left"]) > 0:
+			continue
+		a.erase("voyage")
+		var name: String = command.title(a)
+		var gone: int = sea.convoy(a, float(v["danger"]))
+		if not w.armies.has(a["id"]):
+			w.note("sail", "%s: the convoy of the %s has been sunk on the way to %s" % [w._fname(a["faction"]), name, w.regions[v["to"]]["name"]], {"faction": a["faction"], "to": v["to"]})
+			continue
+		if gone > 0:
+			w.note("sail", "%s: the %s lost %d men at sea" % [w._fname(a["faction"]), name, gone], {"faction": a["faction"], "to": v["to"], "army": a["id"]})
+		w.move_army(a, v["to"])
 
 func merge(army_id: String, into: String) -> bool:
 	if not (w.armies.has(army_id) and w.armies.has(into)) or army_id == into:
@@ -526,10 +556,11 @@ func merge(army_id: String, into: String) -> bool:
 		b["general"] = ga["id"]
 	elif ga != null:
 		ga["army"] = ""
-	w.armies.erase(army_id)
+	w.remove_army(army_id)
 	return true
 
 func movement() -> void:
+	_voyages()
 	var ids: Array = w.armies.keys()
 	ids.sort()
 	for id in ids:
@@ -541,18 +572,20 @@ func movement() -> void:
 		if w.regions[to]["owner"] != a["faction"] and float(a["org"]) < MIN_ATTACK_ORG:
 			continue    # too disorganised to attack; it stays and recovers
 		a["from"] = a["region"]
-		a["region"] = to
+		w.move_army(a, to)
 		a["org"] = maxf(0.1, float(a["org"]) - MARCH_ORG)
 
 # ------------------------------------------------------------------ battles
 
 func contested_regions() -> Array:
 	var out := []
-	for id in w.regions:
-		var sides := {}
-		for a in w.armies_in(id):
-			sides[a["faction"]] = true
-		var fs: Array = sides.keys()
+	var by := {}
+	for a in w.armies.values():
+		by.get_or_add(a["region"], {})[a["faction"]] = true
+	for id in by:
+		var fs: Array = by[id].keys()
+		if fs.size() < 2:
+			continue
 		var fight := false
 		for i in fs.size():
 			for j in range(i + 1, fs.size()):
@@ -590,7 +623,7 @@ func make_battle(region: String) -> Dictionary:
 	var attacker: String = w.armies[attackers[0]]["faction"] if not attackers.is_empty() else ""
 	var b := {"region": region, "turn": w.turn, "attacker": attacker, "defender": defender,
 		"attackers": attackers, "defenders": defenders, "status": "new",
-		"terrain": r["terrain"], "season": w.season(), "dug": dug(region) if defender == r["owner"] else 0,
+		"terrain": r["terrain"], "season": w.season_at(region), "dug": dug(region) if defender == r["owner"] else 0,
 		# Forts and city blocks serve their owner only; a besieger holding out gets the ground alone.
 		"fort": fort(region) if defender == r["owner"] else 0}
 	offensives.tag_battle(b)     # operation, weather, attack factor
@@ -654,6 +687,7 @@ func resolve_auto(b: Dictionary) -> void:
 func apply_battle(b: Dictionary) -> void:
 	## Apply loss shares (from auto-resolve or a tactical BattleResult) and retreat the loser.
 	offensives.on_battle(b)
+	total.wake(b["attacker"], b["defender"])
 	for side in ["attacker", "defender"]:
 		# Infantry waves (gc_offensive): the vehicles stay behind.
 		machines.battle(b, side, clampf(float(b[side + "_loss"]) * Politics.mult(w.factions.get(b[side], {}), "losses", 0.5), 0.0, 1.0),
@@ -711,7 +745,7 @@ func dissolve(a: Dictionary, surrendered := false) -> void:
 	## The only end of an army: its general is free or lost, its men and machines are entered in the books, and it is off the map.
 	nation.on_army_destroyed(a)
 	machines.broken_army(a, surrendered)
-	w.armies.erase(a["id"])
+	w.remove_army(a["id"])
 
 func _retreat(a: Dictionary, region: String) -> void:
 	## Back to where it came from if that is friendly, else any adjacent own region, else it surrenders.
@@ -719,9 +753,13 @@ func _retreat(a: Dictionary, region: String) -> void:
 	var from: String = a.get("from", "")
 	if from != "" and from != region and w.regions[from]["owner"] == a["faction"]:
 		options.append(from)
-	for n in w.regions[region]["neighbors"]:
-		if w.regions[n]["owner"] == a["faction"] and not (n in options) and w.hostile_power_in(n, a["faction"]) == 0.0:
-			options.append(n)
+	for own in [true, false]:            # its own land first, then an ally's
+		for n in w.regions[region]["neighbors"]:
+			var o: String = w.regions[n]["owner"]
+			if (o == a["faction"] if own else w.allied(a["faction"], o)) and not (n in options) and w.hostile_power_in(n, a["faction"]) == 0.0:
+				options.append(n)
+	if options.is_empty() and _evacuate(a, region):
+		return
 	if options.is_empty() and str(w.factions.get(a["faction"], {}).get("movement", "")) != "" and w.regions[region]["owner"] == a["faction"]:
 		# A movement in its own last stronghold does not give up after one lost battle (FORMAT.md, rule 2).
 		a["org"] = maxf(0.0, float(a["org"]) - 0.2)
@@ -731,8 +769,38 @@ func _retreat(a: Dictionary, region: String) -> void:
 		dissolve(a, true)
 		w.note("surrender", Tx.t("%s: the %s surrenders in %s") % [w._fname(a["faction"]), called, w.regions[region]["name"]])
 		return
-	a["region"] = options[0]
+	w.move_army(a, options[0])
 	a["org"] = maxf(0.0, float(a["org"]) - 0.2)
+
+const EVACUATED := 0.55           # men who get away by sea; everything heavy stays on the beach
+
+func _evacuate(a: Dictionary, region: String) -> bool:
+	## Dunkirk: an army with its back to the sea is taken off, when its side has ships there and a coast near enough.
+	if sea.coasts(region).is_empty() or a["faction"] == "":
+		return false
+	var best := ""
+	var near := INF
+	for z in sea.coasts(region):
+		if sea.danger(a["faction"], z) > 0.6:
+			continue
+		for x in [z] + sea.zones[z]["lanes"].keys():
+			for id in sea.zones[x]["coast"]:
+				if id != region and w.regions[id]["owner"] == a["faction"] and w.hostile_power_in(id, a["faction"]) == 0.0:
+					var y: Dictionary = sea.way(a["faction"], region, id)
+					if y["ok"] and float(y["danger"]) < 0.6 and y["zones"].size() + float(y["danger"]) < near:
+						near = y["zones"].size() + float(y["danger"])
+						best = id
+	if best == "":
+		return false
+	for k in Machines.KINDS:
+		machines.write_off([a["id"]], k, int(Machines.of(a).get(k, 0)))
+	machines.write_off_people([a["id"]], roundi(Machines.men_of(a) * (1.0 - EVACUATED)))
+	if not w.armies.has(a["id"]) or Machines.men_of(a) <= 0:
+		return false
+	a["org"] = 0.1
+	w.move_army(a, best)
+	w.note("sail", "%s: the %s is taken off by sea from %s to %s, without its heavy weapons" % [w._fname(a["faction"]), command.title(a), w.regions[region]["name"], w.regions[best]["name"]], {"faction": a["faction"], "army": a["id"], "to": best})
+	return true
 
 # ------------------------------------------------------------------ after battles
 
@@ -780,17 +848,21 @@ func _flanks(region: String) -> float:
 				p += w.army_power(a)
 	return p * FLANKS
 
+const SWEEP := 4.0                # with this much more than the home guard a region falls in the week the troops march in
+
 func capture() -> Array:
 	## A region changes hands when only one faction's armies stand in it and they beat its home guard.
 	var out := []
-	for f in w.factions:
-		var pace: Dictionary = w.factions[f].get("pace", {})
-		for e in pace.keys():
-			pace[e] = float(pace[e]) - 1.0 / CAPTURE_GAP
-			if float(pace[e]) <= 0.001:
-				pace.erase(e)
-	var ids: Array = w.regions.keys()
+	var ids := []                    # only where somebody stands on land that is not his
+	var seen := {}
+	for a in w.armies.values():
+		if not seen.has(a["region"]) and w.regions[a["region"]]["owner"] != a["faction"]:
+			seen[a["region"]] = true
+			ids.append(a["region"])
 	ids.sort()
+	for r in w.regions.values():
+		if r.has("siege") and not w.armies.values().any(func(a): return w.regions[a["region"]] == r and a["faction"] == r["siege"]):
+			r.erase("siege")
 	for id in ids:
 		var r: Dictionary = w.regions[id]
 		var present := {}
@@ -813,8 +885,6 @@ func capture() -> Array:
 			for j in range(i + 1, pfs.size()):
 				if w.at_war(pfs[i], pfs[j]):
 					keep = true    # still contested between enemies: nobody takes it this turn
-		if not keep and f != "" and f != r["owner"] and str(r.get("stormed", "")) != f and w.factions.get(f, {}).get("pace", {}).has(r["owner"]):
-			continue
 		if not keep and f != "":
 			if f != r["owner"]:
 				var guard := militia_power(id) if str(r.get("stormed", "")) != f else 0.0     # taken by storm in Defilade
@@ -829,10 +899,10 @@ func capture() -> Array:
 						r.erase("siege")
 						continue
 					# Unless the guard is swept aside, taking a region costs a siege: one turn, more where it is dug in.
-					if att < guard * 6.0:
+					if att < guard * SWEEP:
 						if r.get("siege", "") != f:
 							r["siege"] = f
-							r["siege_left"] = maxi(0, DUG_SIEGE * dug(id) - offensives.siege_cut(f, id))
+							r["siege_left"] = maxi(0, dug(id) / DUG_SIEGE - offensives.siege_cut(f, id))
 							w.note("siege", Tx.t("%s besieges %s") % [w._fname(f), r["name"]], {"region": id})
 							continue
 						if int(r.get("siege_left", 0)) > 0:
@@ -858,22 +928,14 @@ func hand_over(id: String, f: String) -> void:
 	## The region is taken by force: its people, roads and depots suffer.
 	var r: Dictionary = w.regions[id]
 	var old: String = r["owner"]
-	if w.factions.has(f):
-		if not w.factions[f].has("pace"):
-			w.factions[f]["pace"] = {}
-		w.factions[f]["pace"][old] = maxf(0.0, float(w.factions[f]["pace"].get(old, 0.0))) + w.size(id)
-	var taker := f
-	# Liberated land goes back to its own country when that country is alive and on our side.
-	var core: String = str(r.get("core", ""))
-	if core != "" and core != f and core != old and w.factions.has(core) and w.factions[core]["alive"] \
-			and not w.at_war(core, f) and w.at_war(core, old):
-		taker = core
+	# Liberated land goes back to its own country when that country is on our side, also from exile.
+	var taker: String = total.freed(id, f)
 	nation.on_capture(id, old, taker)
 	logistics.on_capture(id, taker)
 	w.set_owner(id, taker)
 	r["unrest"] = UNREST_TURNS
 	w.note("capture", Tx.t("%s takes %s from %s%s") % [w._fname(f), r["name"], w._fname(old),
-		(Tx.t(" and hands it back to ") + taker) if taker != f else ""], {"region": id, "from": old})
+		(Tx.t(" and hands it back to ") + w._fname(taker)) if taker != f else ""], {"region": id, "from": old})
 
 const WAKE := 3                   # districts an operation sweeps up around its target
 const WAKE_POWER := 0.4           # ... when their home guard is weaker than this part of its force
@@ -964,7 +1026,7 @@ func occupied_hostile(f: String) -> Array:
 	var out := []
 	for id in w.regions_of(f):
 		var c := str(w.regions[id].get("core", ""))
-		if c != "" and c != f and w.factions.has(c) and w.factions[c]["alive"] and w.at_war(f, c):
+		if c != "" and c != f and total.living(c) and w.at_war(f, c):
 			out.append(id)
 	return out
 
@@ -1008,23 +1070,8 @@ func replenish(a: Dictionary, rate: float) -> int:
 	return machines.fill(a, ceili(rate * float(a.get("sup", 1.0)) * Machines.establishment(a) - 0.001))
 
 func check_capitulation() -> void:
-	## Many countries: one that lost its capital and holds under 35% of its starting land capitulates.
-	## Its wars end; occupied land stays with the occupiers; the rump state lives on.
-	for f in w.factions:
-		var fd: Dictionary = w.factions[f]
-		if not fd["alive"] or w.enemies_of(f).is_empty():
-			continue
-		var start := maxf(1.0, float(fd.get("regions0", 1)))
-		if fd.has("war_support") and float(fd["war_support"]) >= CAPITULATE_WAR_SUPPORT:
-			continue    # a country whose people still back the war fights on from what is left
-		if int(fd.get("capitals_lost", 0)) >= 1 and w.land(f) / start < 0.35:
-			fd["capitulated"] = int(fd.get("capitulated", 0)) + 1
-			w.note("capitulation", Tx.t("%s capitulates") % w._fname(f), {"faction": f})
-			for e in w.enemies_of(f):
-				w.make_peace(f, e)
-			# The rump state starts over: a later war is judged against what it holds now.
-			fd["regions0"] = w.land(f)
-			fd["capitals_lost"] = 0
+	## How a country falls and what comes after: gc_total.
+	total.check()
 
 func check_victory() -> void:
 	if w.factions.size() > 2:
@@ -1077,9 +1124,8 @@ func _victory_world() -> void:
 			continue
 		if w.regions_of(f).is_empty():
 			fd["alive"] = false
-			for e in w.enemies_of(f):
-				w.make_peace(f, e)
-			w.note("defeat", Tx.t("%s is wiped off the map") % w._fname(f))
+			fd["state"] = "exile" if w.alliance_of(f) != "" else "beaten"
+			w.note("defeat", Tx.t("%s is wiped off the map") % w._fname(f), {"faction": f})
 		elif w.regions.has(fd["capital"]) and w.regions[fd["capital"]]["owner"] != f:
 			var best := ""
 			var score := -1.0

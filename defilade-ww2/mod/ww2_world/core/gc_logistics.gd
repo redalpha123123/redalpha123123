@@ -21,7 +21,9 @@ const STEP := [0.30, 0.22, 0.14, 0.09, 0.06, 0.04]      # price of a region by i
 const CAPACITY := [30.0, 60.0, 100.0, 145.0, 195.0, 250.0]   # upkeep points of troops the roads feed
 const CUT_STEP := 0.55             # price of a completely broken route
 const UNREST_STEP := 0.10
-const SEA_STEP := 0.20
+const SEA_STEP := 0.10
+const SEA_DANGER := 0.45          # ... and what the enemy fleet adds to it
+const BEACH := 0.7                # what comes over the beach to troops that have just landed
 const CITY_SOURCE := 0.92          # big home cities feed the front almost like the capital
 const CITY_INDUSTRY := 5
 const FLOOR := 0.15                # while any way is open, something gets through
@@ -150,16 +152,6 @@ func capacity(id: String) -> float:
 		c *= FRONT_MORE if id == front or front in r["neighbors"] else FRONT_LESS
 	return c
 
-func _sea(a: String, b: String) -> bool:
-	## A shipping lane between two ports of one sea.
-	var x: Dictionary = w.regions[a]
-	var y: Dictionary = w.regions[b]
-	if str(x.get("port", "")) == "" or x["port"] != y.get("port", ""):
-		return false
-	var p = x.get("lonlat")
-	var q = y.get("lonlat")
-	return p is Array and q is Array and Vector2(float(p[0]) - float(q[0]), float(p[1]) - float(q[1])).length() <= sim.SAIL_RANGE
-
 func update() -> void:
 	## Recomputes levels, traffic and the "supplied" mark of every region.
 	level = {}
@@ -167,6 +159,8 @@ func update() -> void:
 	traffic = {}
 	parent = {}
 	_way = {}
+	_wet = {}
+	_calm = {}
 	for id in w.regions:
 		w.regions[id]["supplied"] = w.regions[id]["owner"] == ""      # neutrals supply themselves
 		level[id] = 1.0 if w.regions[id]["owner"] == "" else 0.0
@@ -185,67 +179,89 @@ func update() -> void:
 		if w.factions.has(f):
 			_update_country(f, own[f])
 
+var _wet := {}                   # country -> waters its convoys can use (gc_sea.linked)
+var _calm := {}                  # the same for everybody at peace
+
 func _update_country(f: String, land: Array) -> void:
+	## The cheapest way from the sources to every region of the country, over land and over the sea. Costs are counted in hundredths and
+	## the open places lie in a row of buckets, so nobody has to be searched for.
 	var cap: String = w.factions[f]["capital"]
 	if not w.regions.has(cap) or w.regions[cap]["owner"] != f:
 		return
-	var ports := land.filter(func(id): return str(w.regions[id].get("port", "")) != "")
-	# 1. What is joined to the capital at all.
-	var linked := {cap: true}
-	var queue := [cap]
-	while not queue.is_empty():
-		var cur: String = queue.pop_back()
-		for n in w.regions[cur]["neighbors"]:
-			if not linked.has(n) and w.regions.has(n) and w.regions[n]["owner"] == f:
-				linked[n] = true
-				queue.append(n)
-		if cur in ports:
-			for n in ports:
-				if not linked.has(n) and _sea(cur, n):
-					linked[n] = true
-					queue.append(n)
-	# 2. The cheapest way from the sources to every region (Dijkstra over a small set).
+	if w.enemies_of(f).is_empty():
+		if _calm.is_empty():
+			_calm = sim.sea.linked(f)
+		_wet[f] = _calm
+	else:
+		_wet[f] = sim.sea.linked(f)
+	var wet: Dictionary = _wet[f]
 	var reach := float(params(f)["reach"])
-	var open := {}
-	for id in linked:
-		var r: Dictionary = w.regions[id]
+	var price := {}                  # region -> what it costs to bring supplies into it
+	var harbours := {}               # connected water -> [[region, danger]]
+	for id in land:
+		price[id] = maxi(1, roundi(100.0 * _price(f, id, reach)))
+		var here := {}
+		for z in w.regions[id].get("seas", []):
+			if wet.has(z):
+				var k: int = wet[z][0]
+				here[k] = minf(float(here.get(k, 1.0)), float(wet[z][1]))
+		for k in here:
+			harbours.get_or_add(k, []).append([id, here[k]])
+	var far := {}
+	var buckets := {}
+	var left := 0
+	for id in land:
+		var c := -1
 		if id == cap:
-			open[id] = 1.0
-		elif str(r.get("core", "")) == f and r.get("city", false) and w.whole(id, "industry") >= CITY_INDUSTRY:
-			open[id] = CITY_SOURCE
-		if open.has(id):
-			open[id] = maxf(FLOOR, float(open[id]) - CUT_STEP * cut(id))
+			c = 0
+		elif str(w.regions[id].get("core", "")) == f and w.regions[id].get("city", false) and w.whole(id, "industry") >= CITY_INDUSTRY:
+			c = 8
+		if c >= 0:
+			c += roundi(100.0 * CUT_STEP * cut(id))
+			far[id] = c
 			parent[id] = ""
-	var done := {}
+			buckets.get_or_add(c, []).append(id)
+			left += 1
 	var order := []
-	while not open.is_empty():
-		var best := ""
-		for id in open:
-			if best == "" or open[id] > open[best]:
-				best = id
-		var here: float = open[best]
-		open.erase(best)
-		done[best] = here
-		order.append(best)
-		var next := {}
-		for n in w.regions[best]["neighbors"]:
-			if linked.has(n) and not done.has(n):
-				next[n] = _price(f, n, reach)
-		if best in ports:
-			for n in ports:
-				if linked.has(n) and not done.has(n) and not next.has(n) and _sea(best, n):
-					next[n] = _price(f, n, reach) + SEA_STEP
-		for n in next:
-			var v := maxf(FLOOR, here - float(next[n]))
-			if not open.has(n) or v > float(open[n]):
-				open[n] = v
-				parent[n] = best
-	# 3. Crowding, and the traffic along the way.
-	for id in done:
-		_way[id] = done[id]
+	var done := {}
+	var sailed := {}
+	var at := 0
+	while left > 0:
+		if not buckets.has(at):
+			at += 1
+			continue
+		var row: Array = buckets[at]
+		buckets.erase(at)
+		left -= row.size()
+		for cur in row:
+			if done.has(cur) or far[cur] != at:
+				continue
+			done[cur] = true
+			order.append(cur)
+			var next := []
+			for n in w.regions[cur]["neighbors"]:
+				if price.has(n) and not done.has(n):
+					next.append([n, at + price[n]])
+			for z in w.regions[cur].get("seas", []):
+				if wet.has(z) and not sailed.has(wet[z][0]):
+					sailed[wet[z][0]] = true
+					var out: float = float(wet[z][1])
+					for h in harbours.get(wet[z][0], []):
+						if not done.has(h[0]):
+							next.append([h[0], at + price[h[0]] + roundi(100.0 * (SEA_STEP + SEA_DANGER * maxf(out, h[1])))])
+			for x in next:
+				if not far.has(x[0]) or x[1] < far[x[0]]:
+					far[x[0]] = x[1]
+					parent[x[0]] = cur
+					buckets.get_or_add(x[1], []).append(x[0])
+					left += 1
+		at += 1
+	# Crowding, and the traffic along the way.
+	for id in order:
+		_way[id] = maxf(FLOOR, 1.0 - far[id] * 0.01)
 		w.regions[id]["supplied"] = true
 		var need := float(demand[id])
-		level[id] = float(done[id]) * (minf(1.0, capacity(id) / need) if need > 0.0 else 1.0)
+		level[id] = float(_way[id]) * (minf(1.0, capacity(id) / need) if need > 0.0 else 1.0)
 	for i in range(order.size() - 1, -1, -1):
 		var id: String = order[i]
 		traffic[id] = float(traffic[id]) + float(demand[id])
@@ -269,6 +285,9 @@ func army_level(a: Dictionary) -> float:
 	for n in w.regions[id]["neighbors"]:
 		if w.regions.has(n) and w.regions[n]["owner"] != "" and w.allied(f, w.regions[n]["owner"]) and w.regions[n]["supplied"]:
 			best = maxf(best, FORWARD * float(level.get(n, 0.0)))
+	for z in w.regions[id].get("seas", []):
+		if _wet.get(f, {}).has(z):
+			best = maxf(best, BEACH * (1.0 - float(_wet[f][z][1])))
 	return best
 
 static func share(sup: float) -> float:

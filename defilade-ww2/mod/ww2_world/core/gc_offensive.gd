@@ -538,7 +538,7 @@ func balance(f: String, target: String, armies: Array) -> Dictionary:
 
 func _season(op: Dictionary) -> float:
 	## The season of the day of the attack: "day" for an operation still on paper, this week for one under way.
-	return sim.season_factor(w.season(int(op.get("day", w.turn))))
+	return sim.season_factor(w.season_at(op["target"], int(op.get("day", w.turn))))
 
 # ------------------------------------------------------------------ the player's measures
 

@@ -29,7 +29,13 @@ const SOUTH := {
 	"warm": {"clear": 0.85, "overcast": 0.1, "storm": 0.05},
 	"late": {"clear": 0.45, "overcast": 0.25, "rain": 0.25, "storm": 0.05},
 }
+const TROPIC := {                 # the year has two parts there
+	"dry": {"clear": 0.62, "overcast": 0.25, "rain": 0.1, "storm": 0.03},
+	"wet": {"rain": 0.42, "mud": 0.2, "overcast": 0.18, "storm": 0.12, "clear": 0.08},
+}
+const DESERT := {"clear": 0.86, "overcast": 0.08, "storm": 0.06}       # sand storms
 const NORTH_FROM := 44.0          # latitude
+const TROPIC_TO := 21.0
 const SURE := [0.9, 0.75, 0.6, 0.5]   # how often the forecast for +1, +2... weeks is right
 
 var w = null
@@ -39,6 +45,14 @@ func _init(world) -> void:
 
 func _table(region: String, turn: int) -> Dictionary:
 	var m: int = w.date_at(turn)["month"]
+	var p = w.regions[region].get("lonlat")
+	var lat := float(p[1]) if p is Array else 50.0
+	if lat < 0.0:                     # the other half of the world has its winter in July
+		m = posmod(m + 5, 12) + 1
+	if w.regions[region]["terrain"] == "desert":
+		return DESERT
+	if absf(lat) <= TROPIC_TO:
+		return TROPIC["wet" if m in [6, 7, 8, 9] else "dry"]
 	var part := "warm"
 	if m in [12, 1, 2]:
 		part = "winter"
@@ -46,8 +60,7 @@ func _table(region: String, turn: int) -> Dictionary:
 		part = "thaw"
 	elif m in [10, 11]:
 		part = "late"
-	var p = w.regions[region].get("lonlat")
-	return NORTH[part] if not (p is Array) or float(p[1]) >= NORTH_FROM else SOUTH[part]
+	return NORTH[part] if absf(lat) >= NORTH_FROM else SOUTH[part]
 
 func _roll(region: String, turn: int, salt := "") -> float:
 	var p = w.regions[region].get("lonlat")

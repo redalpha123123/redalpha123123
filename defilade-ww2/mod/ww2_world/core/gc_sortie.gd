@@ -65,7 +65,7 @@ func battle(f: String, kind: String, region: String, op_id := "") -> Dictionary:
 	return {"sortie": kind, "op_id": op_id, "region": region, "turn": w.turn, "attacker": f,
 		"defender": str(here[0]["faction"]) if kind == "raid" else str(r["owner"]),
 		"attackers": [party(f, region)], "defenders": here.map(func(a): return a["id"]), "status": "pending",
-		"terrain": r["terrain"], "season": w.season(), "dug": 0, "fort": 0}
+		"terrain": r["terrain"], "season": w.season_at(region), "dug": 0, "fort": 0}
 
 func call_off(b: Dictionary) -> void:
 	## The party never left: the supply comes back, the week is still used up.

@@ -56,6 +56,7 @@ func new_game(data_dir: String, scenario_file: String, world_seed: int, player_f
 	merge_country_info(data_dir.path_join(scenario_file.get_base_dir()))
 	world.events_dir = str(scenario.get("events_dir", ""))
 	_wire(player_faction)
+	sim.total.start()
 	sim.events.apply_setup()
 	sim.outcome.begin(player)
 

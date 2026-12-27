@@ -981,7 +981,7 @@ func give_back(region: String) -> Dictionary:
 		return chk
 	var home: Array = w.regions[region]["neighbors"].filter(func(n): return w.regions.has(n) and _held(n))
 	for a in w.armies_in(region, F):
-		a["region"] = home[0] if not home.is_empty() else w.factions[F]["capital"]
+		w.move_army(a, home[0] if not home.is_empty() else w.factions[F]["capital"])
 	w.set_owner(region, str(w.regions[region]["core"]))
 	sim.roads_changed()
 	s()["land"] = w.regions_of(F)
@@ -1113,7 +1113,7 @@ func _subdue(f: String) -> void:
 		s()["clients"].append(f)
 	for a in w.armies_of(f):
 		if w.regions[a["region"]]["owner"] != f and w.regions_of(f).size() > 0:
-			a["region"] = w.regions_of(f)[0]
+			w.move_army(a, w.regions_of(f)[0])
 
 # ------------------------------------------------------------------ cards
 

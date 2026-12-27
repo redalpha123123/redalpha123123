@@ -1,0 +1,287 @@
+extends RefCounted
+## The seas: 91 zones with lanes between them (seas.json), straits that somebody holds, fleets and what they do to each other.
+##   way(f, a, b)      the way of a convoy from one coast to another: {ok, zones, weeks, danger, text}
+##   danger(f, zone)   0..1: how much of the strength at sea there belongs to the enemies of f
+## Navies are one number a country (factions[f].fleet), shared out over four waters (factions[f].stations, the shares add up to 1).
+## Near coasts of its own side a fleet counts for more: aircraft, mines, coastal guns.
+## A convoy needs a week for ZONES_A_WEEK zones. On the way it loses men by the danger of the worst zone it crosses.
+
+const Words := preload("gc_staff_words.gd")
+const WATERS := {"ATL": "Atlantic and northern seas", "MED": "Mediterranean and Black Sea", "IND": "Indian Ocean", "PAC": "Pacific"}
+const OF_MED := ["wmed", "tyrrhenian", "cmed", "adriatic", "aegean", "emed", "black"]
+const OF_IND := ["redsea", "aden", "gulf", "arabian", "ceylon", "bengal", "andaman", "eafrica", "madagascar", "mauritius", "indian", "waus"]
+const OF_PAC := ["sumatra", "bight", "timor", "java", "banda", "celebes", "siam", "schina", "formosa", "echina", "yellow", "japan", "okhotsk", "tokyo", "philippine",
+	"marianas", "carolines", "kurils", "kamchatka", "npacific", "alaska", "uswest", "mexwest", "epacific", "chile", "midway", "hawaii", "wake", "gilberts", "line",
+	"solomons", "coral", "tasman", "nz", "fiji", "tahiti"]
+const ZONES_A_WEEK := 5
+const LANDING_ZONES := 5          # a landing fleet does not go further than this
+const OPEN_SEA := 0.4             # what a fleet is worth far from its own coasts ...
+const HOME_SEA := 1.2             # ... and what a coast that is all its own adds
+const SAIL_LIMIT := 0.88          # nobody sends a convoy into this much danger
+const LAND_LIMIT := 0.7
+const SAFE := 0.3                 # up to here convoys get through whole
+const SHIP_COST := 150.0          # supplies for one point of fleet strength
+const WEAR := 0.006               # what a week at sea against an equal enemy costs a fleet
+const CLASH := 0.05               # chance of a real battle at sea in a week, in each of the waters
+
+var w = null
+var sim = null
+var zones := {}
+var _key := ""
+var _ways := {}                   # "f|region" -> {zone: [cost, steps, previous zone, worst danger]}
+var _force := {}                  # zone -> {country: strength}
+var _danger := {}                 # "f|zone" -> 0..1
+
+func _init(world, simulation) -> void:
+	w = world
+	sim = simulation
+	var path: String = str(w.data_dir).path_join("seas.json")
+	if w.data_dir != "" and FileAccess.file_exists(path):
+		var d = w.read_json(path)
+		zones = d.get("seas", d) if d is Dictionary else {}
+
+static func water(zone: String) -> String:
+	return "MED" if zone in OF_MED else ("IND" if zone in OF_IND else ("PAC" if zone in OF_PAC else "ATL"))
+
+func _fresh() -> void:
+	var key := "%d|%d|%d" % [w.turn, w.changes, w.wars.size()]
+	if key != _key:
+		_key = key
+		_ways = {}
+		_force = {}
+		_danger = {}
+
+func coasts(id: String) -> Array:
+	return w.regions[id].get("seas", [])
+
+# ------------------------------------------------------------------ fleets
+
+func fleet(f: String) -> float:
+	return float(w.factions.get(f, {}).get("fleet", 0.0))
+
+func station(f: String, water_id: String) -> float:
+	return fleet(f) * float(w.factions.get(f, {}).get("stations", {}).get(water_id, 0.0))
+
+func force(zone: String) -> Dictionary:
+	## {country: strength} in the zone.
+	_fresh()
+	if not _force.has(zone):
+		var out := {}
+		var coast: Array = zones[zone]["coast"]
+		var wt := water(zone)
+		var held := {}
+		for id in coast:
+			var o: String = w.regions[id]["owner"]
+			held[o] = held.get(o, 0) + 1
+		for f in w.factions:
+			var x := station(f, wt)
+			if x <= 0.0 or not (w.factions[f]["alive"]):
+				continue
+			var own := 0.0
+			for o in held:
+				if w.allied(f, o):
+					own += held[o]
+			out[f] = x * (OPEN_SEA + HOME_SEA * own / maxf(1.0, coast.size()))
+		_force[zone] = out
+	return _force[zone]
+
+func danger(f: String, zone: String) -> float:
+	_fresh()
+	var key := f + "|" + zone
+	if not _danger.has(key):
+		var ours := 0.5
+		var theirs := 0.0
+		var there := force(zone)
+		for g in there:
+			if w.at_war(f, g):
+				theirs += there[g]
+			elif g == f or w.allied(f, g):
+				ours += there[g]
+		_danger[key] = theirs / (theirs + ours) if theirs > 0.0 else 0.0
+	return _danger[key]
+
+func gate_open(f: String, gate: String) -> bool:
+	## A strait is closed to the enemies of whoever holds it; the Turkish straits also to every country at war that Turkey is not allied with.
+	if gate == "" or not w.regions.has(gate):
+		return true
+	var o: String = w.regions[gate]["owner"]
+	if o == "" or w.allied(f, o):
+		return true
+	return not w.at_war(f, o) and (gate != "istanbul" or w.enemies_of(f).is_empty())
+
+# ------------------------------------------------------------------ the way
+
+func reach(f: String, from: String) -> Dictionary:
+	## Every zone a convoy of f can come to from a coastal region: zone -> [cost, steps, previous zone, worst danger].
+	_fresh()
+	var key := f + "|" + from
+	if _ways.has(key):
+		return _ways[key]
+	var out := {}
+	var open := {}
+	for z in coasts(from):
+		if zones.has(z):
+			out[z] = [1.0 + 3.0 * danger(f, z), 1, "", danger(f, z)]
+			open[z] = true
+	while not open.is_empty():
+		var cur := ""
+		for z in open:
+			if cur == "" or out[z][0] < out[cur][0]:
+				cur = z
+		open.erase(cur)
+		var here: Array = out[cur]
+		for n in zones[cur]["lanes"]:
+			if out.has(n) and not open.has(n) or not gate_open(f, str(zones[cur]["lanes"][n])):
+				continue
+			var bad := danger(f, n)
+			var c: float = here[0] + 1.0 + 3.0 * bad
+			if not out.has(n) or c < out[n][0]:
+				out[n] = [c, here[1] + 1, cur, maxf(here[3], bad)]
+				open[n] = true
+	_ways[key] = out
+	return out
+
+func way(f: String, from: String, to: String) -> Dictionary:
+	var out := {"ok": false, "zones": [], "weeks": 0, "danger": 0.0, "text": Words.pick("Туда не дойти морем", "There is no way there by sea")}
+	var goals := coasts(to)
+	if coasts(from).is_empty() or goals.is_empty():
+		out["text"] = Words.pick("Оба района должны лежать у моря", "Both places must lie on the coast")
+		return out
+	var r := reach(f, from)
+	var best := ""
+	for z in goals:
+		if r.has(z) and (best == "" or r[z][0] < r[best][0]):
+			best = z
+	if best == "":
+		return out
+	var path := [best]
+	while r[path[0]][2] != "":
+		path.push_front(r[path[0]][2])
+	return {"ok": true, "zones": path, "weeks": ceili(path.size() / float(ZONES_A_WEEK)), "danger": r[best][3], "text": ""}
+
+static func danger_word(d: float) -> String:
+	return "safe waters" if d < SAFE else ("some danger" if d < 0.5 else ("dangerous waters" if d < 0.7 else "the enemy rules the sea"))
+
+func losses(d: float, landing := false) -> float:
+	## Share of a convoy that goes down on the way.
+	return clampf((d - SAFE) * (1.1 if landing else 0.75), 0.0, 0.6)
+
+func convoy(a: Dictionary, d: float, landing := false) -> int:
+	## The army puts to sea: what is lost on the way. Returns the men.
+	var share: float = losses(d, landing) * w.rng.randf_range(0.5, 1.5)
+	if share <= 0.01:
+		return 0
+	var before: int = sim.Machines.men_of(a)
+	sim._apply_loss([a["id"]], share)
+	return before - (sim.Machines.men_of(a) if w.armies.has(a["id"]) else 0)
+
+func linked(f: String) -> Dictionary:
+	## Waters f can use for its supplies: zone -> [number of the connected water, danger].
+	_fresh()
+	var out := {}
+	var n := 0
+	for start in zones:
+		if out.has(start) or danger(f, start) >= SAIL_LIMIT:
+			continue
+		n += 1
+		var queue := [start]
+		out[start] = [n, danger(f, start)]
+		while not queue.is_empty():
+			var cur: String = queue.pop_back()
+			for z in zones[cur]["lanes"]:
+				if not out.has(z) and danger(f, z) < SAIL_LIMIT and gate_open(f, str(zones[cur]["lanes"][z])):
+					out[z] = [n, danger(f, z)]
+					queue.append(z)
+	return out
+
+# ------------------------------------------------------------------ the week at sea
+
+func build(f: String, points: float) -> Dictionary:
+	## Ships ordered on top of what the yards launch by themselves.
+	var cost := points * SHIP_COST
+	var st: Dictionary = w.factions[f]["stock"]
+	if float(st["supply"]) < cost:
+		return {"ok": false, "text": "Needs %d supply" % int(cost)}
+	st["supply"] = float(st["supply"]) - cost
+	w.factions[f]["fleet"] = fleet(f) + points
+	return {"ok": true, "text": "The yards deliver: fleet strength %d" % int(round(fleet(f)))}
+
+func move_station(f: String, to: String, share := 0.1) -> void:
+	## A tenth of the fleet more to one of the waters, taken from the others in proportion.
+	var st: Dictionary = w.factions[f].get_or_add("stations", {"ATL": 1.0})
+	var now := float(st.get(to, 0.0))
+	var goal := minf(1.0, now + share)
+	for k in st.keys():
+		if k != to:
+			st[k] = float(st[k]) * (1.0 - goal) / maxf(0.0001, 1.0 - now)
+	st[to] = goal
+	_key = ""
+
+func end_turn() -> void:
+	for f in w.factions:
+		var fd: Dictionary = w.factions[f]
+		if not fd["alive"] or not fd.has("yard") or not sim.nation.active(f):
+			continue
+		fd["fleet"] = fleet(f) + float(fd["yard"]) * sim.nation.income(f)["supply"] / maxf(1.0, float(fd["base_supply"]))
+	for wt in WATERS:
+		_clash(wt)
+
+func _clash(wt: String) -> void:
+	var there := {}
+	for f in w.factions:
+		if w.factions[f]["alive"] and station(f, wt) > 0.3:
+			there[f] = station(f, wt)
+	var hits := {}
+	for f in there:
+		var foes := 0.0
+		var ours := 0.0
+		for g in there:
+			if w.at_war(f, g):
+				foes += there[g]
+			elif g == f or w.allied(f, g):
+				ours += there[g]
+		if foes > 0.0:
+			hits[f] = [foes, ours]
+	if hits.is_empty():
+		return
+	for f in hits:
+		w.factions[f]["fleet"] = maxf(0.0, fleet(f) - there[f] * WEAR * hits[f][0] / (hits[f][0] + hits[f][1]) * 2.0 * w.rng.randf())
+	if w.rng.randf() >= CLASH:
+		return
+	# A battle: the two strongest enemies meet in a zone where both are.
+	var a := ""
+	var b := ""
+	var most := 0.0
+	for f in hits:
+		for g in hits:
+			if f < g and w.at_war(f, g) and minf(there[f], there[g]) > most:
+				most = minf(there[f], there[g])
+				a = f
+				b = g
+	if a == "" or most < 4.0:
+		return
+	var at := ""
+	var close := -1.0
+	for z in zones:
+		if water(z) == wt:
+			var x: float = minf(float(force(z).get(a, 0.0)), float(force(z).get(b, 0.0))) * w.rng.randf_range(0.5, 1.0)
+			if x > close:
+				close = x
+				at = z
+	var pa: float = force(at)[a] * w.rng.randf_range(0.6, 1.4)
+	var pb: float = force(at)[b] * w.rng.randf_range(0.6, 1.4)
+	var won := a if pa >= pb else b
+	var lost := b if pa >= pb else a
+	var scale := minf(there[a], there[b])
+	var big: float = scale * w.rng.randf_range(0.08, 0.22)
+	var small: float = scale * w.rng.randf_range(0.02, 0.1)
+	w.factions[lost]["fleet"] = maxf(0.0, fleet(lost) - big)
+	w.factions[won]["fleet"] = maxf(0.0, fleet(won) - small)
+	sim.nation._news(won, 1.0)
+	sim.nation._news(lost, -1.0)
+	var coast: Array = zones[at]["coast"]
+	w.note("naval", "Battle at sea, %s: the %s fleet beats the %s. Losses: %d and %d in fleet strength" % [zones[at]["name"], adjective(won), adjective(lost), maxi(1, roundi(small)), maxi(1, roundi(big))],
+		{"faction": won, "with": lost, "zone": at, "region": coast[0] if not coast.is_empty() else ""})
+
+func adjective(f: String) -> String:
+	return str(w.factions.get(f, {}).get("adjective", w._fname(f)))

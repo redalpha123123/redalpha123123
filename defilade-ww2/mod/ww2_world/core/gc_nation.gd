@@ -428,7 +428,7 @@ func _crises(f: String) -> void:
 		fd["falls"] = int(fd.get("falls", 0)) + 1
 		w.note("government", Tx.t("The government of %s falls") % _n(f), {"faction": f})
 	var foes: Array = w.enemies_of(f)
-	if not foes.is_empty() and float(fd["war_support"]) < SUE_FOR_PEACE and int(fd.get("peace_offer", -99)) + PEACE_OFFER_EVERY <= w.turn:
+	if not foes.is_empty() and w.alliance_of(f) == "" and float(fd["war_support"]) < SUE_FOR_PEACE and int(fd.get("peace_offer", -99)) + PEACE_OFFER_EVERY <= w.turn:
 		# Peace takes two: each enemy accepts unless its own people still back the war.
 		fd["peace_offer"] = w.turn
 		for e in foes:

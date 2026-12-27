@@ -785,7 +785,7 @@ func rise(movement: String, region: String, units: Dictionary) -> bool:
 			back = str(fo["capital"])
 		for a in w.armies_in(region, owner):
 			if w.regions.has(back) and w.regions[back]["owner"] == owner:
-				a["region"] = back
+				w.move_army(a, back)
 		if fo["capital"] == region:
 			fo["capital"] = w.regions_of(owner)[0]
 	w.add_army(movement, region, units)

@@ -36,6 +36,8 @@ var op_last := {}                # "op|country" -> turn, scenario operation cool
 var offensives := []             # [{...}] military operations under way (gc_offensive)
 var offensives_done := []        # the last finished ones, for the operations window
 var next_offensive := 0
+var pacts := {}                  # "A|B" -> true: blocs that fight side by side (gc_total)
+var quiet := {}                  # "A|B" -> week: a war between two countries that sleeps until then, for the AI (gc_total)
 var changes := 0                 # goes up whenever a region gets another master: whoever keeps something about the map looks at it
 
 # ------------------------------------------------------------------ setup
@@ -64,6 +66,7 @@ func setup(unit_defs: Dictionary, region_data: Dictionary, scenario: Dictionary,
 		r["core"] = str(scenario.get("homes", {}).get(id, r.get("country", r["owner"])))     # whose land it is by right (a colony counts for the empire that runs it): income, home guard, who gets it back
 		r["supplied"] = true
 		regions[id] = r
+	_lands_mark = -1
 	factions = {}
 	for id in scenario["factions"]:
 		var f: Dictionary = scenario["factions"][id].duplicate(true)
@@ -104,6 +107,10 @@ func setup(unit_defs: Dictionary, region_data: Dictionary, scenario: Dictionary,
 	offensives = []
 	offensives_done = []
 	next_offensive = 0
+	pacts = {}
+	quiet = {}
+	for x in scenario.get("quiet", []):
+		quiet[war_key(x[0], x[1])] = int(x[2])
 	armies = {}
 	next_army = 1
 	for a in scenario.get("armies", []):
@@ -127,6 +134,7 @@ func add_army(faction: String, region: String, unit_counts: Dictionary) -> Strin
 		"strength": 1.0, "org": 1.0, "xp": 0.0, "move_to": ""}
 	Machines.men_of(armies[id])
 	Machines.of(armies[id])
+	_stale = true
 	return id
 
 # ------------------------------------------------------------------ queries
@@ -161,6 +169,14 @@ func season(t := -1) -> String:
 		return "summer"
 	return "autumn"
 
+func season_at(region: String, t := -1) -> String:
+	## The season of the place: turned round in the south, no winter near the equator.
+	var lat := float(regions[region].get("lonlat", [0, 50])[1])
+	if absf(lat) < 28.0:
+		return "summer"
+	var s := season(t)
+	return s if lat > 0.0 else {"winter": "summer", "summer": "winter", "spring": "autumn", "autumn": "spring"}[s]
+
 const EMPTY_FIGHTS := 0.6         # battle power of an army without any stores
 
 func army_power(a: Dictionary) -> float:
@@ -176,20 +192,57 @@ func army_size(a: Dictionary) -> int:
 		n += int(a["units"][k])
 	return n
 
+# Who stands where, looked up instead of searched: hundreds of armies in more than a thousand regions. Rebuilt in the order of the armies
+# whenever one moved (move_army), came or went, so a loaded save finds them in the same order.
+var _spots := {}                 # region -> [army]
+var _sides := {}                 # country -> [army]
+var _stale := true
+var _counted := -1
+var _lands := {}                 # country -> [region id], sorted
+var _lands_mark := -1
+
+func _index() -> void:
+	if not _stale and _counted == armies.size():
+		return
+	_stale = false
+	_counted = armies.size()
+	_spots = {}
+	_sides = {}
+	for a in armies.values():
+		if _spots.has(a["region"]):
+			_spots[a["region"]].append(a)
+		else:
+			_spots[a["region"]] = [a]
+		if _sides.has(a["faction"]):
+			_sides[a["faction"]].append(a)
+		else:
+			_sides[a["faction"]] = [a]
+
+func move_army(a: Dictionary, region: String) -> void:
+	## The only place where an army comes to stand elsewhere.
+	a["region"] = region
+	_stale = true
+
+func remove_army(id: String) -> void:
+	armies.erase(id)
+	_stale = true
+
 func armies_in(region: String, faction = null) -> Array:
+	_index()
+	var here: Array = _spots.get(region, NONE)
+	if faction == null:
+		return here.duplicate()
 	var out := []
-	for id in armies:
-		var a: Dictionary = armies[id]
-		if a["region"] == region and (faction == null or a["faction"] == faction):
+	for a in here:
+		if a["faction"] == faction:
 			out.append(a)
 	return out
 
+const NONE := []
+
 func armies_of(faction: String) -> Array:
-	var out := []
-	for id in armies:
-		if armies[id]["faction"] == faction:
-			out.append(armies[id])
-	return out
+	_index()
+	return _sides.get(faction, NONE).duplicate()
 
 func power_in(region: String, faction: String) -> float:
 	var p := 0.0
@@ -257,11 +310,14 @@ func alliance_of(f: String) -> String:
 	return str(factions.get(f, {}).get("alliance", ""))
 
 func allied(a: String, b: String) -> bool:
-	## Same country, or members of the same alliance (military access, shared defence).
+	## Same country, or members of the same alliance or of two that fight together (military access, shared defence).
 	if a == b:
 		return true
-	var al := alliance_of(a)
-	return al != "" and al == alliance_of(b) and not at_war(a, b)
+	if a == "" or b == "":
+		return false
+	var al: String = factions[a]["alliance"] if factions.has(a) else ""
+	var bl: String = factions[b]["alliance"] if factions.has(b) else ""
+	return al != "" and bl != "" and (al == bl or pacts.has(war_key(al, bl))) and not at_war(a, b)
 
 func may_enter(faction: String, region: String) -> bool:
 	## Own land, allied land (access), and land of countries we are at war with.
@@ -282,8 +338,13 @@ func declare_war(attacker: String, target: String, reason := "") -> void:
 		if not at_war(attacker, d):
 			open_war(attacker, d)
 			mark_aggressor(attacker, d)
+	factions[attacker].get("truce", {}).erase(target)
 	note("war", Tx.t("%s declares war on %s%s") % [_fname(attacker), _fname(target), (" (" + Tx.t(reason) + ")") if reason != "" else ""],
 		{"attacker": attacker, "target": target, "joined": defenders.slice(1)})
+	if drawn.is_valid():
+		drawn.call(attacker, target)
+
+var drawn := Callable()          # gc_total.drawn_in: who is attacked by one side of the great war joins the other
 
 func open_war(a: String, b: String) -> void:
 	## The only place where the list of wars grows (make_peace shortens it).
@@ -326,12 +387,18 @@ func _fname(f: String) -> String:
 	return str(factions.get(f, {}).get("name", f if f != "" else Tx.t("neutrals")))
 
 func regions_of(faction: String) -> Array:
-	var out := []
-	for id in regions:
-		if regions[id]["owner"] == faction:
-			out.append(id)
-	out.sort()
-	return out
+	if _lands_mark != changes:
+		_lands_mark = changes
+		_lands = {}
+		var ids: Array = regions.keys()
+		ids.sort()
+		for id in ids:
+			var o: String = regions[id]["owner"]
+			if _lands.has(o):
+				_lands[o].append(id)
+			else:
+				_lands[o] = [id]
+	return _lands.get(faction, NONE).duplicate()
 
 func is_frontier(region: String, faction: String) -> bool:
 	## Next to land we may attack (an enemy at war, or neutral garrison land).
@@ -358,9 +425,8 @@ func whole(region: String, key: String) -> float:
 func land(faction: String) -> float:
 	## Land held, in undivided regions.
 	var n := 0.0
-	for id in regions:
-		if regions[id]["owner"] == faction:
-			n += size(id)
+	for id in regions_of(faction):
+		n += size(id)
 	return n
 
 func land_in(ids: Array) -> float:
@@ -388,26 +454,48 @@ func holds(faction: String, id: String) -> bool:
 	return not all.is_empty() and land_in(all.filter(func(r): return regions[r]["owner"] == faction)) > 0.5 * land_in(all)
 
 func roads(from: String, faction: String, limit := INF) -> Dictionary:
-	## Every region of the faction (or its allies) the army can march to: {id: [length of the way in undivided regions, previous region]}.
+	## Every region of the faction (or its allies) the army can march to: {id: [weeks on the road, previous region]}.
+	## Good railways take an army through several regions in a week. The weeks are counted in STEPS parts and the open places
+	## lie in a row of buckets, one for every part: nobody has to be searched for.
+	var far := {from: 0}
 	var out := {from: [0.0, ""]}
-	var open := {from: 0.0}
-	while not open.is_empty():
-		var cur := ""
-		for id in open:
-			if cur == "" or open[id] < open[cur]:
-				cur = id
-		open.erase(cur)
-		var here: float = out[cur][0]
-		for n in regions[cur]["neighbors"]:
-			if not allied(faction, regions[n]["owner"]):
+	var friend := {}
+	var most := 1000000 if limit == INF else int(limit * STEPS + 0.001)
+	var buckets := {0: [from]}
+	var left := 1
+	var at := 0
+	while left > 0:
+		if not buckets.has(at):
+			at += 1
+			continue
+		var row: Array = buckets[at]
+		buckets.erase(at)
+		left -= row.size()
+		for cur in row:
+			if far[cur] != at:
 				continue
-			var d: float = here + span(n)
-			if d <= limit + 0.0001 and (not out.has(n) or d < float(out[n][0]) - 0.0001):
-				out[n] = [d, cur]
-				open[n] = d
+			for n in regions[cur]["neighbors"]:
+				var r: Dictionary = regions[n]
+				var o: String = r["owner"]
+				if not friend.has(o):
+					friend[o] = allied(faction, o)
+				if not friend[o]:
+					continue
+				var d: int = at + ROAD[int(r.get("infra", 3))]
+				if d <= most and (not far.has(n) or d < far[n]):
+					far[n] = d
+					out[n] = [d / float(STEPS), cur]
+					if buckets.has(d):
+						buckets[d].append(n)
+					else:
+						buckets[d] = [n]
+					left += 1
+		at += 1
 	return out
 
-const MARCH := 1.0               # a week's march: one undivided region, or several districts
+const STEPS := 12
+const ROAD := [12, 12, 8, 5, 4, 3]     # parts of a week to cross a region, by its infrastructure
+const MARCH := 1.0               # a week on the road
 
 func week_march(from: String, to: String, faction: String, way := {}) -> String:
 	## How far along the road to `to` one week takes an army: always one region, more while they are small and nobody bars the way.
@@ -439,9 +527,7 @@ func in_march(from: String, to: String, faction: String) -> bool:
 	## Next door, or within a week's march through our own and allied districts.
 	if to in regions[from]["neighbors"] or to == from:
 		return true
-	if not allied(faction, regions[to]["owner"]) or not regions[to].has("area") and not regions[from].has("area"):
-		return false
-	return week_march(from, to, faction) == to
+	return allied(faction, regions[to]["owner"]) and roads(from, faction, MARCH).has(to)
 
 func enemies_of(faction: String) -> Array:
 	var out := []
@@ -502,7 +588,7 @@ func to_dict() -> Dictionary:
 		"log": log, "winner": winner, "year": year, "flags": flags, "scheduled": scheduled,
 		"events_done": events_done, "events_dir": events_dir, "player_events": player_events, "radiant": radiant, "operations": operations,
 		"hotspots": hotspots, "event_last": event_last, "op_last": op_last,
-		"offensives": offensives, "offensives_done": offensives_done, "next_offensive": next_offensive, "difficulty": difficulty}
+		"pacts": pacts, "quiet": quiet, "offensives": offensives, "offensives_done": offensives_done, "next_offensive": next_offensive, "difficulty": difficulty}
 
 func _old_numbers() -> void:
 	## Old saves count men in tenths of what stands on the map now (gc_machines.SCALE).
@@ -551,6 +637,8 @@ func from_dict(d: Dictionary) -> void:
 			a.erase("machines")
 		armies[id] = a
 	next_army = int(d["next_army"])
+	_stale = true
+	_lands_mark = -1
 	if not d.has("scale"):
 		_old_numbers()
 	wars = d.get("wars", [])
@@ -573,6 +661,9 @@ func from_dict(d: Dictionary) -> void:
 	offensives = d.get("offensives", [])
 	offensives_done = d.get("offensives_done", [])
 	next_offensive = int(d.get("next_offensive", 0))
+	pacts = d.get("pacts", {})
+	quiet = d.get("quiet", {})
+	_foes_mark = []
 	difficulty = str(d.get("difficulty", "officer"))
 
 func apply_lang(lang: String) -> void:

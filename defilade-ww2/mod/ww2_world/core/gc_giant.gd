@@ -318,12 +318,12 @@ func _falls(id: String) -> void:
 	sim.hand_over(id, FOE)
 	for r in [id] + sim.wake(id, FOE, hero(), INF):
 		for a in w.armies_in(r, hero()):
-			a["region"] = _refuge(r, hero())
+			w.move_army(a, _refuge(r, hero()))
 			a["org"] = maxf(0.1, float(a["org"]) - 0.2)
 	var near: Array = w.armies_of(FOE).filter(func(a): return id in w.regions[a["region"]]["neighbors"])
 	near.sort_custom(func(a, c): return [-w.army_power(a), str(a["id"])] < [-w.army_power(c), str(c["id"])])
 	if not near.is_empty():
-		near[0]["region"] = id
+		w.move_army(near[0], id)
 
 func fought(b: Dictionary, given_up := false) -> void:
 	## A battle of the player is over (gc_campaign). Lost ones add up until the front gives way. One left to the commander counts half,
@@ -373,7 +373,7 @@ func _settle(id: String) -> void:
 	for a in w.armies.values():           # nobody is left behind on foreign land
 		var o: String = w.regions[a["region"]]["owner"]
 		if (a["faction"] == f and o in foes) or (o == f and a["faction"] in foes):
-			a["region"] = _refuge(a["region"], a["faction"])
+			w.move_army(a, _refuge(a["region"], a["faction"]))
 
 func _leave(region: String, to: String) -> void:
 	w.set_owner(region, to)
