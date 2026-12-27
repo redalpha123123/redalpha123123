@@ -38,6 +38,7 @@ var vehicles := []
 var pits := []
 var looked := []                # where the camera was sent
 var left := 0
+var supply = null               # logistics/supply_net.gd; tests that need a rear bring one
 var missions := {}              # name -> mission, from the mounted packs
 var tester_menu = null          # Defilade's main menu; null during a match
 
