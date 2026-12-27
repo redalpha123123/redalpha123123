@@ -99,7 +99,7 @@ func open_embassy(target: String, actions: Callable, says := "") -> void:
 	else:
 		_text(list, Say.pick("Чтобы говорить с другой страной, выберите её на карте.", "To talk to another country, choose it on the map."), 14, DIM)
 	if says != "":
-		_text(list, says, 15, BLUE)
+		_text(list, Tx.the(says), 15, BLUE)
 	var all: Array = actions.call(target)
 	var shut := false
 	for act in all.filter(func(x): return x[2]) + all.filter(func(x): return not x[2]):
@@ -113,7 +113,7 @@ func open_embassy(target: String, actions: Callable, says := "") -> void:
 			open_embassy(target, actions, str(r["text"])))
 		b.disabled = not act[2]
 		if str(act[3]) != "":
-			_text(list, "      " + str(act[3]), 13, DIM)
+			_text(list, "      " + Tx.the(str(act[3])), 13, DIM)
 
 func open_strikes(region: String, clips_on: bool, has_clips: bool, can_film := false) -> void:
 	var st = campaign.sim.strikes

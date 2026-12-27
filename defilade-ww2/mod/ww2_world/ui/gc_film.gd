@@ -23,8 +23,10 @@ const LOOKS := {"summer": {"campaign_seed": 21, "style": 0, "autumn": true, "des
 const COLUMNS := {
 	1: ["T72", "BMP", "BTR", "TRUCK", "TRUCK", "MTLB", "T72"],
 	0: ["LEOPARD", "BRADLEY", "MAXXPRO", "TRUCK", "TRUCK", "MAXXPRO", "BRADLEY"]}
-const LEAD := {"missile": 4.0, "bomb": 4.5, "rockets": 8.0, "shahed": 0.0}       # seconds from launch to impact
-const EARLIEST := {"missile": 3.6, "bomb": 2.8, "rockets": 6.5, "shahed": 4.5}   # no blast before this is ours
+const LEAD := {"missile": 4.5, "bomb": 4.5, "rockets": 8.0, "shahed": 4.5}       # seconds from launch to impact
+const EARLIEST := {"missile": 2.8, "bomb": 2.8, "rockets": 6.5, "shahed": 2.8}   # no blast before this is ours
+## Bombs of one raid: metres from the aim along the flight. One from a dive bomber, a stick from the heavy bombers, a loose one from far away.
+const STICKS := {"bomb": [0.0], "missile": [0.0, -24.0, 24.0, 48.0], "shahed": [0.0, 40.0]}
 
 var g = null
 var notes := []                     # for the journal and the tests
@@ -330,16 +332,12 @@ func _take(id: String) -> bool:
 		var first := 13.0 * (hulls.size() - hulls.size() / 2)
 		var gone: float = (mid.get("velocity") as Vector3).length() * float(LEAD[weapon])
 		at = _along(road, minf(stop_at, first + (mid.global_position - _along(road, first)).length() + gone))
-	var old := _drones()
 	var before := int(g.get("explosions"))
 	_roll()
-	_fire(weapon, 1 - victim, at, hulls)
-	var drones := _drones().filter(func(d): return not old.has(d))
+	_fire(weapon, 1 - victim, at)
 	var hit := false
 	while _now() < 20.0 and not _stopped:
-		if not drones.is_empty():
-			hit = not drones.any(func(d): return is_instance_valid(d) and not d.is_queued_for_deletion())
-		elif _now() < float(EARLIEST[weapon]):
+		if _now() < float(EARLIEST[weapon]):
 			before = int(g.get("explosions"))      # a blast somewhere else on the map is not our hit
 		else:
 			hit = int(g.get("explosions")) != before
@@ -354,33 +352,21 @@ func _take(id: String) -> bool:
 	note("%s: hit %s after %.1f s, %d of %d machines, %s" % [id, hit, moment, hulls.filter(func(v): return not is_instance_valid(v) or v.get("dead")).size(), hulls.size(), "kept" if ok else "thrown away"])
 	return ok
 
-func _drones() -> Array:
-	return g.find_children("*", "", true, false).filter(func(n):
-		var s = n.get_script()
-		return s != null and s.resource_path.contains("shahed"))
-
-func _fire(weapon: String, team: int, at: Vector3, hulls: Array) -> void:
+func _fire(weapon: String, team: int, at: Vector3) -> void:
 	var fx: Node = g.get("_fx")
 	match weapon:
-		"missile":
-			var S = load("res://scripts/weapons/scud_missile.gd")
-			var from := at + Vector3(-900, 0, -700)
-			var fly: float = S.call("flight_time", from.distance_to(at))
-			var m = S.new()
-			fx.add_child(m)
-			m.call("setup", g, null, team, from, Vector3.UP, at, fly, maxf(0.0, fly - 4.0))      # only the fall
-		"bomb":
-			# The game's own call-in wants eyes on the target, so the bomb is dropped directly.
+		"bomb", "missile", "shahed":
+			# Every raid of 1939 drops bombs that fall. The game's own call-in wants eyes on the target, so they are dropped directly.
 			var B = load("res://scripts/fx/jdam_blast.gd")
-			var take := int(B.call("next_take"))
-			B.call("want", g.get("_explosions"), take)
-			var from := at + Vector3(-330, 170, -250)
-			var j = load("res://scripts/weapons/jdam_bomb.gd").new()
-			fx.add_child(j)
-			j.call("launch", g, null, team, from, (at - from).normalized() * 110.0, at, take, false)
-		"shahed":
-			# _spawn, not call_in: call_in refuses the side that has no drone corps.
-			load("res://scripts/logistics/shahed_strike.gd").call("_spawn", g, team, at, hulls[hulls.size() / 2], 0, false)
+			for far in STICKS[weapon]:
+				var take := int(B.call("next_take"))
+				B.call("want", g.get("_explosions"), take)
+				var to := at + Vector3(330, 0, 250).normalized() * float(far)
+				var from := to + Vector3(-330, 170, -250)
+				var j = load("res://scripts/weapons/jdam_bomb.gd").new()
+				fx.add_child(j)
+				j.call("launch", g, null, team, from, (to - from).normalized() * 110.0, to, take, false)
+				await _wait(0.3)
 		"rockets":
 			var R = load("res://scripts/weapons/grad_rocket.gd")
 			for i in 16:

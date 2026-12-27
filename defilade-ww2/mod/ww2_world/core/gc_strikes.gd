@@ -92,7 +92,8 @@ func _hops(f: String) -> Dictionary:
 static func _degrees(a: Array, b: Array) -> float:
 	## Map distance in degrees of latitude (1 = about 111 km).
 	var k := cos(deg_to_rad((float(a[1]) + float(b[1])) * 0.5))
-	return Vector2((float(a[0]) - float(b[0])) * k, float(a[1]) - float(b[1])).length()
+	var dx := absf(float(a[0]) - float(b[0]))
+	return Vector2(minf(dx, 360.0 - dx) * k, float(a[1]) - float(b[1])).length()   # the short way round, also across the date line
 
 func _in_range(f: String, region: String, reach: float) -> bool:
 	## Is there land of ours so near? Looks outwards from the target, so it finds our nearest field first.
@@ -182,11 +183,11 @@ func strike(f: String, weapon: String, region: String) -> Dictionary:
 	var scene: String = SCENES[rng.randi() % SCENES.size()]
 	var e := {"faction": f, "target": victim, "region": region, "weapon": weapon, "tier": d["tier"], "scene": scene,
 		"look": look_of(region), "side": "red" if victim in EASTERN else "blue", "stopped": false, "loss": 0.0}
-	var head: String = Tx.t("%s: %s on %s") % [w._fname(f), Tx.t(str(d["name"])).to_lower(), r["name"]]
+	var head: String = Tx.t("%s %s on %s") % [_whose(f), Tx.t(str(d["name"])).to_lower(), r["name"]]
 	var text := ""
 	if rng.randf() < stop_chance(weapon, region):
 		e["stopped"] = true
-		text = Tx.t("the enemy's guns answered and silenced ours" if d.get("guns", false) else "driven off by fighters and anti-aircraft guns")
+		text = Tx.t("the defenders' guns answered and silenced the battery" if d.get("guns", false) else "driven off by fighters and anti-aircraft guns")
 	else:
 		var power: float = rng.randf_range(0.7, 1.3) * sim.weather.effect(region, "strike")
 		var here := enemy_armies(f, region)
@@ -197,8 +198,8 @@ func strike(f: String, weapon: String, region: String) -> Dictionary:
 			e["target"] = a["faction"]
 			e["side"] = "red" if a["faction"] in EASTERN else "blue"
 			e["loss"] = float(d["loss"]) * power
-			text = (Words.pick("накрыло колонну, %s: %s", "a column is hit, %s: %s") if scene == "column" else Words.pick("накрыло войска на постое в селе, %s: %s", "troops quartered in a village are hit, %s: %s")) \
-				% [w._fname(a["faction"]), Words.pick("потери невелики" if float(e["loss"]) < 0.04 else ("потери тяжёлые" if float(e["loss"]) < 0.1 else "от неё мало что осталось"), "light losses" if float(e["loss"]) < 0.04 else ("heavy losses" if float(e["loss"]) < 0.1 else "little is left of it"))]
+			text = (Words.pick("накрыло колонну, %s: %s", "a column of %s troops is hit, %s") if scene == "column" else Words.pick("накрыло войска на постое в селе, %s: %s", "%s troops quartered in a village are hit, %s")) \
+				% [_whose(a["faction"]), Words.pick("потери невелики" if float(e["loss"]) < 0.04 else ("потери тяжёлые" if float(e["loss"]) < 0.1 else "от неё мало что осталось"), "light losses" if float(e["loss"]) < 0.04 else ("heavy losses" if float(e["loss"]) < 0.1 else "very heavy losses"))]
 			sim._apply_loss([a["id"]], float(e["loss"]))
 		else:
 			var st: Dictionary = w.factions[victim]["stock"]
@@ -217,10 +218,14 @@ func strike(f: String, weapon: String, region: String) -> Dictionary:
 		e["set_back"] = prep["set_back"]
 		text += str(prep["text"])
 	if e.has("works"):
-		text += Words.pick(". Завод встал, недель простоя: %d", ". The factory stands still, weeks: %d") % sim.machines.STRUCK
+		text += Tx.one(Words.pick(". Завод встал, недель простоя: %d", ". The factory stands still for %d weeks") % sim.machines.STRUCK)
 	sim.roads_changed()
 	w.note("strike", "%s: %s" % [head, text], e)
 	return {"ok": true, "text": text, "entry": w.log[-1]}
+
+func _whose(f: String) -> String:
+	## "French", or the bare name of a side that has no adjective.
+	return str(w.factions.get(f, {}).get("adjective", w._fname(f)))
 
 func look_of(region: String) -> String:
 	if str(w.regions[region].get("terrain", "")) == "desert":

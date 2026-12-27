@@ -21,14 +21,14 @@ func open_battle(b: Dictionary, waiting: int) -> void:
 	under.append(Tx.t(str(campaign.sim.weather.KINDS.get(v["weather"], {}).get("name", v["weather"]))))
 	if waiting > 1:
 		under.append(Tx.t("battles this week: %d") % waiting)
-	_text(box, " · ".join(under), 14, DIM, true)
+	_text(box, Say.up(" · ".join(under)), 14, DIM, true)
 	var row := _h(box, 16)
 	_side(row, player, v["ours"], v["have"][0], GOOD)
 	_side(row, v["enemy"], v["theirs"], v["have"][1], BAD, v["battle"].get("enemy", {}))
 	_pick(box, b, v)
 	_bar(box, Tx.t("Chances of success"), v["odds"], Say.odds(float(v["odds"])), GOOD if float(v["odds"]) >= 0.55 else (GOLD if float(v["odds"]) >= 0.4 else BAD))
 	var st: Dictionary = campaign.world.factions[player]["stock"]
-	_text(box, Say.pick("Припасы на месте: %s. В тылу в запасе людей %d, припасов %d.", "Supplies on the spot: %s. In reserve: men %d, supplies %d.") % [Say.stores(float(v["have"][0]["sup"])), int(st["manpower"]), int(st["supply"])], 13, BLUE, true)
+	_text(box, Say.pick("Припасы на месте: %s. В тылу в запасе людей %s, припасов %s.", "Supplies on the spot: %s. In reserve: men %s, supplies %s.") % [Say.stores(float(v["have"][0]["sup"])), Say.num(st["manpower"]), Say.num(st["supply"])], 13, BLUE, true)
 	var cols := _h(box, 16)
 	var a := _v(cols, 2)
 	a.custom_minimum_size.x = 392
@@ -82,14 +82,14 @@ func _bill(box: Control, x: Dictionary, counted := {}) -> void:
 	for s in [["ours", "Lost: %s", BAD], ["theirs", "The enemy lost: %s", GOOD]]:
 		if not counted.is_empty():
 			break        # the lines above have told it already
-		var parts := [Tx.t("%d men") % int(round(float(x[s[0]]["men"])))]
+		var parts := [Tx.t("%s men") % Say.num(float(x[s[0]]["men"]))]
 		for k in ["tank", "ifv", "artillery"]:
 			if float(x[s[0]][k]) >= 1.0:
 				parts.append("%s %d" % [Tx.t(k), int(x[s[0]][k])])
 		_text(box, "·  " + Tx.t(s[1]) % ", ".join(parts), 14, s[2])
 	if int(counted.get("wounded", 0)) > 0:
 		_text(box, "·  " + Tx.one(Say.pick("Раненые вернутся в запас через %d недель: %d", "The wounded are back in the reserve in %d weeks: %d") % [Machines.HEAL_WEEKS, int(counted["wounded"])]), 14, PALE)
-	var left := [Say.pick("людей %d", "men %d") % int(x["left"]["men"])]
+	var left := [Say.pick("людей %s", "men %s") % Say.num(x["left"]["men"])]
 	for k in ["tank", "ifv", "artillery"]:
 		if float(x["ours"][k]) + float(x["left"][k]) >= 1.0:
 			left.append("%s %d" % [Tx.t(k), int(x["left"][k])])
@@ -97,10 +97,10 @@ func _bill(box: Control, x: Dictionary, counted := {}) -> void:
 	_text(box, "·  " + Say.pick("Припасы армии: было %s, стало %s", "The army's supplies: %s before, %s now") % [Say.stores(float(x["sup"][0])), Say.stores(float(x["sup"][1]))], 14, PALE)
 	var spent: Dictionary = x.get("spent", {})
 	if not spent.is_empty():
-		_text(box, "·  " + Say.pick("На подкрепления, укрепления и удары ушло припасов %d", "Reinforcements, field works and strikes took %d supplies") % int(spent["supply"])
+		_text(box, "·  " + Say.pick("На подкрепления, укрепления и удары ушло припасов %s", "Reinforcements, field works and strikes took %s supplies") % Say.num(spent["supply"])
 			+ (Say.pick(", ударов с воздуха: %d", ", air strikes: %d") % int(spent["strikes"]) if int(spent["strikes"]) > 0 else ""), 14, PALE)
-	_text(box, "·  " + Say.pick("Чтобы восполнить потери, нужно людей %d и припасов %d. В тылу есть %d и %d.", "To make the losses good: men %d, supplies %d. The rear has %d and %d.") % [int(ceil(float(x["need"]["manpower"]))), int(ceil(float(x["need"]["supply"]))),
-		int(x["pool"]["manpower"]), int(x["pool"]["supply"])], 14, PALE if float(x["pool"]["manpower"]) >= float(x["need"]["manpower"]) else BAD)
+	_text(box, "·  " + Say.pick("Чтобы восполнить потери, нужно людей %s и припасов %s. В тылу есть %s и %s.", "To make the losses good: men %s, supplies %s. The rear has %s and %s.") % [Say.num(ceilf(float(x["need"]["manpower"]))), Say.num(ceilf(float(x["need"]["supply"]))),
+		Say.num(x["pool"]["manpower"]), Say.num(x["pool"]["supply"])], 14, PALE if float(x["pool"]["manpower"]) >= float(x["need"]["manpower"]) else BAD)
 
 const Machines := preload("../core/gc_machines.gd")
 
@@ -142,7 +142,7 @@ func _pick(box: Control, b: Dictionary, v: Dictionary) -> void:
 	var show := {}
 	var write := func():
 		var all: Dictionary = b["order"]["battle"]["player"]
-		head.text = Say.pick("Кого послать. В сражение идёт: людей %d%s", "Whom to send. To the battle: men %d%s") % [int(all["people"]), _cars(all)]
+		head.text = Say.pick("Кого послать. В сражение идёт: людей %s%s", "Whom to send. To the battle: men %s%s") % [Say.num(all["people"]), _cars(all)]
 		under.text = Say.pick("На вашем участке из них: людей %d%s. Остальные бьются рядом, доля потерь у них та же. На участок помещается до %d человек.", "On your sector: men %d%s. The rest fight next to you and lose the same share. Up to %d men fit on the sector.") % [State.men_in(who), _cars(who), int(most["men"])]
 		for k in show:
 			var per: int = Machines.men_in(k) if State.SQUAD.has(k) else int(Machines.SCALE[k])
@@ -183,14 +183,14 @@ func _side(row: Control, f: String, s: Dictionary, have: Dictionary, col: Color,
 		_general(v, s["generals"][0], f)
 	else:
 		_text(v, Tx.t("No general on the spot"), 13, DIM)
-	_text(v, Say.pick("Войска %s. Людей здесь: %d", "The troops are %s. Men here: %d") % [Say.order(float(s["org"])), int(have["men"])], 13, PALE)
+	_text(v, Say.pick("Войска %s. Людей здесь: %s", "The troops are %s. Men here: %s") % [Say.order(float(s["org"])), Say.num(have["men"])], 13, PALE)
 	var cars := []
 	for k in ["tank", "ifv", "artillery"]:
 		if int(have.get(k, 0)) > 0:
 			cars.append("%s %d" % [Tx.t(k), int(have[k])])
 	_text(v, Say.pick("Техника: %s", "Machines: %s") % (", ".join(cars) if not cars.is_empty() else Say.pick("нет", "none")), 13, PALE)
 	if not sent.is_empty():
-		_text(v, Say.pick("В сражение пойдёт: людей %d%s", "They will send: men %d%s") % [int(sent["people"]), _cars(sent)], 13, col)
+		_text(v, Say.pick("В сражение пойдёт: людей %s%s", "They will send: men %s%s") % [Say.num(sent["people"]), _cars(sent)], 13, col)
 
 func _general(box: Control, g: Dictionary, f: String) -> void:
 	var row := _h(box, 10)

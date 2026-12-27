@@ -171,7 +171,7 @@ func set_course(f: String, line: String, to: int, free := false) -> Dictionary:
 	fd["courses"][line] = to
 	fd["course_turn"][line] = w.turn
 	var o: Dictionary = COURSES[line]["options"][to]
-	var text: String = Tx.t("%s changes course: %s — %s") % [w._fname(f), Tx.t(COURSES[line]["name"]).to_lower(), Tx.t(o["name"]).to_lower()]
+	var text: String = Tx.t("%s changes course. %s: %s") % [w._fname(f), Tx.t(COURSES[line]["name"]), Tx.t(o["name"]).to_lower()]
 	w.note("politics", text, {"faction": f, "line": line, "to": to})
 	return {"ok": true, "text": text}
 
@@ -346,7 +346,7 @@ func describe(ef: Dictionary, f: String) -> String:
 		return Tx.one(Tx.t("%s for %d weeks") % [fx_text(str(ef["key"]), float(ef["add"])), int(ef.get("turns", 8))])
 	if ef.has("line"):
 		var l: Dictionary = COURSES[str(ef["line"])]
-		return Tx.t("new course: %s — %s") % [Tx.t(l["name"]).to_lower(), Tx.t(l["options"][int(ef["to"])]["name"]).to_lower()]
+		return Tx.t("new course (%s): %s") % [Tx.t(l["name"]).to_lower(), Tx.t(l["options"][int(ef["to"])]["name"]).to_lower()]
 	if ef.has("promise"):
 		var ops: Array = sim.offensives.prepared_of(f)
 		return Tx.one(Tx.t("a public promise: %s within %d weeks") % [w.regions[ops[0]["target"]]["name"], int(ef["promise"])]) if not ops.is_empty() and can_promise(f, ops[0]["target"])["ok"] else ""

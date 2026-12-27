@@ -449,7 +449,8 @@ func _enemy(row: Control, v: Dictionary, sketch: bool) -> void:
 	if v["plan"] != "":
 		facts.append(Say.pick("Замысел: %s", "Plan: %s") % Tx.t(ops.PLANS[v["plan"]]["name"]).to_lower())
 	if v["due"] >= 0:
-		facts.append(Say.pick("%s, удар через %s", "%s, the attack in %s") % [Say.ready(float(v["ready"])), Say.over(int(v["due"]))])
+		facts.append(Say.pick("%s, удар через %s", "%s, the attack in %s") % [Say.ready(float(v["ready"])), Say.over(int(v["due"]))]
+			if int(v["due"]) > 0 else Say.pick("%s, удар на этой неделе", "%s, the attack this week") % Say.ready(float(v["ready"])))
 	_text(box, ". ".join(facts.map(func(x): return Say.up(x))) + ".", 14, PALE)
 	var op: Dictionary = ops.find(id)
 	if _f().can_stand(op, player):
@@ -910,7 +911,7 @@ func _chronicle(box: Control, entries: Array, height: int) -> void:
 		v = _v(sc, 1)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for e in (entries if height > 0 else entries.slice(-6)):
-		_text(v, Tx.t("turn %d: %s") % [int(e[0]), str(e[2])], 13, {"good": GOOD, "bad": BAD, "order": GOLD}.get(e[1], DIM))
+		_text(v, Tx.t("turn %d: %s") % [int(e[0]), Tx.the(str(e[2]))], 13, {"good": GOOD, "bad": BAD, "order": GOLD}.get(e[1], DIM))
 
 func _timeline(box: Control, op: Dictionary) -> void:
 	var t := Timeline.new()

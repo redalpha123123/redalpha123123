@@ -358,7 +358,7 @@ func on_army_destroyed(a: Dictionary) -> void:
 			g["army"] = ""
 			if w.rng.randf() < GENERAL_LOST:
 				pool.erase(g)
-				w.note("general", Tx.t("%s general %s is lost with his army") % [_n(a["faction"]), g["name"]], {"faction": a["faction"]})
+				w.note("general", Tx.t("%s: general %s is lost with his army") % [_n(a["faction"]), g["name"]], {"faction": a["faction"]})
 			return
 
 func _news(f: String, d: float) -> void:

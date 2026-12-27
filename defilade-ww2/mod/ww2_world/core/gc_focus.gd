@@ -74,7 +74,7 @@ func end_turn() -> void:
 				fd["focus_done"] = []
 			fd["focus_done"].append(cur["id"])
 			_apply(f, cur["id"])
-			w.note("focus", Tx.t("%s completes %s") % [_n(f), Tx.t(FOCUSES[cur["id"]]["name"])], {"faction": f, "focus": cur["id"]})
+			w.note("focus", Tx.t("%s completes a state programme: %s") % [_n(f), Tx.t(FOCUSES[cur["id"]]["name"])], {"faction": f, "focus": cur["id"]})
 
 func ai_pick(f: String) -> String:
 	var fd: Dictionary = w.factions[f]

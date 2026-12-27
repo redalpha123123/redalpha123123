@@ -201,6 +201,10 @@ func _offensive(tab: String) -> void:
 	c.world.player_events.clear()
 	for op in ops.ops_of(screen.player):
 		op["ask"] = ""
+	if tab in ["ours", "decision", "assault", "week", "incident", "debrief"] and ops.ops_of(screen.player).is_empty() and ops.targets(screen.player).is_empty():
+		print("gc_standalone: %s has no land front, so there is no operation to show" % screen.player)
+		screen.open_offensives.call_deferred("ours")
+		return
 	if tab in ["ours", "decision"] and ops.ops_of(screen.player).is_empty():
 		var t: String = ops.targets(screen.player)[0]
 		var near: Array = ops.free_armies(screen.player, t)
@@ -243,6 +247,9 @@ func _leading(what: String) -> void:
 	var c = screen.campaign
 	var ops = c.sim.offensives
 	var fi = c.sim.field
+	if ops.targets(screen.player).is_empty():
+		print("gc_standalone: %s has no land front, so there is no operation to show" % screen.player)
+		return
 	for old in ops.ops_of(screen.player):
 		c.world.offensives.erase(old)
 	c.world.factions[screen.player]["stock"]["supply"] = 1500.0

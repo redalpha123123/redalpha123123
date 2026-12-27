@@ -612,10 +612,10 @@ func launch(id: String, waves := false) -> bool:
 		op["stage"] = "assault"
 		op["ready0"] = readiness(op)
 		op["seen0"] = exposure(op)
-		_note(op, (Tx.t("Operation %s: %s launches a frontal infantry assault on %s") if op["plan"] == "waves" else Tx.t("Operation “%s” begins: %s attacks %s")) \
+		_note(op, (Tx.t("Operation “%s”: %s launches a frontal infantry assault on %s") if op["plan"] == "waves" else Tx.t("Operation “%s” begins: %s attacks %s")) \
 			% [Tx.t(op["name"]), w._fname(op["faction"]), w.regions[op["target"]]["name"]], true)
 	elif waves:
-		_note(op, Tx.t("Operation %s: %s launches a frontal infantry assault on %s") % [Tx.t(op["name"]), w._fname(op["faction"]), w.regions[op["target"]]["name"]], true)
+		_note(op, Tx.t("Operation “%s”: %s launches a frontal infantry assault on %s") % [Tx.t(op["name"]), w._fname(op["faction"]), w.regions[op["target"]]["name"]], true)
 	return true
 
 func postpone(id: String, turns := 2) -> bool:
@@ -666,6 +666,10 @@ func _note(op: Dictionary, text: String, open := false) -> void:
 			who.append(e)
 	sim.field.record(op, "info", text)
 	w.note("offensive", text, {"faction": op["faction"], "op": op["id"], "region": op["target"], "target": op["enemy"], "open": open, "known": who})
+
+func _found(op: Dictionary, finder: String, text: String) -> void:
+	## What one country's reconnaissance has learned is told to that country alone.
+	w.note("offensive", text, {"faction": op["faction"], "op": op["id"], "region": op["target"], "target": op["enemy"], "open": false, "known": [finder]})
 
 static func visible_to(e: Dictionary, f: String) -> bool:
 	return bool(e.get("open", true)) or f == "" or f in e.get("known", [])
@@ -1011,9 +1015,9 @@ func _detection(op: Dictionary) -> void:
 		var now := minf(100.0, old + _detect_gain(op, e) * rng.randf_range(0.5, 1.5))
 		op["intel"][e] = now
 		if old < SEEN and now >= SEEN:
-			_note(op, Tx.t("Reconnaissance of %s: %s gathers troops in %s") % [w._fname(e), w._fname(op["faction"]), w.regions[op["staging"]]["name"]])
+			_found(op, e, Tx.t("Reconnaissance reports that %s is gathering troops in %s") % [w._fname(op["faction"]), w.regions[op["staging"]]["name"]])
 		elif old < AIM and now >= AIM:
-			_note(op, Tx.t("Reconnaissance of %s: %s is preparing an attack on %s") % [w._fname(e), w._fname(op["faction"]), w.regions[shown_target(op, e)]["name"]])
+			_found(op, e, Tx.t("Reconnaissance reports that %s is preparing an attack on %s") % [w._fname(op["faction"]), w.regions[shown_target(op, e)]["name"]])
 		# An AI defender that knows the target digs faster there.
 		var t := shown_target(op, e)
 		if t != "" and not _is_player(e) and w.regions[t]["owner"] == e:
@@ -1099,7 +1103,7 @@ func _assault_turn(op: Dictionary) -> void:
 		_run_down(op)
 
 func _run_down(op: Dictionary) -> void:
-	_close(op, "failed", Tx.t("Operation %s has been halted without taking its target: %s") % [Tx.t(op["name"]), w.regions[op["target"]]["name"]])
+	_close(op, "failed", Tx.t("Operation “%s” has been halted without taking its target: %s") % [Tx.t(op["name"]), w.regions[op["target"]]["name"]])
 
 func _assault_player(op: Dictionary) -> void:
 	## The player leads the assault: a card every week, or only after a repulse when the commander runs it.
