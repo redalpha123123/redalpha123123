@@ -116,26 +116,32 @@ const COURSE := [
 const LEAN := 4.0                # how hard: 10 points off the course are worth half as much power again
 const LEAN_MAX := 0.45
 
-var _course_key := ""
+var _course_turn := -1
 var _course := []                # [{"by", "on", "x"}]: this week's lean, x > 0 when "by" is ahead of its history
+var _lean := {}                  # country -> {homeland: factor}, for this week
 
 func course(f: String, region: String) -> float:
-	var key := "%d|%d" % [w.turn, w.changes]
-	if key != _course_key:
-		_course_key = key
+	if w.turn != _course_turn:
+		_course_turn = w.turn
 		_course = []
+		_lean = {}
 		if not w.flags.has("free_history"):
 			for c in COURSE:
 				_read_course(c)
-	var m := 1.0
-	for c in _course:
-		if not str(w.regions[region].get("country", "")) in c["on"]:
-			continue
-		if f == c["by"] or w.allied(f, c["by"]):
-			m *= exp(-c["x"])
-		elif w.at_war(f, c["by"]):
-			m *= exp(c["x"])
-	return m
+	if _course.is_empty():
+		return 1.0
+	if not _lean.has(f):
+		var mine := {}
+		for c in _course:
+			var k := 1.0
+			if f == c["by"] or w.allied(f, c["by"]):
+				k = exp(-c["x"])
+			elif w.at_war(f, c["by"]):
+				k = exp(c["x"])
+			for land in c["on"]:
+				mine[land] = float(mine.get(land, 1.0)) * k
+		_lean[f] = mine
+	return float(_lean[f].get(str(w.regions[region].get("country", "")), 1.0))
 
 func held(lands: Array, by: String) -> float:
 	## The share of the key points of these homelands in the hands of a country and its friends.
