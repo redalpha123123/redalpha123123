@@ -285,3 +285,133 @@ func _clash(wt: String) -> void:
 
 func adjective(f: String) -> String:
 	return str(w.factions.get(f, {}).get("adjective", w._fname(f)))
+
+# ------------------------------------------------------------------ what the player sees and orders (ui/gc_navy_desk.gd, ui/gc_map_view.gd)
+## The windows read a navy only through these functions and those above, so that a fleet may later be a list of ships instead of one number.
+
+const RUSH := 3.0                 # the yards can take on so many times what they launch by themselves ...
+const RUSH_LEAST := 0.2           # ... and at least this much strength a week in any country with a coast
+const SLIPS := 8                  # weeks of orders that find room on the slips at once
+
+func refresh() -> void:
+	## Somebody has changed sides between two weeks: strength, dangers and ways are counted anew.
+	_key = ""
+
+func has_coast(f: String) -> bool:
+	return w.regions_of(f).any(func(id): return not coasts(id).is_empty())
+
+func navies(f: String) -> Array:
+	## Every navy worth naming, the strongest first: [{country, strength, side: "own" | "friend" | "foe" | "other"}].
+	var out := []
+	for g in w.factions:
+		if w.factions[g]["alive"] and (g == f or fleet(g) >= 0.5):
+			out.append({"country": g, "strength": fleet(g), "side": "own" if g == f else ("foe" if w.at_war(f, g) else ("friend" if w.allied(f, g) else "other"))})
+	out.sort_custom(func(a, b): return a["strength"] > b["strength"] if a["strength"] != b["strength"] else a["country"] < b["country"])
+	return out
+
+func waters(f: String) -> Array:
+	## The four waters as f sees them: [{id, name, share, ours, friends, foes, by: {country: strength}, danger, rule}].
+	## danger: the average of its zones; rule: "we" | "foe" | "both" | "calm" (no enemy ships there).
+	_fresh()
+	var sums := {}
+	for z in zones:
+		var s: Array = sums.get_or_add(water(z), [0.0, 0])
+		s[0] += danger(f, z)
+		s[1] += 1
+	var out := []
+	for id in WATERS:
+		var x := {"id": id, "name": WATERS[id], "share": float(w.factions.get(f, {}).get("stations", {}).get(id, 0.0)), "ours": station(f, id), "friends": 0.0, "foes": 0.0, "by": {},
+			"danger": float(sums[id][0]) / float(sums[id][1]) if sums.has(id) else 0.0, "rule": "calm"}
+		for g in w.factions:
+			if g == f or not w.factions[g]["alive"] or station(g, id) < 0.05:
+				continue
+			x["by"][g] = station(g, id)
+			if w.at_war(f, g):
+				x["foes"] += station(g, id)
+			elif w.allied(f, g):
+				x["friends"] += station(g, id)
+		if x["foes"] >= 0.5:
+			x["rule"] = "we" if x["danger"] < 0.4 else ("both" if x["danger"] < 0.6 else "foe")
+		out.append(x)
+	return out
+
+func launches(f: String) -> float:
+	## The strength the yards add every week by themselves (the same sum as end_turn's).
+	var fd: Dictionary = w.factions[f]
+	if not fd.has("yard") or not sim.nation.active(f):
+		return 0.0
+	return float(fd["yard"]) * sim.nation.income(f)["supply"] / maxf(1.0, float(fd["base_supply"]))
+
+func slips_a_week(f: String) -> float:
+	return maxf(RUSH_LEAST, RUSH * launches(f)) if has_coast(f) else 0.0
+
+func slips(f: String) -> float:
+	## The strength that can be ordered now. What is not used is kept, up to SLIPS weeks of it.
+	var most := SLIPS * slips_a_week(f)
+	var s: Dictionary = w.factions[f].get("slips", {})
+	return most if s.is_empty() else minf(most, float(s["free"]) + slips_a_week(f) * (w.turn - int(s["turn"])))
+
+func yard_list(_f: String) -> Array:
+	## What the yards of the country can build: [{id, name, text, points, cost}]. One entry until the types of ships are known;
+	## the navy desk shows whatever stands here and orders it by its id.
+	return [{"id": "fleet", "name": "Warships and escorts", "text": "Strength for the whole fleet, shared out over the waters like the ships it has.", "points": 1.0, "cost": SHIP_COST}]
+
+func order_ships(f: String, id: String, n: float) -> Dictionary:
+	## n of an entry of yard_list, as far as the slips have room.
+	for x in yard_list(f):
+		if x["id"] != id:
+			continue
+		var points: float = n * float(x["points"])
+		var free := slips(f)
+		if not has_coast(f):
+			return {"ok": false, "text": "Our country has no coast and builds no warships."}
+		if points <= 0.0 or points > free + 0.001:
+			return {"ok": false, "text": "The slips are full: there is room for %.1f more now, and for %.1f more every week." % [free, slips_a_week(f)]}
+		var r := build(f, points)
+		if not r["ok"]:
+			return {"ok": false, "text": "This order costs %d supplies, and the depots hold %d." % [roundi(points * SHIP_COST), int(w.factions[f]["stock"]["supply"])]}
+		w.factions[f]["slips"] = {"turn": w.turn, "free": maxf(0.0, free - points)}
+		_key = ""
+		return {"ok": true, "text": "The yards deliver %.1f more. The strength of our fleet is now %.1f." % [points, fleet(f)]}
+	return {"ok": false, "text": ""}
+
+func crossing(f: String) -> Array:
+	## The armies of f that are at sea.
+	return w.armies_of(f).filter(func(a): return a.has("voyage"))
+
+func battles(n := 6) -> Array:
+	## The last battles at sea, the newest first (entries of the log).
+	var out := []
+	for i in range(w.log.size() - 1, -1, -1):
+		if str(w.log[i]["kind"]) == "naval":
+			out.append(w.log[i])
+			if out.size() >= n:
+				break
+	return out
+
+func track(from: String, to: String, through: Array) -> Array:
+	## The line of a voyage in degrees, [Vector2(lon, lat)], from coast to coast through the zones. Each step takes the short way round the
+	## world, so the longitude may run past 180 instead of jumping back.
+	var out := []
+	var stops: Array = [w.regions[from].get("lonlat", [0, 0])] + through.filter(func(z): return zones.has(z)).map(func(z): return zones[z]["lonlat"]) + [w.regions[to].get("lonlat", [0, 0])]
+	for s in stops:
+		var p := Vector2(float(s[0]), float(s[1]))
+		if not out.is_empty():
+			p.x = out[-1].x + wrapf(p.x - out[-1].x, -180.0, 180.0)
+		out.append(p)
+	return out
+
+func voyage_track(a: Dictionary) -> Dictionary:
+	## Where an army at sea is: {line: track(), at: Vector2 (lon, lat) of its ships, leg: the point of the line they have passed}.
+	var v: Dictionary = a["voyage"]
+	var through: Array = v.get("zones", [])
+	var weeks := int(v.get("weeks", 0))
+	if through.is_empty():
+		var x := way(a["faction"], a["region"], v["to"])
+		through = x["zones"]
+		weeks = int(x["weeks"])
+	var line := track(a["region"], v["to"], through)
+	weeks = maxi(weeks, int(v["left"]))
+	var done := clampf(float(weeks - int(v["left"])) / maxf(1.0, weeks), 0.0, 1.0)
+	var x := clampf(done * (line.size() - 1), 0.35, line.size() - 1.35)      # neither in the port it left nor in the one it makes for
+	return {"line": line, "at": line[int(x)].lerp(line[int(x) + 1], x - int(x)), "leg": int(x)}
