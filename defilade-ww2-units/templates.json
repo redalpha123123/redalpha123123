@@ -1,0 +1,64 @@
+{
+  "_note": "What an army of each kind is made of, in unit types of units.json. 'default' has the ten kinds of tools/world/armies.txt and six more that events may use (mar para part mech brk fort); a country's own entry wins. When a country does not have a type at that date, follow the type's 'fallback' in units.json. 'recruit' is what the computer raises as a new army (gc_ai.gd DOCTRINE and DEFAULT).",
+  "default": {
+    "inf": {"rifles": 5, "mg": 1, "at": 1, "mortar": 1, "artillery": 1},
+    "big": {"rifles": 8, "mg": 2, "at": 1, "mortar": 2, "artillery": 1, "heavy_gun": 1},
+    "gar": {"rifles": 3, "mg": 1},
+    "min": {"rifles": 2},
+    "mot": {"motorised": 4, "mg": 1, "armoured_car": 1, "ifv": 1, "at": 1, "artillery": 1},
+    "pz": {"motorised": 3, "ifv": 3, "tank": 3, "armoured_car": 1, "at": 1, "artillery": 1},
+    "arm": {"rifles": 3, "tankette": 1, "ifv": 1, "tank": 1, "at": 1, "artillery": 1},
+    "cav": {"cavalry": 6, "mg": 1},
+    "mil": {"rifles": 3, "militia": 3, "mg": 1},
+    "mtn": {"mountain": 5, "mg": 1, "mortar": 2, "recon": 1},
+    "mar": {"marines": 5, "mg": 1, "mortar": 1},
+    "para": {"paratroops": 5, "mortar": 1, "tank_hunters": 1},
+    "part": {"partisans": 5},
+    "mech": {"motorised": 3, "halftrack": 2, "tank": 4, "assault_gun": 1, "armoured_car": 1, "at": 1, "sp_artillery": 1},
+    "brk": {"engineers": 3, "mg": 1, "tank_heavy": 2, "assault_gun": 1, "heavy_gun": 2, "rocket_artillery": 1},
+    "fort": {"rifles": 3, "mg": 3, "at": 2, "aa_gun": 1, "heavy_gun": 1}
+  },
+  "DEU": {
+    "pz": {"motorised": 3, "mg": 1, "tankette": 3, "ifv": 3, "tank": 1, "armoured_car": 1, "at": 1, "artillery": 1},
+    "mot": {"motorised": 5, "mg": 1, "armoured_car": 2, "at": 1, "artillery": 1}
+  },
+  "POL": {
+    "arm": {"rifles": 3, "tankette": 2, "ifv": 2, "at": 1, "artillery": 1},
+    "cav": {"cavalry": 4, "mg": 1, "at": 1, "tankette": 1}
+  },
+  "GBR": {
+    "arm": {"motorised": 2, "tankette": 3, "tank": 1, "at": 1, "artillery": 1},
+    "mot": {"motorised": 4, "mg": 1, "armoured_car": 1, "tankette": 2, "at": 1, "artillery": 1}
+  },
+  "FRA": {
+    "arm": {"rifles": 3, "ifv": 2, "tank": 1, "at": 1, "artillery": 1}
+  },
+  "ITA": {
+    "arm": {"rifles": 3, "tankette": 4, "tank": 1, "at": 1, "artillery": 1}
+  },
+  "JPN": {
+    "arm": {"rifles": 3, "tankette": 2, "ifv": 1, "tank": 1, "at": 1, "artillery": 1}
+  },
+  "SOV": {
+    "arm": {"rifles": 3, "ifv": 3, "at": 1, "artillery": 1},
+    "pz": {"motorised": 3, "ifv": 5, "armoured_car": 2, "tank": 1, "at": 1, "artillery": 1}
+  },
+  "USA": {
+    "arm": {"rifles": 3, "ifv": 3, "at": 1, "artillery": 1}
+  },
+  "CHI": {
+    "mil": {"rifles": 4, "militia": 2, "mg": 1}
+  },
+  "CCP": {
+    "mil": {"rifles": 3, "partisans": 4, "mg": 1}
+  },
+  "recruit": {
+    "default": {"rifles": 5, "mg": 1, "at": 1},
+    "DEU": {"rifles": 6, "mg": 1, "at": 1, "mortar": 1},
+    "SOV": {"rifles": 7, "mg": 1, "mortar": 1},
+    "USA": {"rifles": 5, "mg": 1, "at": 1, "mortar": 1},
+    "JPN": {"rifles": 5, "mg": 1, "mortar": 1},
+    "CHI": {"rifles": 4, "militia": 2, "mg": 1},
+    "CCP": {"rifles": 3, "partisans": 2}
+  }
+}
