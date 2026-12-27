@@ -145,7 +145,8 @@ func note(kind: String, text: String, extra := {}) -> void:
 	if hush and kind == "peace":
 		return
 	var e := {"turn": turn, "kind": kind, "text": text}
-	e.merge(extra)
+	for k in extra:
+		e.get_or_add(k, as_read(extra[k]) if extra[k] is float else extra[k])
 	log.append(e)
 
 const MONTH_WEEKS := 4

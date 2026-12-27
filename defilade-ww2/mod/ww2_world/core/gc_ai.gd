@@ -86,6 +86,7 @@ var _mass := {}                  # region -> number of its landmass
 func look_anew() -> void:
 	## Before the generals think: the player may have divided, joined or lost armies since the last look.
 	_key = ""
+	_look()                          # right away: the recruiting offices ask before the fronts do
 
 func _look() -> void:
 	var key := "%d|%d|%d|%d" % [w.turn, w.changes, w.wars.size(), w.armies.size()]
