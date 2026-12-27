@@ -444,7 +444,10 @@ func assign_generals(f: String) -> void:
 	## Every army gets a general: free real ones first (best level to the biggest army), then fictional ones.
 	var pool: Array = w.factions[f].get("generals", [])
 	var by_id := {}
-	for g in pool:
+	for g in pool.duplicate():
+		if by_id.has(g["id"]):        # old saves have two men with one id: the second goes home
+			pool.remove_at(pool.rfind(g))
+			continue
 		by_id[g["id"]] = g
 		if g["army"] != "" and (not w.armies.has(g["army"]) or w.armies[g["army"]].get("general", "") != g["id"]):
 			g["army"] = ""

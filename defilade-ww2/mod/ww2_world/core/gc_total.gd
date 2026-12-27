@@ -49,7 +49,9 @@ func state(f: String) -> String:
 	return str(w.factions.get(f, {}).get("state", ""))
 
 func calm(f: String, foes := []) -> void:
-	## Peace with everybody (or with those named), told in one line.
+	## Peace with everybody (or with those named), told in one line. The governments in exile sign as well, or they would come home to a war.
+	if foes.is_empty():
+		_reconcile(f, func(g): return not w.factions[g]["alive"])
 	var all: Array = foes if not foes.is_empty() else w.enemies_of(f)
 	if all.is_empty():
 		return
@@ -59,6 +61,15 @@ func calm(f: String, foes := []) -> void:
 	w.hush = false
 	if all.size() > 1:
 		w.note("peace", "%s is at peace: the war with %s and %d others is over" % [w._fname(f), w._fname(_biggest(all)), all.size() - 1], {"a": f, "b": _biggest(all)})
+
+func _reconcile(f: String, who: Callable) -> void:
+	## Quiet peace with those of its enemies.
+	var hush: bool = w.hush
+	w.hush = true
+	for g in w.factions:
+		if g != f and w.at_war(f, g) and who.call(g):
+			w.make_peace(f, g)
+	w.hush = hush
 
 func _biggest(list: Array) -> String:
 	var best: String = list[0]
@@ -215,6 +226,7 @@ func enter(f: String, bloc: String, words := "") -> void:
 		if w.at_war(f, g):
 			w.make_peace(f, g)
 	w.factions[f]["alliance"] = bloc
+	_reconcile(f, func(g): return w.alliance_of(g) == bloc)
 	for g in foes:
 		if g != f and w.alliance_of(g) != bloc:
 			w.open_war(f, g)
@@ -236,9 +248,7 @@ func drawn_in(attacker: String, target: String) -> void:
 				best = al
 	if best == "":
 		return
-	for g in members(best):
-		if w.at_war(g, target):
-			w.make_peace(g, target)
+	_reconcile(target, func(g): return w.alliance_of(g) == best)
 	w.factions[target]["alliance"] = best
 	for g in members(w.alliance_of(attacker)):          # the attacker's friends who fight that bloc already
 		if not w.at_war(g, target) and members(best).any(func(m): return m != target and w.at_war(g, m)):
@@ -430,6 +440,7 @@ func _switch(f: String, by: String) -> void:
 			if members(side).any(func(m): return w.at_war(g, m)):
 				w.open_war(f, g)
 	if w.regions_of(f).is_empty():
+		_surrender_army(f)
 		w.factions[f]["alive"] = false
 		w.factions[f]["state"] = "exile"
 	else:
@@ -498,6 +509,8 @@ func revive(f: String) -> void:
 	fd["stability"] = maxf(50.0, float(fd.get("stability", 50.0)))
 	fd["stock"]["supply"] = maxf(300.0, float(fd["stock"]["supply"]))
 	fd["stock"]["manpower"] = maxf(200.0, float(fd["stock"]["manpower"]))
+	if w.alliance_of(f) != "":           # who has come over to its side in the meantime is no enemy any more
+		_reconcile(f, func(g): return w.alliance_of(g) == w.alliance_of(f))
 
 func freed(id: String, taker: String) -> String:
 	## Who gets a region that `taker` has just won: its rightful owner when that country fights on the taker's side (also from exile).
