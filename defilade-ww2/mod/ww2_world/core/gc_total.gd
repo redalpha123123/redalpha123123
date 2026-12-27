@@ -588,6 +588,7 @@ func vichy(by: String) -> void:
 	v["home_vp"] = maxf(1.0, home_vp_now("VIC"))
 	v["home_vp"] = 1.0
 	_new_capital("FRA") if not w.regions_of("FRA").is_empty() else null
+	w.factions["FRA"]["leader"] = {"name": "Charles de Gaulle", "name_en": "Charles de Gaulle", "title": "Leader of the Free French", "photo": ""}
 	w.note("exile", "Marshal Pétain signs an armistice. His government in Vichy keeps the south and most of the empire; de Gaulle calls on the French to fight on", {"faction": "VIC"})
 
 func evacuate(of: Array, lands: Array, lose := {"men": 0.15, "arms": 0.6}) -> int:

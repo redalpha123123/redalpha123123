@@ -315,7 +315,7 @@ func _clash(wt: String) -> void:
 	sim.nation._news(won, 1.0)
 	sim.nation._news(lost, -1.0)
 	var coast: Array = zones[at]["coast"]
-	w.note("naval", "Battle at sea, %s: the %s fleet beats the %s. Losses: %d and %d in fleet strength" % [zones[at]["name"], adjective(won), adjective(lost), maxi(1, roundi(small)), maxi(1, roundi(big))],
+	w.note("naval", "Battle at sea, %s: the %s fleet beats the %s. The winner loses %d in strength, the loser %d" % [zones[at]["name"], adjective(won), adjective(lost), maxi(1, roundi(small)), maxi(1, roundi(big))],
 		{"faction": won, "with": lost, "zone": at, "region": coast[0] if not coast.is_empty() else ""})
 
 func adjective(f: String) -> String:

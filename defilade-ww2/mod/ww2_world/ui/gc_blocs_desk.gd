@@ -378,9 +378,9 @@ func open_verdict(d: Dictionary, again: Callable) -> void:
 			won += int(a["fights"][g])
 	if n > 0:
 		_text(box, "Battles under your command: %d, won: %d." % [n, won], 14, GOOD if won * 2 >= n else PALE)
-	for s in [["ours", "Our losses in the war: %d men.", BAD], ["theirs", "Losses of the countries we fought against: %d men.", GOOD]]:
+	for s in [["ours", "Our losses in the war: %s men.", BAD], ["theirs", "Losses of the countries we fought against: %s men.", GOOD]]:
 		if float(d[s[0]].get("infantry", 0.0)) >= 1.0:
-			_text(box, s[1] % int(d[s[0]]["infantry"]), 14, s[2])
+			_text(box, s[1] % Say.men(float(d[s[0]]["infantry"])), 14, s[2])
 	_wide(_foot, Tx.t("Play on from here"), _close).alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_wide(_foot, Tx.t("New campaign"), func():
 		_close()

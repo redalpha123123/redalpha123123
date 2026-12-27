@@ -144,7 +144,8 @@ func _yards(list: Control) -> void:
 		return
 	var stock := float(campaign.world.factions[player]["stock"]["supply"])
 	var free: float = sea.slips(player)
-	_text(v, "Every week the yards launch a strength of %.2f by themselves. For supplies they build more: there is room for %.1f now, and room for %.1f comes free every week." % [sea.launches(player), free, sea.slips_a_week(player)], 14, PALE)
+	_text(v, ("Every week the yards launch a strength of %.2f by themselves." % sea.launches(player) if sea.launches(player) >= 0.005 else "The yards launch nothing by themselves.")
+		+ " For supplies they build more: there is room for %.1f now, and room for %.1f comes free every week." % [free, sea.slips_a_week(player)], 14, PALE)
 	for x in sea.yard_list(player):
 		_text(v, x["name"], 15, GOLD)
 		_text(v, "%s Strength %s for %d supplies." % [x["text"], _n(float(x["points"])), int(x["cost"])], 13, DIM)
@@ -179,7 +180,7 @@ func _crossing(list: Control) -> void:
 		_text(t, "%s, from %s" % [K.title(a), _name(a["region"])], 15, PALE)
 		_text(t, K.duty(a)["text"], 13, BLUE)
 		var bad := float(a["voyage"]["danger"])
-		_text(t, Say.up(_sea().danger_word(bad)) + (". About %d men may be lost" % (roundi(campaign.sim.machines.men_of(a) * _sea().losses(bad) / 10.0) * 10) if _sea().losses(bad) > 0.0 else "") + ".", 13, BAD if bad >= 0.5 else DIM)
+		_text(t, Say.up(_sea().danger_word(bad)) + (". About %s men may be lost" % Say.men(campaign.sim.machines.men_of(a) * _sea().losses(bad)) if _sea().losses(bad) > 0.0 else "") + ".", 13, BAD if bad >= 0.5 else DIM)
 		_button(h, "On the map", func():
 			_close()
 			show_asked.emit(a["region"], a["id"]))
