@@ -20,6 +20,7 @@ dump, an airfield or a battery when we attack; their battery, their tanks and ou
 the enemy really has there, so nobody is added but a truck at a dump or an airfield.
 
 - The list under the buttons of the battle sends a team at a target, puts the guns on it or shows it. It works while the officers are in command too.
+- Mortars nobody has scouted are not on the card or the list; they turn up when they fire on the position we have taken.
 - What falls changes the war on the map: weeks of digging are lost, armies go short, orders break down, an airfield brings fewer air strikes for weeks.
 - TARGETS on the map lists what a raiding party can go for this week: an outpost, a battery, parked tanks or an airfield.
 - 330 real airfields are on the map, each from the month it was built.
