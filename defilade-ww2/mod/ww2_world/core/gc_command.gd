@@ -30,12 +30,18 @@ func number(a: Dictionary) -> int:
 	if w.factions.get(a["faction"], {}).get("ai", true):
 		return int(str(a["id"]).trim_prefix("A"))
 	if not a.has("no"):
-		var fd: Dictionary = w.factions[a["faction"]]
-		for x in w.armies_of(a["faction"]):
-			if not x.has("no"):
-				fd["army_no"] = int(fd.get("army_no", 0)) + 1
-				x["no"] = fd["army_no"]
+		count(a["faction"])
 	return int(a["no"])
+
+func count(f: String) -> void:
+	## New armies of the player get their numbers when the week is over, whether somebody looks at them or not.
+	if not w.factions.has(f) or w.factions[f].get("ai", true):
+		return
+	var fd: Dictionary = w.factions[f]
+	for x in w.armies_of(f):
+		if not x.has("no"):
+			fd["army_no"] = int(fd.get("army_no", 0)) + 1
+			x["no"] = fd["army_no"]
 
 func title(a: Dictionary) -> String:
 	var n := number(a)

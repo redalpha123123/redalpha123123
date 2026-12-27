@@ -60,6 +60,7 @@ func new_game(data_dir: String, scenario_file: String, world_seed: int, player_f
 	sim.total.start()
 	sim.events.apply_setup()
 	sim.outcome.begin(player)
+	sim.command.count(player)
 
 static func read_scenario(data_dir: String, scenario_file: String) -> Dictionary:
 	## A scenario may build on another: {"base": "scenario.json", ...overrides}, base relative to its folder.
@@ -121,6 +122,7 @@ func load_game(path: String, player_faction := "", data_root := "") -> bool:
 		player_faction = saved_player(world)
 	_wire(player_faction)
 	sim.outcome.begin(player)
+	sim.command.count(player)
 	return true
 
 static func saved_player(w) -> String:

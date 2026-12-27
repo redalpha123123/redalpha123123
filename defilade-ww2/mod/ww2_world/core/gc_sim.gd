@@ -243,9 +243,12 @@ func finish_turn() -> Array:
 	giant.end_turn()
 	staff.end_turn()
 	check_victory()
+	w.offensives = w.offensives.filter(func(op): return w.factions[op["faction"]]["alive"])       # what a fallen country was preparing
 	machines.close_week()
 	w.next_week()
 	machines.open_week()
+	for f in w.factions:
+		command.count(f)
 	update_supply()          # the player sees the roads as they are after the week, and the AI plans with them
 	_busy = false
 	return captured
@@ -1137,6 +1140,13 @@ func _victory_world() -> void:
 		if w.regions_of(f).is_empty():
 			fd["alive"] = false
 			fd["state"] = "exile" if w.alliance_of(f) != "" else "beaten"
+			for a in w.armies_of(f):
+				dissolve(a, true)
+			if fd["state"] == "beaten":      # nobody is left who could fight on: its wars are over
+				w.hush = true
+				for e in w.enemies_of(f):
+					w.make_peace(f, e)
+				w.hush = false
 			w.note("defeat", Tx.t("%s is wiped off the map") % w._fname(f), {"faction": f})
 		elif w.regions.has(fd["capital"]) and w.regions[fd["capital"]]["owner"] != f:
 			var best := ""
