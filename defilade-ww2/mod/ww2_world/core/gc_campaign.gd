@@ -54,6 +54,8 @@ func new_game(data_dir: String, scenario_file: String, world_seed: int, player_f
 	var scenario = read_scenario(data_dir, scenario_file)
 	world.setup(units, regions, scenario, world_seed)
 	world.difficulty = Difficulty.chosen
+	if Difficulty.free_war:
+		world.flags["free_history"] = true
 	merge_country_info(data_dir.path_join(scenario_file.get_base_dir()))
 	world.events_dir = str(scenario.get("events_dir", ""))
 	_wire(player_faction)

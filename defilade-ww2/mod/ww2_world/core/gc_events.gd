@@ -11,6 +11,7 @@ extends RefCounted
 ## until answered, or until the next turn starts (then the option with the highest "ai" is taken).
 
 const Tx := preload("gc_text.gd")
+const Words := preload("gc_staff_words.gd")
 const Lang := preload("gc_lang.gd")
 const Radiant := preload("gc_radiant.gd")
 const MAX_PER_COUNTRY := 1        # new events a country gets in one turn (generic ANY events not counted)
@@ -391,7 +392,7 @@ func describe_effects(list: Array, this: String, here: String) -> Array:
 			"stat":
 				var f := who(ef.get("of", "THIS"), this, here)
 				var add := float(ef.get("add", 0))
-				s = "%s %s%.0f" % [Tx.t("stat:" + str(ef["stat"])), "+" if add >= 0 else "−", absf(add)]
+				s = "%s %s%s" % [Tx.t("stat:" + str(ef["stat"])), "+" if add >= 0 else "−", Words.men(absf(add)) if str(ef["stat"]) == "manpower" else "%.0f" % absf(add)]
 				if f != this:
 					s = w._fname(f) + ": " + s
 			"unrest":

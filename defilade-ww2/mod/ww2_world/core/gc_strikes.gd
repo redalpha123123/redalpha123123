@@ -209,11 +209,11 @@ func strike(f: String, weapon: String, region: String) -> Dictionary:
 			e["burnt"] = burnt
 			if d["tier"] == "deep" and sim.machines.strike_works(region):
 				e["works"] = true
-			text = (Tx.t("a supply column burns, -%d supply") if scene == "column" else Tx.t("a depot in a village burns, -%d supply")) % int(round(burnt))
+			text = (Tx.t("a supply column burns and %d supplies are lost") if scene == "column" else Tx.t("a depot in a village burns and %d supplies are lost")) % int(round(burnt))
 		if rng.randf() < float(d["roads"]) and int(r.get("infra", 3)) > 1:
 			r["infra"] = int(r.get("infra", 3)) - 1
 			e["roads"] = true
-			text += Tx.t(", roads and rail cut")
+			text += Tx.t(", roads and railways are cut")
 		text += sim.logistics.on_strike(region, d, power, e.get("roads", false))   # traffic and front depots
 		var prep: Dictionary = sim.offensives.on_strike(f, region, d, power)   # an operation prepared there
 		e["set_back"] = prep["set_back"]

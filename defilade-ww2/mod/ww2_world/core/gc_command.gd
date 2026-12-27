@@ -26,12 +26,13 @@ func _init(world, simulation) -> void:
 # ------------------------------------------------------------------ names
 
 func number(a: Dictionary) -> int:
-	## The player's armies are counted from one; a foreign army keeps the number it was made with.
-	if w.factions.get(a["faction"], {}).get("ai", true):
+	## Every country counts its armies from one. An army that goes over to another country gets a number there (gc_total._hand_army).
+	var f: String = a["faction"]
+	if not w.factions.has(f):
 		return int(str(a["id"]).trim_prefix("A"))
 	if not a.has("no"):
-		var fd: Dictionary = w.factions[a["faction"]]
-		for x in w.armies_of(a["faction"]):
+		var fd: Dictionary = w.factions[f]
+		for x in w.armies_of(f) + ([a] if not w.armies.has(a["id"]) else []):
 			if not x.has("no"):
 				fd["army_no"] = int(fd.get("army_no", 0)) + 1
 				x["no"] = fd["army_no"]
@@ -188,7 +189,7 @@ func _by_sea(a: Dictionary, to: String, landing: bool) -> Dictionary:
 	return out
 
 func sea_terms(x: Dictionary) -> String:
-	return ", %s, %d supplies" % [sim.sea.danger_word(float(x["danger"])), int(x["cost"])] + (", about %d men may be lost on the way" % int(x["risk"]) if int(x["risk"]) > 0 else "")
+	return ", %s, %d supplies" % [sim.sea.danger_word(float(x["danger"])), int(x["cost"])] + (", about %s men may be lost on the way" % Words.men(x["risk"]) if int(x["risk"]) > 0 else "")
 
 func port_near(a: Dictionary) -> Dictionary:
 	## The nearest coast an army can march to: {to, weeks}, {} when there is none.
@@ -440,7 +441,7 @@ func split_plan(a: Dictionary, share: Dictionary) -> Dictionary:
 	var out := {"ok": true, "text": "", "units": units, "people": people, "machines": machines}
 	if people < PART_MEN or men - people < PART_MEN:
 		out["ok"] = false
-		out["text"] = Words.pick("В каждой части должно остаться не меньше %d человек", "Each part needs at least %d men") % PART_MEN
+		out["text"] = Words.pick("В каждой части должно остаться не меньше %s человек", "Each part needs at least %s men") % Words.men(PART_MEN)
 	return out
 
 func can_split(a: Dictionary) -> Dictionary:

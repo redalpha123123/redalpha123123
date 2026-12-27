@@ -587,7 +587,7 @@ func _can_leave(a: Dictionary, keep: Array) -> bool:
 
 func _expedition(f: String, c: String) -> float:
 	## How much more the Western Allies would ship together to the land of this country.
-	if not w.alliance_of(f) in WESTERN or c == f or w.turn >= int(NOT_BEFORE.get(c, 0)):
+	if not w.alliance_of(f) in WESTERN or c == f or w.turn >= int(NOT_BEFORE.get(c, 0)) or w.flags.has("free_history"):
 		return INF
 	var p := 0.0
 	for a in w.armies.values():
@@ -646,7 +646,7 @@ func _may_land(f: String, t: String) -> bool:
 	if not w.alliance_of(f) in WESTERN or r["owner"] != "JPN" and sim.total.home_share(r["owner"]) < 0.4:
 		return true
 	var c := str(r.get("country", ""))
-	return w.turn >= int(NOT_BEFORE.get(c, 0))
+	return w.turn >= int(NOT_BEFORE.get(c, 0)) or w.flags.has("free_history")
 
 func _shore_defence(f: String, t: String) -> float:
 	var p := defence_at(t, f)

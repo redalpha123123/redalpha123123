@@ -60,7 +60,7 @@ func calm(f: String, foes := []) -> void:
 		w.make_peace(f, e)
 	w.hush = false
 	if all.size() > 1:
-		w.note("peace", "%s is at peace: the war with %s and %d others is over" % [w._fname(f), w._fname(_biggest(all)), all.size() - 1], {"a": f, "b": _biggest(all)})
+		w.note("peace", "%s is at peace: the war with %s and %s is over" % [w._fname(f), w._fname(_biggest(all)), "one other country" if all.size() == 2 else "%d other countries" % (all.size() - 1)], {"a": f, "b": _biggest(all)})
 
 func _biggest(list: Array) -> String:
 	var best: String = list[0]
@@ -852,11 +852,11 @@ func describe(ef: Dictionary, this: String) -> String:
 		"truce":
 			return "neither %s nor %s may attack the other for %d weeks" % [w._fname(str(ef["a"])), w._fname(str(ef["b"])), int(ef.get("turns", 200))]
 		"fleet":
-			return "fleet of %s %+d" % [name, int(add)]
+			return "the fleet of %s %s by %d" % [name, "grows" if add > 0.0 else "shrinks", absi(int(add))]
 		"yard":
-			return "shipyards of %s work faster" % name if add > 0.0 else "shipyards of %s work slower" % name
+			return "the shipyards of %s work %s" % [name, "faster" if add > 0.0 else "more slowly"]
 		"industry":
-			return "supply income of %s %+d%%" % [name, roundi(add * 100.0)]
+			return "the supply income of %s %s by %d%%" % [name, "grows" if add > 0.0 else "falls", absi(roundi(add * 100.0))]
 		"fall":
 			return "%s capitulates" % name
 		"switch":
@@ -866,11 +866,11 @@ func describe(ef: Dictionary, this: String) -> String:
 		"torch":
 			return "French Africa goes over to the Allies, Germany occupies the south of France"
 		"shock":
-			return "armies of %s: organisation %+d%%" % [name, roundi(add * 100.0)]
+			return "the armies of %s are %s" % [name, "rested and in good order" if add > 0.0 else ("thrown into confusion" if add <= -0.3 else "tired and in some disorder")]
 		"edge":
 			var much := roundi(absf(float(ef["mult"]) - 1.0) * 100.0)
-			return "armies of %s fight %d%% %s%s%s" % [name, much, "better" if float(ef["mult"]) > 1.0 else "worse", " there" if ef.has("in") else "",
-				" for %d weeks" % int(ef["turns"]) if int(ef["turns"]) < 200 else " from now on"]
+			return "the armies of %s fight %d%% %s%s%s" % [name, much, "better" if float(ef["mult"]) > 1.0 else "worse", " there" if ef.has("in") else "",
+				" for %d weeks" % int(ef["turns"]) if int(ef["turns"]) < 200 else " from now on"] + (". " + str(ef["why"]) if str(ef.get("why", "")) != "" else "")
 		"tide":
 			return "the ships of %s count %s in %s for %d weeks" % [name, "%.1f times" % float(ef["mult"]), sim.sea.WATERS[str(ef["water"])], int(ef["turns"])]
 		"evacuate":

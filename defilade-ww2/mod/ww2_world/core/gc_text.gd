@@ -33,23 +33,22 @@ const EN := {"news:all": "all", "news:main": "main", "news:off": "none", "AUTO O
 	"OPERATIONS HEADQUARTERS": "OPERATIONS", "RECRUIT IN SELECTED": "RECRUIT", "Focus: %s (%d)": "%s (%d wk)",
 	"BACK TO DEFILADE": "CLOSE THE MAP",
 	"mg": "machine guns", "at": "anti-tank squads", "ifv": "armoured carriers", "tank": "tanks", "artillery": "guns", "mortar": "mortars", "rifles": "riflemen", "infantry": "infantry",
-	"IFVs": "Carriers", "IFVs %d": "carriers %d", "apc": "armoured carrier", "ammo_truck": "ammunition lorry", "turn %d: %s": "week %d: %s",
+	"apc": "armoured carrier", "ammo_truck": "ammunition lorry", "turn %d: %s": "week %d: %s",
 	# a campaign map of the whole world
 	"Highway (zoom in)": "Main road (zoom in)", "Strike last turn (ring: shot down)": "Raid or shelling last week (ring: it failed)",
 	"Click your region, then a neighbour, to move every army there; from a port, click a friendly port to ship them, or an enemy port to land.":
 		"Click one of your armies, then right-click where it should go. Armies cross the sea on their own if the way is open.",
+	"Fire wave": "Artillery preparation", "Occupied (core of another)": "Occupied land of another country", "Rising / movement (outlined)": "Land held by a rising", "Cut off from capital": "Cut off from the capital",
 	# what agents do (gc_ops.gd)
-	"Cyber attack": "Cut their telephone lines", "networks of %s go dark": "the telephone and telegraph lines of %s go dead",
-	"Disinformation": "Spread rumours", "a wave of fakes in %s": "false rumours run through %s",
 	"%s home guard holds %s": "%s: the home guard holds %s",
-	"No suitable region": "There is no suitable district", "Target is gone": "That country holds no land any more", "Unmarked soldiers": "Soldiers in plain clothes", "men without insignia take %s": "men in plain clothes seize %s",
+	"No suitable region": "There is no suitable district", "Target is gone": "That country holds no land any more",
 	# diplomacy (gc_diplomacy.gd)
 	"Only NATO and CSTO take members": "This alliance does not take new members",
 	"Truce with %s until turn %d": "Truce with %s until week %d", "Next campaign in %d turns": "The next one is possible in %d weeks",
 	"Agents busy for %d more turns": "The agents are busy for %d more weeks", "Ready in %d turns": "Ready in %d weeks", "Works under way: %d turns": "Work is under way: %d weeks",
 	"Last turn": "Last week", "Done this turn": "Done this week", "unrest in %s for %d turns": "unrest in %s for %d weeks", "aid to %s: %d supply a turn": "aid to %s: %d supplies a week", "Economy, locked for %d turns": "The economy cannot be changed again for %d weeks",
 	# newspapers and events (gc_event_card.gd)
-	"THE CONTINENTAL HERALD": "THE WORLD HERALD", "HYBRID WAR": "SECRET WAR", "MAIN STORY": "DISPATCHES", "JIHADISM": "UPRISING", "In the photo: %s": "In the picture: %s", "Photo: %s, %s": "Picture: %s, %s", "photo coming": ""}
+	"THE CONTINENTAL HERALD": "THE WORLD HERALD", "In the photo: %s": "In the picture: %s", "Photo: %s, %s": "Picture: %s, %s", "photo coming": ""}
 
 static func t(s: String) -> String:
 	if lang == "en":
@@ -85,7 +84,19 @@ static func the(s: String) -> String:
 		s = parts[0]
 		for p in parts.slice(1):
 			s += (" " if s.right(1) in [".", "!", "?", ":"] else ". ") + p.left(1).to_upper() + p.substr(1)
+	if s.contains("Chinese Communists "):
+		s = _many(s)
 	return _inside.sub(_start.sub(s, "$1The $2", true), "the $1$2", true)
+
+static var _verb := RegEx.create_from_string("(^|[.!?\\n] ?)Chinese Communists ([a-z]+s)\\b")
+
+static func _many(s: String) -> String:
+	## The rules write every country in the singular: "Chinese Communists joins" -> "The Chinese Communists join".
+	for m in _verb.search_all(s):
+		var v := m.get_string(2)
+		var plural: String = {"is": "are", "has": "have", "loses": "lose"}.get(v, v.left(-2) if v.ends_with("ches") or v.ends_with("shes") else v.left(-1))
+		s = s.replace(m.get_string(), m.get_string(1) + "The Chinese Communists " + plural)
+	return s
 
 static func one(s: String) -> String:
 	## "in 1 weeks" -> "in 1 week".
@@ -361,7 +372,6 @@ const RU := {
 	"New campaign: choose your country": "Новая кампания: выберите страну",
 	"Start": "Начать",
 	"Begin": "Начать",
-	"Europe, July 2027": "Европа, июль 2027",
 	"Close": "Закрыть",
 	"Continue": "Дальше",
 	"Done.": "Готово.",

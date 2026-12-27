@@ -68,7 +68,15 @@ func _front_page() -> void:
 	if running:
 		var go := _wide(box, "Continue the campaign: %s, week %d" % [_country(player), int(campaign.world.turn)], _close, GOLD)
 		go.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_levels(box, low)
+	if low:                          # a small window: both switches on one line, both sentences under it
+		var both := _h(box, 24)
+		for v in [_v(both, 2), _v(both, 2)]:
+			v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_levels(both.get_child(0), low)
+		_course(both.get_child(1), low)
+	else:
+		_levels(box)
+		_course(box)
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 8 if low else 12)
@@ -131,6 +139,21 @@ func _levels(box: Control, low := false) -> void:
 		if low:
 			b.custom_minimum_size.y = 26
 	_text(box, Difficulty.about(Difficulty.chosen), 13 if low else 14, DIM, true)
+
+func _course(box: Control, low := false) -> void:
+	## Whether the war of the others follows the real one (core/gc_total.gd COURSE).
+	var row := _h(box, 6)
+	_text(row, "Course of the war", 14 if low else 15, GOLD).custom_minimum_size.x = 150
+	for x in [["Close to history", false], ["Free", true]]:
+		var b := _button(row, x[0], func():
+			Difficulty.free_war = x[1]
+			_build())
+		b.toggle_mode = true
+		b.set_pressed_no_signal(Difficulty.free_war == x[1])
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if low:
+			b.custom_minimum_size.y = 26
+	_text(box, Difficulty.course_about(), 13 if low else 14, DIM, true)
 
 func _countries() -> void:
 	var box := _card()

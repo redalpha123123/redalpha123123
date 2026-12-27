@@ -349,5 +349,9 @@ class Gauge extends Control:
 			draw_line(Vector2(i * 5.0, size.y - 1), Vector2(i * 5.0 + 4.0, size.y - 6), Color(1, 0.97, 0.88, 0.25), 1.0)
 		var fs := 14
 		var vw := f.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(f, Vector2(1, size.y - 11), label, HORIZONTAL_ALIGNMENT_LEFT, maxf(20.0, size.x - vw - 10.0), fs, Color(0.35, 0.30, 0.23))
+		var room := maxf(20.0, size.x - vw - 10.0)
+		var ls := fs
+		while ls > 10 and f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, ls).x > room:      # smaller before it is cut off
+			ls -= 1
+		draw_string(f, Vector2(1, size.y - 11), label, HORIZONTAL_ALIGNMENT_LEFT, room, ls, Color(0.35, 0.30, 0.23))
 		draw_string(f, Vector2(0, size.y - 11), value, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 1, fs, col.darkened(0.25))

@@ -225,8 +225,8 @@ func build_infra(f: String, region: String) -> Dictionary:
 	w.factions[f]["stock"]["supply"] = float(w.factions[f]["stock"]["supply"]) - infra_cost(region)
 	r["infra"] = int(r.get("infra", 3)) + 1
 	r["built_turn"] = w.turn
-	w.note("infra", Tx.t("%s improves infrastructure in %s to %d") % [_n(f), r["name"], int(r["infra"])], {"faction": f, "region": region})
-	return {"ok": true, "text": Tx.t("Infrastructure in %s: %d") % [r["name"], int(r["infra"])]}
+	w.note("infra", Tx.t("%s builds roads and railways in %s") % [_n(f), r["name"]], {"faction": f, "region": region})
+	return {"ok": true, "text": Tx.t("New roads and railways are open in %s") % r["name"]}
 
 func ai_build(f: String) -> void:
 	## Peacetime AI: one project every AI_INFRA_EVERY turns in its most productive under-built home region.
@@ -259,7 +259,7 @@ func set_posture(f: String, p: String) -> bool:
 		return false
 	fd["posture"] = p
 	fd["posture_since"] = w.turn
-	w.note("posture", Tx.t("%s switches its economy to %s") % [_n(f), Tx.t(p)], {"faction": f, "posture": p})
+	w.note("posture", Tx.t({"war": "%s puts its economy on a war footing", "mobilised": "%s mobilises its economy"}.get(p, "%s returns its economy to peace")) % _n(f), {"faction": f, "posture": p})
 	return true
 
 # ------------------------------------------------------------------ allied aid (supply)
@@ -358,7 +358,7 @@ func on_army_destroyed(a: Dictionary) -> void:
 			g["army"] = ""
 			if w.rng.randf() < GENERAL_LOST:
 				pool.erase(g)
-				w.note("general", Tx.t("%s: general %s is lost with his army") % [_n(a["faction"]), g["name"]], {"faction": a["faction"]})
+				w.note("general", Tx.t("%s: General %s is lost with his army") % [_n(a["faction"]), g["name"]], {"faction": a["faction"]})
 			return
 
 func _news(f: String, d: float) -> void:
@@ -541,7 +541,7 @@ func _general_win(a: Dictionary) -> void:
 	g["wins"] = int(g["wins"]) + 1
 	if int(g["wins"]) % WINS_PER_LEVEL == 0 and int(g["level"]) < MAX_LEVEL:
 		g["level"] = int(g["level"]) + 1
-		w.note("general", Words.pick("%s: генерал %s повышен после успешных боёв", "%s: general %s has been promoted after successful battles") % [_n(a["faction"]), Lang.person(g)], {"faction": a["faction"]})
+		w.note("general", Words.pick("%s: генерал %s повышен после успешных боёв", "%s: General %s has been promoted after successful battles") % [_n(a["faction"]), Lang.person(g)], {"faction": a["faction"]})
 
 func _n(f: String) -> String:
 	return str(w.factions.get(f, {}).get("name", f))
