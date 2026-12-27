@@ -606,8 +606,14 @@ func front_words(key: String, f: String) -> String:
 	return "the front against %s" % sim.diplomacy.the(x[0]) + (" in %s" % sim.diplomacy.the(x[1]) if x.size() > 1 else "")
 
 func assign(ids: Array, key: String) -> Dictionary:
-	## The armies go to this front and stay on it; "" takes them off it.
+	## The armies go to this front and stay on it; "" takes them off it. The staff moves them by road only: over the sea the player has to ship them.
 	var n := 0
+	var cut := []                   # armies from which no road leads there
+	var line := []
+	for id in ids:
+		if key != "" and w.armies.has(id):
+			line = fronts(w.armies[id]["faction"]).filter(func(x): return x["key"] == key)
+			break
 	for id in ids:
 		if not w.armies.has(id):
 			continue
@@ -619,13 +625,19 @@ func assign(ids: Array, key: String) -> Dictionary:
 			if ids.size() == 1:
 				return _no_orders(a)
 			continue
+		var ways: Dictionary = w.roads(a["region"], a["faction"])
+		if not line.is_empty() and not line[0]["districts"].any(func(x): return ways.has(x)):
+			cut.append(id)
+			continue
 		if duty(a)["kind"] == "march":
 			release(id)
 		a["front"] = key
 		n += 1
+	if n == 0 and not cut.is_empty():
+		return {"ok": false, "text": "No road leads from %s to %s. First ship the troops there." % [_place(w.armies[cut[0]]["region"]), front_words(key, w.armies[cut[0]]["faction"])]}
 	if key == "" or n == 0:
 		return {"ok": true, "text": Words.pick("Теперь этими войсками командуете вы сами", "You now command these troops yourself")}
-	return {"ok": true, "text": Words.pick("Войска переданы фронту: %s. Штаб сам распределит их по районам.", "The troops now belong to %s. The staff will spread them along the line.") % (front_name(key, w.armies[ids[0]]["faction"]) if Words.Tx.lang == "ru" else front_words(key, w.armies[ids[0]]["faction"]))}
+	return {"ok": true, "text": Words.pick("Войска переданы фронту: %s. Штаб сам распределит их по районам.", "The troops now belong to %s. The staff will spread them along the line.") % (front_name(key, w.armies[ids[0]]["faction"]) if Words.Tx.lang == "ru" else front_words(key, w.armies[ids[0]]["faction"])) + (" No road leads there for %d of the armies: first ship them there." % cut.size() if not cut.is_empty() else "")}
 
 func _spread(f: String) -> void:
 	## The staff's work of the week: armies of a front go to the district where the line is thinnest, and stay when it is thin here.

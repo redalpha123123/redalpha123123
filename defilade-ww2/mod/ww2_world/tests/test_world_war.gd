@@ -343,6 +343,7 @@ func _landing() -> void:
 		var a: Dictionary = x[0]
 		var r: Dictionary = K.attack([a["id"]], x[1])
 		ok("%s: the order is taken: %s" % [f, r["text"]], r["ok"] and K.duty(a)["kind"] == "attack")
+		saved("%s: saved and loaded with the landing ordered" % f, f)
 		week()
 		ok("%s: the landing took place" % f, w.log.any(func(e): return e["kind"] == "landing" and str(e.get("region", "")) == x[1] and str(e.get("faction", "")) == f))
 	begin("DEU")
@@ -364,6 +365,9 @@ func _abroad() -> void:
 	var f: Array = K.fronts("GBR").filter(func(x): return x["key"] == "vs:DEU@FRA")
 	ok("with the army in Lille the staff knows the front in France", f.size() == 1 and f[0]["name"] == "Germany, in France" and f[0]["districts"].size() >= 2 and f[0]["threat"] > 0.0, f)
 	ok("the French hold it with us", f[0]["power"] > 0.0, f[0]["power"])
+	var home: Array = w.armies_in("yorkshire", "GBR")
+	var far: Dictionary = K.assign([home[0]["id"]], "vs:DEU@FRA")
+	ok("an army in Yorkshire has to be shipped first: " + far["text"], not far["ok"] and "ship" in far["text"] and not home[0].has("front"))
 	for b in w.armies_of("FRA"):                    # the French line is empty in one place
 		if b["region"] == line[0]:
 			w.move_army(b, "paris")
