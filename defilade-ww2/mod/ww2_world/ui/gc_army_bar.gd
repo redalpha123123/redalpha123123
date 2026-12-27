@@ -67,7 +67,7 @@ func show_armies(here: Array, hand: Array) -> void:
 	box.add_child(acts)
 	var W = campaign.world
 	var mine: Array = hand.map(func(id): return W.armies[id])
-	_button(acts, Say.pick("Отправить", "Send"), "send", not hand.is_empty(), Say.pick("Затем щёлкните район на карте. Правый щелчок по району делает то же самое без этой кнопки.", "Then click a district on the map. A right click on a district does the same without this button."), sending)
+	_button(acts, Say.pick("Отправить", "Send"), "send", not mine.all(func(a): return a.has("voyage")), Say.pick("Затем щёлкните район на карте. Правый щелчок по району делает то же самое без этой кнопки.", "Then click a district on the map. A right click on a district does the same without this button."), sending)
 	_button(acts, Say.pick("Стоять", "Halt"), "stop", mine.any(func(a): return K.duty(a)["kind"] in ["march", "attack", "operation", "front"]), Say.pick("Отменить приказ. Армия, занятая в операции, выйдет из неё.", "Cancel the order. An army taking part in an operation will leave it."))
 	_button(acts, Say.pick("Подготовить операцию", "Prepare an operation"), "plan", not hand.is_empty() and not campaign.sim.offensives.targets(player).is_empty(), Say.pick("Открыть штаб операций с этими войсками.", "Open the operations headquarters with these troops."))
 	var can: Dictionary = K.can_split(mine[0]) if mine.size() == 1 else {"ok": false, "text": Say.pick("Выберите одну армию", "Choose one army")}
@@ -107,6 +107,8 @@ func _hint(here: Array, hand: Array) -> String:
 		return Say.pick("Щёлкните район, куда идти.", "Click the district to go to.")
 	if hand.is_empty():
 		return Say.pick("В районе несколько армий. Выберите нужную.", "Several armies stand here. Choose the one you need.")
+	if hand.all(func(id): return campaign.world.armies[id].has("voyage")):
+		return "An army at sea takes no orders until it has landed."
 	if hand.size() == 1 and here.size() > 1:
 		return Say.pick("Правый щелчок по карте отправит армию. Щелчок с Shift добавит к ней другую.", "Right-click the map to send the army. Shift-click adds another one.")
 	return Say.pick("Правый щелчок по карте отправит войска в этот район.", "Right-click a district on the map to send the troops there.")

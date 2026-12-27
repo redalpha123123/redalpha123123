@@ -163,7 +163,7 @@ func way_to(a: Dictionary, to: String) -> Dictionary:
 	return land if not sim.sea.coasts(to).is_empty() else _no(Words.pick("Этот район далеко за линией фронта", "This district is far behind the front line"))
 
 func _no(text: String) -> Dictionary:
-	return {"kind": "", "weeks": 0, "text": text}
+	return {"kind": "", "weeks": 0, "text": text, "danger": 0.0, "cost": 0.0, "risk": 0, "zones": []}
 
 func _by_sea(a: Dictionary, to: String, landing: bool) -> Dictionary:
 	## The crossing in one line: how long, how dangerous, what it costs and what may be lost; or the reason why there is none.

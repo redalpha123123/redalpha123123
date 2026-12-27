@@ -7,6 +7,7 @@ signal split_made(id: String)
 
 const Machines := preload("../core/gc_machines.gd")
 const Bar := preload("gc_army_bar.gd")
+const Forces := preload("gc_forces_desk.gd")
 
 func _k():
 	return campaign.sim.command
@@ -51,6 +52,8 @@ func open_attack(ids: Array, target: String) -> void:
 		else:
 			var est: Dictionary = ops.preview_hasty(player, target, able, sea)
 			_text(a, Say.pick("Войска пойдут в бой в конце этой недели, без подготовки. Если атаку отобьют, они вернутся.", "The troops will go into battle at the end of this week, without preparation. If they are beaten off, they will return."), 14, PALE)
+			if sea:
+				_text(a, _crossing_terms(able, target), 14, BLUE)
 			_odds(a, float(est["odds"]))
 			_text(a, Say.pick("Ожидаемые потери: %s", "Expected losses: %s") % Say.losses(float(est["loss"]) * 2.0), 14, DIM)
 			_reasons(a, est["reasons"])
@@ -63,7 +66,7 @@ func open_attack(ids: Array, target: String) -> void:
 		var b := _v(_panel(row, CARD, EDGE, 10), 6)
 		b.custom_minimum_size.x = 300
 		_text(b, Say.pick("Операция с подготовкой", "A prepared operation"), 17, GOLD)
-		var near: Array = ops.free_armies(player, target).map(func(x): return x[0])
+		var near: Array = ops.free_armies(player, target).map(func(x): return x[0]).filter(func(id): return not K.at_sea(w.armies[id]))
 		var go: Array = ids.filter(func(id): return id in near)
 		if not target in ops.targets(player) or go.is_empty():
 			_text(b, Say.pick("Для подготовки нужен наш район рядом с целью, куда войска могут дойти за три недели.", "This needs a district of ours next to the target that the troops can reach within three weeks."), 14, DIM)
@@ -77,6 +80,16 @@ func open_attack(ids: Array, target: String) -> void:
 				plan_asked.emit(target, go)
 				queue_free())
 	_wide(_foot, Say.pick("Оставить войска на месте", "Leave the troops where they are"), _close)
+
+func _crossing_terms(ids: Array, target: String) -> String:
+	## What the sea asks of a landing: the danger, the supplies, the men who may not arrive.
+	var sum := {"danger": 0.0, "cost": 0.0, "risk": 0}
+	for id in ids:
+		var x: Dictionary = _k().can_attack(id, target)["way"]
+		sum["danger"] = maxf(sum["danger"], float(x["danger"]))
+		sum["cost"] += float(x["cost"])
+		sum["risk"] += int(x["risk"])
+	return Say.up(_k().sea_terms(sum).trim_prefix(", ")) + "."
 
 func _odds(box: Control, x: float) -> void:
 	_bar(box, Say.pick("Шансы на успех", "Chance of success"), x, Say.odds(x), GOOD if x >= 0.6 else (GOLD if x >= 0.4 else BAD))
@@ -107,7 +120,7 @@ func open_split(id: String) -> void:
 		_share[k] = all / 2
 		if all == 0:
 			continue
-		_text(g, {"people": Say.pick("Люди", "Men"), "tank": Say.pick("Танки", "Tanks"), "ifv": Say.pick("БМП", "IFVs"), "artillery": Say.pick("Орудия", "Guns")}[k], 16, PALE).custom_minimum_size.x = 80
+		_text(g, Forces.kind_name(k), 16, PALE).custom_minimum_size.x = 80
 		var stay := _text(g, "", 18, PALE)
 		stay.custom_minimum_size.x = 70
 		var sl := HSlider.new()

@@ -68,6 +68,7 @@ func regime_of(f: String) -> String:
 func authoritarian(f: String) -> bool:
 	return regime_of(f) == "authoritarian"
 
+const PACTS := []                     # nobody asks for entry by petition any more; the old embassy window in gc_screen still looks here
 const PACT_REGIMES := {"NATO": []}      # a programme of 2027 (gc_focus) still asks who may join that alliance: nobody
 
 func disputed(f: String) -> bool:

@@ -402,7 +402,7 @@ func track(from: String, to: String, through: Array) -> Array:
 	return out
 
 func voyage_track(a: Dictionary) -> Dictionary:
-	## Where an army at sea is: {line: track(), at: Vector2 (lon, lat) of its ships, leg: the point of the line they have passed}.
+	## Where an army at sea is: {line: track(), zones, done: the part of the way behind it, 0..1}. It is never drawn in a port.
 	var v: Dictionary = a["voyage"]
 	var through: Array = v.get("zones", [])
 	var weeks := int(v.get("weeks", 0))
@@ -410,8 +410,5 @@ func voyage_track(a: Dictionary) -> Dictionary:
 		var x := way(a["faction"], a["region"], v["to"])
 		through = x["zones"]
 		weeks = int(x["weeks"])
-	var line := track(a["region"], v["to"], through)
-	weeks = maxi(weeks, int(v["left"]))
-	var done := clampf(float(weeks - int(v["left"])) / maxf(1.0, weeks), 0.0, 1.0)
-	var x := clampf(done * (line.size() - 1), 0.35, line.size() - 1.35)      # neither in the port it left nor in the one it makes for
-	return {"line": line, "at": line[int(x)].lerp(line[int(x) + 1], x - int(x)), "leg": int(x)}
+	weeks = maxi(maxi(weeks, int(v["left"])), 1)
+	return {"line": track(a["region"], v["to"], through), "zones": through, "done": clampf(float(weeks - int(v["left"])) / weeks, 0.12, 0.88)}
