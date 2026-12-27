@@ -326,7 +326,7 @@
    "options": [
     {
      "text": "Hold what we have and save our strength",
-     "ai": 92,
+     "ai": 97,
      "effects": [
       {
        "do": "quiet",
@@ -381,7 +381,7 @@
     },
     {
      "text": "March on Chungking",
-     "ai": 8,
+     "ai": 3,
      "effects": [
       {
        "do": "stat",
@@ -3750,7 +3750,7 @@
    "options": [
     {
      "text": "Move the army east",
-     "ai": 96,
+     "ai": 99,
      "effects": [
       {
        "do": "gather",
@@ -3775,7 +3775,7 @@
     },
     {
      "text": "Keep it in the west",
-     "ai": 4,
+     "ai": 1,
      "effects": [
       {
        "do": "stat",
@@ -3860,9 +3860,16 @@
       {
        "do": "edge",
        "of": "SOV",
-       "mult": 0.62,
+       "mult": 0.75,
        "turns": 23,
-       "why": "Surprised, without orders and without the officers shot in 1937"
+       "why": "Surprised and without orders"
+      },
+      {
+       "do": "edge",
+       "of": "SOV",
+       "mult": 0.75,
+       "turns": 66,
+       "why": "Most of the experienced officers were shot in 1937 and 1938"
       },
       {
        "do": "edge",
@@ -4593,14 +4600,10 @@
        "of": "THIS"
       },
       {
-       "do": "flag",
-       "set": "attack_SOV"
-      },
-      {
        "do": "edge",
        "of": "DEU",
-       "mult": 0.65,
-       "turns": 13,
+       "mult": 0.78,
+       "turns": 10,
        "in": [
         "SOV"
        ],
@@ -4628,8 +4631,8 @@
       },
       {
        "do": "edge",
-       "mult": 1.2,
-       "turns": 12,
+       "mult": 1.15,
+       "turns": 9,
        "why": "The divisions from Siberia"
       }
      ],
@@ -4654,10 +4657,6 @@
        "stat": "war_support",
        "add": 8,
        "of": "THIS"
-      },
-      {
-       "do": "flag",
-       "set": "attack_SOV"
       },
       {
        "do": "edge",
@@ -6355,12 +6354,8 @@
        "add": 0.1
       },
       {
-       "do": "flag",
-       "set": "attack_SOV"
-      },
-      {
        "do": "edge",
-       "mult": 1.12,
+       "mult": 1.05,
        "turns": 400,
        "why": "Two years of war have taught them"
       },
@@ -6401,12 +6396,8 @@
        "add": 0.1
       },
       {
-       "do": "flag",
-       "set": "attack_SOV"
-      },
-      {
        "do": "edge",
-       "mult": 1.12,
+       "mult": 1.05,
        "turns": 400,
        "why": "Two years of war have taught them"
       },
@@ -8502,8 +8493,8 @@
       {
        "do": "edge",
        "of": "SOV",
-       "mult": 0.75,
-       "turns": 12,
+       "mult": 0.8,
+       "turns": 14,
        "why": "The reserves stand in front of Moscow"
       },
       {
@@ -8595,12 +8586,8 @@
      "ai": 94,
      "effects": [
       {
-       "do": "flag",
-       "set": "attack_SOV"
-      },
-      {
        "do": "edge",
-       "mult": 1.3,
+       "mult": 1.15,
        "turns": 14,
        "why": "Operation Uranus"
       },
@@ -8677,10 +8664,6 @@
      "ai": 6,
      "effects": [
       {
-       "do": "flag",
-       "set": "attack_SOV"
-      },
-      {
        "do": "edge",
        "mult": 1.1,
        "turns": 10,
@@ -8752,10 +8735,6 @@
        "mult": 0.85,
        "turns": 400,
        "why": "Too many islands, too few ships"
-      },
-      {
-       "do": "flag",
-       "set": "attack_USA"
       }
      ],
      "after": "The marines finish the airfield with Japanese bulldozers. Six months later the last Japanese leave the island at night. They call it the island of death."

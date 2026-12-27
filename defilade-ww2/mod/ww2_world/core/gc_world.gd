@@ -197,7 +197,9 @@ func edge(f: String, region := "") -> float:
 	for e in factions.get(f, {}).get("edges", []):
 		if turn < int(e["until"]) and (e["in"].is_empty() or region != "" and str(regions[region].get("country", "")) in e["in"]):
 			m *= float(e["mult"])
-	return m
+	return m * (leaning.call(f, region) if region != "" and leaning.is_valid() else 1.0)
+
+var leaning := Callable()        # gc_total.course, set by the simulation
 
 func army_size(a: Dictionary) -> int:
 	var n := 0

@@ -38,6 +38,11 @@ func _init() -> void:
 						p += w.army_power(a)
 					s += " %s %d/%d/%d" % [f, w.regions_of(f).size(), w.armies_of(f).size(), int(p)]
 			print("%s %4d ms armies %d took %s |%s" % [when, ms, w.armies.size(), took, s])
+			var held := "      home land held:"
+			for f in ["SOV", "FRA", "DEU", "ITA", "JPN", "CHI", "GBR", "PHL", "IDN", "MYS", "MMR"]:
+				if w.factions.has(f):
+					held += " %s %d%%" % [f, roundi(100.0 * c.sim.total.home_share(f))]
+			print(held)
 			for pair in str(o.get("front", "")).split(",", false):      # --front DEU:SOV : what stands opposite each other there
 				print("      ", _front(w, pair.split(":")[0], pair.split(":")[1]))
 		if w.winner != "":

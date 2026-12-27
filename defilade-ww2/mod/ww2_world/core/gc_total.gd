@@ -27,6 +27,7 @@ var sim = null
 func _init(world, simulation) -> void:
 	w = world
 	sim = simulation
+	w.leaning = course
 
 func start() -> void:
 	## Once, for a new campaign: what a homeland is worth at the beginning.
@@ -91,6 +92,59 @@ func home_share(f: String) -> float:
 		if str(w.regions[id].get("country", "")) == f and w.allied(f, w.regions[id]["owner"]):
 			n += float(w.regions[id].get("vp", 1))
 	return n / float(fd["home_vp"])
+
+# ------------------------------------------------------------------ the course of the real war
+
+## Between countries the computer leads, the great fronts lean toward what really happened: "of" held this share of its homeland (key points)
+## in these weeks. Whoever is ahead of that fights a little worse on the land named in "on", whoever is behind a little better.
+## A front the player's country fights for itself is left alone, one it only takes part in leans half as much. Flag "free_history": nothing leans.
+const COURSE := [
+	{"of": "SOV", "foe": "DEU", "on": ["SOV", "POL", "EST", "LVA", "LTU", "ROU", "FIN", "HUN"], "points": [[88, 1.0], [92, 0.95], [97, 0.87], [101, 0.83], [109, 0.765],
+		[116, 0.77], [137, 0.76], [141, 0.72], [148, 0.695], [153, 0.695], [160, 0.73], [166, 0.76], [172, 0.78], [186, 0.78], [194, 0.83], [204, 0.89], [216, 0.93],
+		[224, 0.965], [234, 0.985], [242, 1.0]]},
+	{"of": "FRA", "foe": "DEU", "on": ["FRA", "BEL", "NLD", "LUX"], "points": [[229, 0.03], [233, 0.12], [237, 0.35], [241, 0.8], [245, 0.92], [262, 1.0]]},
+	{"of": "DEU", "foe": "SOV", "on": ["DEU", "POL", "HUN", "CZE", "SVK", "ROU"], "points": [[250, 1.0], [258, 0.96], [264, 0.8], [270, 0.5], [274, 0.2]]},
+]
+const LEAN := 4.0                # how hard: 10 points off the course are worth half as much power again
+const LEAN_MAX := 0.45
+
+var _course_key := ""
+var _course := []                # [{"of", "on", "x"}]: this week's lean, x > 0 when "of" is ahead of its history
+
+func course(f: String, region: String) -> float:
+	var key := "%d|%d" % [w.turn, w.changes]
+	if key != _course_key:
+		_course_key = key
+		_course = []
+		if not w.flags.has("free_history"):
+			for c in COURSE:
+				_read_course(c)
+	var m := 1.0
+	for c in _course:
+		if not str(w.regions[region].get("country", "")) in c["on"]:
+			continue
+		if f == c["of"] or w.allied(f, c["of"]):
+			m *= exp(-c["x"])
+		elif w.at_war(f, c["of"]):
+			m *= exp(c["x"])
+	return m
+
+func _read_course(c: Dictionary) -> void:
+	var points: Array = c["points"]
+	if w.turn < int(points[0][0]) or w.turn > int(points[-1][0]) or not w.at_war(c["of"], c["foe"]):
+		return
+	var human := sim_player()
+	if human in [c["of"], c["foe"]]:
+		return
+	var due := float(points[-1][1])
+	for i in points.size() - 1:
+		if w.turn <= int(points[i + 1][0]):
+			due = remap(w.turn, points[i][0], points[i + 1][0], points[i][1], points[i + 1][1])
+			break
+	var x := clampf((home_share(c["of"]) - due) * LEAN, -LEAN_MAX, LEAN_MAX)
+	if human != "" and (w.at_war(human, c["of"]) or w.at_war(human, c["foe"])):
+		x *= 0.5
+	_course.append({"of": c["of"], "on": c["on"], "x": x})
 
 # ------------------------------------------------------------------ sides
 

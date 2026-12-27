@@ -8,14 +8,14 @@ EAST = ["konigsberg", "suwalki", "warsaw", "lublin", "przemysl", "krakow"]
 ev("deu_directive_21", "DEU", "Directive No. 21", """
 There are nine copies of the order. "The German armed forces must be prepared to crush Soviet Russia in a quick campaign even before the end of the war against England." The preparations are to be finished by the middle of May.
 Every night more trains roll east. The troops are told that they are resting for the landing in England.""", [
-    opt("Move the army east", 96, fx("gather", regions=EAST, turns=34), supply(-600), after="By June there are 153 divisions behind the border, and the forests of Poland are full of tanks."),
-    opt("Keep it in the west", 4, support(-2), after="The plan goes back into the safe."),
+    opt("Move the army east", 99, fx("gather", regions=EAST, turns=34), supply(-600), after="By June there are 153 divisions behind the border, and the forests of Poland are full of tanks."),
+    opt("Keep it in the west", 1, support(-2), after="The plan goes back into the safe."),
 ], frm=week(1940, 12, 3), to=week(1941, 5, 1), when=[peace("DEU", "SOV"), alive("SOV"), has("fallen_FRA")])
 
 ev("deu_barbarossa", "DEU", "Operation Barbarossa", """
 Three million men stand between the Baltic and the Black Sea. The plan expects the Red Army to be destroyed west of the Dnieper in ten weeks, and nobody has prepared winter clothing.
 Stalin has been warned from London, from Tokyo and by his own spies, and does not believe a word of it. Once it starts there will be a war on two fronts, unless it is over before the snow.""", [
-    opt("Attack the Soviet Union", 98, fx("wars", a=["DEU", "ITA", "ROU", "HUN", "SVK"], b="SOV"), fx("shock", of="SOV", add=-0.45, in_=["SOV", "POL", "ROU", "EST", "LVA", "LTU"]), support(25, "SOV"), supply(3500), fx("edge", of="SOV", mult=0.62, turns=23, why="Surprised, without orders and without the officers shot in 1937"), fx("edge", mult=1.2, turns=16, in_=["SOV", "POL", "EST", "LVA", "LTU", "ROU"], why="Two years of victories"),
+    opt("Attack the Soviet Union", 98, fx("wars", a=["DEU", "ITA", "ROU", "HUN", "SVK"], b="SOV"), fx("shock", of="SOV", add=-0.45, in_=["SOV", "POL", "ROU", "EST", "LVA", "LTU"]), support(25, "SOV"), supply(3500), fx("edge", of="SOV", mult=0.75, turns=23, why="Surprised and without orders"), fx("edge", of="SOV", mult=0.75, turns=66, why="Most of the experienced officers were shot in 1937 and 1938"), fx("edge", mult=1.2, turns=16, in_=["SOV", "POL", "EST", "LVA", "LTU", "ROU"], why="Two years of victories"),
         fx("pact", a="ALLIES", b="COMINTERN"), flag("grand_alliance"), flag("barbarossa"), then("fin_continuation"), then("sov_patriotic"), then("sov_urals", 3), then("gbr_soviet_ally"),
         after="On the first day 1,200 Soviet aircraft are destroyed, most of them on the ground. Churchill promises the Russians every help he can give."),
     opt("Finish Britain first", 2, stability(-4), fx("yard", add=0.25), fx("truce", a="DEU", b="SOV", turns=40), after="The divisions stay where they are, and the grain trains from Russia keep running."),
@@ -85,9 +85,9 @@ whatever is decided.""", [
 ev("sov_moscow_reserve", "SOV", "The Siberian divisions", """
 German officers can see the towers of Moscow through their binoculars. It is minus thirty degrees and their engines do not start. Our man in Tokyo, Richard Sorge, reported before his arrest that Japan will go south.
 The divisions of the Far East, trained and dressed for this winter, are already on the trains.""", [
-    opt("Counterattack in front of Moscow", 92, fx("armies", n=6, kind="big", regions=["moscow", "kalinin", "tula", "ryazan"]), fx("shock", of="DEU", add=-0.35, in_=["SOV"]), support(12), flag("attack_SOV"),
-        fx("edge", of="DEU", mult=0.65, turns=13, in_=["SOV"], why="Minus thirty degrees in summer uniforms"), fx("edge", of="ROU", mult=0.7, turns=13, in_=["SOV"], why="Winter"), fx("edge", of="HUN", mult=0.7, turns=13, in_=["SOV"], why="Winter"), fx("edge", mult=1.2, turns=12, why="The divisions from Siberia"), after="On 5 December the snow in front of the capital begins to move."),
-    opt("Send them to Leningrad", 8, fx("armies", n=5, kind="big", regions=["volkhov", "novgorod", "leningrad"]), support(8), flag("attack_SOV"), fx("edge", of="DEU", mult=0.75, turns=13, in_=["SOV"], why="Minus thirty degrees in summer uniforms"), after="The ring around the city gets thinner."),
+    opt("Counterattack in front of Moscow", 92, fx("armies", n=6, kind="big", regions=["moscow", "kalinin", "tula", "ryazan"]), fx("shock", of="DEU", add=-0.35, in_=["SOV"]), support(12),
+        fx("edge", of="DEU", mult=0.78, turns=10, in_=["SOV"], why="Minus thirty degrees in summer uniforms"), fx("edge", of="ROU", mult=0.7, turns=13, in_=["SOV"], why="Winter"), fx("edge", of="HUN", mult=0.7, turns=13, in_=["SOV"], why="Winter"), fx("edge", mult=1.15, turns=9, why="The divisions from Siberia"), after="On 5 December the snow in front of the capital begins to move."),
+    opt("Send them to Leningrad", 8, fx("armies", n=5, kind="big", regions=["volkhov", "novgorod", "leningrad"]), support(8), fx("edge", of="DEU", mult=0.75, turns=13, in_=["SOV"], why="Minus thirty degrees in summer uniforms"), after="The ring around the city gets thinner."),
 ], frm=week(1941, 12, 1), to=week(1942, 2, 1), when=[war("SOV", "DEU"), peace("SOV", "JPN"), share("SOV", "<", 0.97)])
 
 ev("jpn_pearl_harbor", "JPN", "Climb Mount Niitaka", """
@@ -242,8 +242,8 @@ fewer types, longer shifts, and women in the factories.""", [
 ev("sov_summer", "SOV", "The Red Army of 1943", """
 The factories behind the Urals now send more tanks to the front in a month than the Germans build in three. The officers have learned their trade in the hardest school there is.
 The high command can choose: wait for the German summer attack in deep trenches, or strike first.""", [
-    opt("Dig in and wait for them", 60, fx("industry", add=0.10), flag("attack_SOV"), fx("edge", mult=1.12, turns=400, why="Two years of war have taught them"), men(1500), fx("armies", n=8, kind="big", regions=["voronezh", "lipetsk", "orel", "kursk", "tula", "tambov", "stalingrad"]), {"do": "fort", "region": "kursk", "add": 1}, after="A million mines go into the ground."),
-    opt("Strike first", 40, fx("industry", add=0.10), flag("attack_SOV"), fx("edge", mult=1.12, turns=400, why="Two years of war have taught them"), men(1200), fx("armies", n=8, kind="arm", regions=["voronezh", "lipetsk", "orel", "tula", "stalingrad", "moscow"]), after="The armoured armies roll west."),
+    opt("Dig in and wait for them", 60, fx("industry", add=0.10), fx("edge", mult=1.05, turns=400, why="Two years of war have taught them"), men(1500), fx("armies", n=8, kind="big", regions=["voronezh", "lipetsk", "orel", "kursk", "tula", "tambov", "stalingrad"]), {"do": "fort", "region": "kursk", "add": 1}, after="A million mines go into the ground."),
+    opt("Strike first", 40, fx("industry", add=0.10), fx("edge", mult=1.05, turns=400, why="Two years of war have taught them"), men(1200), fx("armies", n=8, kind="arm", regions=["voronezh", "lipetsk", "orel", "tula", "stalingrad", "moscow"]), after="The armoured armies roll west."),
 ], frm=week(1943, 4, 1), to=week(1944, 1, 1), when=[war("SOV", "DEU"), alive("SOV")])
 
 ev("sov_1944", "SOV", "Ten blows", """
@@ -417,7 +417,7 @@ Turkey has kept out of the war for five and a half years, sold chromium to Germa
 ev("deu_blue", "DEU", "Case Blue", """
 The army in the east has survived the winter, but it has lost a million men and there are only reserves for one offensive on one half of the front. Without the oil of the Caucasus, Hitler says, he must end the war.
 Two goals are on the table, Stalingrad and the oil fields, and the plan was to take one after the other. Now he wants both at once.""", [
-    opt("To the Volga and to the Caucasus", 82, fx("edge", mult=1.25, turns=16, in_=["SOV"], why="Case Blue"), fx("edge", of="SOV", mult=0.75, turns=12, why="The reserves stand in front of Moscow"), fx("shock", of="SOV", add=-0.25, in_=["SOV"]), supply(2200),
+    opt("To the Volga and to the Caucasus", 82, fx("edge", mult=1.25, turns=16, in_=["SOV"], why="Case Blue"), fx("edge", of="SOV", mult=0.8, turns=14, why="The reserves stand in front of Moscow"), fx("shock", of="SOV", add=-0.25, in_=["SOV"]), supply(2200),
         after="The steppe is empty to the horizon, and the columns drive east through clouds of dust. The distance between the two army groups grows every day."),
     opt("Moscow, once more", 12, fx("edge", mult=1.15, turns=12, in_=["SOV"], why="The second march on Moscow"), supply(2200), after="Exactly where Stalin expects it."),
     opt("Hold and build tanks", 6, fx("industry", add=0.05), men(500), after="The generals build a line from Leningrad to the Black Sea, and behind it a second one."),
@@ -426,16 +426,16 @@ Two goals are on the table, Stalingrad and the oil fields, and the plan was to t
 ev("sov_uranus", "SOV", "Operation Uranus", """
 The Germans are fighting for single staircases in Stalingrad. Their long flanks on the Don are held by Romanians, Italians and Hungarians with horses and old guns.
 Zhukov and Vasilevsky have gathered a million men behind the river without the Germans noticing. It must happen before the city falls and before the ground thaws.""", [
-    opt("Attack the flanks", 94, flag("attack_SOV"), fx("edge", mult=1.3, turns=14, why="Operation Uranus"), fx("edge", of="DEU", mult=0.75, turns=14, in_=["SOV"], why="An army encircled"), fx("edge", of="ROU", mult=0.5, turns=40, in_=["SOV"], why="Overrun on the Don"),
+    opt("Attack the flanks", 94, fx("edge", mult=1.15, turns=14, why="Operation Uranus"), fx("edge", of="DEU", mult=0.75, turns=14, in_=["SOV"], why="An army encircled"), fx("edge", of="ROU", mult=0.5, turns=40, in_=["SOV"], why="Overrun on the Don"),
         fx("edge", of="ITA", mult=0.5, turns=40, in_=["SOV"], why="Overrun on the Don"), fx("edge", of="HUN", mult=0.5, turns=40, in_=["SOV"], why="Overrun on the Don"), fx("shock", of="DEU", add=-0.3, in_=["SOV"]), fx("armies", n=4, kind="arm", regions=["saratov", "uryupinsk", "tambov", "voronezh"]), support(12),
         after="After four days the spearheads meet at Kalach. Of the quarter of a million men in the pocket, about 6,000 will see their homes again."),
-    opt("Relieve the city from the front", 6, flag("attack_SOV"), fx("edge", mult=1.1, turns=10, why="Everything for Stalingrad"), fx("armies", n=4, kind="big", regions=["stalingrad", "saratov"]), support(6), after="It becomes a battle of attrition over every factory hall."),
+    opt("Relieve the city from the front", 6, fx("edge", mult=1.1, turns=10, why="Everything for Stalingrad"), fx("armies", n=4, kind="big", regions=["stalingrad", "saratov"]), support(6), after="It becomes a battle of attrition over every factory hall."),
 ], chain=True, when=[war("SOV", "DEU"), alive("SOV")])
 
 ev("usa_watchtower", "USA", "Operation Shoestring", """
 The Japanese are building an airfield on an island that nobody has heard of. From Guadalcanal their bombers could cut the way to Australia. The marines could land in five weeks,
 with half of their ammunition and no idea of the maps. They already call the plan Operation Shoestring.""", [
-    opt("Land on Guadalcanal", 92, fx("ashore", of="USA", regions=["guadalcanal"], kind="inf"), fx("fleet", add=-5), fx("fleet", of="JPN", add=-6), fx("edge", of="JPN", mult=0.85, turns=400, why="Too many islands, too few ships"), flag("attack_USA"),
+    opt("Land on Guadalcanal", 92, fx("ashore", of="USA", regions=["guadalcanal"], kind="inf"), fx("fleet", add=-5), fx("fleet", of="JPN", add=-6), fx("edge", of="JPN", mult=0.85, turns=400, why="Too many islands, too few ships"),
         after="The marines finish the airfield with Japanese bulldozers. Six months later the last Japanese leave the island at night. They call it the island of death."),
     opt("Hold Australia first", 8, fx("armies", n=2, kind="inf", regions=["brisbane", "townsville"]), after="The airfield is finished, and the first bombers land on it."),
 ], frm=week(1942, 8, 2), to=week(1943, 6, 1), when=[war("USA", "JPN"), alive("JPN")])

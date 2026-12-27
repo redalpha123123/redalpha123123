@@ -50,9 +50,9 @@
    "interdict": 0.4
   },
   "DEU": {
-   "reach": 0.6,
-   "capacity": 2.3,
-   "repair": 0.36,
+   "reach": 0.42,
+   "capacity": 2.6,
+   "repair": 0.42,
    "cushion": 0.9,
    "interdict": 0.7
   },

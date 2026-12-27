@@ -26,6 +26,7 @@ const EXPEDITIONS := {"FRA": 110.0, "BEL": 40.0, "NOR": 24.0, "NLD": 10.0, "POL"
 const ADVISER_KEEPS := 2000.0
 const WAR_UPKEEP := 0.62
 const RAISE_MAX := 4            # new armies a week
+const RAISE := {"USA": 2, "GBR": 2, "FRA": 2}
 const CROWD := 25.0
 const LANDING_EVERY := 6
 const LANDING_PATIENCE := 12
@@ -209,7 +210,7 @@ func recruit_orders(faction: String) -> Array:
 	for k in pack:
 		need += float(w.units[k].get("upkeep", 1)) * int(pack[k])
 	var n := int(minf(minf((float(st["supply"]) - kept) / c["supply"], float(st["manpower"]) / maxf(1.0, c["manpower"])), ceilf(room / need)))
-	n = clampi(n, 0, RAISE_MAX)
+	n = clampi(n, 0, int(RAISE.get(faction, RAISE_MAX)))
 	if n <= 0:
 		return []
 	var towns := []
@@ -280,7 +281,7 @@ func _attacks(f: String, free: Array, fronts: Dictionary, used: Dictionary, out:
 		for t in fronts.get(a["region"], []):
 			beside.get_or_add(t, []).append(a)
 	var base: float = float(RATIO.get(f, RATIO_ANY))
-	if w.flags.has("attack_" + f):         # an event has given the order to attack
+	if w.edge(f) >= 1.1:                   # an event has given its armies the upper hand: now or never
 		base = minf(base, 1.2)
 	var ratio: float = maxf(1.0, base - 0.04 * mini(int(w.factions[f].get("idle", 0)), 6))
 	var list := []

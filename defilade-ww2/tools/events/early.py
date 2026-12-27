@@ -42,9 +42,9 @@ and the ambassador in Moscow says that a ceasefire can be had this week.""", [
 ev("jpn_quagmire", "JPN", "A war of three months", """
 The army told the Emperor that China would be beaten in three months. That was more than two years ago. We hold the ports, the railways and the big cities. Behind them the country goes on for ever,
 and every village can hide a man with a rifle. Chungking sits behind the gorges of the Yangtze and does not negotiate.""", [
-    opt("Hold what we have and save our strength", 92, *[fx("quiet", a=y, b=x, turns=215) for y in ("JPN", "MAN", "MEN") for x in ("CHI", "CCP")], supply(600), stability(2),
+    opt("Hold what we have and save our strength", 97, *[fx("quiet", a=y, b=x, turns=215) for y in ("JPN", "MAN", "MEN") for x in ("CHI", "CCP")], supply(600), stability(2),
         after="The front settles down between Ichang and Changsha. Small offensives, burnt villages and partisans: it will stay like this for years."),
-    opt("March on Chungking", 8, supply(1200), support(4), after="The long columns march into the mountains, away from their railways."),
+    opt("March on Chungking", 3, supply(1200), support(4), after="The long columns march into the mountains, away from their railways."),
 ], frm=week(1939, 10, 1), to=week(1940, 6, 1), when=[war("JPN", "CHI"), alive("CHI")])
 
 ev("sov_baltic_bases", "SOV", "Treaties of mutual assistance", """
