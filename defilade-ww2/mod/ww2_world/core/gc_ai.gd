@@ -7,11 +7,22 @@ extends RefCounted
 ## Two countries at war may let the front between them sleep (gc_total.asleep): then nobody attacks there first.
 
 const MIN_ORG := 0.5
+const IN_DISARRAY := 0.8        # below this fighting power (gc_world.edge) nobody attacks
 const HOLD := 0.95              # a stretch of front wants this share of the threat opposite
 const SPARE := 1.2              # what stands there above this share can be sent elsewhere
 const COAST_GUARD := 6.0        # troops on an important coast the enemy could land on
 const FRONTS := 16              # stretches of front looked after in a week
-const PEACE_UPKEEP := 0.25
+const PEACE_UPKEEP := 0.13
+## Share of its income a country at war spends on its army; the others need theirs for ships and aircraft, or are not mobilised that far.
+const UPKEEP := {"GBR": 0.36, "USA": 0.46, "FRA": 0.55, "ITA": 0.55, "DEU": 0.64, "SOV": 0.66, "JPN": 0.58, "CHI": 0.75, "CAN": 0.45}
+const ARMING := {"SOV": 0.42, "USA": 0.17}      # ... in peace, once an event has told it to arm
+const MASS_GOALS := 8           # stretches of front an offensive gathers at
+const MASS_FULL := 1.15         # ... until the roads there feed no more
+## Share of its strength a country never ships away from the land its capital stands on.
+const HOME := {"GBR": 0.42, "USA": 0.25, "JPN": 0.2, "AUS": 0.45, "NZL": 0.4, "CAN": 0.35, "IND": 0.5, "ZAF": 0.4, "ITA": 0.5}
+const HOME_ANY := 0.4
+const EXPEDITION := 34.0         # troops the Western Allies ship together to a partner's land before the second front (NOT_BEFORE)
+const EXPEDITIONS := {"FRA": 110.0, "BEL": 40.0, "NOR": 24.0, "NLD": 10.0, "POL": 0.0, "FIN": 0.0, "SOV": 0.0}
 const ADVISER_KEEPS := 2000.0
 const WAR_UPKEEP := 0.62
 const RAISE_MAX := 4            # new armies a week
@@ -19,10 +30,10 @@ const CROWD := 25.0
 const LANDING_EVERY := 6
 const LANDING_PATIENCE := 12
 ## Coasts the Western Allies leave alone until that week, unless the second front is agreed earlier (flag second_front): they do not have the ships and the men yet.
-const NOT_BEFORE := {"FRA": 228, "BEL": 228, "NLD": 228, "DEU": 240, "DNK": 240, "NOR": 240, "ITA": 185, "GRC": 205, "YUG": 205, "ROU": 230, "BGR": 230, "JPN": 291, "KOR": 291, "MAN": 291}
+const NOT_BEFORE := {"FRA": 228, "BEL": 228, "NLD": 228, "DEU": 240, "DNK": 240, "NOR": 240, "ITA": 185, "GRC": 205, "YUG": 205, "ROU": 230, "BGR": 230, "HUN": 240, "POL": 240, "CZE": 240, "SVK": 240, "EST": 240, "LVA": 240, "LTU": 240, "FIN": 240, "SOV": 240, "ALB": 205, "SWE": 240, "JPN": 291, "KOR": 291, "MAN": 291}
 
 ## How much more than the defence a country wants before it attacks.
-const RATIO := {"DEU": 1.12, "JPN": 1.15, "SOV": 1.25, "FIN": 1.4, "ITA": 1.4, "GBR": 1.4, "USA": 1.3, "FRA": 1.7, "POL": 1.5, "CHI": 1.9, "CCP": 1.9}
+const RATIO := {"DEU": 1.12, "JPN": 1.2, "SOV": 1.7, "FIN": 1.5, "ITA": 1.4, "GBR": 1.4, "USA": 1.3, "FRA": 2.0, "POL": 1.6, "CHI": 1.9, "CCP": 1.9}
 const RATIO_ANY := 1.45
 
 ## A new army, by country.
@@ -186,7 +197,9 @@ func recruit_orders(faction: String) -> Array:
 	var income: float = sim.week_supply(faction) + float(fd.get("aid_last", 0.0))
 	var war: bool = not w.enemies_of(faction).is_empty()
 	var used: float = sim.upkeep(faction)
-	var room: float = (WAR_UPKEEP if war else PEACE_UPKEEP) * income - used
+	var room: float = (float(UPKEEP.get(faction, WAR_UPKEEP)) if war else PEACE_UPKEEP) * income - used
+	if not war and w.flags.has("arming_" + faction):
+		room = float(ARMING.get(faction, 0.3)) * income - used
 	if room <= 0.0:
 		return []
 	var kept: float = ADVISER_KEEPS if not fd.get("ai", true) and war else 2.0 * used
@@ -237,6 +250,7 @@ func move_orders(f: String) -> Array:
 	_attacks(f, free, fronts, used, out)
 	free = free.filter(func(a): return not used.has(a["id"]))
 	var spare := _hold(f, free, fronts, out)
+	spare = _mass_up(f, spare, fronts, out)
 	_overseas(f, spare, fronts, out)
 	return out
 
@@ -261,9 +275,14 @@ func _attacks(f: String, free: Array, fronts: Dictionary, used: Dictionary, out:
 	for a in free:
 		if float(a["org"]) < MIN_ORG:
 			continue
+		if w.edge(f, a["region"]) < IN_DISARRAY:      # an army caught out holds what it can
+			continue
 		for t in fronts.get(a["region"], []):
 			beside.get_or_add(t, []).append(a)
-	var ratio: float = maxf(1.0, float(RATIO.get(f, RATIO_ANY)) - 0.04 * mini(int(w.factions[f].get("idle", 0)), 6))
+	var base: float = float(RATIO.get(f, RATIO_ANY))
+	if w.flags.has("attack_" + f):         # an event has given the order to attack
+		base = minf(base, 1.2)
+	var ratio: float = maxf(1.0, base - 0.04 * mini(int(w.factions[f].get("idle", 0)), 6))
 	var list := []
 	var strong := []                 # too well defended to be taken off the march: an operation
 	for t in beside:
@@ -388,6 +407,76 @@ func _hold(f: String, free: Array, fronts: Dictionary, out: Array) -> Array:
 				staying[id] = float(staying[id]) - _power[a["id"]]
 	return spare
 
+func _mass_up(f: String, spare: Array, fronts: Dictionary, out: Array) -> Array:
+	## Whoever is not needed elsewhere marches to the stretches of front with the best targets, or to a border an event has named,
+	## as many as the roads there can feed: this is how an offensive gathers. Returns the armies that found no place.
+	if spare.is_empty():
+		return spare
+	var goals := []                  # [worth, region]
+	var g: Dictionary = w.factions[f].get("gather", {})
+	if not g.is_empty() and w.turn >= int(g["until"]):
+		w.factions[f].erase("gather")
+	elif not g.is_empty():
+		for id in g["regions"]:
+			if w.allied(f, w.regions[id]["owner"]):
+				goals.append([40.0, id])
+	for id in fronts:
+		var lure := 0.0
+		for n in fronts[id]:
+			if not sim.total.asleep(f, w.regions[n]["owner"]):
+				lure = maxf(lure, target_value(n, f))
+		if lure > 0.0:
+			goals.append([lure * (1.0 if w.regions[id]["owner"] == f else 0.8), id])
+	goals.sort_custom(func(a, b): return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
+	var open := []                   # [worth, region, room there, ways, power there, power wanted]
+	var total := {}                  # enemy country -> power of all its armies
+	var stretches := {}              # ... and how many of our regions face it
+	for id in fronts:
+		for o in _owners(fronts[id]):
+			stretches[o] = int(stretches.get(o, 0)) + 1
+	for x in goals.slice(0, MASS_GOALS + (g.get("regions", []).size() if not g.is_empty() else 0)):
+		var room: float = sim.logistics.capacity(x[1]) * MASS_FULL - float(sim.logistics.demand.get(x[1], 0.0))
+		if room <= 0.0:
+			continue
+		var most := INF                  # twice what the best target needs, and enough to go on against what the enemy has behind it
+		if fronts.has(x[1]):
+			most = 0.0
+			for n in fronts[x[1]]:
+				most = maxf(most, 2.0 * defence_at(n, f))
+			for o in _owners(fronts[x[1]]):
+				if not total.has(o):
+					total[o] = 0.0
+					for a in w.armies_of(o):
+						total[o] += _power[a["id"]]
+				most += 1.5 * float(total[o]) / int(stretches[o])
+		open.append([x[0], x[1], room, w.roads(x[1], f), _friendly(x[1], f), most])
+	var rest := []
+	for a in spare:
+		var best = null
+		var most := 0.0
+		for x in open:
+			if x[2] <= 0.0 or x[4] > x[5] or not x[3].has(a["region"]):
+				continue
+			var s: float = x[0] / (1.0 + 0.04 * x[4]) / (1.0 + 0.12 * float(x[3][a["region"]][0]))
+			if s > most:
+				most = s
+				best = x
+		if best == null:
+			rest.append(a)
+			continue
+		best[2] -= sim.logistics.army_need(a)
+		best[4] += _power[a["id"]]
+		if a["region"] != best[1]:
+			out.append({"kind": "move", "army": a["id"], "to": _step(a["region"], best[1], f, best[3])})
+	return rest
+
+func _owners(ids: Array) -> Array:
+	var out := []
+	for id in ids:
+		if not (w.regions[id]["owner"] in out):
+			out.append(w.regions[id]["owner"])
+	return out
+
 func _step(from: String, to: String, f: String, ways: Dictionary) -> String:
 	## How far a week takes an army along the road that `ways` (counted from the goal) knows.
 	var at := from
@@ -430,6 +519,8 @@ func _overseas(f: String, spare: Array, fronts: Dictionary, out: Array) -> void:
 		if gap > 2.0:
 			need.append([gap, id])
 	need.sort_custom(func(a, b): return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
+	var keep := _home_guard(f)
+	var sent := {}
 	for x in need.slice(0, 5):
 		if room <= 0 or spare.is_empty():
 			return
@@ -439,16 +530,43 @@ func _overseas(f: String, spare: Array, fronts: Dictionary, out: Array) -> void:
 			if not sim.sea.coasts(id).is_empty() and _hostile(id, f) <= 0.0:
 				ports.append([ways[id][0], id])
 		ports.sort()
-		var gap: float = x[0]
+		var gap: float = minf(x[0], _expedition(f, str(w.regions[x[1]].get("country", ""))) - float(sent.get(str(w.regions[x[1]].get("country", "")), 0.0)))
 		for a in spare.duplicate():
 			if room <= 0 or gap <= 0.0 or ports.is_empty():
 				break
-			if ways.has(a["region"]):
+			if ways.has(a["region"]) or not _can_leave(a, keep):
 				continue
 			if _ship(f, a, ports.slice(0, 3).map(func(y): return y[1]), out):
 				spare.erase(a)
 				gap -= _power[a["id"]]
+				keep[0] -= _power[a["id"]]
+				sent[str(w.regions[x[1]].get("country", ""))] = float(sent.get(str(w.regions[x[1]].get("country", "")), 0.0)) + _power[a["id"]]
 				room -= 1
+
+func _home_guard(f: String) -> Array:
+	## [power on the land of the capital, what has to stay there, that land]
+	var cap: String = w.factions[f]["capital"]
+	var here := 0.0
+	var all := 0.0
+	for a in w.armies_of(f):
+		all += _power[a["id"]]
+		if _mass.get(a["region"], 0) == _mass.get(cap, -1):
+			here += _power[a["id"]]
+	return [here, all * float(HOME.get(f, HOME_ANY)), _mass.get(cap, -1)]
+
+func _can_leave(a: Dictionary, keep: Array) -> bool:
+	return _mass.get(a["region"], 0) != keep[2] or keep[0] - _power[a["id"]] >= keep[1]
+
+func _expedition(f: String, c: String) -> float:
+	## How much more the Western Allies would ship together to the land of this country.
+	if w.alliance_of(f) != "ALLIES" or c == f or w.turn >= int(NOT_BEFORE.get(c, 0)) or w.flags.has("second_front"):
+		return INF
+	var p := 0.0
+	for a in w.armies.values():
+		if a["faction"] != c and w.alliance_of(a["faction"]) == "ALLIES" and (str(w.regions[a["region"]].get("country", "")) == c \
+				or a.has("voyage") and str(w.regions.get(str(a["voyage"].get("to", "")), {}).get("country", "")) == c):
+			p += _power[a["id"]]
+	return float(EXPEDITIONS.get(c, EXPEDITION)) - p
 
 func _ship(f: String, a: Dictionary, ports: Array, out: Array) -> bool:
 	## By sea to one of the ports, or first to the coast.
@@ -548,9 +666,12 @@ func _landing(f: String, spare: Array, fronts: Dictionary, room: int, out: Array
 		return room
 	# Not enough yet: more troops to the port.
 	var ways: Dictionary = w.roads(from, f, 10.0)
+	var keep := _home_guard(f)
 	for a in spare.duplicate():
 		if have >= need * 1.25:
 			break
+		if a["region"] != from and not ways.has(a["region"]) and not _can_leave(a, keep):
+			continue
 		if a["region"] == from:
 			spare.erase(a)
 			continue

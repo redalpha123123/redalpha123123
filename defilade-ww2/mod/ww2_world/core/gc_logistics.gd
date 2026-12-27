@@ -29,6 +29,7 @@ const CITY_INDUSTRY := 5
 const FLOOR := 0.15                # while any way is open, something gets through
 const ENOUGH := 0.75               # from this level on an army lacks nothing
 const HUNGRY := 0.5
+const LOCAL := 0.5                 # from this "forage" on a country's own regions get by without the capital: warlords, partisans
 const FORWARD := 0.85              # what reaches an army in enemy land from the next region
 const FALL := 0.35                 # stores an army uses up a week when little comes
 const RISE := 0.4
@@ -42,7 +43,7 @@ const GUARD_TURNS := 4
 const GUARD_STOP := 0.2
 const AID_MIN := 0.35              # aid that finds a way even past broken gateways
 const RESTORE_COST := 0.5          # rebuilding a wrecked level costs half of building a new one
-const DEFAULT := {"reach": 1.0, "capacity": 1.0, "repair": 0.3, "cushion": 1.0, "interdict": 0.5}
+const DEFAULT := {"reach": 1.0, "capacity": 1.0, "repair": 0.3, "cushion": 1.0, "interdict": 0.5, "forage": 0.0}
 ## The player's measures, each on a region (airdrop: for our armies standing there).
 const ACTIONS := {
 	"repair": {"name": "Repair crews", "supply": 60.0, "text": "Bridges and rail are mended at once instead of over weeks."},
@@ -262,6 +263,14 @@ func _update_country(f: String, land: Array) -> void:
 		w.regions[id]["supplied"] = true
 		var need := float(demand[id])
 		level[id] = float(_way[id]) * (minf(1.0, capacity(id) / need) if need > 0.0 else 1.0)
+	var forage := float(params(f)["forage"])
+	if forage > 0.0:                 # troops that live off their own land, with or without a road to the capital
+		for id in land:
+			var home := str(w.regions[id].get("core", ""))
+			if home == f or w.alliance_of(f) != "" and w.alliance_of(home) == w.alliance_of(f):
+				level[id] = maxf(level[id], forage)
+				if forage >= LOCAL:
+					w.regions[id]["supplied"] = true
 	for i in range(order.size() - 1, -1, -1):
 		var id: String = order[i]
 		traffic[id] = float(traffic[id]) + float(demand[id])

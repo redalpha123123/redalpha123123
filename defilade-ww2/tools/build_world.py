@@ -9,7 +9,7 @@ WARS = [("DEU", "POL"), ("SVK", "POL"), ("DEU", "GBR"), ("DEU", "FRA"), ("DEU", 
         ("JPN", "CHI"), ("JPN", "CCP"), ("MAN", "CHI"), ("MAN", "CCP"), ("MEN", "CHI"), ("MEN", "CCP")]      # who attacked first stands first
 
 # at war, but nobody attacks before the spring of 1940 (the "phoney war"): the computer's generals wait until that week
-QUIET = [["DEU", x, 40] for x in ("FRA", "GBR", "CAN", "AUS", "NZL", "ZAF", "IND")] + [["JPN", "CCP", 8]]
+QUIET = [["DEU", x, 40] for x in ("FRA", "GBR", "CAN", "AUS", "NZL", "ZAF", "IND")] + [[a, b, 8] for a in ("JPN", "MAN", "MEN") for b in ("CHI", "CCP")]
 
 
 def lines(name):

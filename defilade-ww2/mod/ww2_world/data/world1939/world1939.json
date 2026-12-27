@@ -170,7 +170,7 @@
    },
    "names": "mng",
    "game": {
-    "supply_per_turn": 35.0,
+    "supply_per_turn": 52.0,
     "manpower_per_turn": 2.0,
     "posture": "war",
     "stability": 45.0,
@@ -248,7 +248,7 @@
    },
    "names": "pol",
    "game": {
-    "supply_per_turn": 480.0,
+    "supply_per_turn": 600.0,
     "manpower_per_turn": 34.0,
     "posture": "mobilised",
     "stability": 66.0,
@@ -482,7 +482,7 @@
    },
    "names": "mng",
    "game": {
-    "supply_per_turn": 15.0,
+    "supply_per_turn": 27.0,
     "manpower_per_turn": 1.0,
     "posture": "mobilised",
     "stability": 60.0,
@@ -534,7 +534,7 @@
    },
    "names": "chn",
    "game": {
-    "supply_per_turn": 800.0,
+    "supply_per_turn": 1720.0,
     "manpower_per_turn": 115.0,
     "posture": "war",
     "stability": 52.0,
@@ -560,7 +560,7 @@
    },
    "names": "chn",
    "game": {
-    "supply_per_turn": 90.0,
+    "supply_per_turn": 1400.0,
     "manpower_per_turn": 16.0,
     "posture": "war",
     "stability": 70.0,
@@ -584,7 +584,7 @@
    },
    "names": "chn",
    "game": {
-    "supply_per_turn": 20.0,
+    "supply_per_turn": 32.0,
     "manpower_per_turn": 3.0,
     "posture": "peace",
     "stability": 50.0,
@@ -608,7 +608,7 @@
    },
    "names": "mng",
    "game": {
-    "supply_per_turn": 6.0,
+    "supply_per_turn": 15.0,
     "manpower_per_turn": 1.0,
     "posture": "peace",
     "stability": 60.0,
@@ -1232,7 +1232,7 @@
    },
    "names": "irn",
    "game": {
-    "supply_per_turn": 25.0,
+    "supply_per_turn": 38.0,
     "manpower_per_turn": 4.0,
     "posture": "peace",
     "stability": 55.0,
@@ -1256,7 +1256,7 @@
    },
    "names": "ind",
    "game": {
-    "supply_per_turn": 10.0,
+    "supply_per_turn": 14.0,
     "manpower_per_turn": 3.0,
     "posture": "peace",
     "stability": 66.0,
@@ -1280,7 +1280,7 @@
    },
    "names": "ind",
    "game": {
-    "supply_per_turn": 2.0,
+    "supply_per_turn": 6.0,
     "manpower_per_turn": 1.0,
     "posture": "peace",
     "stability": 70.0,
@@ -1304,7 +1304,7 @@
    },
    "names": "usa",
    "game": {
-    "supply_per_turn": 5.0,
+    "supply_per_turn": 8.0,
     "manpower_per_turn": 1.0,
     "posture": "peace",
     "stability": 55.0,
@@ -1472,7 +1472,7 @@
    },
    "names": "esp",
    "game": {
-    "supply_per_turn": 12.0,
+    "supply_per_turn": 18.0,
     "manpower_per_turn": 1.0,
     "posture": "peace",
     "stability": 60.0,
@@ -1520,7 +1520,7 @@
    },
    "names": "fra",
    "game": {
-    "supply_per_turn": 6.0,
+    "supply_per_turn": 10.0,
     "manpower_per_turn": 2.0,
     "posture": "peace",
     "stability": 45.0,

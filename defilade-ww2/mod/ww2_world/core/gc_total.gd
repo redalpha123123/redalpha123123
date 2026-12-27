@@ -16,7 +16,8 @@ const LIMIT := {"FRA": 0.58, "NLD": 0.6, "BEL": 0.5, "LUX": 0.9, "DNK": 0.9, "NO
 const LIMIT_ANY := 0.4
 const PUPPETS := {"DEU": ["SVK"], "JPN": ["MAN", "MEN"]}
 ## How much harder than others a people defends its own land: guerrillas, depth, home guards.
-const GUARD := {"CHI": 2.2, "CCP": 3.0, "YUG": 1.6, "SOV": 1.3, "GBR": 2.0, "JPN": 2.0, "DEU": 1.3, "FIN": 1.7, "CHE": 3.0, "USA": 2.0, "TUR": 1.5}
+const GUARD := {"CHI": 2.2, "CCP": 3.0, "YUG": 1.6, "SOV": 1.3, "GBR": 2.0, "JPN": 2.0, "DEU": 1.3, "FIN": 2.4, "CHE": 3.0, "USA": 2.0, "TUR": 1.5}
+const Machines := preload("gc_machines.gd")
 const RESTORE_FROM := 60        # before this week nobody brings a fallen country back
 const HEIRS := {"SVK": "CZE", "MAN": "CHI", "MEN": "CHI"}       # whose land a puppet's is when it is gone
 
@@ -149,6 +150,9 @@ func pact(a: String, b: String) -> void:
 
 func sleep(a: String, b: String, turns: int) -> void:
 	w.quiet[w.war_key(a, b)] = w.turn + turns
+	for op in w.operations.duplicate():      # what the computer's staffs were preparing there stays in the drawer
+		if [op["faction"], op["enemy"]] in [[a, b], [b, a]] and w.factions[op["faction"]].get("ai", true):
+			sim.offensives.cancel(op["id"])
 
 func wake(a: String, b: String) -> void:
 	w.quiet.erase(w.war_key(a, b))
@@ -439,11 +443,49 @@ func vichy(by: String) -> void:
 			for a in w.armies_in(id):
 				if a["faction"] != "VIC":
 					send_home(a)
+	# The last British and Commonwealth troops leave from Brittany and the Gironde, and what they held falls to the victor.
+	var friends: Array = w.factions.keys().filter(func(f): return f != "FRA" and w.alliance_of(f) == "ALLIES" and w.factions[f].get("ai", true))
+	evacuate(friends, ["FRA", "BEL", "NLD", "LUX"], {"men": 0.1, "arms": 0.4})
+	for id in w.regions.keys():
+		if str(w.regions[id].get("country", "")) in ["FRA", "BEL", "NLD", "LUX"] and id != "corsica" and w.regions[id]["owner"] in friends + ["FRA"] and w.armies_in(id).is_empty():
+			w.set_owner(id, by)
 	v["capital0"] = v["capital"]
 	v["home_vp"] = maxf(1.0, home_vp_now("VIC"))
 	v["home_vp"] = 1.0
 	_new_capital("FRA") if not w.regions_of("FRA").is_empty() else null
 	w.note("exile", "Marshal Pétain signs an armistice. His government in Vichy keeps the south and most of the empire; de Gaulle calls on the French to fight on", {"faction": "VIC"})
+
+func evacuate(of: Array, lands: Array, lose := {"men": 0.15, "arms": 0.6}) -> int:
+	## The armies of these countries leave these lands by sea for home; the heavy weapons stay on the beach. Returns how many came home.
+	var n := 0
+	for a in w.armies.values():
+		if not a["faction"] in of or not str(w.regions[a["region"]].get("country", "")) in lands or w.factions[a["faction"]]["capital"] == a["region"]:
+			continue
+		var home := harbour(a["faction"])
+		if home == "":
+			continue
+		for op in w.offensives.duplicate():
+			if a["id"] in op.get("armies", []) and w.factions[op["faction"]].get("ai", true):
+				sim.offensives.cancel(op["id"])
+		var had: Dictionary = Machines.of(a).duplicate()
+		for k in had:
+			sim.machines.write_off([a["id"]], k, int(int(had[k]) * float(lose["arms"])))
+		sim.machines.write_off_people([a["id"]], int(Machines.men_of(a) * float(lose["men"])))
+		if not w.armies.has(a["id"]):
+			continue
+		a["org"] = minf(float(a["org"]), 0.35)
+		a.erase("voyage")
+		w.move_army(a, home)
+		n += 1
+	return n
+
+func harbour(f: String) -> String:
+	## Where the troops of a country come ashore: the capital, or for the Commonwealth and the exiles in Europe the British one.
+	var c: String = w.factions[f]["capital"]
+	if w.alliance_of(f) == "ALLIES" and w.factions.has("GBR") and w.factions["GBR"]["alive"] and w.regions.has(w.factions["GBR"]["capital"]) \
+			and w.regions[w.factions["GBR"]["capital"]]["owner"] == "GBR":
+		return w.factions["GBR"]["capital"]
+	return c if w.regions.has(c) and w.regions[c]["owner"] == f else ""
 
 func send_home(a: Dictionary) -> void:
 	## An army on land that is no longer open to it goes to the nearest land of its own side; without a way there, to its capital.
@@ -511,7 +553,7 @@ func template(f: String, kind: String) -> Dictionary:
 # ------------------------------------------------------------------ what events can do in a world war (called by gc_events)
 
 const EFFECTS := ["enter", "leave", "cede", "annex", "return", "pact", "quiet", "wake", "truce", "fleet", "yard", "industry", "fall", "switch", "vichy", "torch",
-	"shock", "head", "armies", "ashore", "wars", "bring_back"]
+	"shock", "edge", "gather", "evacuate", "head", "armies", "ashore", "wars", "bring_back"]
 
 func _lands(ef: Dictionary) -> Array:
 	## The regions an effect speaks of: "regions", or all with the core / of the country named, held by one of "from" when given.
@@ -578,6 +620,17 @@ func effect(ef: Dictionary, this: String) -> void:
 			for a in w.armies_of(of):
 				if not ef.has("in") or str(w.regions[a["region"]].get("country", "")) in ef["in"]:
 					a["org"] = clampf(float(a["org"]) + float(ef["add"]), 0.1, 1.0)
+		"edge":                    # the armies fight better or worse for some weeks, everywhere or on the land of the countries in "in"
+			if w.factions.has(of):
+				var list: Array = w.factions[of].get("edges", []).filter(func(e): return int(e["until"]) > w.turn)
+				list.append({"mult": float(ef["mult"]), "until": w.turn + int(ef["turns"]), "in": ef.get("in", []), "why": str(ef.get("why", ""))})
+				w.factions[of]["edges"] = list
+		"evacuate":                # by sea out of a lost land
+			var who_goes: Array = ef["who"] if ef["who"] is Array else [ef["who"]]
+			evacuate(who_goes, ef["lands"], {"men": float(ef.get("men", 0.15)), "arms": float(ef.get("arms", 0.6))})
+		"gather":                  # the computer's generals move everybody they can spare to these regions; a player does it himself
+			if w.factions.has(of):
+				w.factions[of]["gather"] = {"regions": ef["regions"], "until": w.turn + int(ef["turns"])}
 		"head":
 			if w.factions.has(of):
 				w.factions[of]["leader"] = {"name": str(ef["name"]), "name_en": str(ef["name"]), "title": str(ef["title"]), "photo": ""}
@@ -690,6 +743,13 @@ func describe(ef: Dictionary, this: String) -> String:
 			return "French Africa goes over to the Allies, Germany occupies the south of France"
 		"shock":
 			return "armies of %s: organisation %+d%%" % [name, roundi(add * 100.0)]
+		"edge":
+			var much := roundi(absf(float(ef["mult"]) - 1.0) * 100.0)
+			return "armies of %s fight %d%% %s%s%s" % [name, much, "better" if float(ef["mult"]) > 1.0 else "worse", " there" if ef.has("in") else "",
+				" for %d weeks" % int(ef["turns"]) if int(ef["turns"]) < 200 else " from now on"]
+		"evacuate":
+			var lands: Array = ef["lands"].map(func(c): return w._fname(c))
+			return "the armies in %s go home by sea and leave %d%% of their heavy weapons" % [", ".join(lands), roundi(100.0 * float(ef.get("arms", 0.6)))]
 		"head":
 			return "%s leads %s" % [ef["name"], name]
 		"armies":

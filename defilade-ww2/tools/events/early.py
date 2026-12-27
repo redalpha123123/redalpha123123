@@ -42,10 +42,10 @@ and the ambassador in Moscow says that a ceasefire can be had this week.""", [
 ev("jpn_quagmire", "JPN", "A war of three months", """
 The army told the Emperor that China would be beaten in three months. That was more than two years ago. We hold the ports, the railways and the big cities. Behind them the country goes on for ever,
 and every village can hide a man with a rifle. Chungking sits behind the gorges of the Yangtze and does not negotiate.""", [
-    opt("Hold what we have and save our strength", 92, *[fx("quiet", a="JPN", b=x, turns=215) for x in ("CHI", "CCP")], supply(600), stability(2),
+    opt("Hold what we have and save our strength", 92, *[fx("quiet", a=y, b=x, turns=215) for y in ("JPN", "MAN", "MEN") for x in ("CHI", "CCP")], supply(600), stability(2),
         after="The front settles down between Ichang and Changsha. Small offensives, burnt villages and partisans: it will stay like this for years."),
     opt("March on Chungking", 8, supply(1200), support(4), after="The long columns march into the mountains, away from their railways."),
-], frm=week(1939, 10, 3), to=week(1940, 6, 1), when=[war("JPN", "CHI"), alive("CHI")])
+], frm=week(1939, 10, 1), to=week(1940, 6, 1), when=[war("JPN", "CHI"), alive("CHI")])
 
 ev("sov_baltic_bases", "SOV", "Treaties of mutual assistance", """
 The foreign ministers of Estonia, Latvia and Lithuania have been called to Moscow one after the other. Stalin asks them for naval bases and airfields for the length of the war.
@@ -57,7 +57,7 @@ They know what happened to Poland and they have no allies.""", [
 ev("sov_finland", "SOV", "The border at Leningrad", """
 Leningrad lies thirty-two kilometres from Finland. We offered the Finns land in Karelia twice the size of what we asked for, and Helsinki said no.
 The staff in Leningrad promises a campaign of two weeks. Finland has few tanks and hardly any anti-tank guns, but the forests are deep and winter is here.""", [
-    opt("Attack Finland", 92, fx("wars", a="SOV", b="FIN"), flag("winter_war"), support(-4), then("fin_winter_war"),
+    opt("Attack Finland", 92, fx("wars", a="SOV", b="FIN"), flag("winter_war"), support(-4), fx("edge", of="SOV", mult=0.45, turns=15, in_=["FIN", "SOV"], why="No winter clothing, no skis, no plan"), fx("edge", of="FIN", mult=1.3, turns=16, why="At home in the snow"), then("fin_winter_war"), then("sov_mannerheim_line", 4),
         after="Shells fall on Finnish villages and bombs on Helsinki. The League of Nations expels the Soviet Union."),
     opt("Accept the Finnish answer", 8, stability(-2), after="The garrison of Leningrad is strengthened instead."),
 ], frm=week(1939, 11, 4), to=week(1940, 1, 1), when=[alive("FIN"), peace("SOV", "FIN"), bloc("FIN", ""), peace("SOV", "DEU")])
@@ -70,6 +70,13 @@ Newspapers all over the world write about Finland, and volunteers are reporting 
     opt("Ask Sweden and the West for help", 30, support(12), supply(1200), fx("armies", n=1, kind="inf", regions=["oulu", "lapland"]),
         after="Trains full of rifles, guns and volunteers arrive from the west through Tornio."),
 ], chain=True)
+
+ev("sov_mannerheim_line", "SOV", "The Mannerheim Line", """
+The promised two weeks are over. Whole divisions are cut off in the forests, tanks burn from bottles filled with petrol, and it is forty degrees below zero. Marshal Voroshilov throws a plate of roast pig on the table and blames Stalin for shooting the good generals.
+General Timoshenko wants to stop, bring up heavy guns and train the infantry on a copy of the Finnish bunkers.""", [
+    opt("Stop and prepare properly", 92, fx("quiet", a="SOV", b="FIN", turns=8), supply(-600), men(600), after="For a month only patrols and guns are busy. In February the shelling of the Karelian isthmus can be heard in Leningrad."),
+    opt("Go on attacking", 8, support(-4), fx("shock", of="SOV", add=-0.1, in_=["FIN", "SOV"]), after="The next division marches down the same road between the same trees."),
+], chain=True, when=[war("SOV", "FIN"), alive("FIN")])
 
 ev("sov_moscow_peace", "SOV", "The price of the Winter War", """
 The war in Finland has cost far more than anyone in the Kremlin will admit. The Mannerheim Line is cracking at last, but London and Paris talk of sending troops through Norway.
@@ -125,14 +132,24 @@ ev("deu_yellow", "DEU", "Case Yellow", """
 The attack in the west has been put off twenty-nine times. General Manstein has a plan that the General Staff calls madness: the Low Countries are only the bait,
 and seven armoured divisions go through the forests of the Ardennes, over the Meuse at Sedan and straight on to the Channel. If the French look at the Ardennes in time, the tanks will be stuck
 on four narrow roads.""", [
-    opt("Through the Ardennes to the Channel", 88, fx("wake", a="DEU", b=WEST), fx("wars", a="DEU", b="LUX"), fx("wars", a="DEU", b="BEL"), fx("wars", a="DEU", b="NLD"),
+    opt("Through the Ardennes to the Channel", 98, fx("wake", a="DEU", b=WEST), fx("wars", a="DEU", b="LUX"), fx("wars", a="DEU", b="BEL"), fx("wars", a="DEU", b="NLD"),
         fx("shock", of="FRA", add=-0.4, in_=["FRA", "BEL", "LUX", "NLD"]), fx("shock", of="GBR", add=-0.25, in_=["FRA", "BEL"]), fx("shock", of="BEL", add=-0.3), fx("shock", of="NLD", add=-0.4),
+        fx("edge", of="FRA", mult=0.55, turns=12, why="The front is broken and the best divisions are cut off"), fx("edge", of="GBR", mult=0.65, turns=12, in_=["FRA", "BEL", "NLD", "LUX"], why="Cut off in Flanders"),
+        fx("edge", of="NLD", mult=0.6, turns=8, why="Taken by surprise"), fx("edge", of="BEL", mult=0.7, turns=8, why="Taken by surprise"), fx("edge", mult=1.2, turns=12, why="The initiative is ours"),
         supply(2500), flag("yellow"), then("gbr_churchill"),
         after="Paratroopers land on the roof of Fort Eben-Emael, and the best Allied divisions march into Belgium, exactly as Manstein expected."),
-    opt("The old plan: the main blow through Belgium", 8, fx("wake", a="DEU", b=WEST), fx("wars", a="DEU", b="LUX"), fx("wars", a="DEU", b="BEL"), fx("wars", a="DEU", b="NLD"),
+    opt("The old plan: the main blow through Belgium", 2, fx("wake", a="DEU", b=WEST), fx("wars", a="DEU", b="LUX"), fx("wars", a="DEU", b="BEL"), fx("wars", a="DEU", b="NLD"),
         supply(1500), flag("yellow"), then("gbr_churchill"), after="It is 1914 again, and the French have been waiting for it."),
-    opt("Not this year", 4, stability(-6), supply(1200), *[fx("quiet", a="DEU", b=x, turns=44) for x in WEST], after="The generals are relieved. The western powers build tanks and aircraft without being disturbed."),
+    opt("Not this year", 0, stability(-6), supply(1200), *[fx("quiet", a="DEU", b=x, turns=44) for x in WEST], after="The generals are relieved. The western powers build tanks and aircraft without being disturbed."),
 ], frm=week(1940, 5, 2), to=week(1940, 9, 1), when=[war("DEU", "FRA"), alive("FRA"), peace("DEU", "BEL"), dead("POL")])
+
+ev("gbr_dunkirk", "GBR", "Operation Dynamo", """
+The German tanks have reached the Channel behind our backs. 400,000 British, French and Belgian soldiers are standing with their backs to the sea around Dunkirk, and the harbour is burning.
+Admiral Ramsay has destroyers, ferries, fishing boats and pleasure steamers. The Admiralty hopes to save 45,000 men in two days.""", [
+    opt("Send everything that floats", 92, fx("evacuate", who=["GBR", "CAN", "AUS", "NZL", "IND", "ZAF"], lands=["FRA", "BEL", "NLD", "LUX"], men=0.15, arms=0.7), fx("fleet", add=-2), support(10), supply(-400),
+        after="In nine days 338,000 men come home, a third of them French, without their guns and trucks. Churchill reminds the House of Commons that wars are not won by evacuations."),
+    opt("Hold the bridgehead", 8, support(4), fx("shock", of="GBR", add=0.15, in_=["FRA", "BEL"]), after="The harbour is under fire day and night, and the ring closes a little every day."),
+], frm=week(1940, 5, 3), to=week(1940, 7, 2), when=[war("DEU", "GBR"), either(holds("lille", "DEU"), holds("amiens", "DEU"), holds("rouen", "DEU"), holds("paris", "DEU"))])
 
 ev("gbr_churchill", "GBR", "A new Prime Minister", """
 Chamberlain has lost the confidence of the House on the day the Germans march into the Low Countries. Lord Halifax would be the choice of the King and of most Conservatives.
@@ -242,7 +259,7 @@ if we leave the colonial administration in place.""", [
 ev("ita_greece", "ITA", "He will learn from the newspapers", """
 Hitler has sent troops to Romania without a word to us. The Duce wants to pay him back in the same coin: from Albania to Athens in two weeks.
 The generals in Tirana ask for twenty divisions and have eight. The rains in the mountains have begun.""", [
-    opt("Invade Greece", 90, fx("wars", a="ITA", b="GRC"), support(20, "GRC"), men(200, "GRC"), after="Prime Minister Metaxas is woken at three in the morning, reads the ultimatum and says no."),
+    opt("Invade Greece", 90, fx("wars", a="ITA", b="GRC"), support(20, "GRC"), men(200, "GRC"), fx("edge", of="ITA", mult=0.6, turns=26, in_=["GRC", "ALB"], why="Rain, mud and mountains"), fx("edge", of="GRC", mult=1.25, turns=24, why="The whole country is behind the army"), after="Prime Minister Metaxas is woken at three in the morning, reads the ultimatum and says no."),
     opt("Not in the winter", 10, stability(3), after="The divisions stay in Albania and dry their boots."),
 ], frm=week(1940, 10, 4), to=week(1941, 6, 1), when=[war("ITA", "GBR"), alive("GRC"), peace("ITA", "GRC"), holds("tirana", "ITA")])
 
@@ -269,7 +286,7 @@ Thrace and Macedonia are the prize, and no Bulgarian soldier would have to fight
 ev("deu_rommel", "DEU", "Help for the Duce", """
 The British have taken 130,000 Italian prisoners in Libya and stand at El Agheila. If Tripoli falls, Italy could fall with it.
 General Rommel is ready to leave with two divisions. His orders would be to hold, and those who know him doubt that he will.""", [
-    opt("Send the Afrika Korps", 94, fx("armies", n=3, kind="pz", regions=["tripoli", "misrata", "el_agheila", "ghadames"]), support(4, "ITA"), after="The story goes that his tanks drive around the block in Tripoli several times, so that the British agents count more of them."),
+    opt("Send the Afrika Korps", 94, fx("armies", n=3, kind="pz", regions=["tripoli", "misrata", "el_agheila", "ghadames"]), support(4, "ITA"), fx("edge", of="DEU", mult=1.25, turns=70, in_=["LBY", "EGY"], why="The Desert Fox"), fx("edge", of="ITA", mult=1.25, turns=70, in_=["LBY", "EGY"], why="Fighting beside the Afrika Korps"), after="The story goes that his tanks drive around the block in Tripoli several times, so that the British agents count more of them."),
     opt("Italy must manage alone", 6, support(-8, "ITA"), after="The Duce is not amused."),
 ], frm=week(1941, 2, 2), to=week(1941, 8, 1), when=[war("DEU", "GBR"), war("ITA", "GBR"), bloc("ITA", "AXIS"), holds("tripoli", "ITA")])
 
@@ -292,6 +309,7 @@ ev("deu_yugoslavia", "DEU", "Directive No. 25", """
 The coup in Belgrade is an insult, and an enemy in our flank just before the greatest campaign of all. The army could strike from Austria, Hungary, Romania and Bulgaria at once.
 It would also open the way to Greece, where the Italians have been stuck since the autumn. The attack in the east would have to wait for some weeks.""", [
     opt("Strike Yugoslavia and Greece", 95, fx("wars", a=["DEU", "ITA", "HUN", "BGR"], b="YUG"), fx("wars", a=["DEU", "BGR"], b="GRC"), fx("shock", of="YUG", add=-0.45), fx("shock", of="GRC", add=-0.15),
+        fx("edge", of="YUG", mult=0.5, turns=8, why="Half mobilised and bombed on the first day"), fx("edge", of="GRC", mult=0.7, turns=10, why="Attacked in the back"), fx("edge", mult=1.15, turns=8, in_=["YUG", "GRC"], why="Surprise"),
         fx("armies", n=3, kind="mot", regions=["sofia", "timisoara", "styria", "plovdiv"]), supply(800), after="It begins on Palm Sunday with bombs on Belgrade."),
     opt("Accept the new government's promises", 5, stability(-3), after="Yugoslavia declares that it will be neutral."),
 ], chain=True, when=[alive("YUG"), bloc("YUG", "")])
@@ -322,3 +340,11 @@ Now the Bismarck runs for Brest with an oil leak, and every ship between Gibralt
     opt("Strip the convoys of their escorts and hunt it down", 90, fx("fleet", add=-4), fx("fleet", of="DEU", add=-4), support(6), after="An old Swordfish biplane hits the rudder. The Bismarck can only turn in circles until the battleships come in the morning."),
     opt("Protect the convoys first", 10, fx("fleet", add=-3), support(-5), after="The Bismarck reaches Brest."),
 ], frm=week(1941, 5, 3), to=week(1941, 8, 1), when=[war("DEU", "GBR")])
+
+ev("gbr_compass", "GBR", "A raid for five days", """
+The Italians have dug themselves in at Sidi Barrani with ten times as many men as we can feed in the desert. General O'Connor has 36,000 men and found a gap between their camps.
+He proposes a raid of five days. If it goes well, nobody has told him where to stop.""", [
+    opt("Let O'Connor go", 92, fx("edge", mult=1.5, turns=12, in_=["LBY", "EGY", "ETH", "ERI", "SOM"], why="Operation Compass"), fx("edge", of="ITA", mult=0.55, turns=12, in_=["LBY", "EGY", "ETH", "ERI", "SOM"], why="Surprised in their camps"),
+        fx("shock", of="ITA", add=-0.3, in_=["LBY", "EGY"]), support(4), after="In ten weeks two divisions take 130,000 prisoners. Anthony Eden says that never has so much been surrendered by so many to so few."),
+    opt("Keep the army at the Nile", 8, supply(400), after="The tanks stay near Cairo, and the Italians build a road."),
+], frm=week(1940, 12, 2), to=week(1941, 6, 1), when=[war("ITA", "GBR"), either(holds("tobruk", "ITA"), holds("sidi_barrani", "ITA")), alive("ITA")])

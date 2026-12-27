@@ -3,13 +3,22 @@ from common import *
 
 SOV_HOME = ["SOV"]
 
-ev("deu_barbarossa", "DEU", "Directive No. 21", """
+EAST = ["konigsberg", "suwalki", "warsaw", "lublin", "przemysl", "krakow"]
+
+ev("deu_directive_21", "DEU", "Directive No. 21", """
+There are nine copies of the order. "The German armed forces must be prepared to crush Soviet Russia in a quick campaign even before the end of the war against England." The preparations are to be finished by the middle of May.
+Every night more trains roll east. The troops are told that they are resting for the landing in England.""", [
+    opt("Move the army east", 96, fx("gather", regions=EAST, turns=34), supply(-600), after="By June there are 153 divisions behind the border, and the forests of Poland are full of tanks."),
+    opt("Keep it in the west", 4, support(-2), after="The plan goes back into the safe."),
+], frm=week(1940, 12, 3), to=week(1941, 5, 1), when=[peace("DEU", "SOV"), alive("SOV"), has("fallen_FRA")])
+
+ev("deu_barbarossa", "DEU", "Operation Barbarossa", """
 Three million men stand between the Baltic and the Black Sea. The plan expects the Red Army to be destroyed west of the Dnieper in ten weeks, and nobody has prepared winter clothing.
 Stalin has been warned from London, from Tokyo and by his own spies, and does not believe a word of it. Once it starts there will be a war on two fronts, unless it is over before the snow.""", [
-    opt("Attack the Soviet Union", 95, fx("wars", a=["DEU", "ITA", "ROU", "HUN", "SVK"], b="SOV"), fx("shock", of="SOV", add=-0.45, in_=["SOV", "POL", "ROU", "EST", "LVA", "LTU"]), support(25, "SOV"), supply(3500),
+    opt("Attack the Soviet Union", 98, fx("wars", a=["DEU", "ITA", "ROU", "HUN", "SVK"], b="SOV"), fx("shock", of="SOV", add=-0.45, in_=["SOV", "POL", "ROU", "EST", "LVA", "LTU"]), support(25, "SOV"), supply(3500), fx("edge", of="SOV", mult=0.62, turns=23, why="Surprised, without orders and without the officers shot in 1937"), fx("edge", mult=1.2, turns=16, in_=["SOV", "POL", "EST", "LVA", "LTU", "ROU"], why="Two years of victories"),
         fx("pact", a="ALLIES", b="COMINTERN"), flag("grand_alliance"), flag("barbarossa"), then("fin_continuation"), then("sov_patriotic"), then("sov_urals", 3), then("gbr_soviet_ally"),
         after="On the first day 1,200 Soviet aircraft are destroyed, most of them on the ground. Churchill promises the Russians every help he can give."),
-    opt("Finish Britain first", 5, stability(-4), fx("yard", add=0.25), fx("truce", a="DEU", b="SOV", turns=40), after="The divisions stay where they are, and the grain trains from Russia keep running."),
+    opt("Finish Britain first", 2, stability(-4), fx("yard", add=0.25), fx("truce", a="DEU", b="SOV", turns=40), after="The divisions stay where they are, and the grain trains from Russia keep running."),
 ], frm=week(1941, 6, 4), to=week(1942, 7, 1), when=[peace("DEU", "SOV"), alive("SOV"), has("fallen_FRA")])
 
 ev("fin_continuation", "FIN", "The war that was only interrupted", """
@@ -22,9 +31,9 @@ Mannerheim does not want to be Hitler's ally. He calls it a separate war, fought
 ev("sov_patriotic", "SOV", "Brothers and sisters", """
 Stalin has not spoken for eleven days. Whole armies are encircled, the border is lost and the roads are full of refugees. Now he sits in front of a microphone and calls the people his brothers and sisters.
 Five million reservists are waiting for rifles.""", [
-    opt("Call up everyone", 80, {"do": "posture", "to": "war"}, support(15), men(1500), fx("armies", n=8, kind="inf", regions=["smolensk", "kiev", "gomel", "velikiye_luki", "bryansk", "kirovograd", "novgorod", "vitebsk"]),
+    opt("Call up everyone", 80, {"do": "posture", "to": "war"}, support(15), men(1500), fx("edge", mult=0.92, turns=22, why="New divisions with a week of training"), fx("armies", n=8, kind="inf", regions=["smolensk", "kiev", "gomel", "velikiye_luki", "bryansk", "kirovograd", "novgorod", "vitebsk"]),
         after="New divisions leave for the front with a week of training."),
-    opt("Train them first", 20, {"do": "posture", "to": "war"}, support(8), men(2600), fx("armies", n=4, kind="big", regions=["moscow", "kalinin", "tula", "kursk"]), after="The new armies gather in front of Moscow."),
+    opt("Train them first", 20, {"do": "posture", "to": "war"}, support(8), men(2600), fx("edge", mult=0.98, turns=22, why="The army is being built anew"), fx("armies", n=4, kind="big", regions=["moscow", "kalinin", "tula", "kursk"]), after="The new armies gather in front of Moscow."),
 ], chain=True, when=[war("SOV", "DEU")])
 
 ev("sov_urals", "SOV", "The factories go east", """
@@ -76,8 +85,9 @@ whatever is decided.""", [
 ev("sov_moscow_reserve", "SOV", "The Siberian divisions", """
 German officers can see the towers of Moscow through their binoculars. It is minus thirty degrees and their engines do not start. Our man in Tokyo, Richard Sorge, reported before his arrest that Japan will go south.
 The divisions of the Far East, trained and dressed for this winter, are already on the trains.""", [
-    opt("Counterattack in front of Moscow", 92, fx("armies", n=6, kind="big", regions=["moscow", "kalinin", "tula", "ryazan"]), fx("shock", of="DEU", add=-0.35, in_=["SOV"]), support(12), after="On 5 December the snow in front of the capital begins to move."),
-    opt("Send them to Leningrad", 8, fx("armies", n=5, kind="big", regions=["volkhov", "novgorod", "leningrad"]), support(8), after="The ring around the city gets thinner."),
+    opt("Counterattack in front of Moscow", 92, fx("armies", n=6, kind="big", regions=["moscow", "kalinin", "tula", "ryazan"]), fx("shock", of="DEU", add=-0.35, in_=["SOV"]), support(12), flag("attack_SOV"),
+        fx("edge", of="DEU", mult=0.65, turns=13, in_=["SOV"], why="Minus thirty degrees in summer uniforms"), fx("edge", of="ROU", mult=0.7, turns=13, in_=["SOV"], why="Winter"), fx("edge", of="HUN", mult=0.7, turns=13, in_=["SOV"], why="Winter"), fx("edge", mult=1.2, turns=12, why="The divisions from Siberia"), after="On 5 December the snow in front of the capital begins to move."),
+    opt("Send them to Leningrad", 8, fx("armies", n=5, kind="big", regions=["volkhov", "novgorod", "leningrad"]), support(8), flag("attack_SOV"), fx("edge", of="DEU", mult=0.75, turns=13, in_=["SOV"], why="Minus thirty degrees in summer uniforms"), after="The ring around the city gets thinner."),
 ], frm=week(1941, 12, 1), to=week(1942, 2, 1), when=[war("SOV", "DEU"), peace("SOV", "JPN"), share("SOV", "<", 0.97)])
 
 ev("jpn_pearl_harbor", "JPN", "Climb Mount Niitaka", """
@@ -85,6 +95,8 @@ The oil will last for a year of war. Six carriers under Admiral Nagumo are north
 and that he has no confidence in what comes after. At the same hour the army would land in Malaya and in the Philippines.""", [
     opt("Attack Pearl Harbor", 93, fx("fleet", of="USA", add=-14), fx("wars", a="JPN", b="USA"), fx("wars", a="JPN", b="GBR"), flag("pearl_harbor"), support(8), support(45, "USA"), supply(1500), fx("fleet", of="GBR", add=-3),
         fx("ashore", of="JPN", regions=["kota_bharu", "lingayen", "davao", "guam", "wake_island", "hong_kong", "tarawa"], kind="inf"), fx("shock", of="GBR", add=-0.3, in_=["MYS", "MMR", "HKG", "BOR"]), fx("shock", of="USA", add=-0.3, in_=["PHL"]),
+        fx("edge", mult=1.3, turns=26, why="Six months to run wild"), fx("edge", of="GBR", mult=0.6, turns=26, in_=["MYS", "MMR", "HKG", "BOR"], why="Nobody expected them through the jungle"), fx("edge", of="USA", mult=0.6, turns=26, in_=["PHL"], why="Cut off from home"),
+        fx("edge", of="NLD", mult=0.6, turns=26, in_=["IDN"], why="Cut off from home"),
         then("usa_infamy"), then("chi_allies"), then("tha_choice"),
         after="Four battleships are sunk and 2,403 Americans die. The three aircraft carriers were at sea. Two days later the Prince of Wales and the Repulse go down off Malaya."),
     opt("Only the British and the Dutch", 4, fx("wars", a="JPN", b="GBR"), supply(1200), fx("ashore", of="JPN", regions=["kota_bharu", "hong_kong", "miri"], kind="inf"), fx("shock", of="GBR", add=-0.3, in_=["MYS", "MMR", "HKG", "BOR"]),
@@ -167,8 +179,8 @@ Then the fleet could destroy the last ships that stand between us and Hawaii. Th
 ev("sov_227", "SOV", "Not one step back", """
 The Germans have crossed the Don and are on their way to the Volga and the oil of the Caucasus. Whole units have left their positions. Order No. 227 says that there is no more land to give:
 whoever retreats without an order will be shot or sent to a penal battalion.""", [
-    opt("Read the order to every unit", 80, support(12), stability(-5), fx("shock", of="SOV", add=0.2, in_=["SOV"]), fx("armies", n=5, kind="big", regions=["stalingrad", "uryupinsk", "saratov", "astrakhan", "grozny"]), after="The line at the Volga gets harder every day."),
-    opt("Trade land for time", 20, men(1200), fx("armies", n=6, kind="big", regions=["saratov", "tambov", "kuibyshev", "moscow"]), after="The armies withdraw in order and the reserves gather behind the Volga."),
+    opt("Read the order to every unit", 80, support(12), stability(-5), fx("shock", of="SOV", add=0.2, in_=["SOV"]), fx("armies", n=5, kind="big", regions=["stalingrad", "uryupinsk", "saratov", "astrakhan", "grozny"]), then("sov_uranus", 16), after="The line at the Volga gets harder every day."),
+    opt("Trade land for time", 20, men(1200), fx("armies", n=6, kind="big", regions=["saratov", "tambov", "kuibyshev", "moscow"]), then("sov_uranus", 16), after="The armies withdraw in order and the reserves gather behind the Volga."),
 ], frm=week(1942, 7, 4), to=week(1943, 3, 1), when=[war("SOV", "DEU"), share("SOV", "<", 0.9)])
 
 ev("ind_quit", "IND", "Quit India", """
@@ -230,14 +242,14 @@ fewer types, longer shifts, and women in the factories.""", [
 ev("sov_summer", "SOV", "The Red Army of 1943", """
 The factories behind the Urals now send more tanks to the front in a month than the Germans build in three. The officers have learned their trade in the hardest school there is.
 The high command can choose: wait for the German summer attack in deep trenches, or strike first.""", [
-    opt("Dig in and wait for them", 60, fx("industry", add=0.10), men(1500), fx("armies", n=8, kind="big", regions=["voronezh", "lipetsk", "orel", "kursk", "tula", "tambov", "stalingrad"]), {"do": "fort", "region": "kursk", "add": 1}, after="A million mines go into the ground."),
-    opt("Strike first", 40, fx("industry", add=0.10), men(1200), fx("armies", n=8, kind="arm", regions=["voronezh", "lipetsk", "orel", "tula", "stalingrad", "moscow"]), after="The armoured armies roll west."),
+    opt("Dig in and wait for them", 60, fx("industry", add=0.10), flag("attack_SOV"), fx("edge", mult=1.12, turns=400, why="Two years of war have taught them"), men(1500), fx("armies", n=8, kind="big", regions=["voronezh", "lipetsk", "orel", "kursk", "tula", "tambov", "stalingrad"]), {"do": "fort", "region": "kursk", "add": 1}, after="A million mines go into the ground."),
+    opt("Strike first", 40, fx("industry", add=0.10), flag("attack_SOV"), fx("edge", mult=1.12, turns=400, why="Two years of war have taught them"), men(1200), fx("armies", n=8, kind="arm", regions=["voronezh", "lipetsk", "orel", "tula", "stalingrad", "moscow"]), after="The armoured armies roll west."),
 ], frm=week(1943, 4, 1), to=week(1944, 1, 1), when=[war("SOV", "DEU"), alive("SOV")])
 
 ev("sov_1944", "SOV", "Ten blows", """
 The Red Army has more men, more guns and more tanks than ever before, and 200,000 American trucks to move them. Stalin wants one great offensive after the other, from the Arctic to the Black Sea,
 so that the Germans never have time to move their reserves.""", [
-    opt("Prepare Operation Bagration", 100, men(1800), fx("industry", add=0.08), fx("armies", n=8, kind="arm", regions=["smolensk", "gomel", "vitebsk", "velikiye_luki", "kiev", "bryansk", "kaluga", "moscow"]), fx("shock", of="DEU", add=-0.2, in_=["SOV", "POL"]), after="The trains run only at night, and all the radios are silent."),
+    opt("Prepare Operation Bagration", 100, men(1800), fx("industry", add=0.08), fx("armies", n=8, kind="arm", regions=["smolensk", "gomel", "vitebsk", "velikiye_luki", "kiev", "bryansk", "kaluga", "moscow"]), fx("shock", of="DEU", add=-0.2, in_=["SOV", "POL"]), fx("edge", mult=1.1, turns=400, why="More of everything"), fx("edge", of="DEU", mult=0.88, turns=400, in_=["SOV", "POL", "ROU", "HUN", "EST", "LVA", "LTU"], why="The reserves are gone"), after="The trains run only at night, and all the radios are silent."),
 ], frm=week(1944, 1, 1), to=week(1945, 1, 1), when=[war("SOV", "DEU"), alive("SOV")])
 
 ev("ita_grand_council", "ITA", "The Grand Council", """
@@ -259,7 +271,7 @@ ev("overlord", "USA", "Tomorrow, or in two weeks", """
 The meteorologist promises a gap of thirty-six hours in the storm. 156,000 men are on the ships and have been seasick for a day. If they do not go tonight, the tide will not be right again for two weeks.
 The Germans believe that an army under General Patton will land at Calais. General Eisenhower has a note in his pocket that takes all the blame, in case it fails.""", [
     opt("Normandy, tomorrow", 82, fx("ashore", of="USA", regions=["cherbourg", "normandy"], kind="inf"), fx("ashore", of="GBR", regions=["normandy"], kind="arm"), fx("ashore", of="CAN", regions=["normandy"], kind="inf"),
-        fx("shock", of="DEU", add=-0.35, in_=["FRA", "BEL"]), fx("armies", of="USA", n=5, kind="arm", regions=["normandy", "cherbourg", "southampton"]), fx("armies", of="GBR", n=2, kind="arm", regions=["normandy", "southampton"]), support(8), flag("overlord"), then("dragoon", 10),
+        fx("shock", of="DEU", add=-0.35, in_=["FRA", "BEL"]), fx("edge", of="DEU", mult=0.75, turns=14, in_=["FRA", "BEL", "NLD", "LUX"], why="No aircraft, no fuel, and orders not to retreat"), fx("armies", of="USA", n=5, kind="arm", regions=["normandy", "cherbourg", "southampton"]), fx("armies", of="GBR", n=2, kind="arm", regions=["normandy", "southampton"]), support(8), flag("overlord"), then("dragoon", 10),
         after="Five beaches, seven thousand ships, and a first day that costs more than four thousand Allied dead. In the evening they are ashore."),
     opt("The shortest way: Calais", 10, fx("ashore", of="USA", regions=["lille"], kind="inf"), fx("ashore", of="GBR", regions=["lille"], kind="arm"), fx("shock", of="DEU", add=-0.15, in_=["FRA", "BEL"]),
         fx("armies", of="USA", n=5, kind="arm", regions=["lille", "kent"]), fx("armies", of="GBR", n=2, kind="arm", regions=["lille", "kent"]), flag("overlord"), after="The strongest part of the Atlantic Wall opens fire."),
@@ -268,7 +280,7 @@ The Germans believe that an army under General Patton will land at Calais. Gener
 
 ev("overlord_2", "USA", "The second chance", """
 The storm has wrecked eight hundred small craft along the coast. The men have been in their closed camps for a month and the secret will not keep for ever.""", [
-    opt("Go now", 100, fx("ashore", of="USA", regions=["cherbourg", "normandy"], kind="inf"), fx("ashore", of="GBR", regions=["normandy"], kind="arm"), fx("shock", of="DEU", add=-0.2, in_=["FRA", "BEL"]),
+    opt("Go now", 100, fx("ashore", of="USA", regions=["cherbourg", "normandy"], kind="inf"), fx("ashore", of="GBR", regions=["normandy"], kind="arm"), fx("shock", of="DEU", add=-0.2, in_=["FRA", "BEL"]), fx("edge", of="DEU", mult=0.8, turns=14, in_=["FRA", "BEL", "NLD", "LUX"], why="No aircraft, no fuel, and orders not to retreat"),
         fx("armies", of="USA", n=4, kind="arm", regions=["normandy", "cherbourg", "southampton"]), fx("armies", of="GBR", n=2, kind="arm", regions=["normandy", "southampton"]), flag("overlord"), then("dragoon", 9), after="The sea is still rough when the ramps go down."),
 ], chain=True, when=[war("USA", "DEU"), alive("GBR")])
 
@@ -281,7 +293,7 @@ The front in Normandy has been broken open and the Germans are pulling troops ou
 ev("jpn_ichigo", "JPN", "Operation Ichi-Go", """
 American bombers fly from airfields in southern China and sink our ships off the coast. The army wants to roll up the whole front from the Yellow River to the border of Indochina,
 with half a million men, the greatest offensive in its history.""", [
-    opt("Open the road to the south", 85, *[fx("wake", a="JPN", b=x) for x in ("CHI", "CCP")], supply(1500), fx("armies", n=5, kind="inf", regions=["wuhan", "nanchang", "kaifeng", "canton"]), fx("shock", of="CHI", add=-0.25),
+    opt("Open the road to the south", 85, *[fx("wake", a="JPN", b=x) for x in ("CHI", "CCP")], supply(1500), fx("armies", n=5, kind="inf", regions=["wuhan", "nanchang", "kaifeng", "canton"]), fx("shock", of="CHI", add=-0.25), fx("edge", mult=1.25, turns=30, in_=["CHI"], why="The last great offensive"), fx("edge", of="CHI", mult=0.75, turns=24, why="Seven years of war"),
         after="The Chinese armies in Honan collapse in three weeks. The Americans lose their airfields, and the front in the Pacific gets no help."),
     opt("The islands need the troops more", 15, *[fx("quiet", a="JPN", b=x, turns=60) for x in ("CHI", "CCP")], fx("armies", n=4, kind="inf", regions=["saipan", "manila", "okinawa", "takao"]), after="Whole divisions board ships in Shanghai. Not all of them arrive."),
 ], frm=week(1944, 4, 3), to=week(1945, 2, 1), when=[war("JPN", "CHI"), alive("CHI")])
@@ -401,3 +413,73 @@ Turkey has kept out of the war for five and a half years, sold chromium to Germa
     opt("Declare war at the last minute", 90, fx("enter", to="ALLIES"), stability(3), after="Not a single Turkish soldier has to fight."),
     opt("Stay neutral to the end", 10, stability(4), after="Ankara stays on good terms with everybody who is left."),
 ], frm=week(1945, 2, 4), to=week(1945, 8, 1), when=[bloc("TUR", ""), alive("DEU"), share("DEU", "<", 0.9)])
+
+ev("deu_blue", "DEU", "Case Blue", """
+The army in the east has survived the winter, but it has lost a million men and there are only reserves for one offensive on one half of the front. Without the oil of the Caucasus, Hitler says, he must end the war.
+Two goals are on the table, Stalingrad and the oil fields, and the plan was to take one after the other. Now he wants both at once.""", [
+    opt("To the Volga and to the Caucasus", 82, fx("edge", mult=1.25, turns=16, in_=["SOV"], why="Case Blue"), fx("edge", of="SOV", mult=0.75, turns=12, why="The reserves stand in front of Moscow"), fx("shock", of="SOV", add=-0.25, in_=["SOV"]), supply(2200),
+        after="The steppe is empty to the horizon, and the columns drive east through clouds of dust. The distance between the two army groups grows every day."),
+    opt("Moscow, once more", 12, fx("edge", mult=1.15, turns=12, in_=["SOV"], why="The second march on Moscow"), supply(2200), after="Exactly where Stalin expects it."),
+    opt("Hold and build tanks", 6, fx("industry", add=0.05), men(500), after="The generals build a line from Leningrad to the Black Sea, and behind it a second one."),
+], frm=week(1942, 6, 4), to=week(1942, 9, 1), when=[war("DEU", "SOV"), alive("SOV")])
+
+ev("sov_uranus", "SOV", "Operation Uranus", """
+The Germans are fighting for single staircases in Stalingrad. Their long flanks on the Don are held by Romanians, Italians and Hungarians with horses and old guns.
+Zhukov and Vasilevsky have gathered a million men behind the river without the Germans noticing. It must happen before the city falls and before the ground thaws.""", [
+    opt("Attack the flanks", 94, flag("attack_SOV"), fx("edge", mult=1.3, turns=14, why="Operation Uranus"), fx("edge", of="DEU", mult=0.75, turns=14, in_=["SOV"], why="An army encircled"), fx("edge", of="ROU", mult=0.5, turns=40, in_=["SOV"], why="Overrun on the Don"),
+        fx("edge", of="ITA", mult=0.5, turns=40, in_=["SOV"], why="Overrun on the Don"), fx("edge", of="HUN", mult=0.5, turns=40, in_=["SOV"], why="Overrun on the Don"), fx("shock", of="DEU", add=-0.3, in_=["SOV"]), fx("armies", n=4, kind="arm", regions=["saratov", "uryupinsk", "tambov", "voronezh"]), support(12),
+        after="After four days the spearheads meet at Kalach. Of the quarter of a million men in the pocket, about 6,000 will see their homes again."),
+    opt("Relieve the city from the front", 6, flag("attack_SOV"), fx("edge", mult=1.1, turns=10, why="Everything for Stalingrad"), fx("armies", n=4, kind="big", regions=["stalingrad", "saratov"]), support(6), after="It becomes a battle of attrition over every factory hall."),
+], chain=True, when=[war("SOV", "DEU"), alive("SOV")])
+
+ev("usa_watchtower", "USA", "Operation Shoestring", """
+The Japanese are building an airfield on an island that nobody has heard of. From Guadalcanal their bombers could cut the way to Australia. The marines could land in five weeks,
+with half of their ammunition and no idea of the maps. They already call the plan Operation Shoestring.""", [
+    opt("Land on Guadalcanal", 92, fx("ashore", of="USA", regions=["guadalcanal"], kind="inf"), fx("fleet", add=-5), fx("fleet", of="JPN", add=-6), fx("edge", of="JPN", mult=0.85, turns=400, why="Too many islands, too few ships"), flag("attack_USA"),
+        after="The marines finish the airfield with Japanese bulldozers. Six months later the last Japanese leave the island at night. They call it the island of death."),
+    opt("Hold Australia first", 8, fx("armies", n=2, kind="inf", regions=["brisbane", "townsville"]), after="The airfield is finished, and the first bombers land on it."),
+], frm=week(1942, 8, 2), to=week(1943, 6, 1), when=[war("USA", "JPN"), alive("JPN")])
+
+ev("usa_pointblank", "USA", "The factories and the oil", """
+The new long-range fighters can go with the bombers all the way to Berlin and back. General Spaatz wants to destroy the German aircraft factories and then the plants that make petrol out of coal.
+Air Marshal Harris would rather go on with the cities.""", [
+    opt("Aircraft factories, then the oil", 82, supply(-800), fx("industry", of="DEU", add=-0.12), fx("edge", of="DEU", mult=0.88, turns=400, why="No petrol and no aircraft"), after="In the summer German tanks are pulled to the front by oxen, and pilots go into battle after thirty hours in the air."),
+    opt("Railways and bridges in France", 18, supply(-600), fx("edge", of="DEU", mult=0.75, turns=60, in_=["FRA", "BEL", "NLD"], why="Every bridge over the Seine is down"), after="Not one bridge over the Seine below Paris is left."),
+], frm=week(1944, 2, 3), to=week(1944, 12, 1), when=[war("USA", "DEU"), alive("DEU")])
+
+ev("gbr_husky", "GBR", "The man who never was", """
+Off the coast of Spain fishermen found a dead British officer with a briefcase chained to his belt. The letters in it speak of landings in Greece and Sardinia, and they have already been read in Berlin.
+There never was a Major Martin. The real target is Sicily, with 160,000 men, and the Germans have just moved a tank division to Greece.""", [
+    opt("Land in Sicily", 94, fx("ashore", of="GBR", regions=["messina"], kind="inf"), fx("ashore", of="USA", regions=["palermo"], kind="inf"), fx("armies", of="GBR", n=2, kind="inf", regions=["messina", "malta", "tunis"]), fx("armies", of="USA", n=2, kind="arm", regions=["palermo", "tunis", "algiers"]),
+        fx("edge", of="ITA", mult=0.45, turns=80, why="Nobody wants to die for the Duce any more"), after="Italian soldiers help to unload the landing craft. The Germans hold the slopes of Mount Etna for five weeks."),
+    opt("Land in Sardinia", 6, fx("ashore", of="GBR", regions=["sardinia"], kind="inf"), fx("armies", of="USA", n=2, kind="inf", regions=["sardinia", "tunis", "algiers"]), fx("edge", of="ITA", mult=0.5, turns=80, why="Nobody wants to die for the Duce any more"), after="Rome is only one night away by ship."),
+], frm=week(1943, 7, 1), to=week(1944, 6, 1), when=[has("usa_in"), war("GBR", "ITA"), alive("ITA"), either(holds("palermo", "ITA"), holds("messina", "ITA")), either(holds("tunis", "GBR"), holds("tunis", "USA"), holds("tunis", "FRA"), holds("tripoli", "GBR"), holds("tripoli", "FRA"), holds("tripoli", "USA"), holds("malta", "GBR"))])
+
+ev("usa_marianas", "USA", "The Great Marianas Turkey Shoot", """
+From Saipan the new Superfortresses could reach Tokyo. Every Japanese officer knows it, and nine carriers are on their way to stop the landing. Their pilots have had three months of training.
+Ours have had two years, and a new fighter that was built to beat theirs.""", [
+    opt("Land on Saipan and Guam", 94, fx("fleet", of="JPN", add=-12), fx("fleet", add=-1), fx("ashore", of="USA", regions=["saipan", "guam"], kind="inf"), fx("armies", n=2, kind="inf", regions=["saipan", "guam"]), fx("industry", of="JPN", add=-0.10),
+        fx("edge", of="JPN", mult=0.85, turns=400, why="No pilots, no fuel, no food"), after="Almost four hundred Japanese aircraft fall into the sea on a single day. On Saipan thousands of civilians jump from the cliffs, because they were told that the Americans would kill them. General Tojo resigns."),
+    opt("Go round by New Guinea", 6, fx("fleet", of="JPN", add=-4), fx("armies", n=2, kind="inf", regions=["port_moresby", "milne_bay"]), after="General MacArthur is pleased."),
+], frm=week(1944, 6, 3), to=week(1945, 6, 1), when=[war("USA", "JPN"), holds("saipan", "JPN")])
+
+ev("deu_bulge", "DEU", "Watch on the Rhine", """
+Hitler has collected a quarter of a million men and the last thousand tanks, not against the Russians, but for the Ardennes once more. The goal is Antwerp. The petrol lasts for half of the way, and the rest is to be captured.
+Field Marshal Rundstedt says that he would go down on his knees and thank God if they got as far as the Meuse.""", [
+    opt("Attack in the fog", 78, fx("edge", mult=1.3, turns=5, in_=["BEL", "LUX", "FRA", "NLD", "DEU"], why="Fog over the Ardennes"), fx("shock", of="USA", add=-0.25, in_=["BEL", "LUX", "FRA", "DEU"]), fx("armies", n=3, kind="pz", regions=["rhineland", "saar", "ruhr"]), men(-600),
+        after="At Bastogne the American commander answers the demand for surrender with one word: Nuts! After Christmas the sky clears and the fighter-bombers come."),
+    opt("Send the tanks to the Vistula", 22, fx("armies", n=4, kind="pz", regions=["posen_march", "breslau", "warsaw", "upper_silesia"]), after="General Guderian gets his reserves for the first time in a year."),
+], frm=week(1944, 12, 3), to=week(1945, 3, 1), when=[war("DEU", "USA"), has("overlord"), alive("DEU")])
+
+ev("sov_arming", "SOV", "Three years, or two", """
+The army has grown from one and a half million men to more than four since 1939, and most of the officers have been in their posts for less than a year. Marshal Timoshenko has read the reports from Finland and from France
+and wants new uniforms, new tanks and an end to the political commissars' orders.""", [
+    opt("Rebuild the army", 95, flag("arming_SOV"), fx("industry", add=0.06), stability(-2), after="The first T-34 leaves the works in Kharkov. There are still far too few of them."),
+    opt("Butter as well as guns", 5, stability(5), after="The people get a little more to eat, for one year."),
+], frm=week(1940, 4, 3), to=week(1941, 4, 1), when=[peace("SOV", "DEU")])
+
+ev("usa_two_ocean", "USA", "A navy for two oceans", """
+France has fallen and Congress votes 316 to nothing for a navy that can fight in both oceans at once: eighteen carriers, seven battleships, a hundred and fifteen destroyers. In September the first peacetime draft in our history follows.""", [
+    opt("Sign both", 95, fx("yard", add=0.22), flag("arming_USA"), men(400), fx("industry", add=0.04), after="The ships will be ready in 1943. The recruits drill with broomsticks until the rifles come."),
+    opt("The ships, but no draft", 5, fx("yard", add=0.22), stability(3), after="Mothers send thankful letters to the White House."),
+], frm=week(1940, 7, 3), to=week(1941, 6, 1), when=[peace("USA", "DEU"), peace("USA", "JPN")])
