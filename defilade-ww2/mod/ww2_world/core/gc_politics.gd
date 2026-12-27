@@ -328,7 +328,7 @@ func effect(ef: Dictionary, f: String) -> void:
 				if a.get("general", "") == g["id"]:
 					a["general"] = ""
 			sim.nation.assign_generals(f)
-			w.note("general", Tx.t("%s dismisses general %s") % [w._fname(f), _gname(g)], {"faction": f})
+			w.note("general", Tx.t("%s dismisses General %s") % [w._fname(f), _gname(g)], {"faction": f})
 
 func blamed(f: String) -> Dictionary:
 	## The commander of the last operation, when he is still in the army.
@@ -352,7 +352,7 @@ func describe(ef: Dictionary, f: String) -> String:
 		return Tx.one(Tx.t("a public promise: %s within %d weeks") % [w.regions[ops[0]["target"]]["name"], int(ef["promise"])]) if not ops.is_empty() and can_promise(f, ops[0]["target"])["ok"] else ""
 	if ef.has("dismiss"):
 		var g := blamed(f)
-		return Tx.t("general %s leaves the army") % _gname(g) if not g.is_empty() else ""
+		return Tx.t("General %s leaves the army") % _gname(g) if not g.is_empty() else ""
 	return ""
 
 # ------------------------------------------------------------------ the AI: the same courses, plain rules

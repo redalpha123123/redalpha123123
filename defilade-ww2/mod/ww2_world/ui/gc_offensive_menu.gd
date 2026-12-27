@@ -118,7 +118,7 @@ func _build() -> void:
 	var head := _h(box, 8)
 	_text(head, Tx.t("OPERATIONS HEADQUARTERS"), 22, GOLD).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var st: Dictionary = campaign.world.factions[player]["stock"]
-	_text(head, Say.pick("На складах припасов: %.0f · в запасе людей: %.0f", "Supplies in the depots: %.0f · men in reserve: %.0f") % [float(st["supply"]), float(st["manpower"])], 14, DIM)
+	_text(head, Say.pick("На складах припасов: %s, в запасе людей: %s", "Supplies in the depots: %s, men in reserve: %s") % [Say.num(float(st["supply"])), Say.men(float(st["manpower"]))], 14, DIM)
 	_button(head, "✕", _close)
 	var tabs := _h(box, 6)
 	var ops = _o()
@@ -181,7 +181,7 @@ func _ours() -> void:
 		_text(h, "“%s”" % Tx.t(op["name"]), 20, GOLD)
 		_text(h, "%s · %s" % [Tx.t(ops.PLANS[op["plan"]]["name"]), _name(op["target"])], 15, PALE)
 		var left: int = int(op["due"]) - campaign.world.turn
-		var stage: String = Tx.t("Assault, week %d: %d attacks beaten off") % [int(op["assault_turns"]) + 1, int(op["failed"])] if op["stage"] == "assault" \
+		var stage: String = Tx.t("Assault, week %d: %s beaten off") % [int(op["assault_turns"]) + 1, "%d attack%s" % [int(op["failed"]), "" if int(op["failed"]) == 1 else "s"]] if op["stage"] == "assault" \
 			else (Tx.t("Waiting for your word") if op["stage"] == "ready" else Tx.one(Tx.t("Preparation: %d weeks to the attack") % maxi(0, left)))
 		_text(v, stage, 14, BLUE)
 		_person(v, op["faction"], str(op["commander"]), 52)
@@ -237,7 +237,7 @@ func _planning() -> void:
 	if pick.is_empty() or not (pick["target"] in ops.targets(player)):
 		_begin(str(pick.get("target", "")))
 	if pick.is_empty():
-		_text(_body, Tx.t("There is no enemy land next to ours."), 15, PALE)
+		_text(_body, Tx.t("There is no enemy land next to ours. To land on an enemy coast, choose an army that stands on the sea and right-click the coast on the map."), 15, PALE)
 		return
 	pick["armies"] = pick["armies"].filter(func(a): return w.armies.has(a))
 	if w.armies_of(player).any(func(a): return campaign.sim.nation.general_of(a) == null):
@@ -697,6 +697,8 @@ func _card() -> VBoxContainer:
 	_plate.custom_minimum_size.x = 676
 	var p := _plate
 	var place := func():
+		if not is_instance_valid(p):          # the window has been built anew since
+			return
 		p.reset_size()
 		p.position = ((size - p.size) * 0.5).floor().max(Vector2(8, 8))
 	place.call_deferred()
@@ -714,6 +716,8 @@ func _card() -> VBoxContainer:
 	var box := _v(sc, 8)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var fit := func():
+		if not is_instance_valid(sc):
+			return
 		sc.custom_minimum_size.y = minf(box.get_combined_minimum_size().y, maxf(200.0, size.y - 56.0 - (foot.get_combined_minimum_size().y + 8.0 if foot.visible else 0.0)))
 	box.minimum_size_changed.connect(func(): fit.call_deferred())
 	foot.minimum_size_changed.connect(func(): fit.call_deferred())

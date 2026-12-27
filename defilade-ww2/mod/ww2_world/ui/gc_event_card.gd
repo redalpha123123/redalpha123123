@@ -1,8 +1,9 @@
 extends Control
 ## Event windows over the map, in the spirit of grand-strategy event cards (own look):
-##  - a country event: headline, a big picture, the text, and the options as replies with a hint; after the
-##    answer the same window tells what came of it;
-##  - a world news item: a newspaper clipping with the paper's name, the dateline, a grey photo and one button.
+##  - a country event: headline, a band with the country, the place and the date, the text, and the options as replies
+##    with a hint; after the answer the same window tells what came of it;
+##  - a world news item: a newspaper clipping with the paper's name, the dateline and one button.
+## A picture stands above the text when the event has one (events/images).
 ## The card covers the map and stops clicks under it; `closed` fires when the player is done.
 
 signal closed
@@ -14,11 +15,6 @@ const Look := preload("gc_style.gd")
 const Say := preload("gc_say.gd")
 const WIDTH := 680.0
 const PHOTO_H := 300.0
-const KIND := {"main": "MAIN STORY", "hybrid": "HYBRID WAR", "economy": "ECONOMY", "politics": "POLITICS",
-	"separatism": "SEPARATISM", "jihadism": "JIHADISM", "unrest": "UNREST", "military": "WAR"}
-const KIND_COLOR := {"main": Color(0.55, 0.12, 0.10), "hybrid": Color(0.25, 0.22, 0.45), "economy": Color(0.45, 0.38, 0.12),
-	"politics": Color(0.15, 0.30, 0.50), "separatism": Color(0.45, 0.25, 0.10), "jihadism": Color(0.20, 0.32, 0.20),
-	"unrest": Color(0.50, 0.20, 0.30), "military": Color(0.30, 0.30, 0.28)}
 const GREY := "shader_type canvas_item;\nvoid fragment() { vec4 c = texture(TEXTURE, UV); float g = dot(c.rgb, vec3(0.3, 0.59, 0.11)); COLOR = vec4(vec3(g) * vec3(1.0, 0.97, 0.9), c.a); }"
 
 static var _credits := {}        # folder -> {image id -> credit}
@@ -69,14 +65,13 @@ func open_country(events, id: String, player: String, world) -> void:
 	head.custom_minimum_size.x = WIDTH
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(head)
-	var sub := Label.new()
-	var bits := [world._fname(who), _date(world)]
+	var band := Band.new()
+	band.col = Color(str(world.factions.get(who, {}).get("color", "#777777")))
+	band.left = world._fname(who)
 	if here_s != "" and world.regions.has(here_s) and str(world.regions[here_s]["name"]) != world._fname(who):
-		bits.append(str(world.regions[here_s]["name"]))
-	sub.text = " · ".join(bits)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.add_theme_color_override("font_color", Look.FAINT)
-	_box.add_child(sub)
+		band.left += ", " + str(world.regions[here_s]["name"])
+	band.right = _date(world)
+	_box.add_child(band)
 	_photo(e, false)
 	_text(e, Look.INK)
 	var opts: Array = e.get("options", [])
@@ -210,25 +205,19 @@ func _photo(e: Dictionary, grey: bool) -> void:
 			var im := Image.new()
 			if im.load_jpg_from_buffer(FileAccess.get_file_as_bytes(path)) == OK:
 				tex = ImageTexture.create_from_image(im)
-	var view: Control
-	if tex != null:
-		var tr := TextureRect.new()
-		tr.texture = tex
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		tr.clip_contents = true
-		if grey:
-			var m := ShaderMaterial.new()
-			var sh := Shader.new()
-			sh.code = GREY
-			m.shader = sh
-			tr.material = m
-		view = tr
-	else:
-		var ph := Placeholder.new()
-		ph.kind = str(e.get("kind", "main"))
-		ph.grey = grey
-		view = ph
+	if tex == null:                  # without a picture the words get the room
+		return
+	var view := TextureRect.new()
+	view.texture = tex
+	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	view.clip_contents = true
+	if grey:
+		var m := ShaderMaterial.new()
+		var sh := Shader.new()
+		sh.code = GREY
+		m.shader = sh
+		view.material = m
 	# Short windows (720p) get a lower picture so the options stay on screen.
 	var vh: float = get_viewport_rect().size.y if is_inside_tree() else 1080.0
 	view.custom_minimum_size = Vector2(WIDTH, PHOTO_H if vh >= 860.0 else 170.0)
@@ -308,28 +297,23 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_close()
 
-class Placeholder extends Control:
-	## Until the photo arrives: the event's theme as a toned plate with its name.
-	var kind := "main"
-	var grey := false
+class Band extends Control:
+	## The head of a country's card: its colour on the map, its name, the place and the date.
+	var col := Color.GRAY
+	var left := ""
+	var right := ""
 
 	func _init() -> void:
 		clip_contents = true
+		custom_minimum_size = Vector2(WIDTH, 38)
 
 	func _draw() -> void:
-		var c: Color = KIND_COLOR.get(kind, Color(0.3, 0.3, 0.3))
-		if grey:
-			var g := c.get_luminance()
-			c = Color(g, g * 0.97, g * 0.9)
 		var r := Rect2(Vector2.ZERO, size)
-		draw_rect(r, c.darkened(0.35))
-		for i in 24:
-			var x := -size.y + i * (size.x + size.y) / 24.0
-			draw_line(Vector2(x, size.y), Vector2(x + size.y, 0), Color(c.lightened(0.15), 0.25), 6.0)
-		var f := get_theme_default_font()
-		var label: String = Tx.t(KIND.get(kind, "MAIN STORY"))
-		var fs := 34
-		var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(f, Vector2((size.x - w) * 0.5, size.y * 0.5 + fs * 0.35), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, 0.55))
-		draw_string(f, Vector2(12, size.y - 12), "", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.35))
-		draw_rect(r, Color(0, 0, 0, 0.5), false, 1.0)
+		draw_rect(r, Look.EDGE.darkened(0.45))
+		draw_rect(Rect2(0, 0, 14, size.y), col)
+		draw_rect(r, Color(0, 0, 0, 0.45), false, 1.0)
+		var f := Look.font("head")
+		var y := size.y * 0.5 + 7.0
+		var w := get_theme_default_font().get_string_size(right, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		draw_string(f, Vector2(26, y), left, HORIZONTAL_ALIGNMENT_LEFT, size.x - w - 60.0, 20, Color(1, 1, 1, 0.95))
+		draw_string(get_theme_default_font(), Vector2(size.x - w - 14.0, y - 1.0), right, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, 0.8))

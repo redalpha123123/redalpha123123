@@ -10,11 +10,11 @@ const Lang := preload("gc_lang.gd")
 const OPS := {
 	"sabotage": {"name": "Sabotage", "supply": 100, "men": 0, "expose": 0.3,
 		"text": "a target region loses a level of infrastructure"},
-	"cyber": {"name": "Cyber attack", "supply": 80, "men": 0, "expose": 0.25,
-		"text": "the target loses 150 supply and its region riots for 2 turns"},
-	"disinfo": {"name": "Disinformation", "supply": 100, "men": 0, "expose": 0.2,
+	"cyber": {"name": "Cut their telephone lines", "supply": 80, "men": 0, "expose": 0.25,
+		"text": "the target loses 150 supplies and one of its regions is in unrest for 2 weeks"},
+	"disinfo": {"name": "Spread rumours", "supply": 100, "men": 0, "expose": 0.2,
 		"text": "the target loses 5 stability and 5 war support"},
-	"unmarked": {"name": "Unmarked soldiers", "supply": 300, "men": 400, "expose": 0.6,
+	"unmarked": {"name": "Stir up a border region", "supply": 300, "men": 400, "expose": 0.6,
 		"text": "a border region of the target rises as a separatist republic backed by us"},
 	"arm_rebels": {"name": "Arm the insurgents", "supply": 150, "men": 0, "expose": 0.35,
 		"text": "a movement at war with the target gets a new army"},
@@ -54,7 +54,7 @@ func can_run(f: String, op: String, target: String) -> Dictionary:
 		return {"ok": false, "text": Tx.one(Tx.t("Agents busy for %d more turns") % ready_in(f))}
 	var st: Dictionary = w.factions[f]["stock"]
 	if float(st["supply"]) < float(o["supply"]) or float(st["manpower"]) < float(o["men"]):
-		return {"ok": false, "text": Tx.t("Needs %d supply%s") % [o["supply"], (Tx.t(" and %d men") % o["men"]) if int(o["men"]) > 0 else ""]}
+		return {"ok": false, "text": Tx.t("Needs %d supplies%s") % [o["supply"], (Tx.t(" and %s men") % Words.men(o["men"])) if int(o["men"]) > 0 else ""]}
 	if _target_region(f, op, target) == "" and op != "disinfo" and op != "cyber":
 		return {"ok": false, "text": Tx.t("No suitable region")}
 	return {"ok": true, "text": Words.pick("%s. Со складов уйдёт %d. %s", "%s. Supplies: %d. %s") % [Tx.t(o["name"]), o["supply"], Words.pick("Скорее всего, следов не найдут." if float(o["expose"]) < 0.28 else ("Могут и поймать за руку." if float(o["expose"]) < 0.5 else "Все поймут, чья это работа."), "Most likely nobody will find a trace." if float(o["expose"]) < 0.28 else ("We may be caught red-handed." if float(o["expose"]) < 0.5 else "Everybody will know whose work it is."))]}
@@ -115,31 +115,31 @@ func run(f: String, op: String, target: String) -> Dictionary:
 		"sabotage":
 			w.regions[reg]["infra"] = maxi(1, int(w.regions[reg]["infra"]) - 1)
 			sim.logistics.break_way(reg, 0.65)
-			text = Tx.t("blast at %s: roads and rail cut") % w.regions[reg]["name"]
+			text = Tx.t("an explosion in %s cuts the roads and railways") % w.regions[reg]["name"]
 		"cyber":
 			td["stock"]["supply"] = maxf(0.0, float(td["stock"]["supply"]) - 150.0)
 			if reg != "":
 				w.regions[reg]["unrest"] = maxi(int(w.regions[reg].get("unrest", 0)), 2)
-			text = Tx.t("networks of %s go dark") % w._fname(target)
+			text = Tx.t("the telephone and telegraph lines of %s go dead") % w._fname(target)
 		"disinfo":
 			if td.has("stability"):
 				td["stability"] = maxf(0.0, float(td["stability"]) - 5.0)
 				td["war_support"] = maxf(0.0, float(td["war_support"]) - 5.0)
-			text = Tx.t("a wave of fakes in %s") % w._fname(target)
+			text = Tx.t("false rumours run through %s") % w._fname(target)
 		"unmarked":
 			var mid := "sep_%s_%s" % [f.to_lower(), target.to_lower()]
-			sim.events.movements[mid] = {"name": "%s separatists" % _name(target, "name_en"), "name_ru": "Сепаратисты (%s)" % _name(target, "name_ru"), "color": _sep_colour(f),
+			sim.events.movements[mid] = {"name": "%s separatists" % _people(target), "name_ru": "Сепаратисты (%s)" % _name(target, "name_ru"), "color": _sep_colour(f),
 				"kind": "separatism", "sponsor": f, "stock": {"supply": 300, "manpower": 400}, "aid": {"supply": 60, "manpower": 40}}
 			sim.events.rise(mid, reg, {"rifles": 4, "ifv": 1, "artillery": 1})
-			text = Tx.t("men without insignia take %s") % w.regions[reg]["name"]
+			text = Tx.t("men in plain clothes seize %s") % w.regions[reg]["name"]
 		"arm_rebels":
 			var m: String = w.regions[reg]["owner"]
 			w.add_army(m, reg, {"rifles": 3, "artillery": 1})
-			text = Tx.t("weapons reach %s") % w._fname(m)
+			text = Tx.t("weapons reach the %s") % w._fname(m)
 		"suppress":
 			w.regions[reg]["unrest"] = 0
 			td["stability"] = maxf(0.0, float(td.get("stability", 50)) - 2.0)
-			text = Tx.t("order restored in %s") % w.regions[reg]["name"]
+			text = Tx.t("order has been restored in %s") % w.regions[reg]["name"]
 	sim.roads_changed()
 	var exposed: bool = w.rng.randf() < float(o["expose"])
 	if exposed:
@@ -150,9 +150,13 @@ func run(f: String, op: String, target: String) -> Dictionary:
 			td["provoked"] = {}
 		td["provoked"][f] = w.turn
 	var who: String = w._fname(f) if exposed or op == "suppress" else Tx.t("Unknown attackers")
-	w.note("operation", "%s: %s%s" % [who, text, Tx.t(" (exposed)") if exposed else ""],
+	w.note("operation", "%s: %s%s" % [who, text, Tx.t(". Its agents were caught") if exposed else ""],
 		{"faction": f, "target": target, "op": op, "exposed": exposed, "region": reg})
 	return {"ok": true, "text": text, "exposed": exposed}
+
+func _people(f: String) -> String:
+	## "German": how a rising is called after the country it comes from.
+	return str(w.factions[f].get("adjective", _name(f, "name_en")))
 
 func _name(f: String, key: String) -> String:
 	return str(w.factions[f].get(key, w._fname(f)))
@@ -186,7 +190,7 @@ func _unrest() -> void:
 		elif stab < RISE_BELOW and id != w.factions[f]["capital"] and w.rng.randf() < RISE_CHANCE * k:
 			var mid := "rebels_" + f.to_lower()
 			if not sim.events.movements.has(mid):
-				sim.events.movements[mid] = {"name": "%s rebels" % _name(f, "name_en"), "name_ru": "Повстанцы (%s)" % _name(f, "name_ru"), "color": "#5a5a5a", "kind": "unrest",
+				sim.events.movements[mid] = {"name": "%s rebels" % _people(f), "name_ru": "Повстанцы (%s)" % _name(f, "name_ru"), "color": "#5a5a5a", "kind": "unrest",
 					"stock": {"supply": 150, "manpower": 250}}
 			sim.events.rise(mid, id, {"rifles": 3})
 

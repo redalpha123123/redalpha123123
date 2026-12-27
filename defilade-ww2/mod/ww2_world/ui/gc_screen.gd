@@ -520,7 +520,7 @@ func refresh() -> void:
 		var fl: Array = w.flags.keys().map(func(x): return _flag(str(x))).filter(func(x): return x != "")
 		fl.reverse()
 		if not fl.is_empty():
-			t += "[color=%s]%s%s[/color]\n" % [GREY, Say.up("; ".join(fl.slice(0, 4))), (Tx.t(" · and %d more") % (fl.size() - 4)) if fl.size() > 4 else ""]
+			t += "[color=%s]%s%s[/color]\n" % [GREY, Say.up("; ".join(fl.slice(0, 4))), ("; and %d more" % (fl.size() - 4)) if fl.size() > 4 else ""]
 	if s["winner"] != "":
 		t += "[color=%s]%s[/color]\n" % [GREEN, Tx.t("%s has won the war") % _owner_name(str(s["winner"]))]
 	var shown := []
@@ -542,6 +542,8 @@ func refresh() -> void:
 			var p: PackedStringArray = k.split("|")
 			if _is_side_movement(p[0]) or _is_side_movement(p[1]):
 				risings += 1
+			elif w.regions_of(p[0]).is_empty() or w.regions_of(p[1]).is_empty():      # nobody fights a country without land
+				continue
 			else:
 				var line := _owner_name(p[0]) + Tx.t(" vs ") + _owner_name(p[1])
 				if player in p:
@@ -550,7 +552,7 @@ func refresh() -> void:
 				else:
 					states.append(line)
 		if states.size() > 3:
-			states = states.slice(0, 3) + [Tx.t("%d more") % (states.size() - 3)]
+			states = states.slice(0, 3) + [Tx.t("and %d more") % (states.size() - 3)]
 		t += Tx.t("Wars: %s%s") % [", ".join(states) if not states.is_empty() else Tx.t("none between states"),
 			(Tx.t(" · %d risings") % risings) if risings > 0 and not campaign.sim.staff.on(player) else ""] + "\n"
 	for f in shown:
@@ -558,9 +560,9 @@ func refresh() -> void:
 		var fd: Dictionary = w.factions[f]
 		t += "\n[color=%s]■[/color] [b]%s[/b]%s%s%s\n" % [fd.get("color", "#ffffff"), fd.get("name", f), Tx.t(" (you)") if f == player else "",
 			_bloc(f), "" if fs["alive"] else (", " + _fate(f))]
-		t += Say.pick("  регионов %d, армий %d", "  regions %d, armies %d") % [fs["regions"], fs["armies"]]
+		t += Say.pick("  регионов %s, армий %s", "  %s, %s") % [_count(fs["regions"], "region", "regions"), _count(fs["armies"], "army", "armies")]
 		if f == player:
-			t += "\n" + Say.pick("  на складах припасов %s, людей в запасе %s", "  supplies in the depots %s, men in reserve %s") % [ForcesDesk.num(float(fs["stock"]["supply"])), ForcesDesk.num(float(fs["stock"]["manpower"]))]
+			t += "\n" + Say.pick("  на складах припасов %s, людей в запасе %s", "  %s supplies in the depots, %s men in reserve") % [ForcesDesk.num(float(fs["stock"]["supply"])), Say.men(float(fs["stock"]["manpower"]))]
 			var week: String = ForcesDesk.brief(campaign, f)
 			if week != "":
 				t += "\n  " + Say.pick("за неделю: ", "last week: ") + week
@@ -574,7 +576,7 @@ func refresh() -> void:
 	if not pending.is_empty():
 		t += "\n[color=%s]%s[/color]\n" % [RED, Tx.t("Battles waiting: %d") % pending.size()]
 		for o in pending:
-			t += Say.pick("  %s (людей %d против %d)", "  %s (%d men against %d)") % [o["title"], _sent(o, "player"), _sent(o, "enemy")] + "\n"
+			t += Say.pick("  %s (людей %s против %s)", "  %s (%s men against %s)") % [o["title"], _sent(o, "player"), _sent(o, "enemy")] + "\n"
 			for line in o.get("state", []):     # what supply takes from the troops on the field
 				t += "    [color=%s]· %s[/color]\n" % [BROWN, line]
 	var sel: String = _map.selected
@@ -811,14 +813,14 @@ func _refresh_buttons(sel: String) -> void:
 	_buttons["supply"].disabled = waiting
 	if _buttons["supply"].visible:
 		var dry: int = campaign.world.armies_of(player).filter(func(a): return float(a.get("sup", 1.0)) < campaign.sim.logistics.HUNGRY).size()
-		_buttons["supply"].text = Tx.t("Supply: hungry %d") % dry if dry > 0 else Tx.t("Supply: all fed")
-		_buttons["supply"].tooltip_text = Tx.t("Where supplies come from, where the way breaks, and what to do about it")
+		_buttons["supply"].text = ("Supply: %d short" % dry) if dry > 0 else Tx.t("Supply: all fed")
+		_buttons["supply"].tooltip_text = (("%s short of supplies. " % _count(dry, "army is", "armies are")) if dry > 0 else "") + Tx.t("Where supplies come from, where the way breaks, and what to do about it")
 	var ours: bool = sel != "" and campaign.world.regions[sel]["owner"] == player
 	_buttons["recruit"].disabled = not ours or waiting
 	_buttons["recruit"].tooltip_text = "" if ours else Tx.t("Select your region")
 	if ours:
 		var bill: Dictionary = campaign.sim.cost_of(campaign.recruit_package(sel))
-		_buttons["recruit"].tooltip_text = Say.pick("Из запаса уйдёт людей %d, со складов припасов %d", "Men from the reserve %d, supplies from the depots %d") % [int(bill["manpower"]), int(bill["supply"])] + "\n" + (Say.pick("Из новобранцев будет создана новая армия", "The recruits will form a new army") if _recruits_go() == "new" else Say.pick("Новобранцы пополнят: %s", "The recruits will join the %s") % campaign.sim.command.title_of(_recruits_go()))
+		_buttons["recruit"].tooltip_text = Say.pick("Из запаса уйдёт людей %s, со складов припасов %s", "Men from the reserve: %s. Supplies from the depots: %s.") % [Say.men(bill["manpower"]), Say.num(bill["supply"])] + "\n" + (Say.pick("Из новобранцев будет создана новая армия", "The recruits will form a new army") if _recruits_go() == "new" else Say.pick("Новобранцы пополнят: %s", "The recruits will join the %s") % campaign.sim.command.title_of(_recruits_go()))
 	var nat = campaign.sim.nation
 	var active: bool = nat.active(player)
 	for k in ["posture", "focus", "build", "diplomacy"]:
@@ -836,7 +838,7 @@ func _refresh_buttons(sel: String) -> void:
 		var cb: Dictionary = nat.can_build(player, sel) if sel != "" else {"ok": false, "text": Tx.t("Select your region")}
 		_buttons["build"].disabled = waiting or not cb["ok"]
 		_buttons["build"].tooltip_text = cb["text"]
-		_buttons["build"].text = (Tx.t("Roads: %.0f") % nat.infra_cost(sel)) if cb["ok"] else Tx.t("BUILD ROADS")
+		_buttons["build"].text = ("BUILD ROADS: %s" % Say.num(nat.infra_cost(sel))) if cb["ok"] else Tx.t("BUILD ROADS")
 		_buttons["diplomacy"].disabled = waiting
 	var targets: Array = nat.aid_targets(player) if active else []
 	_buttons["aid"].visible = not targets.is_empty()
@@ -862,22 +864,22 @@ func _country_card(f: String, short: bool) -> String:
 	if fd.has("posture"):
 		var inc: Dictionary = campaign.sim.week_income(f)
 		if not short:
-			t += Say.pick("    экономика: %s. За неделю приходит припасов %s, людей %s.", "    economy: %s. A week brings supplies %s, men %s.") % [Tx.t(str(fd["posture"])), ForcesDesk.num(inc["supply"]), ForcesDesk.num(inc["manpower"])] + "\n"
+			t += Say.pick("    экономика: %s. За неделю приходит припасов %s, людей %s.", "    economy: %s. A week brings %s supplies and %s men.") % [Tx.t(str(fd["posture"])), ForcesDesk.num(inc["supply"]), Say.men(inc["manpower"])] + "\n"
 		t += "    " + Say.pick("Страна %s. Настроение в армии и тылу: %s. Казна %s.", "The country is %s. Mood in the army and at home: %s. The treasury %s.") % [Say.steady(float(fd["stability"])), Say.will(float(fd["war_support"])), Say.debt(float(fd.get("debt", 0)))] + "\n"
 		var aid := float(fd.get("aid_last", 0.0))
 		if aid > 0.5:
-			t += "    [color=%s]%s[/color]" % [GREEN, Say.pick("союзники прислали припасов %s", "the allies sent supplies %s") % ForcesDesk.num(aid)] + "\n"
+			t += "    [color=%s]%s[/color]" % [GREEN, Say.pick("союзники прислали припасов %s", "the allies sent %s supplies") % ForcesDesk.num(aid)] + "\n"
 		elif aid < -0.5 and not short:
-			t += Say.pick("    отправлено союзникам припасов %s (%s)", "    sent to allies: supplies %s (%s)") % [ForcesDesk.num(-aid), ", ".join(campaign.sim.nation.aid_targets(f).map(func(x): return _owner_name(x)))] + "\n"
+			t += Say.pick("    отправлено союзникам припасов %s (%s)", "    %s supplies sent to allies (%s)") % [ForcesDesk.num(-aid), ", ".join(campaign.sim.nation.aid_targets(f).map(func(x): return _owner_name(x)))] + "\n"
 	var cf: Dictionary = fd.get("focus", {}) if fd.get("focus") is Dictionary else {}
 	if not cf.is_empty() and not short:
 		t += "    %s, %s" % [Tx.t(campaign.sim.focus.FOCUSES[cf["id"]]["name"]), Say.pick("осталось: %s", "%s left") % Say.weeks(int(cf["left"]))] + "\n"
 	var L: Dictionary = fd.get("losses", {})
 	if not L.is_empty() and not short:
-		var parts := [Tx.t("%s infantry") % ForcesDesk.num(float(L.get("infantry", 0.0)))]
+		var parts := [Tx.t("%s men") % Say.men(float(L.get("infantry", 0.0)))]
 		for k in ["tank", "ifv", "artillery"]:
 			if float(L.get(k, 0)) >= 1.0:
-				parts.append(Say.pick("%s %s" % [Tx.t(k), ForcesDesk.num(float(L[k]))], "%s %s" % [ForcesDesk.num(float(L[k])), Tx.t(k)]))
+				parts.append(Say.many(k, float(L[k])))
 		t += Tx.t("    losses so far: %s") % ", ".join(parts) + "\n"
 	var foes: Array = w.enemies_of(f)
 	if not foes.is_empty():
@@ -1455,7 +1457,7 @@ func diplomacy_actions(target: String) -> Array:
 		for op in ops.data_ops():
 			var targets: Array = ops.data_targets(op, player)
 			var id := str(op["id"])
-			var cost := ", ".join(op.get("cost", {}).keys().map(func(k): return "%s %d" % [Say.pick("припасов" if k == "supply" else "людей", "supplies" if k == "supply" else "men"), int(op["cost"][k])]))
+			var cost := ", ".join(op.get("cost", {}).keys().map(func(k): return "%s %s" % [Say.pick("припасов" if k == "supply" else "людей", "supplies" if k == "supply" else "men"), Say.num(op["cost"][k]) if k == "supply" else Say.men(op["cost"][k])]))
 			var label := "%s (%s)" % [Lang.of(op.get("name", id)), cost]
 			if sel != "" and sel in targets:
 				out.append([label + " · " + str(w.regions[sel]["name"]), func(): return ops.run_data(id, player, sel), true, Lang.of(op.get("text", ""))])
@@ -1519,7 +1521,7 @@ func _units_text(a: Dictionary) -> String:
 	for k in ForcesDesk.ALL:
 		var n: int = ForcesDesk.Machines.men_of(a) if k == "people" else int(ForcesDesk.Machines.of(a).get(k, 0))
 		if n > 0:
-			parts.append("%s %s" % [ForcesDesk.kind_name(k).to_lower(), ForcesDesk.num(n)])
+			parts.append(Say.many(k, n))
 	return ", ".join(parts)
 
 func _about_movement(e: Dictionary) -> bool:
@@ -1531,8 +1533,11 @@ func _about_movement(e: Dictionary) -> bool:
 			return true
 	return false
 
-func _sent(o: Dictionary, side: String) -> int:
+static func _count(n: int, one: String, more: String) -> String:
+	return "%d %s" % [n, one if n == 1 else more]
+
+func _sent(o: Dictionary, side: String) -> String:
 	## Men who go to the battle; a raid is one party and counts its squads as they are on the field.
 	if o.has("battle"):
-		return int(o["battle"][side]["people"])
-	return campaign.bridge.State.SQUAD["rifles"] * int(o["sent"][side])
+		return Say.men(o["battle"][side]["people"])
+	return str(campaign.bridge.State.SQUAD["rifles"] * int(o["sent"][side]))

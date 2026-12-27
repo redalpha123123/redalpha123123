@@ -777,6 +777,8 @@ func _legend_draw(rows: Array, p: Vector2) -> void:
 		draw_string(font, p + Vector2(30, 11), row[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.85))
 		p.y += 18
 
+const STACK := 8                 # counters of the player in one region
+
 func _slots() -> Array:
 	## The counters on the map: one for every army of the player, one for all the troops of another country in a region.
 	## [{rect, faction, men, army: id or "", tanks, guns}]
@@ -795,10 +797,10 @@ func _slots() -> Array:
 		s["men"] += M.men_of(a)
 		s["tanks"] += int(M.of(a).get("tank", 0))
 		s["guns"] += int(M.of(a).get("artillery", 0))
-	var box := Vector2(10, 8) if small else Vector2(38, 19)
+	var box := Vector2(10, 8) if small else Vector2(44, 19)
 	var out := []
 	for r in by:
-		var here: Array = by[r].values()
+		var here: Array = _few(by[r].values())
 		var wide := mini(here.size(), 3)
 		for i in here.size():        # three in a row, the next row above
 			var row := i / 3
@@ -806,6 +808,16 @@ func _slots() -> Array:
 			here[i]["rect"] = Rect2(spots[r] + Vector2((i % 3 - in_row * 0.5) * (box.x + 2), 1 - box.y * 0.5 - row * (box.y + 2)), box)
 			out.append(here[i])
 	return out
+
+func _few(here: Array) -> Array:
+	## A great many armies of the player in one region do not cover half the map: STACK of them, those in hand first, and one counter that
+	## says how many more there are. The bar below the map shows them all.
+	var own := here.filter(func(s): return s["army"] != "")
+	if own.size() <= STACK + 1:
+		return here
+	var first := own.filter(func(s): return s["army"] in picked) + own.filter(func(s): return not s["army"] in picked)
+	return first.slice(0, STACK) + [{"faction": own[0]["faction"], "army": "", "men": 0, "tanks": 0, "guns": 0, "more": own.size() - STACK}] \
+		+ here.filter(func(s): return s["army"] == "")
 
 func _counter(s: Dictionary) -> void:
 	var rect: Rect2 = s["rect"]
@@ -819,7 +831,11 @@ func _counter(s: Dictionary) -> void:
 	if int(s["tanks"]) >= 10:
 		draw_arc(rect.get_center(), 7.0, 0, TAU, 20, Color(0, 0, 0, 0.3), 1.0)
 	var men := int(s["men"])
-	draw_string(font, rect.position + Vector2(0, 14), str(men) if s["army"] != "" else str(Say.about(men)), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 13, Color.BLACK)
+	var words: String = "+%d" % int(s["more"]) if s.has("more") else Say.men(men if s["army"] != "" else Say.about(men))
+	var fs := 13
+	while fs > 9 and font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > rect.size.x - 2.0:
+		fs -= 1
+	draw_string(font, rect.position + Vector2(0, 14), words, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, fs, Color.BLACK)
 	if s["army"] == "":
 		draw_rect(rect, Color.BLACK, false, 1.5)
 		return

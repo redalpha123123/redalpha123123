@@ -886,7 +886,7 @@ func open_verdict(d: Dictionary, again: Callable) -> void:
 		if bool(campaign.sim.showdown.GRADES.get(g, {}).get("good", false)):
 			won += int(a["fights"][g])
 	_text(box, Words.pick("Боёв под вашим командованием: %d, выиграно: %d", "Battles under your command: %d, won: %d") % [n, won], 14, GOOD if won * 2 >= n else PALE)
-	_text(box, Tx.t("Lost at the front: %.0f men") % float(d["ours"].get("infantry", 0.0)), 14, BAD)
+	_text(box, Tx.t("Lost at the front: %s men") % Words.men(float(d["ours"].get("infantry", 0.0))), 14, BAD)
 	var ends: Array = _s().stories.ends()
 	if not ends.is_empty():
 		_text(box, Words.pick("Чем закончились события кампании", "How the events of the campaign ended"), 17, GOLD, true)

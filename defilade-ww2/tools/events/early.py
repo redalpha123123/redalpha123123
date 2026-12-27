@@ -123,7 +123,7 @@ Troops that were meant for France could be in Norway within days.""", [
 ev("gbr_iceland", "GBR", "The island in the middle of the ocean", """
 Denmark is occupied and Iceland is without protection. A German base there would sit across every convoy from America. The Icelanders want to stay neutral and will protest,
 but nobody expects them to shoot.""", [
-    opt("Occupy Iceland and the Faroes", 95, fx("annex", of="ISL", by="GBR"), fx("cede", regions=["faroe_islands"], to="GBR"), fx("fleet", add=1),
+    opt("Occupy Iceland and the Faroes", 95, fx("annex", of="ISL", by="GBR", how="occupied"), fx("cede", regions=["faroe_islands"], to="GBR"), fx("fleet", add=1),
         after="Royal Marines land at Reykjavik. The government protests, and then asks the people to treat the soldiers as guests."),
     opt("Respect their neutrality", 5, stability(1), after="The Admiralty is not pleased."),
 ], chain=True, when=[alive("ISL"), war("DEU", "GBR")])

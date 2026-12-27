@@ -11,6 +11,7 @@ extends RefCounted
 ## until answered, or until the next turn starts (then the option with the highest "ai" is taken).
 
 const Tx := preload("gc_text.gd")
+const Words := preload("gc_staff_words.gd")
 const Lang := preload("gc_lang.gd")
 const Radiant := preload("gc_radiant.gd")
 const MAX_PER_COUNTRY := 1        # new events a country gets in one turn (generic ANY events not counted)
@@ -290,7 +291,9 @@ func ai_option(e: Dictionary) -> int:
 	var total: float = odds.reduce(func(x, y): return x + y, 0.0)
 	if total <= 0.0:
 		return 0
-	if not w.flags.has("free_history") and odds.max() >= 0.8 * total:
+	var next: Array = odds.duplicate()
+	next.sort()
+	if not w.flags.has("free_history") and str(e.get("country", "")) != "ANY" and odds.size() > 1 and odds.max() >= 1.5 * next[-2]:
 		var real: int = odds.find(odds.max())
 		for i in odds.size():
 			if i != real:
@@ -391,7 +394,7 @@ func describe_effects(list: Array, this: String, here: String) -> Array:
 			"stat":
 				var f := who(ef.get("of", "THIS"), this, here)
 				var add := float(ef.get("add", 0))
-				s = "%s %s%.0f" % [Tx.t("stat:" + str(ef["stat"])), "+" if add >= 0 else "−", absf(add)]
+				s = "%s %s%s" % [Tx.t("stat:" + str(ef["stat"])), "+" if add >= 0 else "−", Words.men(absf(add)) if str(ef["stat"]) == "manpower" else "%.0f" % absf(add)]
 				if f != this:
 					s = w._fname(f) + ": " + s
 			"unrest":

@@ -195,7 +195,7 @@ func can_trip(f: String, a: String, plead := false) -> Dictionary:
 		if trust(f, a) < PLEAD["from"]:
 			return {"ok": false, "text": Words.pick("Отношения пока недостаточно близкие, чтобы просить о срочной помощи.", "Relations are not yet close enough to ask for urgent help.")}
 		var h := help(a)
-		return {"ok": true, "text": Words.pick("Сразу пришлют припасов %d и людей %d. Частые просьбы портят отношения.", "They will send supplies %d and men %d at once. Frequent requests harm relations.") % [int(h["supply"]), int(h["manpower"])]}
+		return {"ok": true, "text": Words.pick("Сразу пришлют припасов %d и людей %s. Частые просьбы портят отношения.", "They will send %d supplies and %s men at once. Frequent requests harm relations.") % [int(h["supply"]), Words.men(h["manpower"])]}
 	if float(w.factions[f]["stock"]["supply"]) < VISIT["supply"]:
 		return {"ok": false, "text": Tx.t("Needs %.0f supply") % VISIT["supply"]}
 	var t: String = Words.pick("Официальный визит улучшит отношения. Потребуется припасов: %d.", "An official visit will improve relations. Supplies needed: %d.") % int(VISIT["supply"])
@@ -317,7 +317,7 @@ func cards(f: String) -> void:
 		return
 	var g: Dictionary = o["give"]
 	var body: String = Lang.of(book[o["ally"]].get("voice", "")) + "\n\n" + Tx.t("The condition: %s.") % terms(f, o) + "\n" \
-		+ Tx.t("The aid: supplies %d, men %d. The first half comes at once, the second when the condition is met.") % [int(g["supply"]), int(g["manpower"])]
+		+ Tx.t("The aid: %d supplies and %s men. The first half comes at once, the second when the condition is met.") % [int(g["supply"]), Words.men(g["manpower"])]
 	sim.events.events[CARD] = {"id": CARD, "country": "ANY", "chain_only": true, "kind": "politics", "style": "country", "image": str(book[o["ally"]].get("image", "")),
 		"title": Tx.t("%s offers an aid agreement") % w._fname(o["ally"]), "text": body, "options": [
 			{"text": Tx.t("Sign the agreement."), "ai": 1, "effects": [{"do": "ally", "act": "sign"}]},

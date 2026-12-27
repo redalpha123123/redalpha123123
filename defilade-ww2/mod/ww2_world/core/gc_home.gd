@@ -238,8 +238,8 @@ func can_rest(f: String) -> Dictionary:
 	if left > 0:
 		return {"ok": false, "text": Tx.one(Tx.t("Possible again in %d weeks") % left)}
 	if float(w.factions[f]["stock"]["manpower"]) < REST["manpower"]:
-		return {"ok": false, "text": Tx.t("There is nobody to replace them: %d men are needed") % int(REST["manpower"])}
-	return {"ok": true, "text": Words.pick("На замену нужно людей: %d. Возвращение солдат домой уменьшит усталость от войны.", "Replacements needed: %d. The soldiers' return home will ease war weariness.") % int(REST["manpower"])}
+		return {"ok": false, "text": Tx.t("There is nobody to replace them: %s men are needed") % Words.men(REST["manpower"])}
+	return {"ok": true, "text": Words.pick("На замену нужно людей: %s. Возвращение солдат домой уменьшит усталость от войны.", "Replacements needed: %s men. The soldiers' return home will ease war weariness.") % Words.men(REST["manpower"])}
 
 func rest(f: String) -> Dictionary:
 	var chk := can_rest(f)

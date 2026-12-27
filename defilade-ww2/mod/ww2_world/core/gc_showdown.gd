@@ -82,7 +82,7 @@ func stakes(b: Dictionary, f: String) -> Array:
 			Tx.t("A victory breaks a trench line and shortens the siege"),
 			Tx.t("A defeat throws our troops back")]
 	if b.get("local", false):
-		return [Words.pick("Противник атакует силами одной бригады, чтобы захватить передовые траншеи", "The enemy attacks with one brigade to seize the forward trenches"),
+		return [Words.pick("Противник атакует силами одной бригады, чтобы захватить передовые траншеи", "The enemy makes a local attack to seize the forward trenches"),
 			Words.pick("При поражении мы потеряем линию траншей, но район останется у нас: %s", "A defeat costs us a trench line, but the district stays ours: %s") % name]
 	return [Tx.t("A decisive victory wrecks the enemy's offensive for weeks"), Tx.t("A victory holds the line"),
 		Tx.t("A defeat gives up the field at %s") % name]
@@ -195,7 +195,7 @@ func field_lines(b: Dictionary, f: String) -> Array:
 			out.append([-1, Tx.t("Their mortars answer once you are in")])
 	else:
 		if b.get("order", {}).has("hold"):
-			out.append([0, Tx.t("Hold for %s minutes") % str(b["order"]["hold"])])
+			out.append([0, Tx.t("Hold for %s minutes") % str(b["order"]["hold"]).trim_suffix(":00")])
 		out.append([1, Tx.t("Our trench lines: %d") % lines] if lines > 0 else [-1, Tx.t("We have no trenches here")] if old == 0 else [1, Tx.t("We sit in the trench of an earlier battle")])
 		if str(d.get("plan", "")) == "waves":
 			out.append([-1, Tx.t("Infantry waves: more of them, but no armour")])
@@ -331,7 +331,7 @@ func after(b: Dictionary) -> void:
 		if not op.is_empty():
 			op["failed"] = int(op["failed"]) + 1
 			op["stores"] = 0.3 * float(op["stores"])
-		news.append(Words.pick("Атака отбита, бригаде противника нужны недели, чтобы восстановиться", "The attack has been beaten off, and the enemy's brigade needs weeks to recover") if b.get("local", false)
+		news.append(Words.pick("Атака отбита, бригаде противника нужны недели, чтобы восстановиться", "The attack has been beaten off, and the enemy's troops need weeks to recover") if b.get("local", false)
 			else Tx.t("The enemy's offensive is wrecked: their troops need weeks to recover"))
 	elif not att and b["winner"] != f and b.get("local", false):
 		news.append(Words.pick("Противник занял передовые траншеи, из боя никто не вернулся", "The enemy has taken the forward trenches, and nobody came back from the battle") if nobody_back(b, att)

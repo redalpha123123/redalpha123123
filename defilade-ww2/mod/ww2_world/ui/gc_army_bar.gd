@@ -32,7 +32,7 @@ static func machines_text(a: Dictionary) -> String:
 	for k in Machines.KINDS:
 		var n: int = int(Machines.of(a).get(k, 0))
 		if n > 0:
-			out.append(({"tank": Say.pick("танков %d", "tanks %d"), "ifv": Say.pick("БМП %d", "IFVs %d"), "artillery": Say.pick("орудий %d", "guns %d")}[k]) % n)
+			out.append(Say.many(k, n))
 	return ", ".join(out) if not out.is_empty() else Say.pick("техники нет", "no vehicles or guns")
 
 func show_armies(here: Array, hand: Array) -> void:
@@ -163,7 +163,7 @@ func _card(p: Control, a: Dictionary, on: bool) -> void:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(v)
 	_label(v, campaign.sim.command.title(a), 16, Look.HEAD, true)
-	_label(v, "%s, %s" % [Say.pick("людей %d", "men %d") % Machines.men_of(a), Say.order(float(a["org"]))], 13, Look.INK)
+	_label(v, "%s, %s" % [Say.many("people", Machines.men_of(a)), Say.order(float(a["org"]))], 13, Look.INK)
 	_label(v, machines_text(a), 13, Look.INK)
 	_label(v, campaign.sim.command.duty(a)["text"], 13, Look.PEN)
 	if g != null:

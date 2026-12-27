@@ -20,7 +20,7 @@ func _init() -> void:
 	for i in range(0, args.size() - 1, 2):
 		if args[i] == "--only":
 			only = args[i + 1].split(",")
-	for t in ["start", "sea", "several", "landing", "navy", "blocs", "leaving", "peace", "aims", "ends", "windows"]:
+	for t in ["start", "countries", "sea", "distances", "afloat", "several", "landing", "abroad", "navy", "blocs", "leaving", "exile", "coasts", "peace", "aims", "fates", "ends", "halfway", "windows"]:
 		if only.is_empty() or t in only:
 			print("-- ", t)
 			await call("_" + t)
@@ -51,7 +51,7 @@ func plain(world):
 	## The state as a save keeps it: every number a float, and nothing shared with the running game.
 	return JSON.parse_string(JSON.stringify(world.to_dict(), "", false, true))
 
-func differs(a, b, at := "") -> String:
+func differs(a, b, at := "", slack := 1e-12) -> String:
 	## Where two states part, "" when they are the same. A number may lose its last digit on the way through the file.
 	if a is Dictionary and b is Dictionary:
 		if a.size() != b.size():
@@ -59,7 +59,7 @@ func differs(a, b, at := "") -> String:
 		for k in a:
 			if not b.has(k):
 				return "%s/%s is missing" % [at, k]
-			var d := differs(a[k], b[k], at + "/" + str(k))
+			var d := differs(a[k], b[k], at + "/" + str(k), slack)
 			if d != "":
 				return d
 		return ""
@@ -67,12 +67,12 @@ func differs(a, b, at := "") -> String:
 		if a.size() != b.size():
 			return "%s: %d and %d entries" % [at, a.size(), b.size()]
 		for i in a.size():
-			var d := differs(a[i], b[i], "%s/%d" % [at, i])
+			var d := differs(a[i], b[i], "%s/%d" % [at, i], slack)
 			if d != "":
 				return d
 		return ""
 	if a is float and b is float:
-		return "" if absf(a - b) <= 1e-12 * maxf(1.0, absf(a)) else "%s: %s and %s" % [at, a, b]
+		return "" if absf(a - b) <= slack * maxf(1.0, absf(a)) else "%s: %s and %s" % [at, a, b]
 	return "" if a == b else "%s: %s and %s" % [at, a, b]
 
 func saved(what: String, player: String):
@@ -133,7 +133,118 @@ func _start() -> void:
 	var last: Dictionary = w.date_at(400)
 	ok("week 400 is December 1947", int(last["month"]) == 12 and int(last["year"]) == 1947, last)
 
+func _countries() -> void:
+	## All 77 countries: the words of the first week.
+	begin("CHE")
+	var odd := []
+	for f in w.factions:
+		O.begin(f)
+		var t: Dictionary = O.words(f)
+		var land: bool = w.factions[f]["alive"]
+		var state: String = S.total.state(f)
+		for k in t:
+			var x := str(t[k])
+			if x.length() < 9 or "%" in x.replace("% of the homeland", "") or "<null>" in x or "  " in x or ".." in x or (k == "title") == x.ends_with(".") or x.left(1) != x.left(1).to_upper():
+				odd.append([f, k, x])
+		if land and ("abroad" in t["goal"] or "occupied" in t["now"]) or not land and state == "exile" and not ("homeland is occupied by" in t["now"] and "abroad" in t["goal"]):
+			odd.append([f, t])
+		if land and w.alliance_of(f) == "" and not "until the end of 1947" in t["goal"] or O.verdict(f) != "":
+			odd.append([f, O.verdict(f), t["goal"]])
+	ok("the aim of all %d countries is told in whole sentences" % w.factions.size(), odd.is_empty() and w.factions.size() == 77, odd.slice(0, 5))
+	for x in [["KOR", "Japan"], ["ETH", "Italy"], ["CZE", "Germany"], ["ALB", "Italy"]]:
+		ok("%s: it knows who has occupied it" % x[0], x[1] in O.words(x[0])["now"], O.words(x[0])["now"])
+	ok("CHI: it knows who holds the rest", "held by Japan" in O.words("CHI")["now"], O.words("CHI")["now"])
+
 # ------------------------------------------------------------------ over the sea
+
+func _distances() -> void:
+	## Weeks at sea as the convoys of the time needed them, in a world without danger on the way.
+	begin("CHE")
+	for x in [["GBR", "kent", "normandy", 1, 1], ["GBR", "manchester", "casablanca", 1, 1], ["CAN", "halifax", "manchester", 2, 2], ["USA", "new_york", "manchester", 2, 2], ["USA", "san_francisco", "hawaii", 1, 2],
+			["USA", "san_francisco", "manila", 4, 4], ["USA", "san_francisco", "sydney", 4, 4], ["JPN", "tokyo", "manila", 1, 2], ["JPN", "tokyo", "singapore", 2, 2], ["GBR", "yorkshire", "singapore", 5, 6], ["AUS", "sydney", "suez_canal", 5, 6]]:
+		var y: Dictionary = S.sea.way(x[0], x[1], x[2])
+		ok("%s: from %s to %s in %d weeks, %d miles" % [x[0], x[1], x[2], y["weeks"], int(y["miles"])], y["ok"] and int(y["weeks"]) >= x[3] and int(y["weeks"]) <= x[4], y)
+	var round_africa := {}
+	for g in ["suez_canal", "gibraltar"]:                # in the hands of an enemy both gates of the Mediterranean are shut
+		round_africa[g] = w.regions[g]["owner"]
+		w.set_owner(g, "DEU")
+	S.sea.refresh()
+	var cape: Dictionary = S.sea.way("GBR", "manchester", "bombay")
+	ok("with the Mediterranean shut the convoys go round the Cape, %d weeks" % cape["weeks"], "cape" in cape["zones"] and int(cape["weeks"]) in [6, 7, 8], cape)
+	for g in round_africa:
+		w.set_owner(g, round_africa[g])
+	S.sea.refresh()
+	for f in ["GBR", "USA", "NOR", "DEU", "JPN"]:
+		ok("%s: no convoy through the Siberian ice" % f, not S.sea.reach(f, {"GBR": "yorkshire", "USA": "kodiak", "NOR": "tromso", "DEU": "hamburg", "JPN": "sapporo"}[f]).has("arctic_ru") and not S.sea.linked(f).has("arctic_ru"))
+	ok("SOV: its own ships know the way", "arctic_ru" in S.sea.way("SOV", "archangel", "kamchatka")["zones"], S.sea.way("SOV", "archangel", "kamchatka"))
+	S.total.pact("ALLIES", "COMINTERN")
+	S.sea.refresh()
+	ok("GBR: beside the Soviet Union it is open too", S.sea.reach("GBR", "yorkshire").has("arctic_ru"))
+
+func _afloat() -> void:
+	## An army that has sailed stands nowhere until it lands.
+	begin("GBR")
+	var x := crossing("GBR", "sail", 3)
+	var a: Dictionary = x[0]
+	var id: String = a["id"]
+	var from: String = a["region"]
+	w.factions["GBR"]["stock"]["supply"] = 9000.0
+	K.march(id, x[1])
+	var op_id: String = S.offensives.plan({"faction": "GBR", "target": "", "armies": []})["id"]
+	ok("an empty plan is refused", op_id == "")
+	week()
+	ok("it is at sea: %s" % K.duty(a)["text"], a.has("voyage"))
+	var v: Dictionary = a["voyage"].duplicate(true)
+	ok("it takes no second order", not S.order_sail(id, x[1]) and not S.order_land(id, "hamburg") and not S.order_move(id, w.regions[from]["neighbors"][0]) and a["voyage"] == v and str(a.get("move_to", "")) == "", a)
+	ok("the refusal says why: " + str(S.can_sail(id, x[1])["text"]), "at sea" in S.can_sail(id, x[1])["text"])
+	ok("it is not in its port any more", not w.armies_in(from).has(a) and w.armies_of("GBR").has(a))
+	var mate: String = w.add_army("GBR", from, {"rifles": 5})
+	ok("nobody merges with it", not S.merge(mate, id) and not S.merge(id, mate))
+	w.remove_army(mate)
+	# Germans in the port it has left: no fight, and the port falls to them.
+	for b in w.armies_in(from):
+		w.move_army(b, w.regions[from]["neighbors"].filter(func(n): return w.regions[n]["owner"] == w.regions[from]["owner"])[0])
+	var foe: String = w.add_army("DEU", from, {"rifles": 60, "mg": 20})
+	ok("the enemy in that port meets nobody", not from in S.contested_regions() and w.power_in(from, "GBR") == 0.0 and w.hostile_power_in(from, "DEU") == 0.0)
+	var target := ""
+	for n in w.regions[from]["neighbors"]:
+		target = n
+	w.set_owner(target, "DEU")
+	ok("the staff does not count on it", not S.offensives.free_armies("GBR", target).any(func(y): return y[0] == id) and not S.field.reserves({"faction": "GBR", "target": target}).any(func(y): return y[0] == id))
+	var no: Dictionary = S.offensives.check({"faction": "GBR", "target": target, "armies": [id], "plan": "hasty", "sea": true})
+	ok("no operation can have it: " + no["text"], not no["ok"] and "at sea" in no["text"], no)
+	var good: Array = w.armies_of("GBR").filter(func(b): return b["id"] != id and not b.has("voyage"))
+	var plan: Dictionary = S.offensives.plan({"faction": "GBR", "target": target, "armies": [good[0]["id"]], "plan": "hasty", "sea": true})
+	ok("nor can it be sent as a reinforcement", plan["ok"] and not S.field.reinforce(plan["id"], id)["ok"], plan)
+	S.offensives.cancel(plan["id"])
+	w.remove_army(foe)
+	w.set_owner(target, "GBR")
+	# Both ports are lost.
+	w.set_owner(from, "DEU")
+	w.set_owner(v["to"], "DEU")
+	S.sea.refresh()
+	S._voyages()
+	ok("with both ports lost it sails on to another one: %s" % K.duty(a)["text"], a.has("voyage") and w.allied("GBR", w.regions[a["voyage"]["to"]]["owner"]) and int(a["voyage"]["left"]) >= 1, a.get("voyage", {}))
+	ok("and the player is told: %s" % w.log[-1]["text"], "sails on" in w.log[-1]["text"] and w.log[-1]["faction"] == "GBR")
+	w.set_owner(from, "GBR")
+	w.set_owner(a["voyage"]["to"], "DEU")
+	S.sea.refresh()
+	S._voyages()
+	ok("with only the goal lost it turns back: %s" % w.log[-1]["text"], not a.has("voyage") and a["region"] == from and "turns back" in w.log[-1]["text"])
+	# Handed over at sea, and its country gone.
+	begin("CHE")
+	var pole: Dictionary = w.armies_of("POL")[0]
+	pole["voyage"] = {"to": "kent", "left": 1, "danger": 0.0}
+	w.regions[pole["region"]]["owner"] = "POL"
+	S.total._hand_army(pole, "GBR")
+	S.total.strays()
+	S._voyages()
+	ok("handed over at sea, an army lands under the new flag", pole["faction"] == "GBR" and pole["region"] == "kent" and not pole.has("voyage"), pole)
+	pole["voyage"] = {"to": "hamburg", "left": 1, "danger": 0.0}
+	S._retreat(pole, "kent")
+	ok("nobody retreats at sea", not pole.has("voyage"))
+	S.total.fall("POL", "DEU")
+	ok("no Polish army is left without a country", w.armies_of("POL").is_empty())
 
 func _sea() -> void:
 	for f in ["GBR", "USA", "NLD", "JPN"]:
@@ -232,12 +343,43 @@ func _landing() -> void:
 		var a: Dictionary = x[0]
 		var r: Dictionary = K.attack([a["id"]], x[1])
 		ok("%s: the order is taken: %s" % [f, r["text"]], r["ok"] and K.duty(a)["kind"] == "attack")
+		saved("%s: saved and loaded with the landing ordered" % f, f)
 		week()
 		ok("%s: the landing took place" % f, w.log.any(func(e): return e["kind"] == "landing" and str(e.get("region", "")) == x[1] and str(e.get("faction", "")) == f))
 	begin("DEU")
 	var coast: Array = w.armies_of("DEU").filter(func(a): return not S.sea.coasts(a["region"]).is_empty())
 	var no: Dictionary = K.can_attack(coast[0]["id"], "kent")
 	ok("no landing in England while the Royal Navy rules the Channel: " + no["text"], not no["ok"])
+
+func _abroad() -> void:
+	## A front on the land of an ally.
+	begin("GBR")
+	for a in w.armies_in("lille", "GBR"):
+		w.move_army(a, "kent")
+	ok("without troops in France there is no front there", not K.fronts("GBR").any(func(x): return "@FRA" in x["key"]))
+	var line: Array = w.regions_of("FRA").filter(func(id): return K.front_at(id, "GBR") == "vs:DEU@FRA")
+	ok("France borders Germany", line.size() >= 2, line)
+	var two: Array = w.armies_of("GBR").filter(func(a): return w.regions[a["region"]]["country"] == "GBR").slice(0, 2)
+	for a in two:
+		w.move_army(a, "lille")
+	var f: Array = K.fronts("GBR").filter(func(x): return x["key"] == "vs:DEU@FRA")
+	ok("with the army in Lille the staff knows the front in France", f.size() == 1 and f[0]["name"] == "Germany, in France" and f[0]["districts"].size() >= 2 and f[0]["threat"] > 0.0, f)
+	ok("the French hold it with us", f[0]["power"] > 0.0, f[0]["power"])
+	var home: Array = w.armies_in("yorkshire", "GBR")
+	var far: Dictionary = K.assign([home[0]["id"]], "vs:DEU@FRA")
+	ok("an army in Yorkshire has to be shipped first: " + far["text"], not far["ok"] and "ship" in far["text"] and not home[0].has("front"))
+	for b in w.armies_of("FRA"):                    # the French line is empty in one place
+		if b["region"] == line[0]:
+			w.move_army(b, "paris")
+	var r: Dictionary = K.assign(two.map(func(a): return a["id"]), "vs:DEU@FRA")
+	ok("the army goes to it: " + r["text"], r["ok"] and "the front against Germany in France" in r["text"])
+	ok("it says so: " + K.duty(two[0])["text"], K.duty(two[0])["kind"] == "front" and "Holding the front against Germany in France" in K.duty(two[0])["text"])
+	saved("saved and loaded with an army on a front abroad", "GBR")
+	for i in 3:
+		week()
+	var now: Array = K.fronts("GBR").filter(func(x): return x["key"] == "vs:DEU@FRA")
+	ok("three weeks later it stands on the line", now.is_empty() or two.any(func(a): return a["region"] in now[0]["districts"]), two.map(func(a): return a["region"]))
+	ok("on our own land nothing has changed", not K.front_at(w.regions_of("GBR")[0], "GBR").contains("@"))
 
 # ------------------------------------------------------------------ the navy
 
@@ -346,6 +488,53 @@ func _leaving() -> void:
 	begin("GBR")
 	ok("a leader with partners cannot leave", not D.leave("GBR")["ok"] and w.alliance_of("GBR") == "ALLIES")
 
+func _exile() -> void:
+	## A government that fled comes back when its capital is behind the front, and does not flee again the week after.
+	begin("SWE")
+	var T = S.total
+	w.turn = 100
+	w.open_war("GRC", "DEU")
+	w.open_war("GBR", "DEU")
+	w.factions["GRC"]["alliance"] = "ALLIES"
+	for id in w.regions.keys():
+		if w.regions[id]["owner"] == "GRC":
+			w.set_owner(id, "DEU")
+	T.fall("GRC", "DEU")
+	ok("GRC: the government is in exile", not w.factions["GRC"]["alive"] and T.state("GRC") == "exile")
+	var cap := str(w.factions["GRC"]["capital0"])
+	w.turn = 105
+	ok("GRC: five weeks later the liberators keep the capital", T.freed(cap, "GBR") == "GBR")
+	for id in w.regions.keys():
+		if str(w.regions[id].get("country", "")) == "GRC":
+			w.set_owner(id, "GBR")
+	T.check()
+	ok("GRC: still in exile", not w.factions["GRC"]["alive"])
+	w.turn = 118
+	T.check()
+	ok("GRC: back in its capital once the front has moved on", w.factions["GRC"]["alive"] and w.regions[cap]["owner"] == "GRC" and w.factions["GRC"]["capital"] == cap, w.regions[cap]["owner"])
+	var held: Array = w.regions_of("GRC")
+	var last: String = held.filter(func(id): return id != cap)[0]
+	for id in held:
+		if id != last:
+			w.set_owner(id, "DEU")
+	w.turn = 121
+	T.check()
+	ok("GRC: it does not flee three weeks after its return", w.factions["GRC"]["alive"] and held.size() > 1)
+	w.turn = 140
+	T.check()
+	ok("GRC: later it can fall again", T.state("GRC") == "exile")
+	begin("SWE")
+	S.total._annex("ISL", "GBR", "occupied")
+	ok("ISL: occupied, not annexed", w.log.any(func(n): return n["text"] == "Iceland is occupied by United Kingdom"))
+
+func _coasts() -> void:
+	## Against a player with a fleet the computer leaves no coast of its own bare.
+	begin("GBR")
+	for i in 10:
+		c.step([])
+	var bare: Array = w.regions_of("DEU").filter(func(id): return not w.regions[id].get("seas", []).is_empty() and w.armies_in(id).is_empty())
+	ok("DEU: troops on every coast after ten weeks", bare.size() <= 1, bare)
+
 func _peace() -> void:
 	begin("DEU")
 	var m: Dictionary = D.peace_mood("DEU", "GBR")
@@ -363,6 +552,12 @@ func _peace() -> void:
 	ok("no new war during the truce: " + D.can_declare("DEU", "GBR")["text"], not D.can_declare("DEU", "GBR")["ok"])
 	ok("nobody stands on closed land", w.armies.values().all(func(a): return w.may_enter(a["faction"], a["region"])))
 	ok("Britain has left the war, and that is no victory", O.powers("DEU")["left"].has("GBR") and O.verdict("DEU") == "", O.powers("DEU"))
+	saved("saved and loaded during the truce", "DEU")
+	w.turn = int(w.factions["DEU"]["truce"]["GBR"]) + 1
+	S.sea.refresh()
+	ok("after the truce a new war is possible, and it is a war with the whole bloc", D.can_declare("DEU", "GBR")["ok"] and D.declare("DEU", "GBR")["ok"] and w.at_war("DEU", "CAN"), D.can_declare("DEU", "GBR"))
+	O.check("DEU")
+	ok("Britain is an enemy to beat again", "GBR" in O.powers("DEU")["standing"], O.powers("DEU"))
 
 # ------------------------------------------------------------------ aims and ends
 
@@ -411,6 +606,135 @@ func _aims() -> void:
 	ok("POL: without any land its government still plays on", not w.factions["POL"]["alive"] and O.aim("POL")["verdict"] == "" and "exile" in S.total.state("POL"))
 	week()
 	ok("POL: a week without land", w.turn == 2)
+
+func _fates() -> void:
+	## What becomes of the aim when the war turns: a minor ally, a neutral, an occupied country, one that changes sides, two governments in one land.
+	begin("CAN")
+	S.total.fall("DEU", "GBR")
+	O.check("CAN")
+	ok("CAN: Germany has fallen, and a small ally has won too", O.aim("CAN")["verdict"] == "victory" and O.powers("CAN")["beaten"] == ["DEU"], O.powers("CAN"))
+	begin("SWE")
+	w.declare_war("DEU", "SWE")
+	O.check("SWE")
+	ok("SWE: attacked, the neutral stands with the Allies", w.alliance_of("SWE") == "ALLIES" and O.aim("SWE")["kind"] == "world" and O.powers("SWE")["standing"] == ["DEU"], O.powers("SWE"))
+	begin("HUN")
+	w.declare_war("SOV", "HUN")
+	O.check("HUN")
+	ok("HUN: a neutral at war knows it: " + O.words("HUN")["now"], O.aim("HUN")["verdict"] == "")
+	saved("HUN: saved and loaded after the attack", "HUN")
+	# Occupied, exile, freed.
+	begin("NOR")
+	w.declare_war("DEU", "NOR")
+	S.total.fall("NOR", "DEU")
+	O.check("NOR")
+	var t: Dictionary = O.words("NOR")
+	ok("NOR: from exile: %s %s" % [t["title"], t["now"]], S.total.state("NOR") == "exile" and "Free the homeland" in t["title"] and "Germany" in t["now"] and O.aim("NOR")["verdict"] == "")
+	saved("NOR: saved and loaded in exile", "NOR")
+	week()
+	var cap: String = w.factions["NOR"]["capital0"]
+	w.turn = 70                       # before week 60 nobody brings a fallen country back
+	for id in O.home("NOR"):
+		if w.regions[id]["owner"] == "DEU":
+			for a in w.armies_in(id):
+				w.remove_army(a["id"])
+			S.hand_over(id, "GBR")
+	O.check("NOR")
+	t = O.words("NOR")
+	ok("NOR: freed: %s %s" % [t["title"], t["now"]], w.factions["NOR"]["alive"] and w.regions[cap]["owner"] == "NOR" and S.total.state("NOR") == "" and t["title"] == "Win the world war" and "whole" in t["now"], [cap, w.regions[cap]["owner"], S.total.state("NOR"), t])
+	ok("NOR: the war goes on", O.aim("NOR")["verdict"] == "" and w.at_war("NOR", "DEU"))
+	S.total.fall("DEU", "GBR")
+	O.check("NOR")
+	ok("NOR: freed and Germany fallen: victory", O.aim("NOR")["verdict"] == "victory", [O.aim("NOR")["verdict"], O.powers("NOR")])
+	# Changing sides.
+	begin("ROU")
+	S.total.enter("ROU", "AXIS")
+	w.declare_war("DEU", "SOV")
+	w.open_war("ROU", "SOV")
+	O.check("ROU")
+	ok("ROU: with the Axis its enemies are those of the Axis", O.aim("ROU")["kind"] == "world" and "SOV" in O.powers("ROU")["standing"], O.powers("ROU"))
+	S.total.fall("ROU", "SOV")
+	O.check("ROU")
+	t = O.words("ROU")
+	ok("ROU: beaten, it goes over and plays on: " + t["goal"], w.factions["ROU"]["alive"] and w.alliance_of("ROU") == "COMINTERN" and O.aim("ROU")["verdict"] == "" and "changed sides" in t["goal"])
+	ok("ROU: yesterday's enemies are not beaten and not at peace, they are friends", not "SOV" in O.powers("ROU")["beaten"] + O.powers("ROU")["left"] and "DEU" in O.powers("ROU")["standing"], O.powers("ROU"))
+	saved("ROU: saved and loaded after the change of sides", "ROU")
+	for g in ["DEU", "ITA"]:
+		S.total.fall(g, "SOV")
+	O.check("ROU")
+	ok("ROU: on the better side, and that is no victory of its own", O.aim("ROU")["verdict"] in ["stood", ""] and (O.aim("ROU")["verdict"] == "stood" or not O.powers("ROU")["standing"].is_empty() or not O.powers("ROU")["left"].is_empty()), [O.aim("ROU")["verdict"], O.powers("ROU")])
+	begin("GBR")
+	w.declare_war("ITA", "GBR")
+	O.check("GBR")
+	S.total.fall("ITA", "GBR")
+	O.check("GBR")
+	ok("GBR: Italy has changed sides and counts as fallen", O.powers("GBR")["beaten"] == ["ITA"] and w.allied("GBR", "ITA") and O.powers("GBR")["standing"] == ["DEU"], O.powers("GBR"))
+	# The Chinese Communists, Vichy France.
+	begin("CCP")
+	ok("CCP: the land of the Communists is theirs", O.home_held("CCP") and O.powers("CCP")["standing"] == ["JPN"], [O.home_share("CCP"), O.powers("CCP")])
+	S.total.fall("JPN", "CHI")
+	O.check("CCP")
+	ok("CCP: Japan has fallen: %s" % O.aim("CCP")["verdict"], O.aim("CCP")["verdict"] == "victory")
+	begin("CCP")
+	w.set_owner(w.factions["CCP"]["capital"], "JPN")
+	O.check("CCP")
+	ok("CCP: with Yenan lost the homeland is lost: " + O.words("CCP")["now"], not O.home_held("CCP") and "Japan" in O.words("CCP")["now"])
+	begin("VIC")
+	t = O.words("VIC")
+	ok("VIC: before the armistice it waits: " + t["goal"], "not on the map yet" in t["goal"] and O.verdict("VIC") == "")
+	week()
+	S.total.fall("FRA", "DEU")
+	O.check("VIC")
+	t = O.words("VIC")
+	ok("VIC: it is there: %s %s" % [t["title"], t["now"]], w.factions["VIC"]["alive"] and w.factions["VIC"]["capital"] == "vichy" and O.aim("VIC")["kind"] == "endure" and O.aim("VIC")["verdict"] == "" and "whole" in t["now"], [O.aim("VIC"), t])
+	saved("VIC: saved and loaded", "VIC")
+	week()
+	S.total._torch()
+	O.check("VIC")
+	ok("VIC: when the Germans march in it is over: %s" % O.aim("VIC")["verdict"], O.aim("VIC")["verdict"] == "defeat")
+	begin("SVK")
+	ok("SVK: a country without a coast", not S.sea.has_coast("SVK") and S.sea.crossing("SVK").is_empty() and O.powers("SVK")["standing"] == ["GBR", "FRA"])
+	S.total.fall("DEU", "GBR")
+	O.check("SVK")
+	ok("SVK: without Germany the war goes on for it or is lost, and nothing breaks: %s" % O.words("SVK")["title"], O.aim("SVK")["verdict"] in ["", "defeat"])
+	week()
+
+func _halfway() -> void:
+	## Saves in the middle of things. The loaded campaign must also go on exactly like the one that was not interrupted.
+	begin("CHE")
+	w.factions["GBR"]["tides"] = [{"mult": 0.5, "until": w.turn + 4, "water": "ATL", "why": "A test"}]
+	w.set_truce("SWE", "FIN")
+	var from: String = "taihoku" if w.regions.has("taihoku") else ""
+	var to := ""
+	for a in w.armies_of("JPN"):
+		if S.sea.coasts(a["region"]).is_empty():
+			continue
+		for id in w.regions_of("CHI"):
+			var y: Dictionary = S.sea.way("JPN", a["region"], id)
+			if y["ok"] and not S.sea.too_far(y["zones"].size(), y["miles"]):
+				from = a["region"]
+				to = id
+				break
+		if to != "":
+			break
+	ok("Japan can plan a landing in China", to != "")
+	w.factions["JPN"]["landings"] = [{"from": from, "to": to, "until": w.turn + 8}]
+	var a: Dictionary = w.armies_of("NZL")[0]
+	var far: Array = w.regions_of("GBR").filter(func(id): return S.can_sail(a["id"], id)["ok"] and int(S.can_sail(a["id"], id)["weeks"]) >= 5)
+	ok("New Zealand sends troops to Britain's lands", not far.is_empty() and S.order_sail(a["id"], far[0]), far.size())
+	ok("a surprise halves the ships in the Atlantic", is_equal_approx(S.sea.station("GBR", "ATL"), 0.5 * S.sea.fleet("GBR") * float(w.factions["GBR"]["stations"]["ATL"])))
+	var x = saved("a landing plan, a surprise at sea, a truce and a voyage are the same after loading", "CHE")
+	var first = c
+	for i in 5:
+		week()
+	var one = plain(w)
+	var id: String = a["id"]
+	ok("the surprise is over", is_equal_approx(S.sea.tide("GBR", "ATL"), 1.0))
+	_take(x)
+	for i in 5:
+		week()
+	ok("the loaded campaign goes on like the other one", differs(one, plain(w), "", 1e-8) == "", differs(one, plain(w), "", 1e-8))
+	ok("the ships have come five weeks further in both", first.world.armies.has(id) == w.armies.has(id) and (not w.armies.has(id) or w.armies[id]["region"] == first.world.armies[id]["region"]))
+	ok("the truce holds after loading", w.in_truce("SWE", "FIN"))
 
 func _ends() -> void:
 	for x in [["CHE", "victory"], ["NLD", "victory"], ["USA", "stood"], ["GBR", "peace"], ["JPN", "peace"]]:

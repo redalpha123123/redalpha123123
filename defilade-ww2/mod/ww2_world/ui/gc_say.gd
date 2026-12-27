@@ -18,6 +18,17 @@ static func num(n: float) -> String:
 		s = s.left(-3)
 	return ("−" if n <= -0.5 else "") + s + out
 
+static func men(n: float) -> String:
+	## Men of the rules as the player reads them on the map: thousands (core/gc_staff_words.gd).
+	return Staff.men(n)
+
+## What is counted by heads -> [one, many].
+const KINDS := {"people": ["man", "men"], "tank": ["tank", "tanks"], "ifv": ["carrier", "carriers"], "artillery": ["gun", "guns"]}
+
+static func many(k: String, n: float) -> String:
+	## "9,000 men", "1 tank", "36 guns".
+	return "%s %s" % [men(n) if k == "people" else num(n), KINDS[k][0 if roundi(n) == 1 and k != "people" else 1]]
+
 static func _of(x: float, steps: Array) -> String:
 	for s in steps:
 		if x < float(s[0]):
@@ -83,8 +94,8 @@ static func strength(theirs: float, ours: float) -> String:
 
 static func balance(b: Dictionary) -> String:
 	## gc_offensive.balance: the men of both sides, and what else decides when it is not their number.
-	var t := pick("Солдат противника в районе нет, у нас %s.", "The enemy has no soldiers in the district, we have %s.") % num(b["ours"]) if int(b["theirs"]) == 0 \
-		else pick("Солдат у противника около %s, у нас %s.", "The enemy has about %s soldiers, we have %s.") % [num(about(int(b["theirs"]))), num(b["ours"])]
+	var t := pick("Солдат противника в районе нет, у нас %s.", "The enemy has no soldiers in the district, we have %s.") % men(b["ours"]) if int(b["theirs"]) == 0 \
+		else pick("Солдат у противника около %s, у нас %s.", "The enemy has about %s soldiers, we have %s.") % [men(about(int(b["theirs"]))), men(b["ours"])]
 	if str(b["why"]) != "":
 		t += " " + {"guard": pick("Но район обороняет сильное ополчение.", "But a strong home guard defends the district."),
 			"near": pick("Но району помогают вражеские войска из соседних районов.", "But enemy troops in the neighbouring districts support the defence."),
@@ -97,7 +108,7 @@ static func balance(b: Dictionary) -> String:
 	return t
 
 static func about(men: int) -> int:
-	## Foreign troops are known to the nearest hundred, here and on the map.
+	## Foreign troops are known to the nearest hundred of the rules (5,000 men for the player), here and on the map.
 	return maxi(100, roundi(men / 100.0) * 100)
 
 static func debt(x: float) -> String:
@@ -161,7 +172,7 @@ static func short_of(cost: Dictionary, have: Callable) -> String:
 	for k in cost:
 		if have.call(k) < float(cost[k]):
 			out.append((pick("не хватает припасов", "not enough supplies") if k == "supply" else pick("не хватает людей", "not enough men"))
-				+ pick(": нужно %s, есть %s", ": %s needed, %s available") % [num(cost[k]), num(have.call(k))])
+				+ pick(": нужно %s, есть %s", ": %s needed, %s available") % [(men(cost[k]) if k in ["manpower", "men"] else num(cost[k])), (men(have.call(k)) if k in ["manpower", "men"] else num(have.call(k)))])
 	return up("; ".join(out))
 
 # ------------------------------------------------------------------ consequences
@@ -172,7 +183,7 @@ const FX := {
 	"b_armour": ["Танков на поле меньше", "Танков на поле больше", "Fewer tanks on the field", "More tanks on the field"],
 	"b_guns": ["Артиллерия стреляет реже", "Артиллерия стреляет чаще", "The artillery fires less often", "The artillery fires more often"],
 	"aid": ["Союзники присылают меньше помощи", "Союзники присылают больше помощи", "The allies send less aid", "The allies send more aid"],
-	"men": ["Добровольцев меньше", "Добровольцев больше", "Fewer volunteers", "More volunteers"],
+	"men": ["Добровольцев меньше", "Добровольцев больше", "Fewer recruits", "More recruits"],
 	"works": ["Заводы выпускают меньше", "Заводы выпускают больше", "The factories produce less", "The factories produce more"],
 	"prep": ["Операции готовят медленнее", "Операции готовят быстрее", "Operations take longer to prepare", "Operations are prepared faster"],
 	"intel": ["Разведка получает меньше сведений", "Разведка получает больше сведений", "Intelligence learns less", "Intelligence learns more"],
@@ -259,14 +270,14 @@ static func _one(ev, ef: Dictionary, this: String, here: String) -> String:
 					return pick("опросы: %s", "the polls: %s") % polls(ev.sim.home.forecast(this))
 	return ", ".join(ev.describe_effects([ef], this, here))
 
-static func effects(ev, list: Array, this: String, here: String) -> String:
+static func effect_list(ev, list: Array, this: String, here: String) -> Array:
 	var out := []
 	for ef in list:
 		if ef is Dictionary:
 			var s := _one(ev, ef, this, here)
 			if s != "" and not (s in out):
 				out.append(s)
-	return sentence(out)
+	return out
 
 static func sentence(parts: Array) -> String:
 	if parts.is_empty():
@@ -278,7 +289,9 @@ static func up(s: String) -> String:
 
 static func after(ev, this: String, here: String) -> String:
 	## What came of the answer just given (events.told). Deals and votes tell it themselves.
-	return effects(ev, ev.told.get("effects", []).filter(func(ef): return not str(ef.get("do", "")) in ["ally", "home"]), this, here)
+	## One line for every consequence.
+	var lines := effect_list(ev, ev.told.get("effects", []).filter(func(ef): return not str(ef.get("do", "")) in ["ally", "home"]), this, here)
+	return "\n".join(lines.map(func(s): return up(Tx.the(s)) + "."))
 
 ## An incident of an operation: key of gc_field.EFFECTS -> [less, more].
 static func incident(e: Dictionary) -> String:

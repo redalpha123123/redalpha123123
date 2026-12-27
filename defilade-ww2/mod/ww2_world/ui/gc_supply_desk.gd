@@ -49,8 +49,8 @@ func _build() -> void:
 	_text(head, Tx.t("SUPPLY"), 20, GOLD).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_button(head, "✕", _close)
 	var st: Dictionary = campaign.world.factions[player]["stock"]
-	_text(box, Say.pick("На складах %.0f, помещается %.0f. За неделю приходит %.0f, войска расходуют %.0f", "In the depots %.0f, room for %.0f. A week brings %.0f, the troops use %.0f") % [float(st["supply"]), campaign.sim.store_cap(player),
-		campaign.sim.week_supply(player) + maxf(0.0, float(campaign.world.factions[player].get("aid_last", 0.0))), campaign.sim.upkeep(player)], 13, DIM)
+	_text(box, Say.pick("На складах %s, помещается %s. За неделю приходит %s, войска расходуют %s", "%s supplies in the depots, room for %s. A week brings %s, and the troops use %s.") % [Say.num(float(st["supply"])), Say.num(campaign.sim.store_cap(player)),
+		Say.num(campaign.sim.week_supply(player) + maxf(0.0, float(campaign.world.factions[player].get("aid_last", 0.0)))), Say.num(campaign.sim.upkeep(player))], 13, DIM)
 	var tabs := _h(box, 6)
 	for t in [["troops", Tx.t("Our supply")], ["enemy", Tx.t("The enemy's rear")]]:
 		var b := _button(tabs, t[1], func():
@@ -85,7 +85,7 @@ func _troops() -> void:
 	if aid > 0.5:
 		var v := _v(_panel(list, CARD, EDGE, 8), 4)
 		_bar(v, Tx.t("Allied aid gets through"), L.aid_share(player), Say.pick("доходит всё", "all of it") if L.aid_share(player) > 0.95 else (Say.pick("по дороге теряется часть", "a part is lost on the way") if L.aid_share(player) > 0.6 else Say.pick("доходит малая часть", "little arrives")), BLUE)
-		_text(v, Say.pick("За неделю пришло %d. Едет через: %s", "Last week brought %d. It comes through: %s") % [int(aid), ", ".join(L.gateways(player).map(func(x): return _name(x) + (" ✕" if L.cut(x) >= 0.1 else "")))], 12, DIM)
+		_text(v, Say.pick("За неделю пришло %s. Едет через: %s", "Last week brought %s supplies. They come through: %s") % [Say.num(aid), ", ".join(L.gateways(player).map(func(x): return _name(x) + (" ✕" if L.cut(x) >= 0.1 else "")))], 12, DIM)
 	_text(list, Tx.t("Troops, those with the lowest stores first"), 15, GOLD)
 	var armies: Array = w.armies_of(player)
 	armies.sort_custom(func(a, b): return _need(a) < _need(b))
@@ -93,11 +93,10 @@ func _troops() -> void:
 		var v := _v(_panel(list, CARD, GOLD if a["region"] == region else EDGE, 6), 3)
 		var at: String = a["region"]
 		var h := _h(v, 6)
-		var g = campaign.sim.nation.general_of(a)
-		_text(h, _name(at) + (", " + _gname(g) if g != null else ""), 14, PALE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_text(h, "%s, %s" % [campaign.sim.command.title(a), _name(at)], 14, PALE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_button(h, Tx.t("Show"), func(): picked.emit(at)).custom_minimum_size.y = 22
 		var sup := float(a.get("sup", 1.0))
-		_bar(v, Tx.t("Stores"), sup, "%s %s" % [Say.stores(sup), _trend(a)], _ink(sup))
+		_bar(v, Tx.t("Stores"), sup, Say.stores(sup) + _trend(a), _ink(sup))
 		var why: Array = L.problems(at) if L.army_level(a) < L.ENOUGH and w.regions[at]["owner"] == player else []
 		if not why.is_empty():
 			_text(v, why[0][2], 12, BAD)
@@ -111,7 +110,7 @@ func _need(a: Dictionary) -> float:
 func _trend(a: Dictionary) -> String:
 	var to: float = _l().share(_l().army_level(a))
 	var sup := float(a.get("sup", 1.0))
-	return "▼" if to < sup - 0.02 else ("▲" if to > sup + 0.02 else "")
+	return ", falling" if to < sup - 0.02 else (", rising" if to > sup + 0.02 else "")
 
 func _region_card(list: Control) -> void:
 	var w = campaign.world

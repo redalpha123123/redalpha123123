@@ -8,6 +8,7 @@ extends SceneTree
 ##   --turns N       play N turns with AI-advisor orders for the player, then stay open
 ##   --scenario F    scenario under res://data (default world1939/scenario.json)
 ##   --player F      country id (default DEU), or none (all AI)
+##   --free          a new campaign whose war does not lean toward the real one
 ##   --zoom Z --center LON,LAT   initial view;  --links  draw the adjacency graph;  --land  the view a new campaign starts with
 ##   --select ID     select a region (shows its panel)
 ##   --shot PATH     save a PNG of the window after the turns, then quit
@@ -31,6 +32,7 @@ const Campaign := preload("res://core/gc_campaign.gd")
 const Screen := preload("res://ui/gc_screen.gd")
 const SAVE := "user://ww2_world/standalone.json"
 const Tx := preload("res://core/gc_text.gd")
+const Difficulty := preload("res://core/gc_difficulty.gd")
 
 var screen = null
 var _opts := {}
@@ -52,6 +54,7 @@ func _init() -> void:
 		if player == "auto":
 			player = "DEU"
 		c = Campaign.new()
+		Difficulty.free_war = _opts.has("free")
 		c.new_game("res://data", str(_opts.get("scenario", "world1939/scenario.json")), int(_opts.get("seed", 1)), player)
 		_fresh = true
 	player = c.player
