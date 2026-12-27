@@ -8,6 +8,8 @@ const Battlefield := preload("gc_battlefield.gd")
 const Ground := preload("gc_ground.gd")
 const Layout := preload("gc_layout.gd")
 const Words := preload("gc_text_field.gd")
+const Raids := preload("gc_raids.gd")
+const Targets := preload("gc_targets.gd")
 const DEFAULT_MAP := "W2-1C4T-R1H1W1-F-4ZK2"
 const OBJECTIVE := [1417, 1640]
 const APPROACH := [1417, 1330]
@@ -29,7 +31,7 @@ static func _built(order: Dictionary) -> Dictionary:
 	if kind == "ambush":
 		return Ground.lay(ambush_mission(order), order)
 	var m: Dictionary = take_mission(order) if kind == "take" else hold_mission(order)
-	m = Ground.lay(Layout.turn(Battlefield.dress(m, order), int(order.get("side", 0))), order)      # trenches, guns, reserves: what the map prepared; the holes of the battles before
+	m = Ground.lay(Layout.turn(Targets.lay(Battlefield.dress(m, order), order), int(order.get("side", 0))), order)      # trenches, guns, reserves: what the map prepared; the holes of the battles before
 	# The game writes the name of the place on its task card: "Take BELGOROD", not "Take OBJECTIVE".
 	return _renamed(m, "OBJECTIVE", str(order["place"]).to_upper()) if str(order.get("place", "")) != "" else m
 
@@ -154,7 +156,7 @@ static func raid_mission(order: Dictionary) -> Dictionary:
 		m["triggers"].append({"name": "THEIR RESERVE", "when": {"after": "5:00"}, "then": [{"send": "THEIR RESERVE"}, {"radio": "Their reserve is coming from the east. Get out!"}]})
 	m["briefing"] = [{"from": "HOME", "draw": "arrow", "to": "CAMP", "ink": "blue"},
 		{"note": "Their camp. Destroy it and come home.", "on": "CAMP", "ink": "black", "objective": "RAID THE CAMP"}]
-	return m
+	return Raids.mission(m, order) if Raids.has(order.get("aim", "")) else m
 
 static func ambush_mission(order: Dictionary) -> Dictionary:
 	## The convoy drives from the north, halts next to our hiding place and then goes on; it must not reach the south.

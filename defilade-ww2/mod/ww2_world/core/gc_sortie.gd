@@ -2,12 +2,14 @@ extends RefCounted
 ## Small actions the player starts between two turns and fights in Defilade: the war is not only big battles.
 ##   raid     hit the troops gathering behind their line: their preparation, stores and order suffer
 ##   ambush   catch a supply convoy on its road: the way is cut, the armies fed through it go hungry, part of the load is ours
+##   outpost, battery, tanks, airfield   one target behind their line (gc_raids.gd)
 ## A sortie waits in world.pending_battles like any battle (battle["sortie"]), but it does not end the turn.
 ## One sortie a week. The commander can lead it instead of the player, with an even chance and half the effect.
 
 const Tx := preload("gc_text.gd")
 const Words := preload("gc_staff_words.gd")
 const BattleState := preload("gc_battle_state.gd")
+const Raids := preload("gc_raids.gd")
 const SUPPLY := 15.0
 const SQUADS := 4
 const RISK := 0.12            # a wiped-out party costs the army behind it this share
@@ -18,6 +20,18 @@ const KINDS := {
 	"ambush": {"name": "Ambush a convoy", "supply": SUPPLY, "title": "Ambush in %s",
 		"text": "Four squads wait at the road for a supply convoy. You lead them in Defilade; once a week.",
 		"stake": "Success cuts the road, starves the armies behind it and brings trophies"},
+	"outpost": {"name": "Take out an outpost", "supply": SUPPLY, "title": "Outpost at %s",
+		"text": "Five squads go for an outpost with a machine gun, take it out and come home. You lead them in Defilade; once a week.",
+		"stake": "Success undoes weeks of their digging here and shakes the troops"},
+	"battery": {"name": "Silence a battery", "supply": SUPPLY, "title": "Battery at %s",
+		"text": "Six squads slip through to their guns, silence them and come home. You lead them in Defilade; once a week.",
+		"stake": "Success destroys guns of theirs, and the attack they prepare here loses shells"},
+	"tanks": {"name": "Hunt their tanks", "supply": SUPPLY, "title": "Tank hunt at %s",
+		"text": "Six squads with anti-tank weapons creep up to a tank park at night. You lead them in Defilade; once a week.",
+		"stake": "Every tank burnt here is missing from their army"},
+	"airfield": {"name": "Wreck the airfield", "supply": SUPPLY, "title": "Airfield raid: %s",
+		"text": "Six squads get onto the airfield, burn what stands there and come home. You lead them in Defilade; once a week.",
+		"stake": "Success puts the airfield out of action for weeks, and the enemy can fly fewer air strikes"},
 }
 
 var w = null
@@ -50,11 +64,28 @@ func can(f: String, kind: String, region: String) -> Dictionary:
 		sim.logistics.ready()
 		if float(sim.logistics.traffic.get(region, 0.0)) <= 0.0:
 			return {"ok": false, "text": Tx.t("No convoys drive here")}
+	if Raids.has(kind) and Raids.missing(w, sim, f, kind, region) != "":
+		return {"ok": false, "text": Raids.missing(w, sim, f, kind, region)}
 	if party(f, region) == "":
 		return {"ok": false, "text": Tx.t("We have no fit army next to it")}
 	if float(w.factions[f]["stock"]["supply"]) < SUPPLY:
 		return {"ok": false, "text": Tx.t("Needs %.0f supply") % SUPPLY}
 	return {"ok": true, "text": Tx.t("%.0f supply") % SUPPLY}
+
+func board(f: String) -> Array:
+	## What a party could go for along the front this week: [{region, kinds}], the regions with the most to hit first.
+	var out := []
+	var seen := {}
+	for a in w.armies_of(f):
+		for id in w.regions[a["region"]]["neighbors"]:
+			if seen.has(id):
+				continue
+			seen[id] = true
+			var kinds: Array = Raids.SPECS.keys().filter(func(k): return Raids.missing(w, sim, f, k, id) == "" and party(f, id) != "")
+			if not kinds.is_empty():
+				out.append({"region": id, "kinds": kinds})
+	out.sort_custom(func(a, b): return a["kinds"].size() > b["kinds"].size() if a["kinds"].size() != b["kinds"].size() else a["region"] < b["region"])
+	return out
 
 func battle(f: String, kind: String, region: String, op_id := "") -> Dictionary:
 	## Pays for the sortie and makes its battle; gc_bridge.sortie_order adds the order.
@@ -63,7 +94,7 @@ func battle(f: String, kind: String, region: String, op_id := "") -> Dictionary:
 	w.factions[f]["sortie_t"] = w.turn
 	w.factions[f]["stock"]["supply"] = float(w.factions[f]["stock"]["supply"]) - SUPPLY
 	return {"sortie": kind, "op_id": op_id, "region": region, "turn": w.turn, "attacker": f,
-		"defender": str(here[0]["faction"]) if kind == "raid" else str(r["owner"]),
+		"defender": str(here[0]["faction"]) if kind != "ambush" and not here.is_empty() else str(r["owner"]),
 		"attackers": [party(f, region)], "defenders": here.map(func(a): return a["id"]), "status": "pending",
 		"terrain": r["terrain"], "season": w.season_at(region), "dug": 0, "fort": 0}
 
@@ -84,7 +115,8 @@ func by_commander(b: Dictionary) -> void:
 func apply(b: Dictionary, k := 1.0) -> Dictionary:
 	## The sortie is over; k scales what it achieved. Returns {won, news}.
 	var f: String = b["attacker"]
-	var won: bool = b["winner"] == f
+	var aimed: bool = Raids.has(b["sortie"])
+	var won: bool = Raids.hit(b) if aimed else b["winner"] == f
 	var r: Dictionary = w.regions[b["region"]]
 	var news := []
 	BattleState.shoot(w, b["attackers"], 0.0)
@@ -98,7 +130,11 @@ func apply(b: Dictionary, k := 1.0) -> Dictionary:
 		for id in b["attackers"]:
 			if w.armies.has(id):
 				w.armies[id]["org"] = maxf(0.05, float(w.armies[id]["org"]) - 0.1)
-		news.append(Tx.t("The enemy was ready for the raid, and our group suffered losses"))
+		news.append(Tx.t("The enemy was ready for the raid, and our group suffered losses") if b["winner"] != f else Words.pick("Группа вернулась, но цель уцелела", "The party is back, but the target still stands"))
+	elif aimed:
+		news.append_array(Raids.reward(w, sim, b, k))
+		if b["winner"] != f:
+			news.append(Words.pick("Цель уничтожена, хотя рейд прошёл не по плану", "The target is destroyed, although the raid did not go to plan"))
 	elif b["sortie"] == "raid":
 		if not b.has("defender_people_lost"):
 			sim._apply_loss(b["defenders"], 0.08 * k * float(b["defender_loss"]))

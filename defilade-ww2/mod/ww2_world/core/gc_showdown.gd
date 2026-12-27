@@ -11,6 +11,10 @@ const Tx := preload("gc_text.gd")
 const State := preload("gc_battle_state.gd")
 const FieldSky := preload("gc_sky.gd")
 const Words := preload("gc_staff_words.gd")
+const Mission := preload("gc_mission.gd")
+const Targets := preload("gc_targets.gd")
+const Effects := preload("gc_target_effects.gd")
+const Airfields := preload("gc_airfields.gd")
 const SMALL := 4.0            # power of the weaker side below which a clash is a skirmish
 const ONE_SIDED := 4.0        # ... or our superiority that leaves nothing to decide
 const WITHDRAW_LOSS := 0.04
@@ -247,6 +251,18 @@ func dress(b: Dictionary, f: String) -> void:
 		d["reserve"] = false       # the rear is where everybody falls back to
 		d["our_guns"] = false
 	b["order"]["field"] = d
+	_aims(b, f, d)
+
+func _aims(b: Dictionary, f: String, d: Dictionary) -> void:
+	## The side targets: gc_targets.gd chooses them from what the map knows, the same ones however often the order is written anew.
+	var id: String = b["region"]
+	var att: bool = b["attacker"] == f
+	var name := Airfields.named(w, id)
+	var flies: bool = att and str(w.regions[id]["owner"]) == str(b["defender"]) and Airfields.here(w, id) and not Airfields.out(w, id)
+	var stores = w.regions[id].get("depot")
+	d["aims"] = Targets.facts(hash("%s|%d|%d" % [id, int(b["turn"]), w.seed]), att, name, flies, stores is Dictionary and str(stores.get("owner", "")) == str(b["defender"]),
+		not side(b["defenders"])["generals"].is_empty())
+	d["targets"] = Targets.card(Mission.from_order(b["order"]), name)
 
 # ------------------------------------------------------------------ after the battle
 
@@ -339,7 +355,9 @@ func after(b: Dictionary) -> void:
 					w.armies[id]["glory"] = int(w.armies[id].get("glory", 0)) + 1
 			if not hero.is_empty():
 				news.append(Tx.t("The commander has been decorated after the victory: %s") % sim.field.name_of(hero[0]))
-	last = {"turn": w.turn, "region": b["region"], "grade": g, "attack": att, "local": b.get("local", false), "enemy": enemy, "news": news, "odds": b.get("odds", 0.5), "men": _men(b, att),
+	var aims: Array = b.get("result", {}).get("targets", [])
+	news.append_array(Effects.apply(w, sim, b, f, aims))
+	last = {"targets": aims, "turn": w.turn, "region": b["region"], "grade": g, "attack": att, "local": b.get("local", false), "enemy": enemy, "news": news, "odds": b.get("odds", 0.5), "men": _men(b, att),
 		"own_loss": float(b["attacker_loss" if att else "defender_loss"]), "enemy_loss": float(b["defender_loss" if att else "attacker_loss"])}
 	w.note("showdown", Tx.t("%s, %s: %s") % [r["name"], Tx.t(GRADES[g]["name"]).to_lower(), "; ".join(news) if not news.is_empty() else Tx.t(GRADES[g]["text"])],
 		{"region": b["region"], "faction": f, "grade": g})
@@ -356,7 +374,7 @@ func _men(b: Dictionary, att: bool) -> Array:
 
 func after_sortie(b: Dictionary, r: Dictionary) -> void:
 	## The card after a raid or an ambush.
-	last = {"turn": w.turn, "region": b["region"], "grade": "sortie" if r["won"] else "sortie_lost", "attack": true, "enemy": b["defender"],
+	last = {"targets": b.get("result", {}).get("targets", []), "turn": w.turn, "region": b["region"], "grade": "sortie" if r["won"] else "sortie_lost", "attack": true, "enemy": b["defender"],
 		"news": r["news"], "odds": 0.5, "men": _men(b, true), "own_loss": float(b["attacker_loss"]), "enemy_loss": float(b["defender_loss"])}
 
 func _org(ids: Array, d: float) -> void:

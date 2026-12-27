@@ -2,6 +2,9 @@ extends RefCounted
 ## Who does what in our attack while the player leaves the command to his officers. The orders are Defilade's own mission orders
 ## (mission_system.give), the squads carry them out by the game's AI. The game gives them even while the player has full control,
 ## and only then its general does not march idle squads to points a kilometre away.
+## The team for the side targets (gc_targets.gd) has orders of its own.
+
+const Targets := preload("gc_targets.gd")
 
 const FOOT_AFTER := 5.0
 const CLOSE := 190.0            # metres: half of the foot has come level with the armour, now all of them go in at once
@@ -19,17 +22,20 @@ static func plan(mission: Dictionary) -> Array:
 		if g["name"] == "OUR RAIDERS":
 			var mortar: bool = mission["groups"].any(func(x): return x["name"] == "OUR MORTAR")
 			if mortar:
-				out.append({"group": "OUR MORTAR", "at": FIRE_AFTER, "order": {"do": "FIRE MISSION", "place": "CAMP"}})
+				out.append({"group": "OUR MORTAR", "at": FIRE_AFTER, "order": {"do": "FIRE MISSION", "place": str(g["auto"]["place"])}})
 			out.append({"group": g["name"], "at": RAID_AFTER if mortar else 0.0, "order": g["auto"].duplicate()})
 			# Two guards in a hole kept a raid open for nine minutes: the last ones have to be found.
 			out.append({"group": g["name"], "few": "GUARDS", "until": HOME_AFTER, "order": {"do": "PURSUE", "target": "GUARDS"}})
-			out.append({"group": g["name"], "at": HOME_AFTER, "or_dead": "GUARDS", "order": {"do": "WITHDRAW", "place": "HOME"}})
+			var prize: Array = mission["groups"].filter(func(x): return x["side"] == "ENEMY" and x.has("target") and x["name"] != "GUARDS").map(func(x): return x["name"])
+			for p in prize:         # the guns or the tanks they came for (gc_raids.gd)
+				out.append({"group": g["name"], "or_dead": "GUARDS", "order": {"do": "PURSUE", "target": p}})
+			out.append({"group": g["name"], "at": HOME_AFTER, "or_dead": ["GUARDS"] + prize, "order": {"do": "WITHDRAW", "place": "HOME"}})
 			# Donetsk: two squads went home, the others lay down in front of the reserve and shot back until the time was up.
 			for i in range(1, 11):
 				out.append({"group": g["name"], "at": HOME_AFTER + 30.0 * i, "order": {"do": "WITHDRAW", "place": "HOME"}})
 			return out
 	for g in mission.get("groups", []):
-		if g["side"] != "PLAYER" or g.get("auto", {}).get("do", "") != "ATTACK":
+		if g["side"] != "PLAYER" or g["name"] == Targets.TEAM or g.get("auto", {}).get("do", "") != "ATTACK":
 			continue
 		goal = str(g["auto"]["place"])
 		if g["units"].all(func(u): return u in ["tanks", "ifv"]) and mission.get("names", {}).has("FIRE LINE"):
@@ -50,6 +56,7 @@ static func plan(mission: Dictionary) -> Array:
 	for g in mission.get("groups", []):
 		if goal != "" and g["name"] == "OUR GUNS":
 			out.append({"group": g["name"], "at": FIRE_AFTER, "order": {"do": "FIRE MISSION", "place": goal}})
+	out.append_array(Targets.steps(mission))
 	return out
 
 static func _defence(mission: Dictionary) -> Array:
@@ -91,15 +98,21 @@ static func foot_away(units: Array, goal: Vector2) -> float:
 	far.sort()
 	return far[far.size() / 2] if not far.is_empty() else INF
 
-static func due(steps: Array, t: float, alive: Callable, foot := INF) -> Array:
+static func due(steps: Array, t: float, alive: Callable, foot := INF, taken := false) -> Array:
 	## The steps to give now; each one is given once, a later one of the same group takes the place of the one before. A group that is still on its way waits for its turn.
+	## taken: the main position is ours. A step marked "open" is only for the time before that, one marked "taken" for the time after it.
 	var out := []
 	for s in steps:
-		var time: bool = s.has("at") and t >= float(s["at"]) or s.has("or_dead") and int(alive.call(s["or_dead"])) == 0
+		var dead: bool = s.has("or_dead") and (s["or_dead"] if s["or_dead"] is Array else [s["or_dead"]]).all(func(g): return int(alive.call(g)) == 0)
+		var time: bool = s.has("at") and t >= float(s["at"]) or dead
 		if foot <= float(s.get("close", -1.0)):
 			time = true
 		if s.has("few"):
 			time = int(alive.call(s["few"])) in range(1, FEW + 1) and t < float(s.get("until", INF))       # nobody hunts the last guards when the word to go home is out
+		if s.has("open"):
+			time = time and not taken
+		if s.has("taken"):
+			time = taken and (dead or not s.has("or_dead"))
 		if time and not s.get("given", false) and int(alive.call(s["group"])) > 0:
 			s["given"] = true
 			out.append(s)

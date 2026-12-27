@@ -1,0 +1,345 @@
+# Airfields of the war: name | latitude | longitude | from (YYYY-MM, empty: it was there in September 1939)
+# Rounded coordinates; build_airfields.py finds the region each one lies in. A fifth field names the region where the simplified borders put it
+# across the line. The first one named for a region is the one the war speaks of.
+# --- Germany, Austria, Czech lands
+Tempelhof | 52.47 | 13.40 |
+Rechlin | 53.31 | 12.75 |
+Fuhlsbüttel | 53.63 | 9.99 |
+Westerland | 54.91 | 8.34 |
+Langenhagen | 52.46 | 9.69 |
+Neuenlander Feld | 53.05 | 8.79 |
+Butzweilerhof | 50.98 | 6.90 |
+Lohausen | 51.28 | 6.76 |
+Rhein-Main | 50.03 | 8.57 |
+Echterdingen | 48.69 | 9.22 |
+Fürstenfeldbruck | 48.21 | 11.27 |
+Leipzig-Mockau | 51.39 | 12.41 |
+Gandau | 51.12 | 16.97 |
+Devau | 54.73 | 20.56 |
+Langfuhr | 54.38 | 18.61 |
+Aspern | 48.23 | 16.47 |
+Hörsching | 48.23 | 14.19 |
+Thalerhof | 46.99 | 15.44 |
+Ruzyně | 50.10 | 14.26 |
+# --- Poland and the Baltic
+Okęcie | 52.17 | 20.97 |
+Ławica | 52.42 | 16.83 |
+Dęblin | 51.55 | 21.89 |
+Skniłów | 49.81 | 23.96 |
+Rakowice | 50.08 | 19.99 |
+Porubanek | 54.64 | 25.28 |
+Lublinek | 51.72 | 19.40 |
+Spilve | 56.99 | 24.07 |
+Aleksotas | 54.88 | 23.88 |
+Ülemiste | 59.41 | 24.83 |
+# --- Scandinavia and the north
+Fornebu | 59.90 | 10.62 |
+Sola | 58.88 | 5.64 |
+Kjevik | 58.20 | 8.09 |
+Værnes | 63.46 | 10.92 |
+Bardufoss | 69.06 | 18.54 |
+Herdla | 60.58 | 4.95 | 1941-06
+Kastrup | 55.62 | 12.65 |
+Aalborg | 57.09 | 9.85 |
+Malmi | 60.25 | 25.04 | 
+Turku | 60.51 | 22.26 |
+Immola | 61.25 | 28.90 |
+Bromma | 59.35 | 17.94 |
+Vágar | 62.06 | -7.28 | 1942-01
+Reykjavik | 64.13 | -21.94 | 1940-10
+# --- Low Countries and France
+Schiphol | 52.31 | 4.76 |
+Waalhaven | 51.88 | 4.45 |
+Leeuwarden | 53.23 | 5.76 |
+Welschap | 51.45 | 5.37 |
+Evere | 50.89 | 4.42 |
+Bierset | 50.64 | 5.44 |
+Deurne | 51.19 | 4.46 | | antwerp
+Le Bourget | 48.96 | 2.44 |
+Carpiquet | 49.17 | -0.45 |
+Maupertus | 49.65 | -1.47 |
+Merville | 50.62 | 2.64 |
+Reims-Champagne | 49.31 | 4.05 |
+Frescaty | 49.07 | 6.13 |
+Longvic | 47.27 | 5.09 |
+Entzheim | 48.54 | 7.63 |
+Mérignac | 44.83 | -0.71 |
+Guipavas | 48.45 | -4.42 |
+Saint-Jacques | 48.07 | -1.73 |
+Château Bougon | 47.15 | -1.61 |
+Parçay-Meslay | 47.43 | 0.73 |
+Bricy | 47.99 | 1.76 |
+Boos | 49.39 | 1.18 |
+Glisy | 49.87 | 2.39 |
+Bron | 45.73 | 4.94 |
+Aulnat | 45.79 | 3.17 |
+Marignane | 43.44 | 5.21 |
+Francazal | 43.55 | 1.37 |
+Fréjorgues | 43.58 | 3.96 |
+Borgo | 42.55 | 9.48 |
+# --- Britain and Ireland
+Biggin Hill | 51.33 | 0.03 | | kent
+Tangmere | 50.85 | -0.71 |
+Croydon | 51.36 | -0.12 |
+Northolt | 51.55 | -0.42 | | london
+Hornchurch | 51.54 | 0.21 | | london
+Duxford | 52.09 | 0.13 |
+Scampton | 53.31 | -0.55 |
+Linton-on-Ouse | 54.05 | -1.25 |
+Middle Wallop | 51.14 | -1.57 | 1940-04
+Filton | 51.52 | -2.59 |
+St Eval | 50.48 | -5.00 | 1939-10
+Acklington | 55.30 | -1.63 |
+Prestwick | 55.51 | -4.59 |
+Turnhouse | 55.95 | -3.37 | | edinburgh
+Dyce | 57.20 | -2.20 |
+Hatston | 58.99 | -2.98 | 1939-10
+Stornoway | 58.21 | -6.33 |
+Aldergrove | 54.66 | -6.22 |
+Speke | 53.35 | -2.88 |
+Castle Bromwich | 52.52 | -1.79 |
+Pembrey | 51.71 | -4.31 |
+Valley | 53.25 | -4.54 | 1941-02
+Baldonnel | 53.30 | -6.45 |
+# --- Mediterranean and the Balkans
+North Front | 36.15 | -5.35 |
+Luqa | 35.86 | 14.48 | 1940-04
+Nicosia | 35.15 | 33.28 |
+Maleme | 35.53 | 23.83 | 1941-01
+Heraklion | 35.34 | 25.18 |
+Eleusis | 38.06 | 23.56 |
+Sedes | 40.52 | 23.02 |
+Larissa | 39.65 | 22.46 |
+Araxos | 38.15 | 21.42 |
+Maritsa | 36.38 | 28.11 |
+Zemun | 44.85 | 20.38 |
+Borongaj | 45.80 | 16.03 |
+Skopje | 41.96 | 21.62 |
+Rajlovac | 43.87 | 18.31 |
+Vrazhdebna | 42.69 | 23.41 |
+Budaörs | 47.45 | 18.98 |
+Debrecen | 47.49 | 21.61 |
+Băneasa | 44.50 | 26.10 |
+Mamaia | 44.29 | 28.61 |
+Ciampino | 41.80 | 12.59 |
+Foggia | 41.53 | 15.72 |
+Capodichino | 40.88 | 14.29 |
+Gerbini | 37.47 | 14.85 |
+Ponte Olivo | 37.13 | 14.33 |
+Boccadifalco | 38.11 | 13.31 |
+Grottaglie | 40.52 | 17.40 |
+Elmas | 39.25 | 9.05 |
+Linate | 45.45 | 9.28 |
+Caselle | 45.20 | 7.65 |
+Campo di Marte | 43.79 | 11.28 |
+Tirana | 41.33 | 19.79 |
+Yeşilköy | 40.98 | 28.81 |
+Etimesgut | 39.95 | 32.69 |
+Barajas | 40.47 | -3.56 |
+Tablada | 37.35 | -6.02 |
+El Prat | 41.30 | 2.08 |
+Portela | 38.77 | -9.13 | 1942-10
+Lajes | 38.76 | -27.09 | 1943-10
+# --- Africa and the Middle East
+Maison Blanche | 36.69 | 3.22 |
+La Sénia | 35.62 | -0.62 |
+Les Salines | 36.82 | 7.81 |
+Youks-les-Bains | 35.43 | 7.97 |
+El Aouina | 36.85 | 10.22 |
+Sfax | 34.72 | 10.69 |
+Medenine | 33.35 | 10.49 |
+Cazes | 33.56 | -7.66 |
+Port Lyautey | 34.30 | -6.60 | | casablanca
+Ouakam | 14.71 | -17.48 |
+Fort-Lamy | 12.13 | 15.03 |
+Castel Benito | 32.66 | 13.16 |
+Benina | 32.10 | 20.27 |
+Gazala | 32.13 | 23.45 |
+El Adem | 31.86 | 23.91 |
+Marble Arch | 30.50 | 18.60 |
+Sidi Haneish | 31.17 | 27.60 |
+El Daba | 31.02 | 28.45 |
+Dekheila | 31.14 | 29.81 |
+Heliopolis | 30.11 | 31.33 |
+Fayid | 30.33 | 32.27 |
+Lydda | 32.00 | 34.89 |
+Amman | 31.97 | 35.99 |
+Rayak | 33.85 | 35.99 |
+Mezze | 33.48 | 36.22 |
+Palmyra | 34.56 | 38.32 |
+Nerab | 36.18 | 37.22 |
+Habbaniya | 33.38 | 43.57 |
+Shaibah | 30.42 | 47.65 |
+Muharraq | 26.27 | 50.63 |
+Khormaksar | 12.83 | 45.03 |
+Khartoum | 15.59 | 32.55 |
+Asmara | 15.29 | 38.91 |
+Diredawa | 9.62 | 41.85 |
+Eastleigh | -1.28 | 36.86 |
+Wideawake | -7.97 | -14.39 | 1942-07
+Accra | 5.60 | -0.17 |
+Mehrabad | 35.69 | 51.31 |
+Abadan | 30.37 | 48.23 |
+# --- Soviet Union
+Khodynka | 55.79 | 37.53 |
+Vnukovo | 55.59 | 37.26 | 1941-07
+Levashovo | 60.09 | 30.19 |
+Boryspil | 50.34 | 30.89 |
+Zhulyany | 50.40 | 30.45 |
+Poltava | 49.63 | 34.49 |
+Rogan | 49.92 | 36.47 |
+Bagerovo | 45.41 | 36.25 |
+Saki | 45.09 | 33.60 |
+Belbek | 44.69 | 33.57 | 1941-06
+Khersones | 44.58 | 33.40 | 1941-06
+Pitomnik | 48.76 | 44.17 | 1942-08
+Tatsinskaya | 48.19 | 41.28 | 1942-07
+Rostov | 47.26 | 39.82 |
+Millerovo | 48.95 | 40.30 |
+Seshcha | 53.72 | 33.34 |
+Shatalovo | 54.34 | 32.47 |
+Orel | 52.93 | 36.00 |
+Kursk East | 51.75 | 36.30 |
+Voronezh | 51.65 | 39.25 |
+Demyansk | 57.65 | 32.46 | 1941-10
+Migalovo | 56.82 | 35.76 |
+Machulishchi | 53.77 | 27.58 |
+Vitebsk | 55.13 | 30.35 |
+Idritsa | 56.33 | 28.90 |
+Vaenga | 69.08 | 33.42 | 1941-01
+Luostari | 69.40 | 30.97 | 1940-04
+Grozny | 43.39 | 45.70 |
+Belaya Tserkov | 49.79 | 30.03 |
+Krivoy Rog | 48.04 | 33.21 |
+Odessa School Field | 46.45 | 30.68 |
+Stalino | 48.07 | 37.74 |
+Domna | 51.91 | 113.14 |
+Khabarovsk | 48.53 | 135.19 |
+Ozernye Klyuchi | 43.40 | 132.15 |
+# --- China, Japan, Korea, Manchuria
+Hongqiao | 31.20 | 121.34 |
+Lunghwa | 31.17 | 121.45 |
+Dajiaochang | 32.00 | 118.81 |
+Jianqiao | 30.33 | 120.24 |
+Wangjiadun | 30.60 | 114.24 |
+Nanyuan | 39.78 | 116.39 |
+Baishiyi | 29.50 | 106.36 |
+Wujiaba | 24.99 | 102.74 |
+Kweilin | 25.22 | 110.04 |
+Hengyang | 26.91 | 112.63 |
+Chihkiang | 27.44 | 109.70 |
+Hsinching | 30.42 | 103.85 | 1944-04
+Tien Ho | 23.14 | 113.33 |
+Mukden | 41.78 | 123.50 |
+Harbin | 45.66 | 126.66 |
+Tamsag-Bulak | 47.25 | 117.29 |
+Matsuyama | 25.07 | 121.55 |
+Kagi | 23.46 | 120.39 |
+Heito | 22.67 | 120.46 |
+Keijo | 37.56 | 126.79 |
+Atsugi | 35.45 | 139.45 | 1942-06 | tokyo
+Tachikawa | 35.71 | 139.40 |
+Kasumigaura | 36.03 | 140.19 |
+Kagamigahara | 35.39 | 136.87 |
+Itami | 34.78 | 135.44 |
+Iwakuni | 34.14 | 132.24 | 1940-07
+Omura | 32.92 | 129.92 |
+Kanoya | 31.37 | 130.84 |
+Chitose | 42.79 | 141.67 |
+Oroku | 26.20 | 127.65 |
+Motoyama | 24.78 | 141.32 | 1943-01
+# --- South East Asia
+Kai Tak | 22.32 | 114.20 |
+Gia Lam | 21.04 | 105.89 |
+Tan Son Nhut | 10.82 | 106.65 |
+Tourane | 16.04 | 108.20 |
+Don Muang | 13.91 | 100.61 |
+Singora | 7.19 | 100.61 |
+Kota Bharu | 6.17 | 102.29 |
+Butterworth | 5.47 | 100.39 | 1941-10
+Kuala Lumpur | 3.11 | 101.70 |
+Tengah | 1.39 | 103.71 |
+Mingaladon | 16.91 | 96.13 |
+Toungoo | 19.03 | 96.40 |
+Magwe | 20.17 | 94.94 |
+Meiktila | 20.89 | 95.89 |
+Myitkyina | 25.38 | 97.35 |
+Akyab | 20.13 | 92.87 |
+Lashio | 22.98 | 97.75 |
+Imphal Main | 24.76 | 93.90 | 1941-12
+Chabua | 27.46 | 95.12 | 1942-01
+Dum Dum | 22.65 | 88.45 |
+Willingdon | 28.58 | 77.21 |
+Drigh Road | 24.89 | 67.12 |
+Juhu | 19.10 | 72.83 |
+Ratmalana | 6.82 | 79.89 |
+China Bay | 8.54 | 81.18 |
+Kemajoran | -6.15 | 106.85 | 1940-07
+Andir | -6.90 | 107.58 |
+Perak | -7.22 | 112.72 |
+Pangkalan Benteng | -2.90 | 104.70 |
+Tarakan | 3.33 | 117.57 |
+Manggar | -1.27 | 116.89 |
+Kendari II | -4.08 | 122.42 |
+Penfui | -10.17 | 123.67 |
+Laha | -3.71 | 128.09 |
+Clark Field | 15.19 | 120.56 |
+Nichols Field | 14.51 | 121.02 |
+Del Monte | 8.36 | 124.83 | 1941-11
+Tacloban | 11.23 | 125.03 | 1942-06
+Puerto Princesa | 9.74 | 118.76 | 1942-06
+# --- The Pacific and Australia
+Hickam | 21.33 | -157.95 |
+Eastern Island | 28.21 | -177.33 | 1941-08 | midway
+Wake | 19.28 | 166.64 | 1941-08
+Orote | 13.44 | 144.64 | 1943-06
+Aslito | 15.12 | 145.73 |
+Tinian North | 15.07 | 145.64 |
+Peleliu | 7.00 | 134.23 | 1941-01
+Eten | 7.36 | 151.89 | 1941-01
+Roi-Namur | 9.40 | 167.47 | 1941-06 | kwajalein
+Betio | 1.36 | 172.93 | 1943-01
+Vunakanau | -4.34 | 152.13 |
+Kahili | -6.79 | 155.70 | 1942-11
+Munda | -8.33 | 157.26 | 1942-12
+Henderson Field | -9.43 | 160.05 | 1942-08
+Turtle Bay | -15.38 | 167.18 | 1942-07
+Seven Mile | -9.44 | 147.22 |
+Gurney Field | -10.31 | 150.33 | 1942-07
+Lae | -6.73 | 147.00 |
+Wewak | -3.58 | 143.67 | 1942-12
+Cape Gloucester | -5.46 | 148.43 | 1942-12
+Momote | -2.06 | 147.42 | 1943-03
+Hollandia | -2.58 | 140.52 | 1943-04
+Darwin | -12.42 | 130.88 | 1940-06
+Garbutt | -19.25 | 146.77 | 1940-10
+Archerfield | -27.57 | 153.01 |
+Richmond | -33.60 | 150.78 |
+Laverton | -37.86 | 144.75 |
+Pearce | -31.67 | 116.03 |
+Nandi | -17.76 | 177.44 | 1940-03
+Tontouta | -22.01 | 166.21 | 1941-06
+Whenuapai | -36.79 | 174.63 |
+# --- The Americas
+Mitchel Field | 40.73 | -73.59 | | new_york
+Langley | 37.08 | -76.36 |
+Bolling Field | 38.84 | -77.02 |
+Gander | 48.94 | -54.57 |
+Goose Bay | 53.32 | -60.43 | 1941-12
+Kindley Field | 32.36 | -64.68 | 1943-01
+Bluie West One | 61.16 | -45.43 | 1942-01
+March Field | 33.88 | -117.26 |
+Hamilton Field | 38.06 | -122.51 |
+McChord Field | 47.14 | -122.48 | 1940-07
+Randolph Field | 29.53 | -98.28 |
+Barksdale | 32.50 | -93.66 |
+MacDill | 27.85 | -82.52 | 1941-04
+Selfridge Field | 42.61 | -82.83 |
+Scott Field | 38.54 | -89.85 |
+Howard Field | 8.91 | -79.60 | 1939-12
+Fort Glenn | 53.37 | -167.90 | 1942-04
+Elmendorf | 61.25 | -149.81 | 1940-07
+Ladd Field | 64.84 | -147.61 | 1940-09
+Trenton | 44.12 | -77.53 |
+Dartmouth | 44.64 | -63.50 |
+Parnamirim | -5.91 | -35.25 | 1942-01
