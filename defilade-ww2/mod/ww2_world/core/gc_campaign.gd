@@ -62,6 +62,8 @@ func new_game(data_dir: String, scenario_file: String, world_seed: int, player_f
 	sim.total.start()
 	sim.events.apply_setup()
 	sim.outcome.begin(player)
+	sim.command.count(player)
+	sim.total.read_course()
 
 static func read_scenario(data_dir: String, scenario_file: String) -> Dictionary:
 	## A scenario may build on another: {"base": "scenario.json", ...overrides}, base relative to its folder.
@@ -121,8 +123,13 @@ func load_game(path: String, player_faction := "", data_root := "") -> bool:
 		world.data_dir = data_root.path_join(str(world.data_dir).get_file())
 	if player_faction == "auto":
 		player_faction = saved_player(world)
+	var same: bool = player_faction == saved_player(world) and not world.leans.is_empty()
 	_wire(player_faction)
 	sim.outcome.begin(player)
+	sim.command.count(player)
+	if not same:                  # an old save, or somebody else plays: the fronts lean another way
+		sim.total.read_course()
+	sim.update_supply()           # as the windows had it when the game was saved, before anything else is ordered
 	return true
 
 static func saved_player(w) -> String:
@@ -212,6 +219,7 @@ func step(player_orders := []) -> Dictionary:
 	var orders := []
 	var ids: Array = world.factions.keys()
 	ids.sort()
+	ai.look_anew()
 	for f in ids:
 		if world.factions[f]["alive"] and world.factions[f].get("ai", true):
 			orders.append_array(ai.orders_for(f))
@@ -226,6 +234,7 @@ func advisor_orders() -> Array:
 	## What the AI would do for the player's faction (the "auto orders" button and automated runs).
 	if player == "" or not world.factions.has(player):
 		return []
+	ai.look_anew()
 	return ai.orders_for(player)
 
 func queue() -> Array:

@@ -36,7 +36,7 @@ var sim = null
 var ai_enabled := true           # reports switch the AI's strikes off to compare
 var rng := RandomNumberGenerator.new()
 var _steps := {}                 # country -> [w.changes, _hops()]: the same until a region changes hands
-var _round := {}                 # region -> [[distance, region], ...] of everything in the longest range, nearest first; the map does not move
+var _round := {}                 # region -> [regions, their distances]: everything in the longest range, nearest first; the map does not move
 
 func _init(world, simulation) -> void:
 	w = world
@@ -97,7 +97,33 @@ static func _degrees(a: Array, b: Array) -> float:
 	return Vector2(minf(dx, 360.0 - dx) * k, float(a[1]) - float(b[1])).length()   # the short way round, also across the date line
 
 func _in_range(f: String, region: String, reach: float) -> bool:
-	## Is there land of ours so near? Looks outwards from the target, so it finds our nearest field first.
+	return _nearest(f, region) <= reach
+
+var _cells := {}                  # region -> the squares of the map within the longest range of it
+var _lands := {}                  # country -> [w.changes, the squares where it has land, its regions]
+
+static func _cell(p: Array) -> int:
+	return floori(float(p[0]) / 8.0) * 1000 + floori(float(p[1]) / 5.0)
+
+func _near(f: String, region: String) -> bool:
+	## A quick no for the many targets nobody of f could ever fly to.
+	if not _lands.has(f) or _lands[f][0] != w.changes:
+		var mine := {}
+		var ids := {}
+		for id in w.regions_of(f):
+			ids[id] = true
+			var p = w.regions[id].get("lonlat")
+			if p is Array:
+				mine[_cell(p)] = true
+		_lands[f] = [w.changes, mine, ids]
+	var own: Dictionary = _lands[f][1]
+	for x in _cells[region]:
+		if own.has(x):
+			return true
+	return false
+
+func _nearest(f: String, region: String) -> float:
+	## How far our nearest land is, INF when nothing flies so far. Looks outwards from the target, so it finds our nearest field first.
 	if not _round.has(region):
 		var far := 0.0
 		for k in WEAPONS:
@@ -112,13 +138,20 @@ func _in_range(f: String, region: String, reach: float) -> bool:
 					if d <= far:
 						near.append([d, id])
 		near.sort()
-		_round[region] = near
-	for x in _round[region]:
-		if x[0] > reach:
-			return false
-		if w.regions[x[1]]["owner"] == f:
-			return true
-	return false
+		var squares := {}
+		for x in near:
+			squares[_cell(w.regions[x[1]]["lonlat"])] = true
+		_cells[region] = squares.keys()
+		_round[region] = [near.map(func(x): return x[1]), near.map(func(x): return x[0])]
+	if not _near(f, region):
+		return INF
+	var own: Dictionary = _lands[f][2]
+	var i := 0
+	for id in _round[region][0]:
+		if own.has(id):
+			return _round[region][1][i]
+		i += 1
+	return INF
 
 func enemy_armies(f: String, region: String) -> Array:
 	return w.armies_in(region).filter(func(a): return a["faction"] != "" and w.at_war(f, a["faction"]))
@@ -161,10 +194,11 @@ func outlook(weapon: String, region: String) -> String:
 		return "the enemy's guns hardly answer" if x < 0.2 else ("the enemy's guns may silence ours" if x < 0.45 else "the enemy's guns will probably silence ours")
 	return "the sky is almost open" if x < 0.2 else ("may be driven off" if x < 0.45 else "will probably be driven off")
 
-func stop_chance(weapon: String, region: String) -> float:
+func stop_chance(weapon: String, region: String, prepared := true) -> float:
+	## prepared: false when it is known that no operation gathers there.
 	var r: Dictionary = w.regions[region]
 	var guarded: bool = r.get("city", false) or (w.factions.has(r["owner"]) and w.factions[r["owner"]].get("capital", "") == region)
-	return float(WEAPONS[weapon]["stopped"]) + (CITY_DEFENCE if guarded else 0.0) + sim.offensives.cover_at(region) + sim.logistics.stop_bonus(region)
+	return float(WEAPONS[weapon]["stopped"]) + (CITY_DEFENCE if guarded else 0.0) + (sim.offensives.cover_at(region) if prepared else 0.0) + sim.logistics.stop_bonus(region)
 
 # ------------------------------------------------------------------ strike
 
@@ -261,9 +295,10 @@ func _held_by_foes(f: String) -> Dictionary:
 			out.get_or_add(a["region"], []).append(a)
 	return out
 
-func options(f: String, tier: String) -> Array:
-	## [[weapon, region, worth]] the country could launch now, best target first. Every AI country at war asks this: what holds for all targets
-	## (a charge, the supplies) comes first, then the places where an enemy is, then the reach, and only then what a target is worth.
+func options(f: String, tier: String, most := 0) -> Array:
+	## [[weapon, region, worth]] the country could launch now, best target first, the best `most` of them (0: all). Every AI country at war asks
+	## this: what holds for all targets (a charge, the supplies) comes first, then the places where an enemy is, then the reach, and only then
+	## what a target is worth.
 	var out := []
 	var stock := float(w.factions[f]["stock"]["supply"])
 	var ready := WEAPONS.keys().filter(func(k): return WEAPONS[k]["tier"] == tier and stock >= float(WEAPONS[k]["supply"]))
@@ -271,24 +306,67 @@ func options(f: String, tier: String) -> Array:
 		return out
 	var hops := _hops(f)
 	var held := _held_by_foes(f)
+	if not _choosing:
+		_gates = {}
+	var covered := {}                # staging areas and depots with guns against aircraft, or known to us
+	for op in w.offensives:
+		covered[op["staging"]] = true
+		covered[op["depot"]] = true
 	for id in (hops if tier == "mid" else held):
 		if not held.has(id) or (tier == "deep" and int(hops.get(id, 99)) <= 1):
 			continue
-		var can: Array = ready if tier == "mid" else ready.filter(func(k): return _in_range(f, id, float(WEAPONS[k]["range"])))
-		if can.is_empty():
-			continue
+		var near := -1.0                 # how far our land is: the slowest question, asked last
 		var worth := 0.0
 		for a in held[id]:
-			worth = maxf(worth, w.army_power(a))
+			worth = maxf(worth, _power(a))
 		worth += 0.5 * float(w.regions[id].get("industry", 0))
-		worth += sim.logistics.strike_worth(f, id)      # the troops fed through this region
-		var known: float = sim.offensives.strike_worth(f, id)
-		if known > 1.0:
-			worth = (worth + 15.0) * known   # preparations we have uncovered come first
-		for k in can:
-			out.append([k, id, worth * float(WEAPONS[k]["loss"]) * (1.0 - stop_chance(k, id))])
-	out.sort_custom(func(x, y): return x[2] > y[2] if x[2] != y[2] else str(x[1]) + str(x[0]) < str(y[1]) + str(y[0]))
+		worth += sim.logistics.strike_worth(f, id, _gates)      # the troops fed through this region
+		var prepared: bool = covered.has(id)
+		if prepared:
+			var known: float = sim.offensives.strike_worth(f, id)
+			if known > 1.0:
+				worth = (worth + 15.0) * known   # preparations we have uncovered come first
+		for k in ready:
+			var value: float = worth * float(WEAPONS[k]["loss"]) * (1.0 - stop_chance(k, id, prepared))
+			var full: bool = most > 0 and out.size() >= most
+			if full and value < out[-1][2]:
+				continue
+			var x := [k, id, value]
+			if full and not _better(x, out[-1]):
+				continue
+			if tier == "deep":
+				if near < 0.0:
+					near = _nearest(f, id)
+				if near > float(WEAPONS[k]["range"]):
+					continue
+			if full:
+				out[-1] = x
+			else:
+				out.append(x)
+			if most > 0:             # a short list stays sorted by itself
+				var i := out.size() - 1
+				while i > 0 and _better(x, out[i - 1]):
+					out[i] = out[i - 1]
+					i -= 1
+				out[i] = x
+	if most <= 0:
+		out.sort_custom(_better)
 	return out
+
+static func _better(x: Array, y: Array) -> bool:
+	return x[2] > y[2] if x[2] != y[2] else str(x[1]) + str(x[0]) < str(y[1]) + str(y[0])
+
+# While the computer's countries choose their targets one after the other, no region changes hands: what they all ask for is kept.
+var _powers := {}                 # army -> its power, forgotten when it is hit
+var _gates := {}                  # country -> where the aid for it comes in
+var _choosing := false
+
+func _power(a: Dictionary) -> float:
+	if not _choosing:
+		return w.army_power(a)
+	if not _powers.has(a["id"]):
+		_powers[a["id"]] = w.army_power(a)
+	return _powers[a["id"]]
 
 func ai_turn() -> void:
 	## AI countries at war strike the enemy's largest groupings.
@@ -296,6 +374,9 @@ func ai_turn() -> void:
 		return
 	var ids: Array = w.factions.keys()
 	ids.sort()
+	_powers = {}
+	_gates = {}
+	_choosing = true
 	for f in ids:
 		var fd: Dictionary = w.factions[f]
 		if not fd.get("ai", true) or not armed(f) or w.enemies_of(f).is_empty():
@@ -306,10 +387,13 @@ func ai_turn() -> void:
 			_roll_seed(f, tier)
 			if rng.randf() >= maxf(float(AI_CHANCE[tier]), sim.offensives.strike_focus(f)):
 				continue
-			var opts := options(f, tier)
+			var opts := options(f, tier, 4)
 			if not opts.is_empty():
-				var o: Array = opts[rng.randi() % mini(4, opts.size())]
+				var o: Array = opts[rng.randi() % opts.size()]
+				for a in w.armies_in(o[1]):
+					_powers.erase(a["id"])
 				strike(f, o[0], o[1])
+	_choosing = false
 
 func end_turn() -> void:
 	for f in w.factions:

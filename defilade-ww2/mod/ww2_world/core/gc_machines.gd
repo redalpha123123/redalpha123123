@@ -68,7 +68,14 @@ static func platoons(kind: String, n: int) -> int:
 
 static func units(a: Dictionary, kind: String) -> float:
 	## How many units of the map an army has of this kind: platoons short of machines count for what they have.
-	return float(of(a).get(kind, 0)) / float(PER[kind]) if PER.has(kind) else float(int(a["units"].get(kind, 0)))
+	if not PER.has(kind):
+		return float(int(a["units"].get(kind, 0)))
+	var per := float(PER[kind])
+	if a.has("machines"):            # asked for every army many times a week: the usual case first
+		var n := int(a["machines"].get(kind, 0))
+		if ceili(float(n) / per) == int(a["units"].get(kind, 0)):
+			return float(n) / per
+	return float(of(a).get(kind, 0)) / per
 
 static func put(a: Dictionary, kind: String, n: int) -> void:
 	var m := of(a)
@@ -413,19 +420,22 @@ func issue(f: String) -> void:
 	## From the depot to the armies: the front first, whoever has the least first.
 	var p := park(f)
 	var st: Dictionary = w.factions[f]["stock"]
+	if not KINDS.any(func(k): return int(p["depot"].get(k, 0)) > 0 and float(st["supply"]) - float(ISSUE[k]) >= KEEP):
+		return
 	var armies: Array = w.armies_of(f).filter(func(a): return sim.logistics.army_level(a) > 0.0)
 	var front := armies.filter(func(a): return w.regions[a["region"]]["neighbors"].any(func(n): return w.at_war(f, w.regions[n]["owner"])))
 	for k in KINDS:
 		for list in [front, armies]:
-			while int(p["depot"].get(k, 0)) > 0 and float(st["supply"]) - float(ISSUE[k]) >= KEEP:
-				var best := {}
-				for a in list:
-					var n := int(of(a).get(k, 0))
-					if n < int(FULL[k]) and (best.is_empty() or n < int(of(best).get(k, 0))):
-						best = a
-				if best.is_empty():
+			if int(p["depot"].get(k, 0)) <= 0:
+				break
+			var has: Array = list.map(func(a): return int(of(a).get(k, 0)))
+			while int(p["depot"].get(k, 0)) > 0 and float(st["supply"]) - float(ISSUE[k]) >= KEEP and not has.is_empty():
+				var least: int = has.min()
+				if least >= int(FULL[k]):
 					break
-				add(best, k, 1)
+				var i := has.find(least)
+				add(list[i], k, 1)
+				has[i] = least + 1
 				p["depot"][k] = int(p["depot"][k]) - 1
 				st["supply"] = float(st["supply"]) - float(ISSUE[k])
 				enter(f, k + "_issued", 1)

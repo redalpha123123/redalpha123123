@@ -449,9 +449,16 @@ func assign_generals(f: String) -> void:
 		if g["army"] != "" and (not w.armies.has(g["army"]) or w.armies[g["army"]].get("general", "") != g["id"]):
 			g["army"] = ""
 	var armies: Array = w.armies_of(f)
-	armies.sort_custom(func(a, b): return w.army_power(a) > w.army_power(b))
+	var led := func(a): return by_id.has(a.get("general", "")) and by_id[a["general"]]["army"] == a["id"]
+	if armies.all(led):
+		w.factions[f]["generals"] = pool
+		return
+	var power := {}
 	for a in armies:
-		if by_id.has(a.get("general", "")) and by_id[a["general"]]["army"] == a["id"]:
+		power[a["id"]] = w.army_power(a)
+	armies.sort_custom(func(a, b): return power[a["id"]] > power[b["id"]])
+	for a in armies:
+		if led.call(a):
 			continue
 		var best = null
 		for g in pool:
@@ -474,7 +481,13 @@ func _surnames(f: String) -> Array:
 
 func _fictional(f: String) -> Dictionary:
 	var traits := ["assault", "line", "armor", "line", "assault"]
-	var n: int = w.factions[f].get("generals", []).size() + 1
+	var fd: Dictionary = w.factions[f]
+	var n := int(fd.get("general_no", 0))
+	if n == 0:                   # the fallen keep their numbers: nobody gets the one of somebody who still leads an army
+		for g in fd.get("generals", []):
+			n = maxi(n, int(str(g["id"]).get_slice("-G", 1)))
+	n += 1
+	fd["general_no"] = n
 	var names: Array = _surnames(f)
 	var taken: Array = w.factions[f].get("generals", []).map(func(g): return g["name"])
 	var free: Array = names.filter(func(x): return not x in taken)

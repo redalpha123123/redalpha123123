@@ -83,6 +83,10 @@ var _touch := {}                 # region -> neighbours whose owner is at war wi
 var _there := {}                 # region -> {country: power}
 var _mass := {}                  # region -> number of its landmass
 
+func look_anew() -> void:
+	## Before the generals think: the player may have divided, joined or lost armies since the last look.
+	_key = ""
+
 func _look() -> void:
 	var key := "%d|%d|%d|%d" % [w.turn, w.changes, w.wars.size(), w.armies.size()]
 	if key == _key:

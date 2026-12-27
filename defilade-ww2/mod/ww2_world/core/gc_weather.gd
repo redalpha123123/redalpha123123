@@ -74,10 +74,18 @@ func _pick(t: Dictionary, x: float) -> String:
 			return k
 	return t.keys()[-1]
 
+var _now := {}                    # region -> this week's weather: every road and every battle asks for it
+var _now_turn := -1
+
 func at(region: String, turn := -1) -> String:
-	if turn < 0:
-		turn = w.turn
-	return _pick(_table(region, turn), _roll(region, turn))
+	if turn >= 0 and turn != w.turn:
+		return _pick(_table(region, turn), _roll(region, turn))
+	if _now_turn != w.turn:
+		_now_turn = w.turn
+		_now = {}
+	if not _now.has(region):
+		_now[region] = _pick(_table(region, w.turn), _roll(region, w.turn))
+	return _now[region]
 
 func effect(region: String, key: String) -> float:
 	return float(KINDS[at(region)][key])

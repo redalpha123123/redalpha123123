@@ -200,6 +200,7 @@ func edge(f: String, region := "") -> float:
 	return m * (leaning.call(f, region) if region != "" and leaning.is_valid() else 1.0)
 
 var leaning := Callable()        # gc_total.course, set by the simulation
+var leans := {}                  # how far the great fronts are off their course this week (gc_total.read_course)
 
 func army_size(a: Dictionary) -> int:
 	var n := 0
@@ -602,7 +603,7 @@ func to_dict() -> Dictionary:
 		"log": log, "winner": winner, "year": year, "flags": flags, "scheduled": scheduled,
 		"events_done": events_done, "events_dir": events_dir, "player_events": player_events, "radiant": radiant, "operations": operations,
 		"hotspots": hotspots, "event_last": event_last, "op_last": op_last,
-		"pacts": pacts, "quiet": quiet, "offensives": offensives, "offensives_done": offensives_done, "next_offensive": next_offensive, "difficulty": difficulty}
+		"pacts": pacts, "quiet": quiet, "offensives": offensives, "offensives_done": offensives_done, "next_offensive": next_offensive, "difficulty": difficulty, "leans": leans}
 
 func _old_numbers() -> void:
 	## Old saves count men in tenths of what stands on the map now (gc_machines.SCALE).
@@ -679,6 +680,7 @@ func from_dict(d: Dictionary) -> void:
 	quiet = d.get("quiet", {})
 	_foes_mark = []
 	difficulty = str(d.get("difficulty", "officer"))
+	leans = d.get("leans", {})
 
 func apply_lang(lang: String) -> void:
 	## Region and country names in the interface language: name_en is kept, name_ru used when there is one.
@@ -696,7 +698,30 @@ func date_key() -> String:
 
 func save_json(path: String) -> bool:
 	## The order of the keys and every digit are kept: the week after a loaded save is the week it would have been.
+	for x in [regions, factions, armies, offensives, operations, pending_battles, radiant]:
+		_exact(x)
 	return Saves.write(path, JSON.stringify(to_dict(), "\t", false, true))
+
+const AS_READ := ["info", "officers", "neighbors", "lonlat", "seas"]      # out of the files of the scenario, nobody counts with them anew
+
+static func _exact(x) -> void:
+	## A number with sixteen digits comes back from a file a hair's breadth off, and a hair's breadth decides which of two equal armies
+	## marches. The running world takes the numbers as the save will give them.
+	for k in (x if x is Dictionary else x.size()):
+		var v = x[k]
+		if v is float:
+			if v != roundf(v):
+				x[k] = as_read(v)
+		elif (v is Dictionary or v is Array) and not v.is_empty() and not (k is String and k in AS_READ):
+			_exact(v)
+
+static func as_read(v: float) -> float:
+	for i in 40:
+		var back := var_to_str(v).to_float()
+		if back == v:
+			break
+		v = back
+	return v
 
 func load_json(path: String) -> bool:
 	var d: Dictionary = Saves.read(path, SAVE_VERSION)
