@@ -65,7 +65,7 @@ func battle_order(b: Dictionary, player: String) -> Dictionary:
 	var foes: Dictionary = who["defender" if player_attacks else "attacker"]
 	var mine := _list(ours)
 	var theirs := _list(foes)
-	var name := "gc_t%d_%s" % [int(b["turn"]), b["region"]]
+	var name := "ww2_t%d_%s" % [int(b["turn"]), b["region"]]
 	var order := {"name": name, "map": r.get("mapgen", DEFAULT_MAP),
 		"region": b["region"], "place": str(r["name"]), "turn": b["turn"],
 		"sent": {"player": mine.size(), "enemy": theirs.size()},
@@ -134,7 +134,7 @@ func sortie_order(b: Dictionary) -> Dictionary:
 		if theirs.size() < 2:
 			theirs.append("rifles")
 		late = ["rifles", "rifles"]
-	var order := {"name": "gc_t%d_%s_%s" % [int(b["turn"]), b["region"], b["sortie"]], "region": b["region"], "turn": b["turn"],
+	var order := {"name": "ww2_t%d_%s_%s" % [int(b["turn"]), b["region"], b["sortie"]], "region": b["region"], "turn": b["turn"],
 		"type": b["sortie"], "title": "%s: %s" % [Words.pick({"raid": "РЕЙД", "ambush": "ЗАСАДА"}.get(str(b["sortie"]), ""), str(b["sortie"]).to_upper()), str(r["name"]).to_upper()],
 		"player": mine, "cover": ["mortar"] if b["sortie"] == "raid" else [], "enemy": theirs, "late": late, "sent": {"player": mine.size() + (1 if b["sortie"] == "raid" else 0), "enemy": theirs.size() + late.size()},
 		"state": [], "look": battle_look(b["region"]), "map": map_code(b["region"]), "ground": r.get("ground", {}).duplicate(true),

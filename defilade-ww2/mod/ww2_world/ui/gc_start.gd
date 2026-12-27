@@ -1,18 +1,33 @@
 extends "gc_offensive_menu.gd"
-## The first screen of the campaign: the language, whose war to lead, how hard it will be.
-## Ukraine and Russia have a story and an end of their own; every other country is a sandbox.
+## The first screen of the campaign: 1 September 1939, whose war to lead, how hard it will be.
+## Nine countries stand on the front page with a word on where they are; every other country that is alive on that day is one page further.
 ## The levels come from core/gc_difficulty.gd.
 
 signal chosen(id: String)
-signal language(lang: String)
 
-const ASLEEP := ["IRN", "IRQ", "KAZ", "KWT", "SAU", "ISL"]     # no data for an economy, or no army: nothing to play with
 const Difficulty := preload("../core/gc_difficulty.gd")
+## country -> [the words on its button, where it stands on the first day]
+const FRONT_PAGE := {
+	"DEU": ["Lead Germany", "The army has crossed the Polish border. The frontier with France is thinly held meanwhile, and the stocks of oil and steel are enough for a short war only."],
+	"GBR": ["Lead the United Kingdom", "Britain is at war for Poland's sake. The Royal Navy commands the sea, but the army is small, and the Empire has to be defended on every continent."],
+	"SOV": ["Lead the Soviet Union", "The pact with Berlin buys time and half of Poland. The Red Army is the largest in the world, but many of its officers are new to their posts."],
+	"USA": ["Lead the United States", "Two oceans and the neutrality laws keep the war away. The factories are the largest in the world, the army is smaller than that of many European countries."],
+	"JPN": ["Lead Japan", "The third year of the war in China brings victories, but no end. Oil and rubber have to come across the sea, from colonies whose owners are busy in Europe."],
+	"FRA": ["Lead France", "A large army stands behind the Maginot Line. While the Germans are fighting in Poland the western front is quiet, and that will not last."],
+	"ITA": ["Lead Italy", "Rome is allied with Berlin but has not entered the war. The army is tired from Ethiopia and Spain, and the colonies in Africa can only be reached by sea."],
+	"POL": ["Lead Poland", "German tanks are coming from three sides, and the allies are far away. No other country has a harder start: every week that Warsaw holds is a success."],
+	"CHI": ["Lead China", "The coast and the great cities are lost, the government works from Chongqing. The army is large but short of guns, and has to hold out until Japan has other enemies."]}
+## The other countries by the part of the world they lie in; whoever is not named here comes under the last heading.
+const PARTS := [
+	["Europe", ["ALB", "BEL", "BGR", "CHE", "CZE", "DNK", "ESP", "EST", "FIN", "GRC", "HUN", "IRL", "ISL", "LTU", "LUX", "LVA", "NLD", "NOR", "PRT", "ROU", "SVK", "SWE", "VIC", "YUG"]],
+	["Asia and the Pacific", ["AFG", "AUS", "BTN", "CCP", "IND", "KOR", "MAN", "MEN", "MNG", "NPL", "NZL", "SIK", "THA", "TIB"]],
+	["The Middle East and Africa", ["EGY", "ETH", "IRN", "IRQ", "LBR", "SAU", "TUR", "YEM", "ZAF"]],
+	["The Americas", []]]
 
 var choices := []                # [[id, name, colour], ...]
 var running := false             # a campaign is under way: it can be continued, and a new one replaces it
 var _sure := ""                  # the country whose start waits for a second click
-var _sandbox := false
+var _others := false             # the page with the other countries
 
 func begin(countries: Array, under_way: bool) -> void:
 	choices = countries
@@ -26,7 +41,7 @@ func _build() -> void:
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
-	if _sandbox:
+	if _others:
 		_countries()
 	else:
 		_front_page()
@@ -40,60 +55,71 @@ func _go(id: String) -> void:
 	_close()          # first: the screen forgets this window, then opens the story of the new campaign
 	chosen.emit(id)
 
-func _go_text(id: String, label: String) -> String:
-	return Say.pick("Текущая кампания будет удалена. Начать новую?", "The current campaign will be deleted. Start a new one?") if _sure == id else label
-
 func _front_page() -> void:
 	var low := size.y < 860.0
 	var box := _card()
-	_plate.custom_minimum_size.x = minf(1040.0, size.x - 40.0)
+	_plate.custom_minimum_size.x = minf(1280.0, size.x - 32.0)
 	var head := _h(box, 8)
-	_text(head, Say.pick("Европа, июль 2027", "Europe, July 2027"), 28, GOLD).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for l in [["ru", "Русский"], ["en", "English"]]:
-		var b := _button(head, l[1], func():
-			language.emit(l[0])
-			_build())
-		b.toggle_mode = true
-		b.set_pressed_no_signal(Tx.lang == l[0])
+	_text(head, "1 September 1939", 24 if low else 30, GOLD).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if running:
 		_button(head, "✕", _close)
-	_text(box, Say.pick("Идёт шестой год войны. Главный союзник Украины прекратил помощь, старые договоры в Европе больше не действуют, и соседние страны готовятся к худшему. Вы управляете страной и её армиями на карте Европы, а важнейшими боями командуете сами на поле боя Defilade.",
-		"The war is in its sixth year. Ukraine's main ally has stopped its aid, the old treaties of Europe no longer hold, and the neighbouring countries are preparing for the worst. You run a country and its armies on the map of Europe, and command the most important battles yourself on the battlefield of Defilade."), 15, PALE)
+	_text(box, "German troops have crossed the Polish border at dawn, and Britain and France are going to war with Germany. In China the war with Japan is in its third year. The Soviet Union, the United States and most other countries still stand aside. You lead one country through the war, week by week, and command its most important battles yourself on the battlefield of Defilade.",
+		13 if low else 15, PALE)
 	if running:
-		var go := _wide(box, Say.pick("Продолжить кампанию: %s, неделя %d", "Continue the campaign: %s, week %d") % [_country(player), int(campaign.world.turn)], _close, GOLD)
+		var go := _wide(box, "Continue the campaign: %s, week %d" % [_country(player), int(campaign.world.turn)], _close, GOLD)
 		go.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_levels(box)
-	var row := _h(box, 14)
-	for x in [["UKR", _leader("UKR"), Say.pick("Украина", "Ukraine"), Say.pick("Оборона страны", "The Defence of the Country"),
-				Say.pick("Российские войска занимают часть страны и продолжают наступать. Помощи от главного союзника больше нет, снаряды приходится искать у соседей и делать самим. В парламенте у правительства перевес всего в три голоса.",
-					"Russian troops hold part of the country and are still attacking. There is no more aid from the main ally; shells have to be found among the neighbours or made at home. In parliament the government has a majority of only three votes."),
-				Say.pick("Вы возглавляете страну. Нужно удержать фронт, сохранить поддержку людей и найти новых союзников.", "You lead the country. You must hold the front, keep the support of the people and find new allies."),
-				Say.pick("Возглавить Украину", "Lead Ukraine")],
-			["RUS", "valery_gerasimov.jpg", Say.pick("Россия", "Russia"), Say.pick("Генеральный штаб", "The General Staff"),
-				Say.pick("Война, которую обещали закончить за несколько дней, продолжается шестой год. Кремль требует новых успехов, командующие фронтами просят людей и снаряды, а деньги на снабжение пропадают по дороге к войскам.",
-					"The war that was promised to end within days is in its sixth year. The Kremlin demands new successes, the front commanders ask for men and shells, and the money for supplies disappears on its way to the troops."),
-				Say.pick("Вы возглавляете Генеральный штаб: подбираете генералов, распределяете деньги и отвечаете перед Кремлём. Это политическая сатира, все события вымышлены.", "You head the General Staff: you choose the generals, share out the money and answer to the Kremlin. This is a political satire; all events are fictional."),
-				Say.pick("Возглавить Генштаб", "Head the General Staff")]]:
-		var v := _v(_panel(row, CARD, EDGE, 12), 6)
-		v.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var h := _h(v, 12)
-		Look.photo(h, _picture(x[1]), 104.0 if low else 140.0, -2.0).clip = true
-		var hv := _v(h, 2)
-		hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		hv.alignment = BoxContainer.ALIGNMENT_CENTER
-		_text(hv, x[2], 24, GOLD)
-		_text(hv, x[3], 16, PALE)
-		_text(v, x[4], 14, PALE)
-		_text(v, x[5], 14, GOOD).size_flags_vertical = Control.SIZE_EXPAND_FILL
-		var b := _wide(v, _go_text(x[0], x[6]), _go.bind(x[0]), BAD if _sure == x[0] else GOLD)
-		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.custom_minimum_size.y = 40
-	_wide(_foot, Say.pick("Другая страна", "Another country"), func():
-		_sandbox = true
+	_levels(box, low)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 8 if low else 12)
+	grid.add_theme_constant_override("v_separation", 6 if low else 10)
+	box.add_child(grid)
+	for id in FRONT_PAGE:
+		var here: Array = choices.filter(func(c): return c[0] == id)
+		if not here.is_empty():
+			_featured(grid, here[0], low)
+	_wide(_foot, "Lead another country", func():
+		_others = true
 		_sure = ""
 		_build()).alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-func _levels(box: Control) -> void:
+func _featured(grid: Control, c: Array, low: bool) -> void:
+	## One of the nine: its colour on the map, its name, its side and where it stands.
+	var v := _v(_panel(grid, CARD, EDGE, 8 if low else 12), 4 if low else 6)
+	v.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var h := _h(v, 8)
+	_chip(h, c[2], 18)
+	_text(h, str(c[1]), 18 if low else 21, GOLD).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var side := _side(c[0])
+	if side != "":
+		_text(h, side, 13, DIM)
+	_text(v, FRONT_PAGE[c[0]][1], 13 if low else 14, PALE).size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var sure: bool = _sure == c[0]
+	var b := _wide(v, "The current campaign will be deleted. Start a new one?" if sure else FRONT_PAGE[c[0]][0], _go.bind(c[0]), BAD if sure else GOLD)
+	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.clip_text = true
+	b.custom_minimum_size.y = 28 if low else 38
+
+func _side(id: String) -> String:
+	## The bloc a country begins in, "" for a neutral one and for the United States, whose bloc has their own name.
+	for a in campaign.world.factions.get(id, {}).get("info", {}).get("alliances", []):
+		if id != "USA":
+			return str(campaign.sim.total.name_of(str(a)))
+	return ""
+
+func _chip(parent: Control, col: Color, px: int) -> void:
+	var t := TextureRect.new()
+	t.texture = _swatch(col, px)
+	t.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	parent.add_child(t)
+
+func _swatch(col: Color, px: int) -> Texture2D:
+	var img := Image.create(px, px, false, Image.FORMAT_RGBA8)
+	img.fill(col.darkened(0.45))
+	img.fill_rect(Rect2i(1, 1, px - 2, px - 2), col)
+	return ImageTexture.create_from_image(img)
+
+func _levels(box: Control, low := false) -> void:
 	var row := _h(box, 6)
 	for id in Difficulty.LEVELS:
 		var b := _button(row, Difficulty.name_of(id), func():
@@ -102,46 +128,48 @@ func _levels(box: Control) -> void:
 		b.toggle_mode = true
 		b.set_pressed_no_signal(Difficulty.chosen == id)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_text(box, Difficulty.about(Difficulty.chosen), 14, DIM, true)
+		if low:
+			b.custom_minimum_size.y = 26
+	_text(box, Difficulty.about(Difficulty.chosen), 13 if low else 14, DIM, true)
 
 func _countries() -> void:
 	var box := _card()
-	_plate.custom_minimum_size.x = minf(1000.0, size.x - 40.0)
+	_plate.custom_minimum_size.x = minf(1260.0, size.x - 32.0)
 	var head := _h(box, 8)
-	_text(head, Say.pick("Выберите страну", "Choose a Country"), 24, GOLD).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_button(head, Say.pick("Назад", "Back"), func():
-		_sandbox = false
+	_text(head, "Choose a Country", 24, GOLD).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_button(head, "Back", func():
+		_others = false
 		_sure = ""
 		_build())
-	_text(box, Say.pick("За эти страны можно играть свободно, без отдельного сюжета. Вы управляете армией, хозяйством и отношениями с соседями, а события в Европе развиваются своим чередом. Большинство этих стран в начале кампании ни с кем не воюет.",
-		"These countries can be played freely, without a story of their own. You run the army, the economy and relations with the neighbours, while events in Europe take their course. Most of these countries begin the campaign at peace."), 14, PALE)
-	var grid := GridContainer.new()
-	grid.columns = 5 if size.x >= 1100.0 else 4
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 4)
-	box.add_child(grid)
-	for c in choices:
-		if c[0] in ["UKR", "RUS"] or c[0] in ASLEEP:
+	_text(box, "Every country can be played with the same rules: you run its army, its economy and its relations with the neighbours, while the war takes its course around it. Most of these countries begin at peace. Some of them will not be left alone for long.", 14, PALE)
+	var left: Array = choices.filter(func(c): return not FRONT_PAGE.has(c[0]))
+	for part in PARTS:
+		var here: Array = left.filter(func(c): return part[1].is_empty() or c[0] in part[1])
+		if here.is_empty():
 			continue
-		var b := _button(grid, Say.pick("Начать новую?", "Start a new one?") if _sure == c[0] else str(c[1]), _go.bind(c[0]), BAD if _sure == c[0] else PALE)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size = Vector2(150, 30)
-		b.clip_text = true
-		b.tooltip_text = str(c[1])
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var img := Image.create(14, 14, false, Image.FORMAT_RGBA8)
-		img.fill(c[2])
-		b.icon = ImageTexture.create_from_image(img)
+		left = left.filter(func(c): return not c in here)
+		_text(box, part[0], 15, GOLD)
+		var grid := GridContainer.new()
+		grid.columns = 6 if size.x >= 1100.0 else 4
+		grid.add_theme_constant_override("h_separation", 6)
+		grid.add_theme_constant_override("v_separation", 4)
+		box.add_child(grid)
+		for c in here:
+			var b := _button(grid, "Start a new one?" if _sure == c[0] else str(c[1]), _go.bind(c[0]), BAD if _sure == c[0] else PALE)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.custom_minimum_size = Vector2(150, 28)
+			b.clip_text = true
+			b.tooltip_text = _about(c[0], str(c[1]))
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.icon = _swatch(c[2], 14)
 	if running:
-		_text(box, Say.pick("Текущая кампания при этом будет удалена.", "The current campaign will be deleted."), 13, BAD)
+		_text(box, "The current campaign will be deleted.", 13, BAD)
 
-func _leader(f: String) -> String:
-	var l = campaign.world.factions.get(f, {}).get("leader")
-	return Faces.leader(l, f) if l is Dictionary else ""
-
-func _picture(file: String) -> Texture2D:
-	var path: String = campaign.photo_path(file)
-	return texture.call(path) if texture.is_valid() and path != "" else null
+func _about(id: String, name: String) -> String:
+	var info: Dictionary = campaign.world.factions.get(id, {}).get("info", {})
+	var who := str(info.get("head_of_state", {}).get("name_en", ""))
+	var side := _side(id)
+	return "\n".join([name, "%s: %s" % [str(info.get("leader_title", "Leader")), who] if who != "" else "", "Sides with %s" % side if side != "" else "Neutral"].filter(func(x): return x != ""))
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	## Escape leaves only when there is a campaign to go back to.

@@ -63,12 +63,10 @@ var _buttons := {}
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var cf := ConfigFile.new()
-	if cf.load(Tx.cfg) == OK:
-		news_mode = str(cf.get_value("ui", "news", news_mode))
-		if not news_mode in NEWS_MODES:
-			news_mode = "all"
-		strike_clips = bool(cf.get_value("ui", "strike_clips", strike_clips))
+	news_mode = str(Tx.kept("news", news_mode))
+	if not news_mode in NEWS_MODES:
+		news_mode = "all"
+	strike_clips = bool(Tx.kept("strike_clips", strike_clips))
 	if not (get_parent() is Control):
 		# Under a Window or CanvasLayer anchors have nothing to follow: track the viewport.
 		set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -173,10 +171,9 @@ func _ready() -> void:
 			["recruit", "RECRUIT IN SELECTED", recruit], ["build", "BUILD ROADS", build_selected],
 			["aid", "AID", cycle_aid], ["clear", "CLEAR ORDERS", clear_orders],
 			["new", "NEW CAMPAIGN", choose_country], ["credits", "CREDITS", show_credits],
-			["lang", "English", toggle_lang], ["news", "NEWS", cycle_news],
+			["news", "NEWS", cycle_news],
 			["close", "BACK TO DEFILADE", func(): close_requested.emit()]]:
 		_add_button(grid, spec)
-	_buttons["lang"].text = "English" if Tx.lang == "ru" else "Русский"
 	refresh()
 
 func _add_button(parent: Control, spec: Array) -> void:
@@ -190,21 +187,6 @@ func _add_button(parent: Control, spec: Array) -> void:
 	b.pressed.connect(spec[2])
 	parent.add_child(b)
 	_buttons[spec[0]] = b
-
-func toggle_lang() -> void:
-	set_lang("en" if Tx.lang == "ru" else "ru")
-
-func set_lang(to: String) -> void:
-	## Russian <-> English: labels, the log from now on, region and country names.
-	Tx.lang = to
-	Tx.keep("lang", to)
-	for k in _buttons:
-		_buttons[k].text = Tx.t(str(_buttons[k].get_meta("key")))
-	_buttons["lang"].text = "English" if Tx.lang == "ru" else "Русский"
-	if campaign != null:
-		campaign.relabel()
-	_map.queue_redraw()
-	refresh()
 
 func _fit() -> void:
 	position = Vector2.ZERO
@@ -221,13 +203,15 @@ func set_campaign(c) -> void:
 # ------------------------------------------------------------------ actions
 
 func country_choices() -> Array:
-	## [id, name, colour] of every country of the scenario, by name (for the NEW CAMPAIGN picker).
+	## [id, name, colour] of every country that is alive when the scenario begins, by name (for the NEW CAMPAIGN picker).
 	var out := []
 	var Campaign = load(get_script().resource_path.get_base_dir().path_join("../core/gc_campaign.gd"))
 	var d = Campaign.read_scenario(data_dir, scenario) if data_dir != "" else null
 	if d is Dictionary:
 		for f in d.get("factions", {}):
 			var fd: Dictionary = d["factions"][f]
+			if str(fd.get("state", "")) != "":      # in exile, or only an event brings it to life
+				continue
 			var known: Dictionary = campaign.world.factions.get(f, {}) if campaign != null else {}
 			out.append([f, str(known.get("name", fd.get("name", f))), Color(str(fd.get("color", "#ffffff")))])
 	out.sort_custom(func(a, b): return a[1] < b[1])
@@ -246,9 +230,6 @@ func choose_country() -> void:
 			start_due = false
 			Tx.keep("started", true)
 		_card_closed())
-	win.language.connect(func(l):
-		set_lang(l)
-		win.choices = country_choices())
 	win.chosen.connect(func(id):
 		start_due = false
 		Tx.keep("started", true)
@@ -1054,10 +1035,7 @@ func queue_news(entries: Array) -> void:
 
 func cycle_news() -> void:
 	news_mode = NEWS_MODES[(NEWS_MODES.find(news_mode) + 1) % NEWS_MODES.size()]
-	var cf := ConfigFile.new()
-	cf.load(Tx.cfg)
-	cf.set_value("ui", "news", news_mode)
-	cf.save(Tx.cfg)
+	Tx.keep("news", news_mode)
 	if news_mode == "off":
 		news_queue.clear()
 	refresh()
@@ -1091,10 +1069,7 @@ func open_strikes() -> void:
 	win.film_wanted.connect(func(n): film_requested.emit(film_looks().slice(0, n)))
 	win.clips_toggled.connect(func(on):
 		strike_clips = on
-		var cf := ConfigFile.new()
-		cf.load(Tx.cfg)
-		cf.set_value("ui", "strike_clips", on)
-		cf.save(Tx.cfg))
+		Tx.keep("strike_clips", on))
 
 func film_looks() -> Array:
 	## The seasons that still lack clips, the present one first; nothing when the mod came with its own footage.

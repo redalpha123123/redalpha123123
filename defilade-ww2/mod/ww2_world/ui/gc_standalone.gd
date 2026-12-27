@@ -2,35 +2,33 @@ extends SceneTree
 ## Standalone campaign in stock Godot 4.7, no Defilade: develop and play the global map fast.
 ## Every battle is auto-resolved by the core.
 ##
-##   godot --path mod/gc_campaign --script res://ui/gc_standalone.gd [-- options]
+##   godot --path mod/ww2_world --script res://ui/gc_standalone.gd [-- options]
 ## Options (after "--"):
-##   --seed N        new campaign with this seed (default: load user://gc_standalone.json or seed 1)
+##   --seed N        new campaign with this seed (default: load the save of the standalone game or seed 1)
 ##   --turns N       play N turns with AI-advisor orders for the player, then stay open
 ##   --scenario F    scenario under res://data (default world1939/scenario.json)
-##   --player F      country id (default UKR), or none (all AI)
+##   --player F      country id (default DEU), or none (all AI)
 ##   --zoom Z --center LON,LAT   initial view;  --links  draw the adjacency graph;  --land  the view a new campaign starts with
 ##   --select ID     select a region (shows its panel)
 ##   --shot PATH     save a PNG of the window after the turns, then quit
 ##   --size WxH      window size (default 1600x900)
 ##   --intro         show the story so far (it opens by itself for a new campaign outside --shot runs)
-##   --lang ru|en    the interface language of this run;  --start  the first screen;  --guide N  the notes of the first weeks from note N
+##   --start [others] the first screen (its second page);  --guide N  the notes of the first weeks from note N
 ##   --strikes       open the strike window
 ##   --strike WEAPON launch the best strike of this weapon and play its clip (with --shot: the frame SEC seconds in, --at SEC)
 ##   --offensive TAB open the operations window (ours, new, intel, done; cards: decision, report, assault, week, incident, debrief, battle, defence, result, aim, end)
 ##   --answer N      with --event: answer it with option N and show what came of it
-##   --fate ID       with --offensive end: how Russia falls (treaty, civil_war, palace, abdication, accident, retirement, strike, kyiv)
-##   --deal ALLY     the card of an ally's offer
 ##   --armies WHAT   armies of the --select region: bar, march (--id where), front, fronts, split, attack
 ##   --forces PAGE   open the men and machines desk (forces, week)
 ##   --politics PAGE open the politics desk (allies, country, courses)
-##   --staff PAGE    the Russian General Staff, with --player RUS (choice, tree, money, kremlin, army, europe, peace, fork, card, order, report, blame, end; --path reform)
 ##   --cabinet PAGE  a small window: focus, countries, papers, or a country id for its embassy
 ##   --supply PAGE   open the supply desk (troops, enemy)
 ##   --event ID      put this scenario event before the player (for screenshots of the decision window)
 
 const Campaign := preload("res://core/gc_campaign.gd")
 const Screen := preload("res://ui/gc_screen.gd")
-const SAVE := "user://gc_standalone.json"
+const SAVE := "user://ww2_world/standalone.json"
+const Tx := preload("res://core/gc_text.gd")
 
 var screen = null
 var _opts := {}
@@ -39,11 +37,12 @@ var _fresh := false
 
 func _init() -> void:
 	_opts = _parse(OS.get_cmdline_user_args())
-	_language()
+	Tx.start_lang()
+	DirAccess.make_dir_recursive_absolute(SAVE.get_base_dir())
 	var sz: PackedStringArray = str(_opts.get("size", "1600x900")).split("x")
 	root.size = Vector2i(int(sz[0]), int(sz[1]))
 	DisplayServer.window_set_size(root.size)
-	var player: String = str(_opts.get("player", "auto"))   # auto: the country of the save, Ukraine for a new game
+	var player: String = str(_opts.get("player", "auto"))   # auto: the country of the save, Germany for a new game
 	if player == "none":
 		player = ""
 	var c = Campaign.new()
@@ -65,14 +64,8 @@ func _init() -> void:
 	if not _opts.has("shot"):   # screenshot runs never touch the player's save
 		screen.changed.connect(func(): screen.campaign.world.save_json(SAVE))
 	root.add_child(screen)
-	DisplayServer.window_set_title("Defilade — Global Campaign")
+	DisplayServer.window_set_title("World War II: Global Campaign")
 	process_frame.connect(_on_frame)
-
-func _language() -> void:
-	var Tx = load("res://core/gc_text.gd")
-	Tx.start_lang()
-	if _opts.has("lang"):
-		Tx.lang = str(_opts["lang"])
 
 func _setup() -> void:
 	## Runs on the first frame: in a SceneTree script the screen's _ready only fires once the loop runs.
@@ -106,6 +99,9 @@ func _setup() -> void:
 	elif _opts.has("start") or (_fresh and not _opts.has("shot")):
 		screen.start_due = true
 		screen.choose_country()
+		if str(_opts.get("start", "")) == "others":
+			screen._event_dlg._others = true
+			screen._event_dlg._build()
 	if _opts.has("shot"):
 		c.world.factions.get(player, {})["guide"] = int(_opts["guide"]) if _opts.has("guide") else 99
 		screen.refresh()
@@ -138,17 +134,6 @@ func _setup() -> void:
 			if "page" in screen._event_dlg and str(_opts["politics"]) in ["allies", "country", "courses"]:
 				screen._event_dlg.page = str(_opts["politics"])
 				screen._event_dlg._build()).call_deferred()
-	if _opts.has("staff"):
-		_staff(str(_opts["staff"]))
-	if _opts.has("deal") and not c.sim.allies.of(player).is_empty():      # for screenshots: this ally's offer on the table
-		screen.news_queue.clear()
-		c.world.player_events.clear()
-		var o: Dictionary = c.sim.allies.book[str(_opts["deal"])]["deals"][0].duplicate(true)
-		o["ally"] = str(_opts["deal"])
-		o["region"] = o.get("region", "ukr_donetsk")
-		c.world.factions[player]["ally_offer"] = o
-		c.sim.allies.cards(player)
-		c.sim.events.fire(c.sim.events.events["ally_deal"], player, "")
 	if _opts.has("supply"):
 		screen.news_queue.clear()
 		screen.strike_queue.clear()
@@ -185,13 +170,17 @@ func _armies(what: String) -> void:
 	screen.strike_queue.clear()
 	screen.report_queue.clear()
 	c.world.player_events.clear()
-	var a: Dictionary = c.world.armies_in(str(_opts.get("select", "ukr_kharkiv")), screen.player)[0]
+	var at := str(_opts.get("select", ""))
+	if c.world.armies_in(at, screen.player).is_empty():
+		at = str(c.world.armies_of(screen.player)[0]["region"])
+	var a: Dictionary = c.world.armies_in(at, screen.player)[0]
+	var ours: Array = c.world.regions_of(screen.player).filter(func(x): return x != at)
 	K.split(a["id"], {"people": K.Machines.men_of(a) / 3, "tank": 4, "artillery": 3})
 	screen._on_army(a["id"], false)
 	match what:
 		"march":
-			screen.order_to(str(_opts.get("id", "ukr_kyiv")))
-			screen._on_hover(str(_opts.get("over", "ukr_poltava")))
+			screen.order_to(str(_opts.get("id", ours[-1])))
+			screen._on_hover(str(_opts.get("over", ours[-1])))
 		"front":
 			screen._on_front(K.front_at(a["region"], screen.player))
 		"fronts":
@@ -201,71 +190,6 @@ func _armies(what: String) -> void:
 			screen._on_bar.call_deferred("split")
 		"attack":
 			screen.order_to.call_deferred(str(c.world.regions[a["region"]]["neighbors"].filter(func(n): return c.world.at_war(screen.player, c.world.regions[n]["owner"]))[0]))
-
-func _staff(what: String) -> void:
-	## For screenshots: the General Staff after some weeks of work.
-	var c = screen.campaign
-	var S = c.sim.staff
-	if what == "choice":
-		c.sim.outcome.aim("RUS").erase("told")
-		return
-	if not S.on():
-		S.choose(str(_opts.get("path", "hydra")))
-	screen.news_queue.clear()
-	screen.strike_queue.clear()
-	screen.report_queue.clear()
-	c.world.player_events.clear()
-	var st: Dictionary = S.s()
-	st["ask"] = {}
-	for i in 3:
-		S.end_turn()
-		st["ask"] = {}
-	st["cash"] = 214.0
-	st["abroad"] = 1340.0
-	st["quiet"] = 3
-	st["army"] = 66.0
-	var ts: Array = c.sim.offensives.targets("RUS").filter(func(t): return S._enemy_land(t))
-	st["lies"] = [{"region": ts[0], "turn": c.world.turn - 3, "film": false}]
-	st["order"] = {"kind": "take", "region": ts[-1], "due": c.world.turn, "given": 1, "far": true}
-	if not S.hydra():
-		for x in [["arms_1", "case", 50.0], ["rear_2", "case", 75.0]]:
-			S.act(x[1], x[0])
-			S.person(x[0])["dossier"] = x[2]
-		for id in ["build_1", "staff_2", "money_3"]:
-			S.person(id)["honest"] = true
-	else:
-		S.set_level("arms", 3)
-		S.set_level("build", 0)
-		S.person("staff_2")["loyalty"] = 14.0
-	match what:
-		"card":
-			st["ask"] = {"kind": "card", "card": str(_opts.get("id", "deadsouls")), "who": "staff_1"}
-		"order", "report":
-			st["ask"] = {"kind": what}
-		"blame":
-			st["ask"] = {"kind": "report"}
-			(func():
-				for i in 3:
-					await process_frame
-				screen._event_dlg._wipe()
-				screen._event_dlg._open_blame()).call_deferred()
-		"europe", "peace", "fork":
-			st["army"] = 100.0
-			for p in st["people"]:
-				p["honest"] = true
-			S.take_power()
-			if what != "fork":
-				S.set_goal(what)
-				screen.open_staff.call_deferred()
-		"end":
-			st["ending"] = str(_opts.get("id", "hero"))
-			c.sim.outcome.check("RUS")
-		_:
-			(func():
-				screen.open_staff(what)
-				if _opts.has("id"):
-					screen._event_dlg.chosen = str(_opts["id"])
-					screen._event_dlg._build()).call_deferred()
 
 func _offensive(tab: String) -> void:
 	## For screenshots: makes sure the desk has something on it.
@@ -285,9 +209,6 @@ func _offensive(tab: String) -> void:
 		var a: Dictionary = c.sim.outcome.aim(screen.player)
 		a["fights"] = {"decisive": 6, "victory": 5, "defeat": 3}
 		a["until"] = c.world.turn
-		if _opts.has("fate"):           # how the giant falls (gc_giant), its page already read
-			c.sim.giant._end(str(_opts["fate"]))
-			c.sim.events.choose("gf_" + str(_opts["fate"]), 0)
 		c.sim.outcome.check(screen.player)
 	if tab == "decision":
 		ops.ops_of(screen.player)[0]["ask"] = "damage"
@@ -342,7 +263,7 @@ func _leading(what: String) -> void:
 	c.world.turn += 1
 	ops.launch(op["id"])
 	op["assault_turns"] = 1
-	ops.on_battle({"op": op["id"], "weather": "clear", "attackers": op["armies"], "defenders": [], "attacker_loss": 0.08, "defender_loss": 0.1, "winner": "RUS"})
+	ops.on_battle({"op": op["id"], "weather": "clear", "attackers": op["armies"], "defenders": [], "attacker_loss": 0.08, "defender_loss": 0.1, "winner": c.world.regions[t]["owner"]})
 	c.world.turn += 1
 	if what == "week":
 		op["ask"] = "failed"
@@ -378,7 +299,7 @@ func _strike(weapon: String) -> void:
 	for o in st.options(screen.player, st.WEAPONS[weapon]["tier"]):
 		if o[0] != weapon:
 			continue
-		for i in 12:   # until air defence lets one through
+		for i in 12:   # until the defence lets one through
 			st.charges(screen.player)[st.WEAPONS[weapon]["tier"]] = 2.0
 			var r: Dictionary = st.strike(screen.player, weapon, o[1])
 			if r["ok"] and not r["entry"]["stopped"]:

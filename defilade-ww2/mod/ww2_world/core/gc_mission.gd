@@ -223,8 +223,8 @@ static func man_id(n) -> int:
 	if n is Dictionary:
 		return int(n["campaign_man"])
 	if n.has_meta("campaign_man"):
-		n.set_meta("gc_man", int(n.get_meta("campaign_man")))        # ours: it stays when the game takes a captive out of his unit
-	return int(n.get_meta("gc_man", -int(n.get_instance_id())))
+		n.set_meta("ww2_man", int(n.get_meta("campaign_man")))        # ours: it stays when the game takes a captive out of his unit
+	return int(n.get_meta("ww2_man", -int(n.get_instance_id())))
 
 static func captives(memory: Dictionary, bodies: Array) -> void:
 	## Who has given himself up, by side: memory {"BLUE": {man id: true}, "RED": {}}. A captive led off the field has no body any more
@@ -233,7 +233,7 @@ static func captives(memory: Dictionary, bodies: Array) -> void:
 		if not "surrendered" in n or not int(n.get("team")) in [0, 1]:
 			continue
 		var id := man_id(n)
-		if n is Node and (id < 0 or n.has_meta("gc_before")):
+		if n is Node and (id < 0 or n.has_meta("ww2_before")):
 			continue        # the hidden dummies at the howitzers and the crews of hulls were never counted in; the captives of the match before stay in the scene
 		var box: Dictionary = memory.get_or_add(SIDES[int(n.get("team"))], {})
 		if n.get("surrendered") == true and n.get("dead") != true:
@@ -245,7 +245,7 @@ static func not_ours(bodies: Array) -> void:
 	## At the first second nobody of this battle has surrendered: whoever has is left over from the match before.
 	for n in bodies:
 		if n is Node and n.get("surrendered") == true:
-			n.set_meta("gc_before", true)
+			n.set_meta("ww2_before", true)
 
 static func wounded(bodies: Array) -> Dictionary:
 	## Men who went down and are still alive, by side: the medics pick them up, but they have fought their last battle for a while.

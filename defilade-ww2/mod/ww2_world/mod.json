@@ -1,10 +1,10 @@
 {
-  "id": "gc_campaign",
-  "name": "Global Campaign: Europe",
+  "id": "ww2_world",
+  "name": "World War II: Global Campaign",
   "version": "1.0.0",
-  "author": "Global Campaign Europe project",
-  "description": "A strategic war over a map of Europe. Regions, armies, economy, supply and faction AI run in the mod; your battles are fought in Defilade as generated missions and their results move the front.",
-  "priority": 500,
+  "author": "An unofficial derivative of Global Campaign - Europe by Chensimeh (MPL 2.0)",
+  "description": "The Second World War on a map of the whole world, from 1 September 1939. Lead any country: its armies, fleets, economy, supply and alliances. Your battles are fought in Defilade as generated missions and their results move the front. An unofficial derivative of Global Campaign - Europe by Chensimeh, MPL 2.0.",
+  "priority": 510,
   "depends": [],
   "entry": "main.gd"
 }

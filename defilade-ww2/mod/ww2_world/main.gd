@@ -1,9 +1,11 @@
 extends Node
-## Global Campaign: Europe. DefiladeSE mod entry.
+## World War II: Global Campaign. DefiladeSE mod entry.
+## An unofficial derivative of "Global Campaign - Europe" by Chensimeh, MPL 2.0. Both mods can be installed side by side: this one has a
+## folder, saves, missions and a menu button of its own, and it touches nothing of the game outside its own screen and its own battles.
 ## Runs the strategic core (core/*.gd) inside Defilade, draws the map over the main menu,
 ## sends the player's battles to the game as generated missions and takes their results back.
 ##
-## Files in user://gc_campaign/:
+## Files in user://ww2_world/:
 ##   campaign.json  the campaign save (core gc_world.gd format)
 ##   status.json    what the mod is doing now (phase, summary, last battle), for tools and tests
 ##   auto.json      optional automation: {"open": true, "turns": n, "fight": true, "shots": false, "speed": 1}
@@ -11,12 +13,14 @@ extends Node
 ##   packs/*.zip    generated missions, mounted with api.mount_pack()
 ##   strikes/*.reel clips of the strikes filmed on this computer (ui/gc_film.gd)
 
-var MOD_DIR := "user://mods/gc_campaign/"   # the real folder comes from DefiladeSE in _mod_init
-const OUT := "user://gc_campaign"
+var MOD_DIR := "user://mods/ww2_world/"   # the real folder comes from DefiladeSE in _mod_init
+const OUT := "user://ww2_world"
 const SAVE := OUT + "/campaign.json"
+const LOG := "[ww2_world] "
 const FRONTS := ["user://campaigns/mission.json", "user://campaigns/front.json"]      # Defilade's own file of the match: missions have had their own since 0.1.274
-var PLAYER := "UKR"                       # settings.json "player"
-var SCENARIO := "world1939/scenario.json"  # settings.json "scenario" (scenario_europe.json = two blocs)
+var PLAYER := "DEU"                       # settings.json "player"
+var SCENARIO := "world1939/scenario.json"  # settings.json "scenario"
+const BUTTON := "WORLD WAR II"
 const BATTLE_TIMEOUT := 1200.0      # game seconds; then the match is scored from its objectives
 # A match config left by the menu's backdrop scene (see _fight_next): the values of an ordinary match.
 const MATCH_CFG := {"backdrop": false, "spectator": false, "layout": 0, "scale_index": 0, "squads_per_team": 1, "units_per_squad": 5}
@@ -49,6 +53,7 @@ var _battle := {}                   # {region, order, men_start, ended_at, resul
 var _last := {}
 var _auto := {}
 var _shot_n := 0
+var _silent := false                 # this mod has muted the game (auto.json)
 var _in_match := false
 var _looked := false
 var _look_override := {}
@@ -74,7 +79,7 @@ func _mod_init(api) -> void:
 		_journal = Journal.new()
 		_journal.open(OUT + "/journal", "build of %s" % Time.get_datetime_string_from_unix_time(FileAccess.get_modified_time(MOD_DIR + "main.gd")))
 	if Campaign == null or Mission == null or Screen == null:
-		_api.log_warn("gc_campaign: core scripts missing under " + ProjectSettings.globalize_path(MOD_DIR))
+		_api.log_warn(LOG + "core scripts missing under " + ProjectSettings.globalize_path(MOD_DIR))
 		return
 	_drop_old_packs()
 	_load_or_new()
@@ -86,7 +91,7 @@ func _mod_init(api) -> void:
 	t.timeout.connect(_tick)
 	add_child(t)
 	_later(4.0, _build_ui)
-	_api.log_info("gc_campaign: ready, turn %d" % campaign.world.turn)
+	_api.log_info(LOG + "ready, turn %d" % campaign.world.turn)
 
 func _exit_tree() -> void:
 	if _journal != null:
@@ -116,7 +121,7 @@ func _load_or_new() -> void:
 	# The save remembers which country the player chose (NEW CAMPAIGN picker); settings.json gives the default.
 	if FileAccess.file_exists(SAVE) and campaign.load_game(SAVE, "auto", MOD_DIR + "data") and campaign.player != "":
 		PLAYER = campaign.player
-		_api.log_info("gc_campaign: loaded " + SAVE)
+		_api.log_info(LOG + "loaded " + SAVE)
 	else:
 		_new_campaign(int(Time.get_unix_time_from_system()) % 100000)
 	campaign.tactical_battles = _tactical
@@ -126,12 +131,12 @@ func _new_campaign(seed: int) -> void:
 	campaign.new_game(MOD_DIR + "data", SCENARIO, seed, PLAYER)
 	campaign.tactical_battles = _tactical
 	_save()
-	_api.log_info("gc_campaign: new campaign, seed %d" % seed)
+	_api.log_info(LOG + "new campaign, seed %d" % seed)
 
 func _drop_old_packs() -> void:
 	## Generated missions of earlier sessions: nothing needs them once their battle is over.
 	for f in DirAccess.get_files_at(OUT + "/packs"):
-		if f.begins_with("gc_t") and f.ends_with(".zip"):
+		if f.begins_with("ww2_t") and f.ends_with(".zip"):
 			DirAccess.remove_absolute(OUT + "/packs/" + f)
 
 func _save() -> void:
@@ -160,11 +165,12 @@ func _status() -> void:
 
 func _build_ui() -> void:
 	_layer = CanvasLayer.new()
-	_layer.layer = 90
+	_layer.name = "Ww2WorldLayer"
+	_layer.layer = 91                       # the button of Global Campaign - Europe lies on 90 and must not shine through our map
 	add_child(_layer)
 	_toggle = Button.new()
-	_toggle.text = load(MOD_DIR + "core/gc_text.gd").t("GLOBAL CAMPAIGN: EUROPE")
-	_toggle.position = Vector2(20, 20)
+	_toggle.text = BUTTON
+	_toggle.position = Vector2(20, 62)      # below the button of Global Campaign - Europe, which lies at (20, 20)
 	_toggle.pressed.connect(func(): _open(true))
 	_layer.add_child(_toggle)
 	_quit = Button.new()
@@ -249,10 +255,9 @@ func _open(on: bool) -> void:
 	if _root == null:
 		return
 	_root.visible = on
-	if on and not _looked:                 # the first look of the session: the player's own front, not the whole continent
+	if on and not _looked:                 # the first look of the session: the player's own front, not the whole world
 		_looked = true
 		_root.show_land()
-	_toggle.text = load(MOD_DIR + "core/gc_text.gd").t("GLOBAL CAMPAIGN: EUROPE")
 	_toggle.visible = not on and _phase == "menu" and _menu_up()
 	for n in _menu_nodes():
 		n.visible = not on
@@ -285,14 +290,14 @@ func _fight_next() -> void:
 	var zip_path: String = OUT + "/packs/%s.zip" % order["name"]
 	var z := ZIPPacker.new()
 	if z.open(zip_path) != OK:
-		_api.log_warn("gc_campaign: cannot write " + zip_path)
+		_api.log_warn(LOG + "cannot write " + zip_path)
 		return
 	z.start_file(Mission.zip_path_in_pack(order["name"]))
 	z.write_file(JSON.stringify(mission, "\t").to_utf8_buffer())
 	z.close_file()
 	z.close()
 	var mounted: bool = _api.mount_pack(zip_path, true)
-	_api.log_info("gc_campaign: battle %s, pack mounted=%s" % [order["name"], mounted])
+	_api.log_info(LOG + "battle %s, pack mounted=%s" % [order["name"], mounted])
 	var g = _api.get_game()
 	var cfg = g.get("cfg") if g else null
 	if cfg == null:
@@ -313,7 +318,7 @@ func _fight_next() -> void:
 	cfg.set("campaign_continue", false)
 	cfg.set("campaign_start", "onemap")
 	_battle = {"region": b["region"], "order": order, "men_start": {}, "roster": {}, "captives": {"BLUE": {}, "RED": {}}, "ended_at": -1.0, "started_ms": Time.get_ticks_msec(), "goals": Mission.goals(mission),
-		"tasks": load(MOD_DIR + "core/gc_text_field.gd").tasks(mission), "sides": _countries(b),
+		"sides": _countries(b),
 		"plan": load(MOD_DIR + "core/gc_lead.gd").plan(mission), "player_first": load(MOD_DIR + "core/gc_lead.gd").player_leads_first(mission),
 		"mission": mission, "finish": {}, "holes": Ground.holes(mission, order), "sky": str(order.get("field", {}).get("weather", campaign.sim.weather.at(b["region"])))}
 	_battle["hidden"] = load(MOD_DIR + "ui/gc_rear.gd").hide(order, mission)
@@ -354,7 +359,7 @@ func _film_strikes(looks: Array) -> void:
 	add_child(_film)
 	_film.over.connect(_film_over)
 	if not _film.start(cfg, OUT + "/packs"):
-		_api.log_warn("gc_campaign: the strikes cannot be filmed")
+		_api.log_warn(LOG + "the strikes cannot be filmed")
 		_film_done()
 
 func _film_over(_filmed: int) -> void:
@@ -374,7 +379,7 @@ func _film_done() -> void:
 		_film_strikes(_film_looks)
 
 func _dump_cfg(cfg: Object) -> void:
-	## Research aid: the match config's fields (names, types, values) in user://gc_campaign/cfg_props.json.
+	## Research aid: the match config's fields (names, types, values) in user://ww2_world/cfg_props.json.
 	var out := {}
 	for p in cfg.get_property_list():
 		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
@@ -439,7 +444,7 @@ func _watch_battle() -> void:
 	var ws = _mission_system()
 	if ws == null:
 		if Time.get_ticks_msec() - int(_battle["started_ms"]) > 120000:
-			_api.log_warn("gc_campaign: no mission system after 2 min, falling back to auto-resolve")
+			_api.log_warn(LOG + "no mission system after 2 min, falling back to auto-resolve")
 			_finish_battle({})
 		return
 	var raw := _raw_state(ws[0], ws[1])
@@ -463,10 +468,10 @@ func _watch_battle() -> void:
 			_battle["officers"] = load(MOD_DIR + "ui/gc_officers.gd").new()
 			_battle["rear"] = load(MOD_DIR + "ui/gc_rear.gd").start(_api.get_game(), ws[0], _battle["order"])
 			if _battle["rear"] == null and not _battle["order"]["purse"].is_empty():
-				_api.log_warn("gc_campaign: no economy or reserve in this version of Defilade, nobody can be called")
+				_api.log_warn(LOG + "no economy or reserve in this version of Defilade, nobody can be called")
 			var pits: Dictionary = load(MOD_DIR + "core/gc_pits.gd").dig(_api.get_game(), _battle["mission"])
 			if pits["dug"] + pits["left"] > 0:
-				_api.log_info("gc_campaign: tank pits %s" % JSON.stringify(pits))
+				_api.log_info(LOG + "tank pits %s" % JSON.stringify(pits))
 		if not _battle.get("lines", false):
 			_battle["lines"] = load(MOD_DIR + "ui/gc_rear.gd").mend_lines(_api.get_game(), MOD_DIR)
 		if not _battle.get("mine", false):
@@ -477,9 +482,6 @@ func _watch_battle() -> void:
 		Mission.enlist(_battle["roster"], raw["units"])
 		_battle["men_start"] = Mission.fielded(_battle["roster"])
 		_name_men()
-		var card = _battle.get("card")
-		if is_instance_valid(card):
-			card.show_states(raw["objectives"])
 		if _journal != null:
 			var hud = _api.get_game().get("hud")
 			_journal.battle_tick(raw, _standing, hud.get("ui_on") if hud is Object else "none")
@@ -529,7 +531,7 @@ func _watch_battle() -> void:
 			_write("last_result.json", _battle["result"])
 			_save_front()
 			_book_battle(_battle["result"])
-			_api.log_info("gc_campaign: battle over: %s (%s), surrendered: %s" % [ended, raw["why"], raw["captured"]])
+			_api.log_info(LOG + "battle over: %s (%s), surrendered: %s" % [ended, raw["why"], raw["captured"]])
 		elif Time.get_ticks_msec() - int(_battle["ended_at"]) > 5000:
 			_leave_match()
 
@@ -540,7 +542,7 @@ func _hands_up() -> void:
 		if is_instance_valid(s) and s.has_method("surrender_now") and int(s.get("team")) == 1 and s.get("dead") != true and s.get("downed") != true and s.get("surrendered") != true:
 			s.call("surrender_now")
 			n += 1
-	_api.log_info("gc_campaign: %d of them raise their hands" % n)
+	_api.log_info(LOG + "%d of them raise their hands" % n)
 
 func _tell_the_end(f: Dictionary) -> void:
 	## The line under the buttons: why an empty field is no victory yet, or that they give up.
@@ -571,7 +573,7 @@ func _ground() -> Dictionary:
 		var d = JSON.parse_string(FileAccess.get_file_as_string(path)) if out.is_empty() and FileAccess.file_exists(path) else null
 		if d is Dictionary:
 			out = Ground.read(d, str(_battle["order"]["name"]))
-	_api.log_info("gc_campaign: the field keeps %d craters, %d wrecks" % [out.get("craters", []).size(), out.get("wrecks", []).size()])
+	_api.log_info(LOG + "the field keeps %d craters, %d wrecks" % [out.get("craters", []).size(), out.get("wrecks", []).size()])
 	return out
 
 func _dig_holes() -> void:
@@ -654,7 +656,7 @@ func _officers_work(raw: Dictionary) -> void:
 	var mine: bool = _battle.get("mine", true)
 	var taken: bool = raw["objectives"].any(func(x): return not x["optional"] and x["state"] == "done")
 	for name in o.tick(_api.get_game(), _battle["order"], mine, taken):
-		_api.log_info("gc_campaign: a trench is staked: " + name)
+		_api.log_info(LOG + "a trench is staked: " + name)
 	var rear = _battle.get("rear")
 	if mine or rear == null or not _battle.has("men_start"):
 		return
@@ -662,7 +664,7 @@ func _officers_work(raw: Dictionary) -> void:
 	var men: int = ours.reduce(func(n, u): return n + int(u["men"]), 0)
 	var id: String = o.call_up(rear, float(raw["t"]), men, int(_battle["men_start"].get("BLUE", 0)), str(_battle["order"].get("type", "")))
 	if id != "":
-		_api.log_info("gc_campaign: the officers call " + id)
+		_api.log_info(LOG + "the officers call " + id)
 	if not rear.held().is_empty() and not ours.is_empty():
 		# To where our men are now.
 		var alive := ours.map(func(u): return u["id"])
@@ -742,7 +744,7 @@ func _show_panels() -> void:
 	if hud is Object and "ui_on" in hud:
 		hud.set("ui_on", true)
 	else:
-		_api.log_warn("gc_campaign: no hud.ui_on in this version of Defilade, the panels of the battle stay hidden")
+		_api.log_warn(LOG + "no hud.ui_on in this version of Defilade, the panels of the battle stay hidden")
 
 func _give_up() -> void:
 	## Two presses: the first one asks, and the question goes away by itself.
@@ -769,10 +771,8 @@ func _task_card() -> void:
 			_battle["card_until"] = Time.get_ticks_msec() + CARD_FIRST
 			_task.text = tx.t("Tasks")
 			_task.visible = true
-			if tx.lang == "ru":
-				_battle["card"] = load(MOD_DIR + "ui/gc_task_card.gd").lay(n, str(_battle["order"].get("title", "")), _battle["tasks"])
 			return
-	_api.log_warn("gc_campaign: Defilade's task card is not there")
+	_api.log_warn(LOG + "Defilade's task card is not there")
 
 func _card_open() -> bool:
 	return Time.get_ticks_msec() < int(_battle.get("card_until", 0))
@@ -795,14 +795,14 @@ func _name_men() -> void:
 		if "record" in n:
 			records = records + [n.get("record")]
 		for rec in records:
-			if rec is Object and "first" in rec and "last" in rec and not rec.has_meta("gc_named"):
+			if rec is Object and "first" in rec and "last" in rec and not rec.has_meta("ww2_named"):
 				var name: Array = Names.of(_battle["sides"][team], int(rec.get("id")))
 				rec.set("first", name[0])
 				rec.set("last", name[1])
-				rec.set_meta("gc_named", true)
+				rec.set_meta("ww2_named", true)
 
 func _mark_goals() -> void:
-	## The task card says "Take DNIPRO", but the field itself does not show where that is: its name stands over the place.
+	## The task card says "Take WARSAW", but the field itself does not show where that is: its name stands over the place.
 	var g = _api.get_game()
 	var c = g.get("campaign") if g else null
 	if not (c is Object) or not c.has_method("camera_front") or not g.has_method("camera_focus"):
@@ -839,14 +839,14 @@ func _to_menu(then: Callable) -> void:
 	var g = _api.get_game()
 	if g and g.has_method("leave_match"):
 		g.call("leave_match")
-		_api.log_info("gc_campaign: leave_match called")
+		_api.log_info(LOG + "leave_match called")
 	_later(4.0, func():
 		var shown := false
 		for n in _menu_nodes():
 			shown = shown or n.visible
 		if not shown and g and g.has_method("_quit_to_tester_menu"):
 			g.call("_quit_to_tester_menu")
-			_api.log_info("gc_campaign: _quit_to_tester_menu called")
+			_api.log_info(LOG + "_quit_to_tester_menu called")
 		then.call())
 
 func _book_battle(result: Dictionary) -> void:
@@ -878,7 +878,7 @@ func _finish_battle(result: Dictionary) -> void:
 	_save()
 	_drop_old_menus()
 	_open(true)
-	_api.log_info("gc_campaign: back on the map, turn %d" % campaign.world.turn)
+	_api.log_info(LOG + "back on the map, turn %d" % campaign.world.turn)
 
 # ------------------------------------------------------------------ tick & automation
 
@@ -902,13 +902,19 @@ func _read_auto() -> void:
 	var p := OUT + "/auto.json"
 	if not FileAccess.file_exists(p):
 		_auto = {}
+		_silence(false)
 		return
 	var d = JSON.parse_string(FileAccess.get_file_as_string(p))
 	_auto = d if d is Dictionary else {}
-	# Automated runs are silent even if the game was started with sound; a normal launch keeps it.
+	_silence(not _auto.is_empty())
+
+func _silence(on: bool) -> void:
+	## Automated runs are silent even if the game was started with sound. Only a silence of our own is lifted again: another mod may want one too.
 	var bus := AudioServer.get_bus_index("Master")
-	if bus >= 0 and AudioServer.is_bus_mute(bus) != (not _auto.is_empty()):
-		AudioServer.set_bus_mute(bus, not _auto.is_empty())
+	if bus < 0 or on == _silent:
+		return
+	_silent = on
+	AudioServer.set_bus_mute(bus, on)
 
 func _automate() -> void:
 	if _auto.is_empty():

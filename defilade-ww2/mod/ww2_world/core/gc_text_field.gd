@@ -1,7 +1,6 @@
 extends RefCounted
 ## The words of a battle in the language of the campaign: the radio, the notes on the briefing map and the task card.
 ## gc_mission.gd writes them in English, as Defilade's own missions are; mission() turns a finished mission into the player's language.
-## Defilade builds the sentences of its task card itself, only in English: ui/gc_task_card.gd writes ours in the same place.
 
 const Tx := preload("gc_text.gd")
 const FLANKS := {"the east": "востока", "the south": "юга", "the west": "запада", "the north": "севера"}

@@ -10,7 +10,7 @@ const Tx := preload("../core/gc_text.gd")
 const Say := preload("gc_say.gd")
 const Reel := preload("../core/gc_reel.gd")
 
-const NAME := "gc_film"
+const NAME := "ww2_film"
 const FPS := 20.0
 const BEFORE := 3.6                 # seconds of the clip before the hit
 const AFTER := 4.6                  # ... and after it
