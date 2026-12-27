@@ -19,6 +19,8 @@ const PUPPETS := {"DEU": ["SVK"], "JPN": ["MAN", "MEN"]}
 const GUARD := {"CHI": 2.2, "CCP": 3.0, "YUG": 1.6, "SOV": 1.3, "GBR": 2.0, "JPN": 2.0, "DEU": 1.3, "FIN": 2.4, "CHE": 3.0, "USA": 2.0, "TUR": 1.5}
 const Machines := preload("gc_machines.gd")
 const RESTORE_FROM := 60        # before this week nobody brings a fallen country back
+const RETURN_AFTER := 16        # weeks a government that had to flee stays away at least
+const GRACE := 12               # weeks a government that is back holds out even without its capital
 const HEIRS := {"SVK": "CZE", "MAN": "CHI", "MEN": "CHI"}       # whose land a puppet's is when it is gone
 
 var w = null
@@ -258,6 +260,7 @@ func limit(f: String) -> float:
 
 func check() -> void:
 	## After every week.
+	_homecomings()
 	for f in w.factions.keys():
 		var fd: Dictionary = w.factions[f]
 		if not fd["alive"] or w.enemies_of(f).is_empty():
@@ -266,6 +269,8 @@ func check() -> void:
 		if state(f) == "exile" or not w.regions.has(cap):
 			continue
 		var holder: String = w.regions[cap]["owner"]
+		if w.turn - int(fd.get("back_on", -GRACE)) < GRACE and not w.regions_of(f).is_empty():
+			continue                 # just back from exile: it holds on to what it has
 		if holder != f and w.at_war(f, holder) and home_share(f) < limit(f):
 			fall(f, holder)
 
@@ -291,6 +296,7 @@ func fall(f: String, by: String) -> void:
 	var fd: Dictionary = w.factions[f]
 	var out := way_out(f, by)
 	fd["capitulated"] = int(fd.get("capitulated", 0)) + 1
+	fd["fell_on"] = w.turn
 	w.flags["fallen_" + f] = true
 	w.note("capitulation", "%s capitulates" % w._fname(f), {"faction": f, "with": by, "way": out})
 	for e in w.enemies_of(f):
@@ -491,24 +497,46 @@ func freed(id: String, taker: String) -> String:
 	if w.alliance_of(c) != "" and w.allied(c, taker) or (state(c) == "exile" and w.alliance_of(c) == ""):
 		if not w.factions[c]["alive"]:
 			# The government comes home with its capital or with half of the country; until then the liberators run the land.
-			if w.turn < RESTORE_FROM or id != str(w.factions[c].get("capital0", "")) and home_share_by(c, taker) < 0.5:
+			if not _may_return(c) or id != str(w.factions[c].get("capital0", "")) and home_share_by(c, taker) < 0.5:
 				return taker
-			var lead := leader(w.alliance_of(taker))
-			revive(c)
-			if w.alliance_of(c) == "":
-				w.factions[c]["alliance"] = w.alliance_of(taker)
-			for e in w.enemies_of(lead if lead != "" else taker):
-				w.open_war(c, e)
-			for r in w.regions:
-				if r != id and str(HEIRS.get(w.regions[r].get("core", ""), w.regions[r].get("core", ""))) == c and w.regions[r]["owner"] != c and w.allied(c, w.regions[r]["owner"]):
-					w.set_owner(r, c)
-			w.factions[c]["capital"] = id
-			w.note("exile", "%s is free again: its government returns to %s" % [w._fname(c), w.regions[id]["name"]], {"faction": c, "region": id})
+			_come_home(c, taker, id)
 		elif str(w.factions[c].get("capital0", "")) == id:
 			w.factions[c]["capital"] = id
 			w.factions[c]["state"] = ""
 		return c
 	return taker
+
+func _may_return(c: String) -> bool:
+	## A government that had to flee does not come back the week after.
+	return w.turn >= RESTORE_FROM and w.turn - int(w.factions[c].get("fell_on", -RETURN_AFTER)) >= RETURN_AFTER
+
+func _come_home(c: String, taker: String, id: String) -> void:
+	var lead := leader(w.alliance_of(taker))
+	revive(c)
+	w.factions[c]["back_on"] = w.turn
+	if w.alliance_of(c) == "":
+		w.factions[c]["alliance"] = w.alliance_of(taker)
+	for e in w.enemies_of(lead if lead != "" else taker):
+		w.open_war(c, e)
+	for r in w.regions:
+		if r != id and str(HEIRS.get(w.regions[r].get("core", ""), w.regions[r].get("core", ""))) == c and w.regions[r]["owner"] != c and w.allied(c, w.regions[r]["owner"]):
+			w.set_owner(r, c)
+	w.factions[c]["capital"] = id
+	w.note("exile", "%s is free again: its government returns to %s" % [w._fname(c), w.regions[id]["name"]], {"faction": c, "region": id})
+
+func _homecomings() -> void:
+	## Capitals its friends hold already: the government follows once the front has moved on.
+	for c in w.factions.keys():
+		if w.factions[c]["alive"] or state(c) != "exile" or HEIRS.has(c) or not _may_return(c):
+			continue
+		var cap := str(w.factions[c].get("capital0", ""))
+		if not w.regions.has(cap) or str(w.regions[cap].get("core", "")) != c:
+			continue
+		var holder: String = w.regions[cap]["owner"]
+		if holder == c or w.alliance_of(c) == "" or not w.allied(c, holder) or w.regions[cap]["neighbors"].any(func(n): return w.at_war(holder, w.regions[n]["owner"])):
+			continue
+		_come_home(c, holder, cap)
+		w.set_owner(cap, c)
 
 const VICHY_HOME := ["vichy", "lyon", "marseille", "toulouse", "montpellier", "nice", "corsica", "limoges", "savoy"]
 const FREE_FRENCH := ["AEF", "NCL", "PYF"]
