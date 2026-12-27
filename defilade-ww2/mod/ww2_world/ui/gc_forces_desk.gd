@@ -234,12 +234,12 @@ const LINES := [
 	["men_call", "works", "Призыв, с заводов", "Called up and built", 1],
 	["men_aid", "allies", "От союзников", "From the allies", 1],
 	["", "stores", "Со старых складов", "Out of the old stores", 1],
-	["men_healed", "repair", "Из госпиталей и ремонта", "Hospitals and workshops", 1],
+	["men_healed", "repair", "Из госпиталей и ремонта", "Healed and repaired", 1],
 	["men_away", "", "Вышли из разбитых армий", "Escaped broken armies", 1],
 	["men_gift", "gift", "Новые соединения", "New formations", 1],
 	["men_other", "", "Решения правительства", "Government decisions", 1],
 	["men_lost", "lost", "Потеряно", "Lost", -1],
-	["men_shop", "shop", "Из них вернутся позже", "Of them, will return later", 0]]
+	["men_shop", "shop", "Из них вернутся позже", "Will return later", 0]]
 
 func _week(list: Control) -> void:
 	var weeks: Array = _m().park(player)["weeks"]
@@ -296,7 +296,7 @@ func _next(list: Control) -> void:
 	var later := {}
 	for r in p["repair"]:
 		later[r["kind"]] = int(later.get(r["kind"], 0)) + int(r["n"])
-	for x in [[Say.pick("Лечатся и в ремонте", "Hospitals and workshops"), later], [Say.pick("На старых складах", "In the old stores"), p["reserve"]]]:
+	for x in [[Say.pick("Лечатся и в ремонте", "Healing or in repair"), later], [Say.pick("На старых складах", "In the old stores"), p["reserve"]]]:
 		_cell(gs, x[0], PALE, 14, true)
 		for k in ALL:
 			var n := int(x[1].get(k, 0))
