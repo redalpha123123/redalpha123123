@@ -699,7 +699,7 @@ func effect(ef: Dictionary, this: String) -> void:
 		"cede":
 			cede(_lands(ef), str(ef["to"]), bool(ef.get("for_good", true)))
 		"annex":
-			_annex(of, str(ef["by"]))
+			_annex(of, str(ef["by"]), str(ef.get("how", "annexed")))
 		"return":                  # what `from` took of the land of `of` goes back
 			for id in _lands({"core": of, "from": ef["from"]}):
 				w.set_owner(id, of)
@@ -784,7 +784,7 @@ func _armies(of: String, ef: Dictionary) -> void:
 		if w.regions.has(at[i % at.size()]):
 			sim.machines.gift(w.add_army(of, at[i % at.size()], template(of, str(ef.get("kind", "inf")))))
 
-func _annex(f: String, by: String) -> void:
+func _annex(f: String, by: String, how := "annexed") -> void:
 	if not w.factions.has(f) or not w.factions[f]["alive"] or not w.factions.has(by):
 		return
 	_surrender_army(f)
@@ -792,7 +792,7 @@ func _annex(f: String, by: String) -> void:
 	cede(w.regions_of(f), by, false)
 	w.factions[f]["alive"] = false
 	w.factions[f]["state"] = "beaten"
-	w.note("exile", "%s is annexed by %s" % [w._fname(f), w._fname(by)], {"faction": f, "by": by})
+	w.note("exile", "%s is %s by %s" % [w._fname(f), how, w._fname(by)], {"faction": f, "by": by})
 
 func _torch() -> void:
 	## November 1942: French Africa goes over to the Allies, the Germans march into the south of France.
@@ -842,7 +842,7 @@ func describe(ef: Dictionary, this: String) -> String:
 			var words: Array = ids.slice(0, 4).map(func(id): return str(w.regions[id]["name"]))
 			return "%s goes to %s" % [", ".join(words) + (" and %d more regions" % (ids.size() - 4) if ids.size() > 4 else ""), w._fname(str(ef["to"]))] if not ids.is_empty() else ""
 		"annex":
-			return "%s annexes %s" % [w._fname(str(ef["by"])), name]
+			return "%s %s %s" % [w._fname(str(ef["by"])), "occupies" if str(ef.get("how", "")) == "occupied" else "annexes", name]
 		"return":
 			return "%s gets back the land it lost" % name
 		"pact":
