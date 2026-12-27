@@ -176,7 +176,7 @@ func end_turn() -> void:
 			continue
 		var c := _country(e)
 		var h := _region(e)
-		if _alive(c) and conditions(e.get("when", []), c, h):
+		if _alive(c) and conditions(e.get("when", []), c, h) and not _against_friends(e, c):
 			fire(e, c, h)
 			steps[c] = int(steps.get(c, 0)) + 1
 	w.scheduled = keep
@@ -204,7 +204,7 @@ func end_turn() -> void:
 		var c := _country(e)
 		if int(got.get(c, 0)) >= MAX_PER_COUNTRY or int(steps.get(c, 0)) >= MAX_WITH_CHAINS or not _alive(c):
 			continue
-		if not conditions(e.get("when", []), c, _region(e)):
+		if not conditions(e.get("when", []), c, _region(e)) or _against_friends(e, c):
 			continue
 		if w.rng.randf() >= float(e.get("chance", 0.1)):
 			continue
@@ -500,6 +500,24 @@ func conditions(list: Array, this: String, here: String, host := "") -> bool:
 		if not condition(c, this, here, host):
 			return false
 	return true
+
+func _against_friends(e: Dictionary, this: String) -> bool:
+	## An attack out of history does not come when the two countries have ended up in one bloc in this war: the event waits.
+	## With several wars in it, it comes as long as most of them are against somebody else.
+	var wars := 0
+	var friends := 0
+	for o in e.get("options", []):
+		for ef in o.get("effects", []):
+			if ef["do"] == "leave":          # it goes over to the other side first
+				break
+			if not ef["do"] in ["war", "wars"]:
+				continue
+			for x in (ef["a"] if ef["a"] is Array else [ef["a"]]):
+				var a := w.alliance_of(who(x, this)) as String
+				wars += 1
+				if a != "" and a == w.alliance_of(who(ef["b"], this)):
+					friends += 1
+	return friends > 0 and friends * 2 >= wars
 
 func condition(c: Dictionary, this: String, here: String, host := "") -> bool:
 	if c.has("stat"):

@@ -134,7 +134,7 @@ func _again(c, player: String, at: String):
 	var path := "user://play_world.json"
 	if o.has("keep"):                     # --keep /tmp/x.json : the save stays for a look at it
 		path = o["keep"]
-	c.world.save_json(path)
+	c.save_game(path)
 	var x = Campaign.new()
 	if not x.load_game(path, player, "res://data"):
 		fault("load", at + ": the save cannot be read")

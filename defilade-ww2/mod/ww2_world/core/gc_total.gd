@@ -236,6 +236,9 @@ func drawn_in(attacker: String, target: String) -> void:
 				best = al
 	if best == "":
 		return
+	for g in members(best):
+		if w.at_war(g, target):
+			w.make_peace(g, target)
 	w.factions[target]["alliance"] = best
 	for g in members(w.alliance_of(attacker)):          # the attacker's friends who fight that bloc already
 		if not w.at_war(g, target) and members(best).any(func(m): return m != target and w.at_war(g, m)):
