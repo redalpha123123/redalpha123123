@@ -178,7 +178,7 @@ func _ours() -> void:
 		var v := _v(row, 6)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var h := _h(v, 8)
-		_text(h, "«%s»" % Tx.t(op["name"]), 20, GOLD)
+		_text(h, "“%s”" % Tx.t(op["name"]), 20, GOLD)
 		_text(h, "%s · %s" % [Tx.t(ops.PLANS[op["plan"]]["name"]), _name(op["target"])], 15, PALE)
 		var left: int = int(op["due"]) - campaign.world.turn
 		var stage: String = Tx.t("Assault, week %d: %d attacks beaten off") % [int(op["assault_turns"]) + 1, int(op["failed"])] if op["stage"] == "assault" \
@@ -508,7 +508,7 @@ func _archive() -> void:
 		var res: String = {"success": Tx.t("success"), "failed": Tx.t("failed"), "cancelled": Tx.t("called off")}[d["result"]]
 		var good: bool = (d["result"] == "success") == (d["faction"] == player)
 		var h := _h(_panel(list, CARD, EDGE, 8), 12)
-		_text(h, Tx.t("«%s» · %s · %s · %s") % [Tx.t(d["name"]), _country(d["faction"]), _name(d["target"]), Tx.t(_o().PLANS[d["plan"]]["name"])], 14, PALE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_text(h, Tx.t("“%s” · %s · %s · %s") % [Tx.t(d["name"]), _country(d["faction"]), _name(d["target"]), Tx.t(_o().PLANS[d["plan"]]["name"])], 14, PALE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_text(h, _price(d), 13, DIM).autowrap_mode = TextServer.AUTOWRAP_OFF
 		_text(h, res, 14, GOOD if good else BAD).autowrap_mode = TextServer.AUTOWRAP_OFF
 		if not d.get("log", []).is_empty():

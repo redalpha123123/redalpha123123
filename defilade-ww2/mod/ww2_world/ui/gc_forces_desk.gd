@@ -231,7 +231,7 @@ func _send(k: String, step: int) -> void:
 
 ## [ledger key of the men, ledger tail of the machines, ru, en, +1 came / -1 gone / 0 plain]
 const LINES := [
-	["men_call", "works", "Призыв, с заводов", "Called up, from the works", 1],
+	["men_call", "works", "Призыв, с заводов", "Called up and built", 1],
 	["men_aid", "allies", "От союзников", "From the allies", 1],
 	["", "stores", "Со старых складов", "Out of the old stores", 1],
 	["men_healed", "repair", "Из госпиталей и ремонта", "Hospitals and workshops", 1],
@@ -296,7 +296,7 @@ func _next(list: Control) -> void:
 	var later := {}
 	for r in p["repair"]:
 		later[r["kind"]] = int(later.get(r["kind"], 0)) + int(r["n"])
-	for x in [[Say.pick("Лечатся и в ремонте", "In hospitals and workshops"), later], [Say.pick("На старых складах", "In the old stores"), p["reserve"]]]:
+	for x in [[Say.pick("Лечатся и в ремонте", "Hospitals and workshops"), later], [Say.pick("На старых складах", "In the old stores"), p["reserve"]]]:
 		_cell(gs, x[0], PALE, 14, true)
 		for k in ALL:
 			var n := int(x[1].get(k, 0))

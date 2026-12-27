@@ -532,6 +532,7 @@ func refresh() -> void:
 		if _map.selected != "" and w.factions.has(w.regions[_map.selected]["owner"]) and not (w.regions[_map.selected]["owner"] in shown):
 			shown.append(w.regions[_map.selected]["owner"])
 		var states := []
+		var own_wars := 0
 		var risings := 0
 		for k in w.wars:
 			var p: PackedStringArray = k.split("|")
@@ -540,7 +541,8 @@ func refresh() -> void:
 			else:
 				var line := _owner_name(p[0]) + Tx.t(" vs ") + _owner_name(p[1])
 				if player in p:
-					states.push_front(line)        # our own wars first
+					states.insert(own_wars, line)        # our own wars first
+					own_wars += 1
 				else:
 					states.append(line)
 		if states.size() > 3:

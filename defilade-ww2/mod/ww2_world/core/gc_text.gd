@@ -32,7 +32,7 @@ static func keep(key: String, value) -> void:
 const EN := {"news:all": "all", "news:main": "main", "news:off": "none", "AUTO ORDERS (AI ADVISOR)": "ADVISOR", "DIPLOMACY & AGENTS": "DIPLOMACY",
 	"OPERATIONS HEADQUARTERS": "OPERATIONS", "RECRUIT IN SELECTED": "RECRUIT", "Focus: %s (%d)": "%s (%d wk)",
 	"BACK TO DEFILADE": "CLOSE THE MAP",
-	"mg": "machine guns", "at": "anti-tank guns", "ifv": "armoured carriers", "tank": "tanks", "artillery": "guns", "mortar": "mortars", "rifles": "riflemen", "infantry": "infantry",
+	"mg": "machine guns", "at": "anti-tank squads", "ifv": "armoured carriers", "tank": "tanks", "artillery": "guns", "mortar": "mortars", "rifles": "riflemen", "infantry": "infantry",
 	"IFVs": "Carriers", "IFVs %d": "carriers %d", "apc": "armoured carrier", "ammo_truck": "ammunition lorry", "turn %d: %s": "week %d: %s",
 	# a campaign map of the whole world
 	"Highway (zoom in)": "Main road (zoom in)", "Strike last turn (ring: shot down)": "Raid or shelling last week (ring: it failed)",

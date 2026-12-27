@@ -121,6 +121,7 @@ func _caught(x: Dictionary) -> String:
 func _whole(x: Dictionary) -> Array:
 	return [int(x["came"]), int(x["dead"]), int(x["wounded"]), int(x["came"]) - int(x["dead"]) - int(x["wounded"]) - int(x.get("caught", 0)), _caught(x) + _burnt(x.get("machines", {}))]
 
+const SHORT := {"at": "Anti-tank", "ifv": "Carriers"}       # names that do not fit beside the buttons
 const ARMS := ["rifles", "mg", "at", "recon", "mortar", "tank", "ifv", "artillery"]
 
 func _pick(box: Control, b: Dictionary, v: Dictionary) -> void:
@@ -161,13 +162,13 @@ func _pick(box: Control, b: Dictionary, v: Dictionary) -> void:
 		if int(have.get(k, 0)) <= 0 or (room["on_foot"] and State.PER_SQUAD.has(k)):
 			continue
 		var cell := _h(grid, 4)
-		var name := _text(cell, Say.up(Tx.t(k)), 13, PALE)
-		name.custom_minimum_size.x = 84
+		var name := _text(cell, SHORT.get(k, Say.up(Tx.t(k))), 13, PALE)
+		name.custom_minimum_size.x = 92
 		name.clip_text = true
 		name.tooltip_text = Tx.t(k)
 		_button(cell, "−", change.bind(k, -1)).custom_minimum_size.x = 26
 		show[k] = _text(cell, "", 13, PALE)
-		show[k].custom_minimum_size.x = 82
+		show[k].custom_minimum_size.x = 74
 		show[k].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_button(cell, "+", change.bind(k, 1)).custom_minimum_size.x = 26
 	write.call()
