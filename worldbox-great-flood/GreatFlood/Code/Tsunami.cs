@@ -64,7 +64,7 @@ namespace GreatFlood
             }
             Waves.Add(new Tsunami(sea));
             MusicBox.playSound("event:/SFX/NATURE/EarthQuake", sea);
-            MusicBox.playSound("event:/SFX/POWERS/WaterBomb", sea);
+            MusicBox.playSound("event:/SFX/DROPS/DropWaterBomb", sea);
             World.world.startShake(1.2f, 0.02f, 1.6f);
             return true;
         }
@@ -116,7 +116,7 @@ namespace GreatFlood
                     return true;
                 }
                 _back = end;
-                MusicBox.playSound("event:/SFX/POWERS/Rain", _start);
+                MusicBox.playSound("event:/SFX/NATURE/FillWaterTile", _start);
             }
             _back -= BackSpeed * elapsed;
             Uncover(_back);

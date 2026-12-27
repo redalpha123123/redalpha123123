@@ -418,7 +418,7 @@ namespace GreatFlood
             Invited.Clear();
             // From here on the sea decides where the Ark goes, so the next flood may build it in a better place.
             SetPlacedByPlayer(boat.actor, false);
-            MusicBox.playSound("event:/SFX/POWERS/Blessing", boat.actor.current_tile);
+            MusicBox.playSound("event:/SFX/DROPS/DropBlessing", boat.actor.current_tile);
         }
 
         public static void Enter(Actor actor, Boat boat)

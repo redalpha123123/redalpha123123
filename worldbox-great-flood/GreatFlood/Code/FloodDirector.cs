@@ -30,6 +30,10 @@ namespace GreatFlood
         private static float _target;
         private static float _drainSpeed;
         private static float _shoreTimer;
+        private static float _nextShore;
+        private static int _shoreLeft;
+        private static float _nextMapDraw;
+        private static int _mapDrawFrame = -1;
         private static float _depthTimer;
         private static float _unitTimer;
         private static float _mercilessTimer;
@@ -89,7 +93,7 @@ namespace GreatFlood
                 path_icon = "ui/Icons/ages/iconAgeTears",
                 path_background = "ui/AgeWheel/backgrounds/age_tears_background",
                 biomes = new HashSet<string>(),
-                clouds = Toolbox.splitStringIntoList("cloud_normal#3", "cloud_rain#1")
+                clouds = Toolbox.splitStringIntoList("cloud_normal#1")
             };
             // Only findable by id: the game never picks them on its own, and the ages window does not list them.
             AssetManager.era_library.dict[StormAge] = storm;
@@ -167,6 +171,8 @@ namespace GreatFlood
                 case FloodPhase.Omen:
                     Ark.LetAllOut();
                     Texts.News("great_flood_news_called_off", true, null);
+                    StopRain();
+                    Water.DryPits();
                     Finish();
                     return;
                 case FloodPhase.Receding:
@@ -251,7 +257,7 @@ namespace GreatFlood
                 StartReceding();
                 return;
             }
-            MusicBox.playSoundUI(direction > 0 ? "event:/SFX/POWERS/Bucket" : "event:/SFX/POWERS/Sponge");
+            MusicBox.playSoundUI(direction > 0 ? "event:/SFX/NATURE/FillWaterTile" : "event:/SFX/DROPS/DropRain");
             Texts.Tip(direction > 0 ? "great_flood_tip_raise" : "great_flood_tip_lower",
                 Mathf.RoundToInt(_target / FloodModel.FullLevel * 100f));
         }
@@ -300,6 +306,7 @@ namespace GreatFlood
                     GreatFloodMod.LogError("Too many errors, the flood stops here until another world is loaded.");
                 }
             }
+            CalmMapDrawing();
         }
 
         private static void Step(float elapsed)
@@ -318,7 +325,7 @@ namespace GreatFlood
                         Ark.CloseDoor();
                         Go(FloodPhase.Rising);
                         Texts.News(Ark.CountPassengers() > 0 ? "great_flood_news_rising" : "great_flood_news_rising_no_ark", false, null);
-                        MusicBox.playSoundUI("event:/SFX/NATURE/RainCloudSpawn");
+                        MusicBox.playSoundUI("event:/SFX/UNIQUE/SpawnCloud");
                     }
                     break;
                 case FloodPhase.Rising:
@@ -327,6 +334,7 @@ namespace GreatFlood
                     {
                         Go(FloodPhase.Prevail);
                         SwitchAge(CalmAge);
+                        StopRain();
                         Texts.News("great_flood_news_prevail", false, null, CountLiving());
                     }
                     break;
@@ -351,7 +359,7 @@ namespace GreatFlood
                         Vector3 place = ark != null ? ark.current_tile.posV3
                             : new Vector3(MapBox.width / 2f, MapBox.height / 2f);
                         Rainbow.Show(place, 45f);
-                        MusicBox.playSoundUI("event:/SFX/POWERS/DivineLight");
+                        MusicBox.playSoundUI("event:/SFX/DROPS/DropBlessing");
                         Texts.News("great_flood_news_rainbow", true, place);
                     }
                     break;
@@ -423,11 +431,70 @@ namespace GreatFlood
                 Water.MoveDepth(passed);
             }
             // New shore lines make the game work out its islands again, so big maps get them in fewer, larger steps.
+            // They are also limited in real time, or high game speeds would do nothing else than count islands.
             _shoreTimer -= elapsed;
-            if (_shoreTimer <= 0f)
+            if (_shoreLeft <= 0 && _shoreTimer <= 0f && Time.unscaledTime >= _nextShore)
             {
-                _shoreTimer = Mathf.Lerp(0.45f, 1.25f, model.Bands.Length / 409600f);
-                Water.MoveShore();
+                float size = model.Bands.Length / 409600f;
+                _shoreTimer = Mathf.Lerp(0.45f, 1.25f, size);
+                _nextShore = Time.unscaledTime + Mathf.Lerp(0.2f, 0.8f, size);
+                _shoreLeft = model.ShoreBudget;
+            }
+            if (_shoreLeft > 0)
+            {
+                // One step is spread over a few frames, and the islands wait until all of it is done.
+                int part = Mathf.Min(_shoreLeft, Mathf.Max(400, model.ShoreBudget / 8));
+                int done = Water.MoveShore(part);
+                _shoreLeft = done < part ? 0 : _shoreLeft - done;
+                if (_shoreLeft > 0)
+                {
+                    MapChunkManager chunks = World.world.map_chunk_manager;
+                    chunks._timer = Mathf.Max(chunks._timer, elapsed * 1.5f);
+                }
+            }
+        }
+
+        /// <summary>
+        /// In the zoomed out view every changed tile makes the game paint a large part of the map again. A few times
+        /// a second looks the same and costs far less, so the painting waits a moment while the flood runs.
+        /// </summary>
+        private static void CalmMapDrawing()
+        {
+            if (!Active || !MapBox.isRenderMiniMap() || Time.frameCount == _mapDrawFrame)
+            {
+                return;
+            }
+            float left = _nextMapDraw - Time.unscaledTime;
+            if (left > 0f)
+            {
+                World.world._redraw_timer = left;
+                return;
+            }
+            _nextMapDraw = Time.unscaledTime + Mathf.Lerp(0f, 0.25f, World.world.tiles_list.Length / 409600f);
+            _mapDrawFrame = Time.frameCount;
+            World.world._redraw_timer = -1f;
+        }
+
+        /// <summary>
+        /// Rain clouds live on when the sky changes, and their drops fill dry holes for good. They stop raining at
+        /// once and fade away.
+        /// </summary>
+        private static void StopRain()
+        {
+            BaseEffectController sky = World.world.stack_effects.get("fx_cloud");
+            if (sky == null)
+            {
+                return;
+            }
+            List<BaseEffect> clouds = sky.getList();
+            for (int i = sky.getActiveIndex() - 1; i >= 0; i--)
+            {
+                Cloud cloud = clouds[i] as Cloud;
+                if (cloud != null && cloud.asset != null && cloud.asset.drop_id == "rain")
+                {
+                    cloud._timer_action_1 = 1000f;
+                    cloud.startToDie();
+                }
             }
         }
 
@@ -436,6 +503,7 @@ namespace GreatFlood
             _target = Mathf.Max(0.05f, Water.Model.Level);
             Go(FloodPhase.Receding);
             SwitchAge(CalmAge);
+            StopRain();
             Texts.News("great_flood_news_receding", true, null);
         }
 
@@ -446,6 +514,7 @@ namespace GreatFlood
             Go(FloodPhase.None);
             Water = null;
             _landing = -1;
+            _shoreLeft = 0;
         }
 
         private static void Go(FloodPhase phase)
@@ -460,7 +529,7 @@ namespace GreatFlood
             if (_soundTimer <= 0f)
             {
                 _soundTimer = Randy.randomFloat(9f, 16f);
-                MusicBox.playSoundUI(Randy.randomBool() ? "event:/SFX/POWERS/Rain" : "event:/SFX/NATURE/RainCloudSpawn");
+                MusicBox.playSoundUI("event:/SFX/UNIQUE/SpawnCloud");
             }
         }
 
@@ -729,6 +798,7 @@ namespace GreatFlood
             _errors = 0;
             _unitAt = 0;
             _drainSpeed = 0f;
+            _shoreLeft = 0;
             Ark.Reset();
             Tsunami.Forget();
             Rainbow.Hide();

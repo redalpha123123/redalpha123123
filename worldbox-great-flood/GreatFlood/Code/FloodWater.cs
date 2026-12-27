@@ -146,9 +146,10 @@ namespace GreatFlood
             return AssetManager.tiles.get(_record.Names[_record.Main[tile]]);
         }
 
-        public void MoveShore()
+        /// <summary>Moves the shore line by at most this many tiles and returns how many it was.</summary>
+        public int MoveShore(int budget)
         {
-            _model.AdvanceShore(_model.ShoreBudget, _apply);
+            return _model.AdvanceShore(budget, _apply);
         }
 
         public void MoveDepth(float seconds)
