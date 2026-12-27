@@ -14,6 +14,13 @@ It needs Defilade and [DefiladeSE](https://www.nexusmods.com/defilade/mods/3).
 
 The campaign saves itself in `%APPDATA%\Godot\app_userdata\Defilade\ww2_world\`. To remove the mod, delete the folder in `Defilade\mods\`.
 
+## The first week
+
+- Choose a country, how hard the enemy is, and whether the war stays close to history or goes free. All 77 countries can be led ("Lead another country").
+- A turn is a week. Click an army, right-click the district it should go to, and press END TURN. Orders across the sea work the same way.
+- OPERATIONS prepares an attack; when it starts, you can fight the battle yourself in Defilade or leave it to the commander.
+- ADVISOR says what is urgent. The panel on the right names the aim of your country and how far away it is.
+
 ## Licence and credits
 
 - Code and text: Mozilla Public License 2.0 (see `LICENSE`), like the mod it is built on. The files under `mod/ww2_world/core`,
@@ -71,7 +78,12 @@ Tests (Godot 4.7, no Defilade needed):
 
 ```
 godot --headless --path mod/ww2_world --script res://tests/run_tests.gd        # rules of targets and raids
+godot --headless --path mod/ww2_world --script res://tests/test_world_war.gd  # sea, blocs, exile, aims, saves
+godot --headless --path mod/ww2_world --script res://tests/play_world.gd -- --players DEU,GBR --weeks 60     # plays like a player, checks every week
+godot --headless --path mod/ww2_world --script res://tests/war_report.gd -- --turns 290 --seed 1 --every 6   # the whole war without a player
 godot --headless --path mod/ww2_world --script res://tests/play_battles.gd     # whole battles through main.gd, with a stand-in for the game (tests/fake)
 godot --headless --path mod/ww2_world --script res://tests/play_saves.gd       # battles left in the middle and taken up again
 godot --headless --path mod/ww2_world --script res://tests/play_odd_turns.gd   # older saves, a save in the wrong second, another match in between
 ```
+
+The tests write into the same user folder: run them one after the other.
