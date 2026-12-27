@@ -159,7 +159,7 @@ func side_of(b: Dictionary) -> int:
 			best = x
 	return Layout.side_of(here.get("lonlat", []), w.regions[best].get("lonlat", [])) if best != "" else 0
 
-const SOVIET := ["RUS", "UKR", "BLR", "MDA", "GEO", "ARM", "AZE", "KAZ", "EST", "LVA", "LTU"]
+const SOVIET := ["SOV", "MNG"]        # countries whose towns are drawn as Soviet ones
 const STYLE := {"winter": 1, "spring": 0, "summer": 0, "autumn": 0}   # Defilade's match "style" (1 = snow)
 
 const STYLE_LETTER := {"winter": "W", "spring": "S", "summer": "S", "autumn": "S", "desert": "D"}

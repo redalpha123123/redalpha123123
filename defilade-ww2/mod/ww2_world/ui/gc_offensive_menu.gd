@@ -12,7 +12,6 @@ signal strike_launched(entry: Dictionary)
 
 const Tx := preload("../core/gc_text.gd")
 const Offensive := preload("../core/gc_offensive.gd")
-const Retell := preload("../core/gc_retell.gd")
 const Look := preload("gc_style.gd")
 const Say := preload("gc_say.gd")
 const Lang := preload("../core/gc_lang.gd")
@@ -906,7 +905,7 @@ func _chronicle(box: Control, entries: Array, height: int) -> void:
 		v = _v(sc, 1)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for e in (entries if height > 0 else entries.slice(-6)):
-		_text(v, Tx.t("turn %d: %s") % [int(e[0]), Retell.say(str(e[2]), campaign.world)], 13, {"good": GOOD, "bad": BAD, "order": GOLD}.get(e[1], DIM))
+		_text(v, Tx.t("turn %d: %s") % [int(e[0]), str(e[2])], 13, {"good": GOOD, "bad": BAD, "order": GOLD}.get(e[1], DIM))
 
 func _timeline(box: Control, op: Dictionary) -> void:
 	var t := Timeline.new()

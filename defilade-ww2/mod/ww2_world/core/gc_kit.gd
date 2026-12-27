@@ -3,12 +3,12 @@ extends RefCounted
 ## 1 "the East" (T-90, BMP-3, Grad). It gives the player the West unless the match config says otherwise (cfg.factions, one set for each team).
 
 const Strikes := preload("gc_strikes.gd")
+const Names := preload("gc_names.gd")
 const WEST := 0
 const EAST := 1
-const EASTERN_TOO := ["bashkir", "grey", "garrisons", "transnistria", "bd_caucasus"]
 
 static func of(country: String) -> int:
-	return EAST if country in Strikes.EASTERN or country in EASTERN_TOO else WEST
+	return EAST if Names.home_of(country) in Strikes.EASTERN else WEST        # a rising fights with what its country has
 
 static func factions(player: String, enemy: String) -> Array:
 	## [set of the player's team, set of the enemy's]. Two armies with the same set could not be told apart on the field:

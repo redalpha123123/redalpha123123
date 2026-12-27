@@ -13,7 +13,6 @@ signal changed                       # after every turn / battle / new campaign 
 
 const Tx := preload("../core/gc_text.gd")
 const Lang := preload("../core/gc_lang.gd")
-const Retell := preload("../core/gc_retell.gd")
 const MapView := preload("gc_map_view.gd")
 const Look := preload("gc_style.gd")
 const Say := preload("gc_say.gd")
@@ -601,7 +600,7 @@ func refresh() -> void:
 			continue
 		if str(e.get("kind", "")) == "offensive" and not (OffensiveMenu.sees(e, player)):
 			continue
-		lines.push_front("[color=%s]%s[/color]" % [GREY, Retell.say(str(e["text"]), w)])
+		lines.push_front("[color=%s]%s[/color]" % [GREY, str(e["text"])])
 		if lines.size() >= LOG_LINES:
 			break
 	t += "\n".join(lines)
@@ -652,7 +651,7 @@ func _turn_block() -> String:
 	var world := []
 	for e in turn_news:
 		var kind := str(e.get("kind", ""))
-		var tx := Retell.say(str(e.get("text", "")), w)
+		var tx := str(e.get("text", ""))
 		if kind == "decision" and str(e.get("faction", "")) == player:
 			continue   # the player's own answers
 		if kind == "offensive" and not OffensiveMenu.sees(e, player):

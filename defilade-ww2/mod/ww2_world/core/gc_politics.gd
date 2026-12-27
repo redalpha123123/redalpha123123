@@ -1,8 +1,8 @@
 extends RefCounted
 ## Politics of a country at war. What the government decides changes how its army fights:
 ##   COURSES    five lines of policy, each with two sides and a middle (0). They last until changed.
-##   promises   "we will take Donetsk by spring": a public word that a battle has to make good
-##   dilemmas   cards for the player after what happened at the front (data/world2026/politics.json, shown by gc_events)
+##   promises   "we will take Warsaw by October": a public word that a battle has to make good
+##   dilemmas   cards for the player after what happened at the front (politics.json next to the scenario, shown by gc_events)
 ## Everything ends in one sum per country, sum(fd, key): courses plus temporary effects. Its readers:
 ##   gc_offensive.doctrine   persist, need, meat, tries, intel, secrecy (added to the country's numbers)
 ##   gc_offensive.prep_speed prep          gc_logistics.params   repair, capacity, reach (added)
@@ -31,19 +31,19 @@ const COURSES := {
 		1: {"name": "General mobilisation", "text": "Almost everyone fit for service is called up. The companies have enough men, but the factories are short of workers.",
 			"fx": {"men": 0.35, "b_squads": 0.2, "works": -0.03, "stability": -0.35, "grief": 0.1}}}},
 	"works": {"name": "What the factories make", "options": {
-		-1: {"name": "Armour", "text": "The factories give priority to tanks and infantry fighting vehicles. Fewer shells are produced.",
+		-1: {"name": "Armour", "text": "The factories give priority to tanks and armoured vehicles. Fewer shells are produced.",
 			"fx": {"b_armour": 0.3, "b_guns": -0.25, "prep": -0.05}},
 		0: {"name": "A bit of everything", "text": "The orders are spread evenly.", "fx": {}},
-		1: {"name": "Shells and drones", "text": "The factories give priority to shells and drones. Tank repairs are put off.",
+		1: {"name": "Guns and shells", "text": "The factories give priority to guns, shells and observation aircraft. Tank repairs are put off.",
 			"fx": {"b_guns": 0.3, "b_armour": -0.25, "intel": 0.08}}}},
 	"word": {"name": "What people may know", "options": {
-		-1: {"name": "A free press", "text": "Journalists work at the front. The allies trust our reports, but the enemy also learns from them.",
+		-1: {"name": "A free press", "text": "War correspondents work at the front. The allies trust our reports, but the enemy also learns from them.",
 			"fx": {"aid": 0.2, "secrecy": -0.15, "grief": 0.2, "stability": 0.1}},
 		0: {"name": "Military censorship", "text": "No maps, no names, the rest may be written.", "fx": {}},
-		1: {"name": "Official statements only", "text": "Television carries only official statements. Losses are not mentioned, and the allies demand explanations.",
+		1: {"name": "Official statements only", "text": "Newspapers, radio and newsreels carry only official statements. Losses are not mentioned, and the allies demand explanations.",
 			"fx": {"secrecy": 0.2, "grief": -0.3, "aid": -0.12, "stability": -0.1}}}},
 	"friends": {"name": "Whom the staff listens to", "options": {
-		-1: {"name": "With the allies", "text": "The allies share satellite images and send advisers. They may ask us to stop an operation that is failing.",
+		-1: {"name": "With the allies", "text": "The allies share their intelligence and send military missions. They may ask us to stop an operation that is failing.",
 			"fx": {"aid": 0.2, "intel": 0.2, "persist": -0.15, "need": 4.0, "prep": -0.05}},
 		0: {"name": "Allies are informed", "text": "They learn about the attack a day before.", "fx": {}},
 		1: {"name": "Our own way", "text": "Nobody is asked and nobody is warned.",
@@ -190,7 +190,7 @@ func can_promise(f: String, region: String) -> Dictionary:
 		return {"ok": false, "text": Tx.one(Tx.t("Nobody would believe a new promise yet: %d weeks") % left)}
 	if not w.at_war(f, w.regions[region]["owner"]):
 		return {"ok": false, "text": Tx.t("The enemy does not hold it")}
-	return {"ok": true, "text": Words.pick("Глава государства выступит по телевидению и пообещает взять город к названному сроку. Если обещание будет выполнено, поддержка вырастет, а союзники увеличат помощь. При неудаче доверие к правительству снизится. О планах узнает и противник.", "The head of state will appear on television and promise to take the city by the date named. If the promise is kept, support will grow and the allies will increase their aid. If it fails, trust in the government will fall. The enemy will learn of the plans too.")}
+	return {"ok": true, "text": Words.pick("Глава государства выступит по телевидению и пообещает взять город к названному сроку. Если обещание будет выполнено, поддержка вырастет, а союзники увеличат помощь. При неудаче доверие к правительству снизится. О планах узнает и противник.", "The head of the government will speak on the radio and promise to take the city by the date named. If the promise is kept, support will grow and the allies will increase their aid. If it fails, trust in the government will fall. The enemy will learn of the plans too.")}
 
 func promise(f: String, region: String, weeks: int) -> Dictionary:
 	var chk := can_promise(f, region)
@@ -220,7 +220,7 @@ func _check_promise(f: String) -> void:
 	_stat(f, PROMISE_KEPT if kept else PROMISE_BROKEN)
 	sim.allies.happened(f, "kept" if kept else "broken")
 	add_mod(f, "aid", PROMISE_AID if kept else -PROMISE_AID, 8, "promise")
-	w.note("politics", (Tx.t("%s: the promise has been kept, and our troops have taken %s. Festive concerts were held in the cities.") if kept else Tx.t("%s: the promised date has passed, and the enemy still holds %s. The opposition and the allies demand explanations.")) \
+	w.note("politics", (Tx.t("%s: the promise has been kept, and our troops have taken %s. Crowds celebrated in the streets of the cities.") if kept else Tx.t("%s: the promised date has passed, and the enemy still holds %s. The opposition and the allies demand explanations.")) \
 		% [w._fname(f), r["name"]], {"faction": f, "region": p["region"]})
 
 func _stat(f: String, d: Dictionary) -> void:

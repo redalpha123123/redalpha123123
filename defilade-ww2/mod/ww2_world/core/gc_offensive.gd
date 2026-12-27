@@ -1,6 +1,6 @@
 extends RefCounted
 ## Military operations: an attack on a country's defended land is prepared for weeks before it starts.
-## (Special and hybrid operations are another thing: gc_ops.gd.)
+## (What agents do in secret is another thing: gc_ops.gd.)
 ##
 ##   prep    troops gather in the staging region, supplies pile up in the depot behind it, readiness grows
 ##   ready   the player's operation waits for the word (AI operations and automatic ones start by themselves)
@@ -11,7 +11,7 @@ extends RefCounted
 ## Then the command decides, by country and commander: call it off, postpone, attack anyway, or send
 ## infantry waves without armour. The consequences are the same for everyone; only the way in differs:
 ##   the player plans by hand (plan(), act()) and answers when an operation is in trouble ("ask");
-##   AI countries run on numbers: data/world2026/doctrine.json, one row of parameters per country.
+##   AI countries run on numbers: data/world1939/doctrine.json, one row of parameters per country.
 ## Politics plugs in through adjust(country, key, delta) (event effect "doctrine").
 ## Own random generator: rolls depend on the seed, the turn and the operation, not on the order of calls.
 
@@ -22,7 +22,7 @@ const SEEN := 30.0                # enemy intel on the operation: troops gather 
 const AIM := 60.0                 # ... the target and the depot are known (a decoy still fools it)
 const PLAN := 90.0                # ... the date, the forces and the real target
 const PLANS := {
-	"breakthrough": {"name": "Armoured breakthrough", "text": "Tanks and infantry fighting vehicles break through the defences. The plan suits dry weather and frost, needs a lot of fuel, and is hard to conceal.",
+	"breakthrough": {"name": "Armoured breakthrough", "text": "Tanks and motorised infantry break through the defences. The plan suits dry weather and frost, needs a lot of fuel, and is hard to conceal.",
 		"attack": 0.0, "armour": 0.30, "loss": 1.0, "stores": 1.3, "detect": 1.25},
 	"fires": {"name": "Fire wave", "text": "Artillery shells the fortifications, and then the infantry advances. Losses are lower, but a great many shells are needed.",
 		"attack": 0.07, "armour": 0.0, "loss": 0.85, "stores": 1.6, "detect": 1.1},
@@ -39,13 +39,13 @@ const NAMES := ["Thunder", "Granite", "Falcon", "Amber", "High Tide", "Harvest",
 	"Comet", "Anvil", "Horizon", "Iron Rain", "White Owl", "Long Road", "Ember"]
 ## The player's measures: own operations / a discovered enemy one. Each once a turn per operation.
 const ACTIONS := {
-	"recon": {"name": "Reconnaissance", "supply": 40.0, "text": "Drones map the target's trenches: the assault gets stronger."},
+	"recon": {"name": "Reconnaissance", "supply": 40.0, "text": "Aircraft photograph the target's trenches and patrols bring in prisoners: the assault gets stronger."},
 	"camouflage": {"name": "Camouflage", "supply": 50.0, "text": "Nets, night marches, radio silence: the enemy sees less."},
 	"stockpile": {"name": "Extra convoys", "supply": 80.0, "text": "The troops will be ready sooner, but the traffic is noticed."},
-	"cover": {"name": "Air defence cover", "supply": 90.0, "text": "Strikes on the staging area and the depot are shot down more often."},
+	"cover": {"name": "Anti-aircraft cover", "supply": 90.0, "text": "Raids on the staging area and the depot are driven off more often."},
 }
 const COUNTER := {
-	"scout": {"name": "Uncover the plan", "supply": 50.0, "text": "More drones and agents: we learn the target and the date."},
+	"scout": {"name": "Uncover the plan", "supply": 50.0, "text": "More reconnaissance flights, radio intercepts and agents: we learn the target and the date."},
 	"brace": {"name": "Brace the defence", "supply": 100.0, "text": "Mines will be laid and new fortifications built in the region where the attack is expected."},
 }
 const BASE_PREP := 25.0
@@ -591,7 +591,7 @@ func act(id: String, action: String, f := "") -> Dictionary:
 			return {"ok": true, "text": Words.pick("Эшелоны разгрузили за ночь. Войска почти собрались." if readiness(op) >= 65.0 else "Эшелоны разгрузили за ночь. Подготовка пошла быстрее.", "The trains were unloaded overnight. The troops are nearly ready." if readiness(op) >= 65.0 else "The trains were unloaded overnight. The preparation goes faster.")}
 		"cover":
 			op["cover"] = minf(0.4, float(op["cover"]) + 0.2)
-			return {"ok": true, "text": Tx.t("Air defence covers the staging area")}
+			return {"ok": true, "text": Tx.t("Anti-aircraft guns cover the staging area")}
 		"scout":
 			op["intel"][who] = minf(100.0, seen_by(op, who) + 22.0 * intel_rating(who))
 			return {"ok": true, "text": Words.pick("Их план у нас почти весь" if seen_by(op, who) >= 90.0 else ("Разведка поняла общий замысел" if seen_by(op, who) >= 60.0 else "Разведка принесла первые обрывки"), "We have nearly all of their plan" if seen_by(op, who) >= 90.0 else ("Reconnaissance sees the outline" if seen_by(op, who) >= 60.0 else "Reconnaissance has brought the first scraps"))}

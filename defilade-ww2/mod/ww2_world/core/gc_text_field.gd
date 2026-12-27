@@ -31,7 +31,7 @@ const RU := {
 	" They do not know we are here.": " Они не знают, что мы здесь.",
 	"Their camp. Destroy it and come home.": "Их лагерь. Уничтожить и вернуться.",
 	"They halt here. Wait, then hit them.": "Здесь они остановятся. Ждать, потом бить.",
-	"Drones have mapped it: %d squads, %d trench lines.": "Данные с дронов: отрядов %d, линий окопов %d.",
+	"Our airmen have photographed it: %d squads, %d trench lines.": "Данные с дронов: отрядов %d, линий окопов %d.",
 	"Their mortars.": "Их миномёты.",
 	"Nobody has seen what is in there.": "Что там внутри, никто не видел.",
 	"Reconnaissance: the second wave comes from the east.": "Разведка: вторая волна придёт с востока.",
