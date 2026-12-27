@@ -36,6 +36,17 @@ func go_on(was: Dictionary) -> void:
 	_most = was["most"]
 	_looked = was["looked"]
 
+static func new_numbers(was: Dictionary, units: Array) -> void:
+	## A save that counts its units anew: the old numbers mean nobody, so whether a garrison lives is asked by its group. Of the tanks burnt so far
+	## only the number stays.
+	var came := 0
+	for m in was["most"].values():
+		came += int(m[1]) if m.size() > 2 else 0
+	var now: int = units.filter(func(u): return int(u["side"]) == 1 and int(u["kind"]) == TANK).reduce(func(n, u): return n + int(u["hulls"]), 0)
+	was["most"] = {-1: [0, maxi(0, came - now), TANK]}
+	for x in was["all"]:
+		x["ids"] = []
+
 func open() -> Array:
 	return all.filter(func(x): return x["state"] == "open")
 

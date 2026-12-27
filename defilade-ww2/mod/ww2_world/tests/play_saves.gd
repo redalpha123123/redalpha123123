@@ -2,6 +2,7 @@ extends "res://tests/play_battles.gd"
 ## Leaves battles in the middle and takes them up again, through main.gd and the stand-in for the game (tests/fake): Defilade's save keeps the
 ## field, core/gc_hold.gd the rest. godot --headless --path . --script res://tests/play_saves.gd
 ## In parts, side by side: -- player | officers | other
+## The odd turns, one by one: tests/play_odd_turns.gd.
 ## What it cannot show: whether Defilade itself offers SAVE GAME in one of our missions, and what exactly its save brings back.
 
 const Hold := preload("res://core/gc_hold.gd")
@@ -84,9 +85,22 @@ func _play(seconds: int) -> void:
 		main._watch_battle()
 
 func _wait(seconds: int) -> void:
+	## A match that has just been loaded runs, or the mod does not take it up. Its clock is put back afterwards: the result is compared with a
+	## battle nobody left.
+	var ran := 0.0
 	for i in seconds:
+		var sy = api.game.sys()
+		if sy != null and main._phase == "menu":
+			sy.t += 0.5
+			ran += 0.5
+		elif sy != null and ran > 0.0:
+			sy.t -= ran
+			ran = 0.0
 		main._tick()
 		await process_frame
+
+func _targets() -> Array:
+	return main._aims.watch.all.map(func(x): return [x["kind"], x["state"], x["hidden"]]) if main._aims != null else []
 
 func _to_the_end() -> Dictionary:
 	_play(1500)
@@ -160,12 +174,14 @@ func _new_numbers() -> void:
 	main._take_command(true)
 	_play(200)
 	var came: Dictionary = main._battle["men_start"].duplicate()
+	var held := _targets()
 	var saved = api.game.save_game(true)
 	api.game.quit_to_menu()
 	await _wait(5)
 	api.game.load_game(saved)
-	await _wait(2)
+	await _wait(4)
 	check(main._battle.get("men_start", {}) == came, "new numbers: %s came before, %s now" % [came, main._battle.get("men_start", {})])
+	check(_targets() == held, "new numbers: the targets were %s, now %s" % [held, _targets()])
 	await _stop()
 
 func _left_for_good() -> void:

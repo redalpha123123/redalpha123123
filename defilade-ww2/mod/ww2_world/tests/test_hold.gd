@@ -40,11 +40,42 @@ func test_the_state_is_found_by_the_clock() -> void:
 	eq(h["state"]["roster"], {4: {"side": 0, "who": {12: true}}}, "numbers stay numbers")
 	eq(h["mission"]["at"], Vector2(1, 2), "the mission")
 	near(Hold.read(DIR, n)["state"]["t"], 30.6, 0.01, "the last one of all")
-	# The player loads 20 s and fights on: from now on his new past counts, and the old save of 30 s still finds the old one.
-	Hold.note(DIR, n, 20.6, {"t": 20.6, "again": true})
-	check(Hold.read(DIR, n, 21.0)["state"].get("again", false), "the later line of the same second")
-	check(not Hold.read(DIR, n, 31.0)["state"].has("again"), "the later moment")
 	eq(Hold.waits_for(w, h), w.pending_battles[0], "the battle, not the raid")
+
+func test_two_runs_through_the_same_minutes() -> void:
+	## The player loads the save of 20 s and fights on. Whose is a save of 38 s?
+	_clean()
+	_begin()
+	var n := "gc_t3_DE-05_xa1"
+	var men := func(a: int, b: int, more := {}) -> Dictionary:
+		var f := {1: [0, a, 0], 2: [100, b, 0]}
+		f.merge(more)
+		return f
+	for x in [[1.0, 9, 9], [11.0, 9, 9], [21.0, 9, 9], [31.0, 9, 3], [36.0, 9, 0], [46.0, 9, 0]]:
+		Hold.note(DIR, n, x[0], {"run": 1, "t": x[0], "field": men.call(x[1], x[2])}, 1)
+	eq(Hold.read(DIR, n, 20.0)["runs"], 1, "one run so far")
+	for x in [[20.4, 9, 9], [30.4, 7, 9], [40.4, 6, 9]]:
+		Hold.note(DIR, n, x[0], {"run": 2, "t": x[0], "field": men.call(x[1], x[2])}, 2)
+	var h := Hold.read(DIR, n, 38.0, men.call(7, 9))
+	eq([h["runs"], h["state"]["run"], h["t"]], [2, 2, 30.4], "nine of them stand: the second run, though the first has a later line")
+	h = Hold.read(DIR, n, 38.0, men.call(9, 0))
+	eq([h["state"]["run"], h["t"]], [1, 36.0], "none of them: a save of the first run")
+	h = Hold.read(DIR, n, 38.0, men.call(9, 0, {3: [0, 5, 0]}))
+	eq(h["state"]["run"], 1, "a squad neither run knows changes nothing")
+	h = Hold.read(DIR, n, 38.0)
+	eq(h["state"]["run"], 2, "nothing to tell them apart: the latest")
+	h = Hold.read(DIR, n, 38.0, {71: [0, 9, 0], 72: [100, 0, 0]})
+	eq(h["state"]["run"], 2, "new numbers: the latest")
+	h = Hold.read(DIR, n, 58.0, men.call(9, 0))
+	eq([h["state"]["run"], h["t"]], [1, 46.0], "only the first run went that far")
+	h = Hold.read(DIR, n, 15.0, men.call(9, 9))
+	eq([h["state"]["run"], h["t"]], [1, 11.0], "before the second began")
+	# A squad that came only in the first run is no reason to count its men in the second.
+	Hold.note(DIR, n, 21.0, {"run": 3, "field": men.call(9, 9)}, 3)
+	Hold.note(DIR, n, 29.0, {"run": 3, "field": men.call(9, 9, {3: [0, 5, 0]})}, 3)
+	Hold.note(DIR, n, 39.0, {"run": 3, "field": men.call(9, 9, {3: [0, 5, 0]})}, 3)
+	eq(Hold.read(DIR, n, 31.0, men.call(7, 9))["state"]["run"], 2, "the squad is not there")
+	eq(Hold.read(DIR, n, 31.0, men.call(9, 9, {3: [0, 5, 0]}))["state"]["run"], 3, "the squad is there")
 
 func test_a_file_cut_off() -> void:
 	_clean()
@@ -94,16 +125,26 @@ func test_new_numbers_for_the_units() -> void:
 	Mission.enlist(r, now)
 	eq(Mission.fielded(r), {"BLUE": 11, "RED": 5}, "everybody who came is still counted once")
 	eq(Mission.gear(r, now)["BLUE"], {"tank": [2, 1]}, "and the burnt tank")
+	# One man of a crew is dead, the tank stands.
+	r = Hold.recount({2: {"side": 0, "kind": 5, "who": {}, "men": 3, "hulls": 1}}, [{"id": 102, "side": 0, "kind": 5, "men": 2, "hulls": 1, "who": []}])
+	Mission.enlist(r, [{"id": 102, "side": 0, "kind": 5, "men": 2, "hulls": 1, "who": []}])
+	eq([Mission.fielded(r)["BLUE"], Mission.gear(r, [{"id": 102, "side": 0, "kind": 5, "men": 2, "hulls": 1, "who": []}])["BLUE"]], [3, {"tank": [1, 1]}], "a dead gunner is no lost tank")
 
 class Net extends RefCounted:
 	var supply := [300.0, 500.0]
 	var ready := 2
+	var one := 2                # the store of the plain strikes
 	func _get(_p): return null
-	func strikes_ready(_s): return ready
+	func strikes_ready(_s): return one
 	func jets_ready(_s): return ready
 	func jdams_ready(_s): return ready
 	func mines_ready(_s): return ready
 	func napalms_ready(_s): return ready
+	func stock_strike(_s, k): one += k
+	func stock_jet(_s, k): ready += k
+	func stock_jdam(_s, _k): pass
+	func stock_mines(_s, _k): pass
+	func stock_napalm(_s, _k): pass
 
 class Eco extends RefCounted:
 	var stock := [{"supply": 300.0, "manpower": 0.0}, {"supply": 500.0, "manpower": 0.0}]
@@ -118,6 +159,9 @@ func test_loading_makes_nobody_richer() -> void:
 	eq(r._money, 300.0, "the game's purse is the later one")
 	eq(r._theirs, 500.0, "theirs too")
 	eq([r.strikes_left, r.flown, r.called], [2, 3, {3: "rifles"}], "what was called stays called")
+	r._net.one = 1
+	r._go_on({"called": {}, "money": 420.0, "theirs": 600.0, "strikes": 2, "flown": 3})
+	eq([r.strikes_left, r.flown], [1, 4], "one has flown between the note and the save")
 	r._net.supply = [9000.0, 9000.0]
 	r._eco.stock[0]["supply"] = 9000.0
 	r._go_on({"called": {}, "money": 420.0, "theirs": 600.0, "strikes": 2, "flown": 3})

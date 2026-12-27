@@ -151,6 +151,8 @@ func _go_on(was: Dictionary) -> void:
 	_theirs = minf(float(was["theirs"]), float(_net.get("supply")[1]))
 	strikes_left = int(was["strikes"])
 	flown = int(was["flown"])
+	if STRIKES.any(func(s): return int(_net.call(s[0], 0)) == strikes_left):
+		_strikes()              # the save has its stores, and one that is lower than the others has flown since the note
 
 func _in_queue() -> Array:
 	return _eco.get("queue")[0].map(func(q): return [int(q["def"]), float(q["paid"].get("supply", 0.0))])

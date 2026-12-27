@@ -39,11 +39,12 @@ the enemy really has there, so nobody is added but a truck at a dump or an airfi
 ## Leaving a battle and coming back to it
 
 Defilade can save in the middle of a battle: Esc, SAVE GAME, and later SINGLE PLAYER, SAVED GAMES. That save keeps the field. What the war on the
-map needs (who came to the field, who surrendered, the purse, the targets, the officers' plan) the mod notes every ten seconds of the battle in
-`user://ww2_world/held/`.
+map needs (who came to the field, who surrendered, the purse, the targets, the officers' plan) the mod notes in `user://ww2_world/held/`, every ten
+seconds of the battle and whenever something happens that counts on the map.
 
 - A battle that is left is not decided. It waits on the map until its save is loaded, it is fought again from the start, or the commander gets it.
 - When a save is loaded, the mod finds the moment it was made and goes on from there. The result counts on the map.
+- Older saves of the same battle work too. If the same minutes were fought twice, the units in the save tell which of the two it belongs to.
 - A save of a battle that has been decided already opens, but changes nothing any more, and the game says so.
 
 `core/gc_hold.gd` keeps the notes, `main.gd` (battles that wait) uses them. Not yet seen in the real game: whether SAVE GAME is offered in one of our
@@ -72,4 +73,5 @@ Tests (Godot 4.7, no Defilade needed):
 godot --headless --path mod/ww2_world --script res://tests/run_tests.gd        # rules of targets and raids
 godot --headless --path mod/ww2_world --script res://tests/play_battles.gd     # whole battles through main.gd, with a stand-in for the game (tests/fake)
 godot --headless --path mod/ww2_world --script res://tests/play_saves.gd       # battles left in the middle and taken up again
+godot --headless --path mod/ww2_world --script res://tests/play_odd_turns.gd   # older saves, a save in the wrong second, another match in between
 ```

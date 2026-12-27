@@ -114,6 +114,8 @@ func go_on(was: Dictionary) -> void:
 	## A battle that waited goes on (core/gc_hold.gd): the list and the marks as they were. The orders themselves are in the game's save.
 	watch.go_on(was)
 	for i in watch.all.size():
+		if _marks.has(i) and is_instance_valid(_marks[i]):
+			_marks[i].visible = not watch.all[i]["hidden"]
 		if watch.all[i]["state"] != "open":
 			_fell(i, watch.all[i])
 	refresh()
