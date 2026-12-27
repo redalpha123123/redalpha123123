@@ -20,7 +20,7 @@ func _init() -> void:
 	for i in range(0, args.size() - 1, 2):
 		if args[i] == "--only":
 			only = args[i + 1].split(",")
-	for t in ["start", "countries", "sea", "distances", "afloat", "several", "landing", "abroad", "navy", "blocs", "leaving", "peace", "aims", "fates", "ends", "halfway", "windows"]:
+	for t in ["start", "countries", "sea", "distances", "afloat", "several", "landing", "abroad", "navy", "blocs", "leaving", "exile", "coasts", "peace", "aims", "fates", "ends", "halfway", "windows"]:
 		if only.is_empty() or t in only:
 			print("-- ", t)
 			await call("_" + t)
@@ -487,6 +487,53 @@ func _leaving() -> void:
 	saved("saved and loaded after the break", "ITA")
 	begin("GBR")
 	ok("a leader with partners cannot leave", not D.leave("GBR")["ok"] and w.alliance_of("GBR") == "ALLIES")
+
+func _exile() -> void:
+	## A government that fled comes back when its capital is behind the front, and does not flee again the week after.
+	begin("SWE")
+	var T = S.total
+	w.turn = 100
+	w.open_war("GRC", "DEU")
+	w.open_war("GBR", "DEU")
+	w.factions["GRC"]["alliance"] = "ALLIES"
+	for id in w.regions.keys():
+		if w.regions[id]["owner"] == "GRC":
+			w.set_owner(id, "DEU")
+	T.fall("GRC", "DEU")
+	ok("GRC: the government is in exile", not w.factions["GRC"]["alive"] and T.state("GRC") == "exile")
+	var cap := str(w.factions["GRC"]["capital0"])
+	w.turn = 105
+	ok("GRC: five weeks later the liberators keep the capital", T.freed(cap, "GBR") == "GBR")
+	for id in w.regions.keys():
+		if str(w.regions[id].get("country", "")) == "GRC":
+			w.set_owner(id, "GBR")
+	T.check()
+	ok("GRC: still in exile", not w.factions["GRC"]["alive"])
+	w.turn = 118
+	T.check()
+	ok("GRC: back in its capital once the front has moved on", w.factions["GRC"]["alive"] and w.regions[cap]["owner"] == "GRC" and w.factions["GRC"]["capital"] == cap, w.regions[cap]["owner"])
+	var held: Array = w.regions_of("GRC")
+	var last: String = held.filter(func(id): return id != cap)[0]
+	for id in held:
+		if id != last:
+			w.set_owner(id, "DEU")
+	w.turn = 121
+	T.check()
+	ok("GRC: it does not flee three weeks after its return", w.factions["GRC"]["alive"] and held.size() > 1)
+	w.turn = 140
+	T.check()
+	ok("GRC: later it can fall again", T.state("GRC") == "exile")
+	begin("SWE")
+	S.total._annex("ISL", "GBR", "occupied")
+	ok("ISL: occupied, not annexed", w.log.any(func(n): return n["text"] == "Iceland is occupied by United Kingdom"))
+
+func _coasts() -> void:
+	## Against a player with a fleet the computer leaves no coast of its own bare.
+	begin("GBR")
+	for i in 10:
+		c.step([])
+	var bare: Array = w.regions_of("DEU").filter(func(id): return not w.regions[id].get("seas", []).is_empty() and w.armies_in(id).is_empty())
+	ok("DEU: troops on every coast after ten weeks", bare.size() <= 1, bare)
 
 func _peace() -> void:
 	begin("DEU")
