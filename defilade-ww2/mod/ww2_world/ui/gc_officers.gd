@@ -16,6 +16,14 @@ const WANTED := ["ifv", "tanks", "rifles", "at", "mg"]
 var dug := {}                    # what has been staked: "ours", "theirs"
 var _next := 0.0
 
+func keep() -> Dictionary:
+	## For a battle that waits (core/gc_hold.gd).
+	return {"dug": dug, "next": _next}
+
+func go_on(was: Dictionary) -> void:
+	dug = was["dug"]
+	_next = float(was["next"])
+
 static func line(side: int, ahead := AHEAD) -> PackedVector2Array:
 	## Before the objective, towards the quarter `side`; in metres of the scene.
 	var out := PackedVector2Array()

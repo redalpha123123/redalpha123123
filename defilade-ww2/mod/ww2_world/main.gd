@@ -11,6 +11,7 @@ extends Node
 ##   auto.json      optional automation: {"open": true, "turns": n, "fight": true, "shots": false, "speed": 1}
 ##   journal/*.txt  one text file for every session (core/gc_journal.gd), the last 30 stay
 ##   packs/*.zip    generated missions, mounted with api.mount_pack()
+##   held/*.held    battles that have begun and are not decided (core/gc_hold.gd): the player saved in the middle and comes back
 ##   strikes/*.reel clips of the strikes filmed on this computer (ui/gc_film.gd)
 
 var MOD_DIR := "user://mods/ww2_world/"   # the real folder comes from DefiladeSE in _mod_init
@@ -18,6 +19,8 @@ const OUT := "user://ww2_world"
 const SAVE := OUT + "/campaign.json"
 const LOG := "[ww2_world] "
 const FRONTS := ["user://campaigns/mission.json", "user://campaigns/front.json"]      # Defilade's own file of the match: missions have had their own since 0.1.274
+const HELD := OUT + "/held"
+const AWAY := 3                    # seconds without our field before the battle counts as left
 var PLAYER := "DEU"                       # settings.json "player"
 var SCENARIO := "world1939/scenario.json"  # settings.json "scenario"
 const BUTTON := "WORLD WAR II"
@@ -59,6 +62,7 @@ var _in_match := false
 var _looked := false
 var _look_override := {}
 var _standing := [0, 0]            # men on their feet, ours and theirs (the war file of the game keeps the dead until the battle is over)
+var _met := ""                      # the mission of the match that runs without us and that we have looked at already (_pick_up)
 var _bodies := []                   # men and machines on the field, found once a second (_wounded_men)
 
 func _mod_init(api) -> void:
@@ -82,8 +86,8 @@ func _mod_init(api) -> void:
 	if Campaign == null or Mission == null or Screen == null:
 		_api.log_warn(LOG + "core scripts missing under " + ProjectSettings.globalize_path(MOD_DIR))
 		return
-	_drop_old_packs()
 	_load_or_new()
+	_keep_packs()
 	_api.on("match_started", func(_g): _in_match = true)
 	_api.on("match_ended", func(_g): _in_match = false)
 	var t := Timer.new()
@@ -134,11 +138,19 @@ func _new_campaign(seed: int) -> void:
 	_save()
 	_api.log_info(LOG + "new campaign, seed %d" % seed)
 
-func _drop_old_packs() -> void:
-	## Generated missions of earlier sessions: nothing needs them once their battle is over.
+func _keep_packs() -> void:
+	## A battle that waits needs its mission when Defilade loads the save, and so may a save of a battle long decided: the latest stay and are mounted.
+	var Hold = load(MOD_DIR + "core/gc_hold.gd")
+	var held: Array = Hold.sweep(HELD, campaign.world)
+	var keep: Array = Hold.packs_to_keep(OUT + "/packs", held)
 	for f in DirAccess.get_files_at(OUT + "/packs"):
-		if f.begins_with("ww2_t") and f.ends_with(".zip"):
+		if f in keep:
+			_api.mount_pack(OUT + "/packs/" + f, true)
+		elif Hold.ours(f) and f.ends_with(".zip"):
 			DirAccess.remove_absolute(OUT + "/packs/" + f)
+	if not held.is_empty():
+		_api.log_info(LOG + "battles that wait: %s" % ", ".join(held))
+		_tell_it_waits(str(campaign.world.regions[Hold.read(HELD, held[0])["region"]]["name"]))
 
 func _save() -> void:
 	campaign.world.save_json(SAVE)
@@ -284,6 +296,8 @@ func _fight_next() -> void:
 		return
 	var b: Dictionary = pending[0]
 	var order: Dictionary = b["order"]
+	var Hold = load(MOD_DIR + "core/gc_hold.gd")
+	order["name"] = Hold.fresh_name(str(order["name"]), int(Time.get_unix_time_from_system()))
 	order["kits"] = load(MOD_DIR + "core/gc_kit.gd").factions(_countries(b)[0], _countries(b)[1])
 	var ours := str(b.get("player", campaign.player))
 	order["purse"] = load(MOD_DIR + "core/gc_purse.gd").of(campaign.world, b, ours, campaign.sim.logistics.army_level)
@@ -318,10 +332,9 @@ func _fight_next() -> void:
 		cfg.set("factions", order["kits"])
 	cfg.set("campaign_continue", false)
 	cfg.set("campaign_start", "onemap")
-	_battle = {"region": b["region"], "order": order, "men_start": {}, "roster": {}, "captives": {"BLUE": {}, "RED": {}}, "ended_at": -1.0, "started_ms": Time.get_ticks_msec(), "goals": Mission.goals(mission),
-		"sides": _countries(b),
-		"plan": load(MOD_DIR + "core/gc_lead.gd").plan(mission), "player_first": load(MOD_DIR + "core/gc_lead.gd").player_leads_first(mission),
-		"mission": mission, "finish": {}, "holes": Ground.holes(mission, order), "sky": str(order.get("field", {}).get("weather", campaign.sim.weather.at(b["region"])))}
+	_battle = _new_battle(b, mission)
+	if not Hold.begin(HELD, campaign.world, b, order, mission):
+		_api.log_warn(LOG + "cannot write to " + HELD + ", this battle cannot be left and taken up again")
 	_battle["hidden"] = load(MOD_DIR + "ui/gc_rear.gd").hide(order, mission)
 	_battle["room"] = load(MOD_DIR + "ui/gc_rear.gd").room_now()
 	_phase = "battle"
@@ -334,6 +347,13 @@ func _fight_next() -> void:
 	if _journal != null:
 		_journal.battle_start(order)
 	g.call("_start_match", cfg)
+
+func _new_battle(b: Dictionary, mission: Dictionary) -> Dictionary:
+	var order: Dictionary = b["order"]
+	return {"region": b["region"], "order": order, "men_start": {}, "roster": {}, "captives": {"BLUE": {}, "RED": {}}, "ended_at": -1.0, "started_ms": Time.get_ticks_msec(), "goals": Mission.goals(mission),
+		"sides": _countries(b),
+		"plan": load(MOD_DIR + "core/gc_lead.gd").plan(mission), "player_first": load(MOD_DIR + "core/gc_lead.gd").player_leads_first(mission),
+		"mission": mission, "finish": {}, "holes": Ground.holes(mission, order), "sky": str(order.get("field", {}).get("weather", campaign.sim.weather.at(b["region"])))}
 
 func _plain_cfg(g: Object, cfg: Object) -> void:
 	## After a battle the game's current cfg describes the menu's backdrop scene, not a match.
@@ -443,6 +463,8 @@ func _wounded_men() -> Dictionary:
 
 func _watch_battle() -> void:
 	var ws = _mission_system()
+	if float(_battle["ended_at"]) < 0.0 and _left(ws):
+		return
 	if ws == null:
 		if Time.get_ticks_msec() - int(_battle["started_ms"]) > 120000:
 			_api.log_warn(LOG + "no mission system after 2 min, falling back to auto-resolve")
@@ -457,16 +479,8 @@ func _watch_battle() -> void:
 			_battle["captives"] = {"BLUE": {}, "RED": {}}       # the captives of the match before are none of ours
 			Mission.not_ours(_bodies)
 			_look_at_troops()
-			_lead.visible = true
-			_take_command(_battle["player_first"])
-			_show_panels()
-			_mark_goals()
-			_side_targets(ws[1])
-			_task_card()
-			_quit.text = load(MOD_DIR + "core/gc_text.gd").t("End the battle")
-			_quit.visible = true
+			_dress(ws, _battle["player_first"])
 			_dig_holes()
-			_weather(ws[0])
 			_battle["officers"] = load(MOD_DIR + "ui/gc_officers.gd").new()
 			_battle["rear"] = load(MOD_DIR + "ui/gc_rear.gd").start(_api.get_game(), ws[0], _battle["order"])
 			if _battle["rear"] == null and not _battle["order"]["purse"].is_empty():
@@ -492,6 +506,7 @@ func _watch_battle() -> void:
 		Mission.enlist(_battle["roster"], raw["units"])
 		_battle["men_start"] = Mission.fielded(_battle["roster"])
 		_name_men()
+		_note_battle(float(raw["t"]))
 		if _journal != null:
 			var hud = _api.get_game().get("hud")
 			_journal.battle_tick(raw, _standing, hud.get("ui_on") if hud is Object else "none")
@@ -550,6 +565,18 @@ func _watch_battle() -> void:
 			_api.log_info(LOG + "battle over: %s (%s), surrendered: %s" % [ended, raw["why"], raw["captured"]])
 		elif Time.get_ticks_msec() - int(_battle["ended_at"]) > 5000:
 			_leave_match()
+
+func _dress(ws: Array, mine: bool) -> void:
+	## Our buttons, lists and names over the field, and its weather.
+	_lead.visible = true
+	_take_command(mine)
+	_show_panels()
+	_mark_goals()
+	_side_targets(ws[1])
+	_task_card()
+	_quit.text = load(MOD_DIR + "core/gc_text.gd").t("End the battle")
+	_quit.visible = true
+	_weather(ws[0])
 
 func _hands_up() -> void:
 	## Defilade's own surrender (units/soldier.gd): they drop their weapons, raise their hands and are led off.
@@ -877,10 +904,10 @@ func _mark_goals() -> void:
 		l.pixel_size = 0.06
 		l.modulate = Color(1.0, 0.86, 0.5)
 		c.add_child(l)          # goes away with the match
+		l.add_to_group(load(MOD_DIR + "ui/gc_aims.gd").MARKS)
 		l.global_position = Vector3(focus.x + p.x, focus.y + 1.0, focus.z + p.y)
 
-func _leave_match() -> void:
-	_phase = "leaving"
+func _undress() -> void:
 	_drop_targets()
 	_quit.visible = false
 	_lead.visible = false
@@ -890,6 +917,10 @@ func _leave_match() -> void:
 		_veil.queue_free()
 		_veil = null
 	Engine.time_scale = 1.0
+
+func _leave_match() -> void:
+	_phase = "leaving"
+	_undress()
 	_to_menu(func(): _finish_battle(_battle.get("result", {})))
 
 func _to_menu(then: Callable) -> void:
@@ -920,23 +951,159 @@ func _book_battle(result: Dictionary) -> void:
 		campaign.submit_result(_battle["region"], result)
 	_last = result
 	_save()
+	load(MOD_DIR + "core/gc_hold.gd").sweep(HELD, campaign.world)
+
+func _off_the_field() -> void:
+	## What belonged to the battle is given back, whether it is decided or waits.
+	load(MOD_DIR + "ui/gc_rear.gd").show_again(_battle.get("hidden", {}))
+	load(MOD_DIR + "ui/gc_rear.gd").room_back(int(_battle.get("room", 0)))
+	_met = str(_battle["order"]["name"])
+	_battle = {}
+	_undress()
+	_hint.visible = false
+	_phase = "menu"
 
 func _finish_battle(result: Dictionary) -> void:
 	_book_battle(result)
-	load(MOD_DIR + "ui/gc_rear.gd").show_again(_battle.get("hidden", {}))
-	load(MOD_DIR + "ui/gc_rear.gd").room_back(int(_battle.get("room", 0)))
-	_battle = {}
-	_drop_targets()
-	_quit.visible = false
-	_lead.visible = false
-	_task.visible = false
-	_news.visible = false
-	_hint.visible = false
-	_phase = "menu"
+	_off_the_field()
 	_save()
 	_drop_old_menus()
 	_open(true)
 	_api.log_info(LOG + "back on the map, turn %d" % campaign.world.turn)
+
+# ------------------------------------------------------------------ battles that wait (core/gc_hold.gd)
+
+func _mission_name(sy: Object) -> String:
+	var mf = sy.get("mf")
+	return str(mf.call("mission_name")) if mf is Object else ""
+
+func _at_menu() -> bool:
+	## Defilade's main menu is open for certain; false where this version keeps it elsewhere.
+	var g = _api.get_game()
+	var t = g.get("tester_menu") if g != null and "tester_menu" in g else null
+	return is_instance_valid(t) and bool(t.get("visible"))
+
+func _left(ws) -> bool:
+	## The player is not on the field of this battle any more: he went to the main menu, or loaded a save from the pause menu. The battle is not
+	## decided by that. Three seconds in a row, for the field may be missing for a moment. true: nothing to watch now.
+	var here: bool = ws != null and _mission_name(ws[1]) == str(_battle["order"]["name"]) and not _at_menu()
+	if not here:
+		if not _battle.has("looked") and not _at_menu():
+			return false            # it is still being built
+		_battle["away"] = int(_battle.get("away", 0)) + 1
+		if int(_battle["away"]) >= AWAY:
+			_set_aside()
+		return true
+	_battle["away"] = 0
+	if not _battle.has("looked"):
+		return false
+	var t := float(ws[1].get("t"))
+	if ws[1].get_instance_id() != int(_battle.get("system", ws[1].get_instance_id())) or t < float(_battle.get("clock", t)) - 1.0:
+		_set_aside()                # another moment of the same battle: taken up again from there in a second
+		return true
+	_battle["system"] = ws[1].get_instance_id()
+	return false
+
+func _note_battle(t: float) -> void:
+	## Every few seconds of the battle, and once when its clock stands still: that is when the player saves.
+	var stands: bool = t == float(_battle.get("clock", -1.0))
+	_battle["clock"] = t
+	var noted := float(_battle.get("noted", -INF))
+	if float(_battle["ended_at"]) >= 0.0 or t == noted or (t - noted < load(MOD_DIR + "core/gc_hold.gd").EVERY and not stands):
+		return
+	_battle["noted"] = t
+	var state := {"mine": _battle.get("mine", true)}
+	for k in ["roster", "captives", "plan", "finish"]:
+		state[k] = _battle[k]
+	if _aims != null:
+		state["aims"] = _aims.watch.keep()
+	for k in ["rear", "officers"]:
+		if _battle.get(k) != null:
+			state[k] = _battle[k].keep()
+	load(MOD_DIR + "core/gc_hold.gd").note(HELD, str(_battle["order"]["name"]), t, state)
+
+func _set_aside() -> void:
+	var place := str(campaign.world.regions[_battle["region"]]["name"])
+	_api.log_info(LOG + "battle %s waits at %d s" % [_battle["order"]["name"], int(_battle.get("clock", 0.0))])
+	if _journal != null:
+		_journal.battle_waits(str(_battle["order"]["name"]), float(_battle.get("clock", 0.0)), false)
+	get_tree().call_group(load(MOD_DIR + "ui/gc_aims.gd").MARKS, "queue_free")
+	_off_the_field()
+	_met = ""
+	_drop_old_menus()
+	_tell_it_waits(place)
+
+func _tell_it_waits(place: String) -> void:
+	## The map says it when it is opened the next time (gc_screen.gd shows the note once).
+	var Saves = load(MOD_DIR + "core/gc_saves.gd")
+	if Saves.note == "":
+		Saves.note = load(MOD_DIR + "core/gc_staff_words.gd").pick(
+			"Бой ещё не решён: %s. Если вы сохранили его в Defilade (Esc, SAVE GAME), загрузите его там же: SINGLE PLAYER, SAVED GAMES. Он продолжится, и его исход попадёт на карту. Бой можно также начать заново или поручить командирам.",
+			"The battle for %s is not decided yet. If you saved it in Defilade (Esc, SAVE GAME), load it there: SINGLE PLAYER, SAVED GAMES. It goes on, and its result counts on this map. You can also fight it again from the start or leave it to the commander.") % place
+
+func _pick_up() -> void:
+	## A match runs that did not start here: the player has loaded a save. Is it a battle of this campaign?
+	var ws = null if _at_menu() else _mission_system()
+	var name := _mission_name(ws[1]) if ws != null else ""
+	if name == "":
+		_met = ""
+		return
+	if name == _met or ws[1].get("started") != true or float(ws[1].get("t")) <= 0.5:
+		return
+	_met = name
+	var Hold = load(MOD_DIR + "core/gc_hold.gd")
+	if not Hold.ours(name):
+		return
+	var held: Dictionary = Hold.read(HELD, name, float(ws[1].get("t")))
+	var b: Dictionary = Hold.waits_for(campaign.world, held)
+	if b.is_empty():
+		_say(load(MOD_DIR + "core/gc_staff_words.gd").pick("Этот бой на карте уже решён. Его исход больше ничего не меняет.", "This battle is already decided on the map. Its result changes nothing any more."), 12000)
+		_api.log_info(LOG + "%s was loaded, but nobody waits for it" % name)
+		return
+	_go_on(ws, held, b)
+
+func _go_on(ws: Array, held: Dictionary, b: Dictionary) -> void:
+	## As _fight_next() and the first second of _watch_battle(), but nothing is dug, dressed or paid for a second time: that is in the game's save.
+	var was: Dictionary = held["state"]
+	var g = _api.get_game()
+	var Rear = load(MOD_DIR + "ui/gc_rear.gd")
+	b["order"] = held["order"]
+	_battle = _new_battle(b, held["mission"])
+	for k in ["roster", "captives", "plan", "finish"]:
+		if was.has(k):
+			_battle[k] = was[k]
+	_battle["looked"] = true
+	_battle["system"] = ws[1].get_instance_id()
+	_battle["hidden"] = Rear.hide(b["order"], held["mission"])
+	_battle["room"] = Rear.room_now()
+	_phase = "battle"
+	load(MOD_DIR + "core/gc_saves.gd").note = ""
+	_toggle.visible = false             # not _open(false): that would show the main menu again, over the battle
+	# Captives nobody has noted are left over from the match before.
+	var caught: Dictionary = _battle["captives"].duplicate(true)
+	var raw := _raw_state(ws[0], ws[1])
+	Mission.not_ours(_bodies.filter(func(n): return n is Node and n.get("surrendered") == true and int(n.get("team")) in [0, 1] and not caught[Mission.SIDES[int(n.get("team"))]].has(Mission.man_id(n))))
+	_battle["captives"] = caught
+	var Hold = load(MOD_DIR + "core/gc_hold.gd")
+	if not Hold.same_units(_battle["roster"], raw["units"]):
+		_api.log_warn(LOG + "the save numbers its units anew, the dead are counted by kind")
+		_battle["roster"] = Hold.recount(_battle["roster"], raw["units"])
+	var mine: bool = was.get("mine", _battle["player_first"])
+	var given: Array = _battle["plan"].map(func(x): return x.get("given", false))
+	_dress(ws, mine)
+	for i in given.size():
+		if given[i]:
+			_battle["plan"][i]["given"] = true       # the squads have these orders: _take_command() took them for new ones
+	if _aims != null and was.has("aims"):
+		_aims.go_on(was["aims"])
+	_battle["officers"] = load(MOD_DIR + "ui/gc_officers.gd").new()
+	if was.has("officers"):
+		_battle["officers"].go_on(was["officers"])
+	_battle["rear"] = Rear.start(g, ws[0], b["order"], was.get("rear", {}))
+	_say(load(MOD_DIR + "core/gc_staff_words.gd").pick("Бой продолжается, его исход попадёт на карту.", "The battle goes on, and its result counts on the map."), 8000)
+	_api.log_info(LOG + "battle %s goes on at %d s, noted at %d s" % [b["order"]["name"], int(raw["t"]), int(held["t"])])
+	if _journal != null:
+		_journal.battle_waits(str(b["order"]["name"]), float(raw["t"]), true)
 
 # ------------------------------------------------------------------ tick & automation
 
@@ -951,7 +1118,10 @@ func _tick() -> void:
 		_watch_battle()
 	elif _phase == "menu" and _root != null:
 		_toggle.visible = not _root.visible and _menu_up()
-		_automate()
+		if not _root.visible:
+			_pick_up()
+		if _phase == "menu":
+			_automate()
 	if bool(_auto.get("shots", false)):
 		_shot()
 	_status()

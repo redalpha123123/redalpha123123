@@ -28,6 +28,19 @@ the enemy really has there, so nobody is added but a truck at a dump or an airfi
 `core/gc_targets.gd` puts the targets into a mission, `core/gc_target_watch.gd` says what has fallen, `core/gc_target_effects.gd` books it on the map,
 `core/gc_raids.gd` makes the raids, `ui/gc_aims.gd` and `ui/gc_props.gd` show them on the field, `ui/gc_targets_desk.gd` on the map.
 
+## Leaving a battle and coming back to it
+
+Defilade can save in the middle of a battle: Esc, SAVE GAME, and later SINGLE PLAYER, SAVED GAMES. That save keeps the field. What the war on the
+map needs (who came to the field, who surrendered, the purse, the targets, the officers' plan) the mod notes every ten seconds of the battle in
+`user://ww2_world/held/`.
+
+- A battle that is left is not decided. It waits on the map until its save is loaded, it is fought again from the start, or the commander gets it.
+- When a save is loaded, the mod finds the moment it was made and goes on from there. The result counts on the map.
+- A save of a battle that has been decided already opens, but changes nothing any more, and the game says so.
+
+`core/gc_hold.gd` keeps the notes, `main.gd` (battles that wait) uses them. Not yet seen in the real game: whether SAVE GAME is offered in one of our
+missions, and whether a loaded battle runs in the game's own window process (with DefiladeSE, turn its single-process mode on).
+
 ## Building the data
 
 ```
@@ -48,4 +61,5 @@ Tests (Godot 4.7, no Defilade needed):
 ```
 godot --headless --path mod/ww2_world --script res://tests/run_tests.gd        # rules of targets and raids
 godot --headless --path mod/ww2_world --script res://tests/play_battles.gd     # whole battles through main.gd, with a stand-in for the game (tests/fake)
+godot --headless --path mod/ww2_world --script res://tests/play_saves.gd       # battles left in the middle and taken up again
 ```
