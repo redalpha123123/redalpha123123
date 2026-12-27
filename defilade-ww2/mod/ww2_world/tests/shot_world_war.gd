@@ -3,10 +3,13 @@ extends "res://ui/gc_standalone.gd"
 ##   --navy          the navy desk;  --sure KEY  with the question of a step that waits for a second click
 ##   --blocs [ID]    blocs and diplomacy, with this country on the right side
 ##   --goal          the card with the aim of the campaign;  --final VERDICT  the card at its end
+##   --last          play the last week of the campaign: the card comes by itself
 ##   --voyage ID:TO,ID:TO      put these armies on ships now (ID may be a region: its first army), --weeks N weeks of it already gone
 ##   --hand ID,ID --over TO    take these armies in hand and hold the pointer over a region: the order that is being considered
 ##   --send TO       the armies in hand get the order to go there
 ##   --assault TO    the card of an attack on this region by the armies in hand
+##   --fronts        the window of armies and fronts
+##   --look ID       with --navy: the button that shows this army at sea on the map
 ##   --time          print how long the windows and the map take
 
 func _army(x: String) -> String:
@@ -46,10 +49,16 @@ func _setup() -> void:
 		(func():
 			screen._on_hover(str(_opts["over"]))
 			screen._map.queue_redraw()).call_deferred()
+	if _opts.has("fronts"):
+		screen.open_fronts()
 	if _opts.has("navy"):
 		screen.open_navy()
 	if _opts.has("blocs"):
 		screen._blocs_window().start("" if str(_opts["blocs"]) in ["1", "true"] else str(_opts["blocs"]))
+	if _opts.has("look"):                  # what the button "On the map" of the navy desk does
+		var desk = screen._event_dlg
+		desk._close()
+		desk.show_asked.emit("", _army(str(_opts["look"])))
 	if _opts.has("sure") and screen._event_dlg != null:
 		screen._event_dlg._sure = str(_opts["sure"])
 		screen._event_dlg._build()
@@ -64,6 +73,10 @@ func _setup() -> void:
 			d = {"verdict": a["verdict"], "turn": c.world.turn, "ours": {"infantry": 184000.0}, "theirs": {"infantry": 392000.0}, "home": sim.outcome.home_share(screen.player), "standing": p["standing"], "beaten": p["beaten"], "left": p["left"]}
 		screen._blocs_window().open_verdict(d, screen.choose_country)
 		screen.refresh()
+	if _opts.has("last"):                  # the last week of the campaign, played from here
+		c.world.turn = 400
+		sim.outcome.aim(screen.player)["told"] = true
+		screen.end_turn()
 	if _opts.has("assault"):
 		screen._command_window().open_attack(screen.hand.duplicate(), str(_opts["assault"]))
 	if _opts.has("time"):

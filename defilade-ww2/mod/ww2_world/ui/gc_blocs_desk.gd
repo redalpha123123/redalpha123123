@@ -285,7 +285,7 @@ static func aim_line(c, who: String) -> String:
 	var brown := "#" + Look.HEAD.to_html(false)
 	if str(a["verdict"]) != "":
 		return "[b][color=%s]%s[/color][/b]\n%s\n" % [brown, "The campaign is decided: %s" % title_of(a).to_lower(), "You may play on."]
-	return "[b][color=%s]%s[/color][/b]\n%s\n%s\n" % [brown, o["title"], o["now"], "Ahead lie %s." % Say.weeks(c.sim.outcome.weeks_left(who)) if c.sim.outcome.weeks_left(who) > 0 else o["time"]]
+	return "[b][color=%s]%s[/color][/b]\n%s\n%s\n" % [brown, o["title"], o["now"], "%s to the end of 1947." % Say.weeks(c.sim.outcome.weeks_left(who)) if c.sim.outcome.weeks_left(who) > 0 else o["time"]]
 
 static func title_of(a: Dictionary) -> String:
 	return NEUTRAL_VICTORY[0] if str(a["verdict"]) == "victory" and str(a["kind"]) == "endure" else VERDICTS[a["verdict"]][0]

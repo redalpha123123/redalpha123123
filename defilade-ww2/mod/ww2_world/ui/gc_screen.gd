@@ -774,7 +774,7 @@ func _refresh_buttons(sel: String) -> void:
 	_buttons["navy"].disabled = waiting
 	if _buttons["navy"].visible:
 		var afloat: int = campaign.sim.sea.crossing(player).size()
-		_buttons["navy"].text = "Navy" if afloat == 0 else "Navy: %d at sea" % afloat
+		_buttons["navy"].text = "NAVY" if afloat == 0 else "Navy: %d at sea" % afloat
 		_buttons["navy"].tooltip_text = "Our fleet and the others, the four waters, the shipyards, the armies at sea"
 	_buttons["forces"].visible = player != "" and campaign.sim.nation.active(player)
 	_buttons["forces"].disabled = waiting
@@ -1280,6 +1280,8 @@ func _command_window():
 		select(region)
 		if army != "":
 			_on_army(army, false)
+			_map.look_at_army(army)
+			return
 		_map.look_at_region(region))
 	win.closed.connect(_card_closed)
 	return win

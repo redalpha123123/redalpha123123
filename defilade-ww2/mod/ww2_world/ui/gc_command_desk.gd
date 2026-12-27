@@ -230,7 +230,7 @@ func _armies_list(list: Control, _line: Array) -> void:
 			Look.photo(h, _face(g, player), 54.0, -1.5)
 		var v := _v(h, 0)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_text(v, "%s, %s" % [_k().title(a), _name(a["region"])], 16, GOLD)
+		_text(v, ("%s, from %s" if _k().at_sea(a) else "%s, %s") % [_k().title(a), _name(a["region"])], 16, GOLD)
 		_text(v, "%s, %s, %s" % [Say.pick("людей %d", "men %d") % Machines.men_of(a), Bar.machines_text(a), Say.order(float(a["org"]))], 13, PALE)
 		_text(v, _k().duty(a)["text"], 13, BLUE)
 		var acts := _v(h, 4)
@@ -244,5 +244,6 @@ func _armies_list(list: Control, _line: Array) -> void:
 		ob.clip_text = true
 		ob.custom_minimum_size = Vector2(180, 28)
 		Bar.fill_fronts(ob, _k(), player, str(a.get("front", "")))
+		ob.disabled = _k().at_sea(a) or ob.item_count < 2
 		ob.item_selected.connect(func(i): (func(): _do(_k().assign([id], str(ob.get_item_metadata(i))))).call_deferred())
 		acts.add_child(ob)

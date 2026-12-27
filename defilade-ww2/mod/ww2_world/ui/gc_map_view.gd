@@ -67,6 +67,9 @@ func _centre() -> Vector2:
 
 var _places := {}                # region id -> Vector2 on the map
 
+var _spots_key := ""
+var _seen := {}                  # region -> its place in the window (_spots)
+
 func place_of(id: String) -> Vector2:
 	if not _places.has(id):
 		var ll: Array = campaign.world.regions[id].get("lonlat", [0, 50])
@@ -81,6 +84,25 @@ func _to_px(p: Vector2) -> Vector2:
 	var k := _scale()
 	var c := _centre()
 	return size * 0.5 + Vector2(wrapf(p.x - c.x, -180.0, 180.0) * k, (c.y - p.y) * k)
+
+func _spots() -> Dictionary:
+	## Where the regions in the window lie on it, with a margin for what is drawn around them. Counted once a frame for each view.
+	var key := "%d|%s|%s|%s" % [Engine.get_process_frames(), zoom, center, size]
+	if key == _spots_key:
+		return _seen
+	_spots_key = key
+	_seen = {}
+	var k := _scale()
+	var c := _centre()
+	var half := size * 0.5
+	var far := half + Vector2(160, 90)
+	for id in campaign.world.regions:
+		var p: Vector2 = place_of(id)
+		var x := wrapf(p.x - c.x, -180.0, 180.0) * k
+		var y := (c.y - p.y) * k
+		if absf(x) < far.x and absf(y) < far.y:
+			_seen[id] = half + Vector2(x, y)
+	return _seen
 
 func _ll_to_px(lon: float, lat: float) -> Vector2:
 	return _to_px(place(lon, lat))
@@ -458,8 +480,9 @@ func _counter_rects() -> Array:
 	var small: bool = not _geo.is_empty() and _scale() < 16.0
 	if not small:                    # zoomed out, pips are tiny: labels may cover them
 		out = _slots().map(func(s): return s["rect"])
-	for id in w.regions:
-		var p := pos_of(id)
+	var spots := _spots()
+	for id in spots:
+		var p: Vector2 = spots[id]
 		if w.factions.has(w.regions[id]["owner"]) and w.factions[w.regions[id]["owner"]]["capital"] == id:
 			out.append(Rect2(p + Vector2(-7, -21), Vector2(14, 14)))
 	return out
@@ -470,15 +493,16 @@ func _labels_geo() -> void:
 	var items := []
 	# Movement names first (once per name, at the capital), placed like the other labels so they never overlap.
 	var named := {}
-	for id in w.regions:
+	var spots := _spots()
+	for id in spots:
 		var o: String = w.regions[id]["owner"]
 		if _is_movement(o) and w.factions[o]["capital"] == id and not named.has(str(w.factions[o]["name"])):
 			named[str(w.factions[o]["name"])] = true
 			items.append([pos_of(id) + Vector2(0, -24), str(w.factions[o]["name"]), 1000.0 + w.regions_of(o).size(), colour_of(o).lightened(0.5)])
-	for id in w.regions:
+	for id in spots:
 		if named.has(str(w.regions[id]["name"])):
 			continue
-		items.append([pos_of(id) + Vector2(0, 22), str(w.regions[id]["name"]),
+		items.append([spots[id] + Vector2(0, 22), str(w.regions[id]["name"]),
 			float(w.regions[id].get("share", 0)) * float(w.regions[id].get("vp", 1)) + float(w.regions[id].get("city", false)) + (0.5 if w.hub(id) else 0.0)])
 	_place_labels(items, 11 if _scale() > 30.0 else 10)
 
@@ -547,9 +571,10 @@ func _draw_marks(geo: bool) -> void:
 					draw_line(pos_of(id), pos_of(n), Color(1, 1, 1, 0.35), 1.0)
 	_draw_routes()
 	# Names, cities, sieges
-	for id in w.regions:
+	var spots := _spots()
+	for id in spots:
 		var r: Dictionary = w.regions[id]
-		var p := pos_of(id)
+		var p: Vector2 = spots[id]
 		if r.get("city", false) or (r.has("area") and w.hub(id) and _scale() > 14.0):
 			draw_circle(p + Vector2(0, -14), 3.5, Color(0.95, 0.95, 0.9))
 		if w.factions.has(r["owner"]) and w.factions[r["owner"]]["capital"] == id:
@@ -758,10 +783,11 @@ func _slots() -> Array:
 	var w = campaign.world
 	var small: bool = not _geo.is_empty() and _scale() < 16.0
 	var M = campaign.sim.machines
+	var spots := _spots()            # only what lies in the window
 	var by := {}                     # region -> {who stands there -> slot}
 	for id in w.armies:
 		var a: Dictionary = w.armies[id]
-		if not w.regions.has(a["region"]) or a.has("voyage"):      # at sea: a ship on its way (_draw_ships), no counter in the port it has left
+		if not spots.has(a["region"]) or a.has("voyage"):      # at sea: a ship on its way (_draw_ships), no counter in the port it has left
 			continue
 		var mine: bool = a["faction"] == campaign.player and not small
 		var here: Dictionary = by.get_or_add(a["region"], {})
@@ -777,7 +803,7 @@ func _slots() -> Array:
 		for i in here.size():        # three in a row, the next row above
 			var row := i / 3
 			var in_row := mini(wide, here.size() - row * 3)
-			here[i]["rect"] = Rect2(pos_of(r) + Vector2((i % 3 - in_row * 0.5) * (box.x + 2), 1 - box.y * 0.5 - row * (box.y + 2)), box)
+			here[i]["rect"] = Rect2(spots[r] + Vector2((i % 3 - in_row * 0.5) * (box.x + 2), 1 - box.y * 0.5 - row * (box.y + 2)), box)
 			out.append(here[i])
 	return out
 
