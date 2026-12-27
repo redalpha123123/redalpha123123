@@ -249,6 +249,7 @@ func finish_turn() -> Array:
 	total.read_course()
 	machines.open_week()
 	for f in w.factions:
+		nation.assign_generals(f)     # the armies that an event has brought or that a fallen friend has left get theirs before the next battle
 		command.count(f)
 	update_supply()          # the player sees the roads as they are after the week, and the AI plans with them
 	_busy = false
