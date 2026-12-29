@@ -28,12 +28,15 @@ namespace HellBelow
             Hook(harmony, AccessTools.Method(typeof(ActionLibrary), "turnIntoMetamorph"), nameof(BeforeTurning), null);
             Hook(harmony, AccessTools.Method(typeof(BaseSimObject), "canAttackTarget"), null, nameof(AfterCanAttack));
             Hook(harmony, AccessTools.Method(typeof(City), "updateConquest"), nameof(BeforeConquest), null);
+            Hook(harmony, AccessTools.Method(typeof(City), "addCapturePoints", new[] { typeof(Kingdom), typeof(int) }), nameof(BeforeTowerHolds), null);
+            Hook(harmony, AccessTools.Method(typeof(Actor), "addTrait", new[] { typeof(ActorTrait), typeof(bool) }), nameof(BeforeTrait), null);
             Hook(harmony, AccessTools.Method(typeof(BehConsumeActorTarget), "execute"), null, nameof(AfterBite));
             Hook(harmony, AccessTools.Method(typeof(BehConsumeActorsBloodTarget), "execute"), null, nameof(AfterBite));
             Hook(harmony, AccessTools.Method(typeof(BehAttackActorHuntingTarget), "execute"), null, nameof(AfterBite));
             Hook(harmony, AccessTools.Method(typeof(WorldBehaviourActions), "getRandomActorForReaper"), null, nameof(AfterReaperChoice));
             Hook(harmony, AccessTools.Method(typeof(BabyHelper), "isMetaLimitsReached"), null, nameof(AfterBirthLimit));
             Hook(harmony, AccessTools.Method(typeof(BabyHelper), "traitsInherit"), null, nameof(AfterInherit));
+            Hook(harmony, AccessTools.Method(typeof(BabyHelper), "traitsClone"), null, nameof(AfterCopied));
             Hook(harmony, AccessTools.Method(typeof(Subspecies), "newSpecies"), null, nameof(AfterNewPeople));
             // good and bad deeds
             Hook(harmony, AccessTools.Method(typeof(Actor), "newKillAction"), nameof(BeforeKill), null);
@@ -212,6 +215,24 @@ namespace HellBelow
             return !Undying.IsDown(pActor);
         }
 
+        /// <summary>
+        /// A watch tower holds its city as long as one warrior of the city is alive, and it gives ten points at once. It must not
+        /// hold a city where every warrior lies on the ground.
+        /// </summary>
+        private static bool BeforeTowerHolds(City __instance, Kingdom pKingdom, int pValue)
+        {
+            return pValue < 10 || pKingdom != __instance.kingdom || !Undying.NobodyStands(__instance);
+        }
+
+        /// <summary>Only a rain of traits throws out what does not fit. All other illnesses are refused by the game itself.</summary>
+        private static void BeforeTrait(Actor __instance, ActorTrait pTrait, ref bool pRemoveOpposites)
+        {
+            if (pRemoveOpposites && Undying.KeepsOut(__instance, pTrait))
+            {
+                pRemoveOpposites = false;
+            }
+        }
+
         private static void AfterBite(Actor pActor, ref BehResult __result)
         {
             Undying.Bitten(pActor, ref __result);
@@ -236,6 +257,11 @@ namespace HellBelow
         private static void AfterInherit(Actor pActorTarget, Actor pParent1, Actor pParent2)
         {
             Try("A child could not inherit", () => Undying.Born(pActorTarget, pParent1, pParent2));
+        }
+
+        private static void AfterCopied(Actor pActorTarget, Actor pParent1)
+        {
+            Try("A child could not inherit", () => Undying.Copied(pActorTarget, pParent1));
         }
 
         private static void AfterNewPeople(Subspecies __instance)

@@ -83,6 +83,9 @@ namespace HellBelow
             nomads.addTag("good");
             nomads.addTag("sliceable");
             nomads.addFriendlyTag(Id);
+            // The other peoples like whoever is good. It has to go both ways, or chance decides who attacks whom. Kingdoms
+            // only fight when they are at war.
+            nomads.addFriendlyTag("civ");
             AssetLinker.LinkKingdomAsset(nomads);
 
             KingdomAsset kingdom = library.clone(Id, Nomads);
@@ -146,6 +149,30 @@ namespace HellBelow
             // The copy still holds the pictures of the original.
             angel.texture_asset = null;
             AssetLinker.LinkActorAsset(angel);
+            Own(AssetManager.subspecies_traits, angel.default_subspecies_traits, angel);
+            Own(AssetManager.culture_traits, angel.default_culture_traits, angel);
+            Own(AssetManager.language_traits, angel.default_language_traits, angel);
+            Own(AssetManager.religion_traits, angel.default_religion_traits, angel);
+            Own(AssetManager.clan_traits, angel.default_clan_traits, angel);
+        }
+
+        /// <summary>The text of a trait shows which peoples have it.</summary>
+        private static void Own<T>(BaseTraitLibrary<T> library, List<string> traits, ActorAsset people) where T : BaseTrait<T>
+        {
+            if (traits == null)
+            {
+                return;
+            }
+            foreach (string id in traits)
+            {
+                T trait = library.get(id);
+                if (trait == null)
+                {
+                    continue;
+                }
+                trait.default_for_actor_assets = trait.default_for_actor_assets ?? new List<ActorAsset>();
+                trait.default_for_actor_assets.Add(people);
+            }
         }
 
         private static void AddPower()

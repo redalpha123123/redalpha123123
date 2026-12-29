@@ -13,6 +13,9 @@ namespace HellBelow
     {
         public const string TraitId = "hell_cant_die";
 
+        private const string StunnedId = "stunned";
+        private const string FallenId = "hell_fallen";
+
         /// <summary>Health never falls below this share. Any lower, and the game makes people run away or change sides.</summary>
         private const float Lowest = 0.35f;
         private const float Risen = 0.75f;
@@ -84,6 +87,24 @@ namespace HellBelow
                 status.opposite_traits = opposites.ToArray();
             }
             _trait = trait;
+            AddFallen();
+        }
+
+        /// <summary>Tough creatures cannot be stunned, but even they must fall down when they are beaten.</summary>
+        private static void AddFallen()
+        {
+            StatusAsset stunned = AssetManager.status.get(StunnedId);
+            if (stunned == null)
+            {
+                return;
+            }
+            StatusAsset fallen = AssetManager.status.clone(FallenId, StunnedId);
+            fallen.opposite_traits = null;
+            fallen.tier = StatusTier.Basic;
+            // The game has filled these in for its own states before mods are loaded.
+            fallen.material = stunned.material;
+            fallen.sprite_list = stunned.sprite_list;
+            fallen.need_visual_render = stunned.need_visual_render;
         }
 
         public static void Forget()
@@ -198,10 +219,31 @@ namespace HellBelow
         /// <summary>Children of two undying parents are undying too. One hero does not make a whole family undying.</summary>
         public static void Born(Actor child, Actor parent1, Actor parent2)
         {
-            if (Has(parent1) && (parent2 == null || Has(parent2)))
+            if (!Has(parent1))
+            {
+                return;
+            }
+            // Some kinds need only one parent. For the others, a missing one means that the father has died before the birth.
+            bool alone = parent2 == null && !(parent1.hasSubspecies() && parent1.subspecies.isReproductionSexual());
+            if (alone || Has(parent2))
             {
                 Give(child);
             }
+        }
+
+        /// <summary>A copy of its only parent. The game leaves out the traits that everybody of its kind is born with.</summary>
+        public static void Copied(Actor child, Actor parent)
+        {
+            if (Has(parent) || _trait != null && child.hasSubspecies() && child.subspecies.getActorBirthTraits().hasTrait(_trait))
+            {
+                Give(child);
+            }
+        }
+
+        /// <summary>True for an illness or a wound that would drive the trait out. It does not get in.</summary>
+        public static bool KeepsOut(Actor actor, ActorTrait illness)
+        {
+            return Has(actor) && illness != null && _trait.opposite_traits.Contains(illness);
         }
 
         // ---- not dying ----
@@ -240,6 +282,15 @@ namespace HellBelow
             Down[actor.data.id] = World.world.getCurWorldTime() + DownSeconds;
             actor.clearAttackTarget();
             actor.makeStunned(DownSeconds);
+            if (!actor.hasStatus(StunnedId))
+            {
+                actor.addStatusEffect(FallenId, DownSeconds);
+            }
+            // A dragon only forgets its enemies when they are dead.
+            if (by.isActor())
+            {
+                by.a.getActorComponent<Dragon>()?.aggroTargets.Remove(actor);
+            }
         }
 
         /// <summary>The last net, for everything that kills without a hit. True when the creature stays alive.</summary>
@@ -284,6 +335,9 @@ namespace HellBelow
                 if (Has(actor))
                 {
                     actor.data.health = Mathf.Max(actor.data.health, Mathf.CeilToInt(actor.getMaxHealth() * Risen));
+                    actor.finishStatusEffect(StunnedId);
+                    actor.finishStatusEffect(FallenId);
+                    actor.timer_action = 0f;
                 }
             }
         }
@@ -292,6 +346,23 @@ namespace HellBelow
         public static bool IsDown(BaseSimObject somebody)
         {
             return Down.Count > 0 && somebody != null && somebody.isActor() && Down.ContainsKey(somebody.a.data.id);
+        }
+
+        /// <summary>True when a city has warriors, but all of them lie on the ground.</summary>
+        public static bool NobodyStands(City city)
+        {
+            if (Down.Count == 0 || !city._professions_dict.TryGetValue(UnitProfession.Warrior, out List<Actor> warriors) || warriors.Count == 0)
+            {
+                return false;
+            }
+            foreach (Actor warrior in warriors)
+            {
+                if (!warrior.isRekt() && !IsDown(warrior))
+                {
+                    return false;
+                }
+            }
+            return true;
         }
 
         /// <summary>Somebody eats or hunts a creature that never dies. Without this they would never stop.</summary>

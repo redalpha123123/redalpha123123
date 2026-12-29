@@ -16,9 +16,9 @@ namespace HellBelow
 
         protected override void OnModLoad()
         {
+            AddAngels();
             Texts.AddAssets();
             Undying.AddAssets();
-            AddAngels();
             HellUi.AddPowers();
             UnitRows.AddAssets();
             Patches.Apply(new Harmony("redalpha.hell"));
@@ -29,7 +29,7 @@ namespace HellBelow
         }
 
         /// <summary>
-        /// Comes early and on its own. A world with angels can only be opened while they are there, so nothing else that goes
+        /// Comes first and on its own. A world with angels can only be opened while they are there, so nothing else that goes
         /// wrong may keep them away.
         /// </summary>
         private static void AddAngels()
