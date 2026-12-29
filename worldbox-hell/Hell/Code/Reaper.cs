@@ -60,6 +60,11 @@ namespace HellBelow
             {
                 return;
             }
+            if (risen && actor.hasSubspeciesTrait("fenix_born") && actor.isPrettyOld())
+            {
+                // Born again from the ashes in the same moment, so there is no soul to judge yet.
+                return;
+            }
             Underworld.Judge(actor, forced ? _cause : (int)type, forced);
             if (forced)
             {
@@ -181,6 +186,8 @@ namespace HellBelow
             {
                 return null;
             }
+            // When the old kind of people has died out, the game has just given this one a new kind and not worked out its numbers yet.
+            actor.updateStats();
             // Whoever died of old age gets some years to use the second chance.
             float lifespan = actor.stats["lifespan"];
             if (lifespan > 1f && soul.Age > lifespan * 0.6f)

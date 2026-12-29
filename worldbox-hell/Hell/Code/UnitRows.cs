@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 
 namespace HellBelow
@@ -31,8 +32,9 @@ namespace HellBelow
                     return;
                 }
                 Verdict verdict = Crimes.Weigh(actor);
-                string sins = verdict.Bad <= 0f ? Texts.Get("hell_no_sins") : Points(verdict.Bad);
-                window.showStatRow("hell_sin", sins, verdict.Bad <= 0f ? Good : Bad, MetaType.None, -1L, false, "hell/sin", TooltipId,
+                float left = verdict.Deciding(Settings.Strictness);
+                string sins = verdict.Bad <= 0f ? Texts.Get("hell_no_sins") : Points(left);
+                window.showStatRow("hell_sin", sins, left < 1f ? Good : Bad, MetaType.None, -1L, false, "hell/sin", TooltipId,
                     () => new TooltipData { actor = actor });
                 string fate = Fate(actor, verdict, out string color);
                 window.showStatRow("hell_fate", fate, color, MetaType.None, -1L, false, "hell/fate");
@@ -59,8 +61,9 @@ namespace HellBelow
         {
             if (verdict.Bad <= 0f || actor.isBaby())
             {
+                // Children can be born with a bad habit, but Hell does not take them.
                 color = Good;
-                return Texts.Get("hell_fate_none");
+                return Texts.Get(verdict.Bad <= 0f ? "hell_fate_none" : "hell_fate_safe");
             }
             if (!verdict.Damned)
             {
@@ -75,12 +78,13 @@ namespace HellBelow
 
         public static int Years(Verdict verdict)
         {
-            return SinBook.Sentence(Settings.Strictness == Strictness.Merciless ? verdict.Bad : verdict.Total, Settings.LengthFactor);
+            return SinBook.Sentence(verdict.Deciding(Settings.Strictness), Settings.LengthFactor);
         }
 
+        /// <summary>Always rounded down, so that nobody seems to have reached the limit who has not.</summary>
         public static string Points(float points)
         {
-            return Math.Round(points).ToString(CultureInfo.InvariantCulture);
+            return Math.Floor(points).ToString(CultureInfo.InvariantCulture);
         }
 
         private static void ShowSins(Tooltip tooltip, string type, TooltipData data)
@@ -92,15 +96,15 @@ namespace HellBelow
             tooltip.name.text = Texts.Get("hell_sin");
             Verdict verdict = Crimes.Weigh(data.actor);
             int lines = 0;
-            string last = null;
+            var shown = new HashSet<string>();
             foreach (Charge charge in verdict.Charges)
             {
                 string key = Key(charge);
-                if (key == last)
+                // One habit can feed more than one sin.
+                if (!shown.Add(key))
                 {
                     continue;
                 }
-                last = key;
                 if (++lines > 10)
                 {
                     break;

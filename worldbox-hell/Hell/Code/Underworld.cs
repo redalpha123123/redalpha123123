@@ -115,6 +115,8 @@ namespace HellBelow
             {
                 return;
             }
+            // Somebody who left Hell in this very moment is no longer in the book, so the game has to know them already.
+            World.world.units.checkContainer();
             if (stats.custom_data == null)
             {
                 stats.custom_data = new SaveCustomData();
@@ -175,11 +177,7 @@ namespace HellBelow
             {
                 return null;
             }
-            float points = verdict.Total;
-            if (Settings.Strictness == Strictness.Merciless)
-            {
-                points = verdict.Bad;
-            }
+            float points = verdict.Deciding(Settings.Strictness);
             Soul soul = SoulMaker.From(actor, life, verdict, points, cause, Now);
             if (verdict.Bad <= 0f)
             {

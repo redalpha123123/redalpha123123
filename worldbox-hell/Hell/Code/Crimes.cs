@@ -166,6 +166,11 @@ namespace HellBelow
             {
                 return;
             }
+            if (victim.isEgg() && victim.asset.civ && victim.asset.has_soul)
+            {
+                Note(killer, Deed.ChildKilling);
+                return;
+            }
             if (!IsPerson(victim))
             {
                 Note(killer, Deed.SlewMonster);
@@ -175,6 +180,11 @@ namespace HellBelow
             if (sameKind && (type == AttackType.Eaten || killer.hasTrait("savage") && killer.hasCity()))
             {
                 Note(killer, Deed.AteFlesh);
+            }
+            if (victimKingdom != null && victimKingdom.asset != null && victimKingdom.asset.is_forced_by_trait)
+            {
+                // Mad and possessed people attack everybody. Stopping one is neither a sin nor a good deed.
+                return;
             }
             if (victim.isKing())
             {

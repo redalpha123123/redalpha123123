@@ -134,6 +134,7 @@ namespace HellBelow
             _open = false;
             MapArt.GateRisen = -1f;
             int back = 0;
+            World.world.units.checkContainer();
             foreach (Actor actor in new List<Actor>(World.world.units.getSimpleList()))
             {
                 if (actor.isRekt() || actor.asset.id != DemonId)
@@ -264,6 +265,20 @@ namespace HellBelow
             {
                 _souls++;
                 Texts.News("hell_news_escaped", false, tile.posV3, soul.Name);
+            }
+        }
+
+        /// <summary>The young of a demon from the gate have to go back with it.</summary>
+        public static void Inherit(Actor parent, Actor child)
+        {
+            if (parent.data == null || child.data == null)
+            {
+                return;
+            }
+            parent.data.get(GuestKey, out int guest);
+            if (guest != 0)
+            {
+                child.data.set(GuestKey, 1);
             }
         }
 

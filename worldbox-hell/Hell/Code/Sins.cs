@@ -115,6 +115,12 @@ namespace HellBelow
 
         /// <summary>What is left after the good deeds are taken off.</summary>
         public float Total => Math.Max(0f, Bad - Good);
+
+        /// <summary>The number that decides. A merciless Hell does not care about good deeds.</summary>
+        public float Deciding(Strictness strictness)
+        {
+            return strictness == Strictness.Merciless ? Bad : Total;
+        }
     }
 
     /// <summary>The rules: what counts as a sin, how heavy it is, and who goes to Hell.</summary>
@@ -140,13 +146,13 @@ namespace HellBelow
             w[(int)Deed.Regicide] = new Weight(Sin.Envy, 25f, 100f);
             w[(int)Deed.Theft] = new Weight(Sin.Greed, 6f, 90f);
             w[(int)Deed.Rebellion] = new Weight(Sin.Envy, 20f, 80f);
-            w[(int)Deed.StartedWar] = new Weight(Sin.Pride, 12f, 120f);
+            w[(int)Deed.StartedWar] = new Weight(Sin.Pride, 15f, 120f);
             w[(int)Deed.BrokeAlliance] = new Weight(Sin.Envy, 12f, 60f);
-            w[(int)Deed.TookCity] = new Weight(Sin.Pride, 5f, 60f);
+            w[(int)Deed.TookCity] = new Weight(Sin.Pride, 8f, 80f);
             w[(int)Deed.RazedCity] = new Weight(Sin.Pride, 15f, 120f);
             w[(int)Deed.DarkRite] = new Weight(Sin.Pride, 25f, 100f);
             w[(int)Deed.AteFlesh] = new Weight(Sin.Gluttony, 12f, 60f);
-            w[(int)Deed.Gift] = new Weight(Sin.Greed, -1.5f, 12f);
+            w[(int)Deed.Gift] = new Weight(Sin.Greed, -0.5f, 3f);
             w[(int)Deed.MadePeace] = new Weight(Sin.Wrath, -8f, 24f);
             w[(int)Deed.WroteBook] = new Weight(Sin.Sloth, -3f, 9f);
             w[(int)Deed.Friendship] = new Weight(Sin.Envy, -1f, 5f);
@@ -162,14 +168,14 @@ namespace HellBelow
             {
                 { "evil", new[] { new Weight(Sin.Wrath, 9f, 9f), new Weight(Sin.Pride, 8f, 8f), new Weight(Sin.Envy, 5f, 5f) } },
                 { "psychopath", new[] { new Weight(Sin.Wrath, 8f, 8f) } },
-                { "bloodlust", new[] { new Weight(Sin.Wrath, 6f, 6f) } },
+                { "bloodlust", new[] { new Weight(Sin.Wrath, 8f, 8f) } },
                 { "savage", new[] { new Weight(Sin.Wrath, 4f, 4f) } },
                 { "pyromaniac", new[] { new Weight(Sin.Wrath, 6f, 6f) } },
                 { "hotheaded", new[] { new Weight(Sin.Wrath, 4f, 4f) } },
                 { "kingslayer", new[] { new Weight(Sin.Envy, 6f, 6f) } },
-                { "deceitful", new[] { new Weight(Sin.Envy, 7f, 7f) } },
-                { "paranoid", new[] { new Weight(Sin.Envy, 3f, 3f) } },
-                { "ambitious", new[] { new Weight(Sin.Pride, 5f, 5f) } },
+                { "deceitful", new[] { new Weight(Sin.Envy, 9f, 9f) } },
+                { "paranoid", new[] { new Weight(Sin.Envy, 6f, 6f) } },
+                { "ambitious", new[] { new Weight(Sin.Pride, 9f, 9f) } },
                 { "thief", new[] { new Weight(Sin.Greed, 8f, 8f) } },
                 { "greedy", new[] { new Weight(Sin.Greed, 7f, 7f) } },
                 { "golden_tooth", new[] { new Weight(Sin.Greed, 2f, 2f) } },
@@ -179,7 +185,6 @@ namespace HellBelow
                 { "lustful", new[] { new Weight(Sin.Lust, 7f, 7f) } },
                 { "blessed", new[] { new Weight(Sin.Pride, -30f, 30f) } },
                 { "chosen_one", new[] { new Weight(Sin.Pride, -12f, 12f) } },
-                { "miracle_born", new[] { new Weight(Sin.Pride, -8f, 8f) } },
                 { "healing_aura", new[] { new Weight(Sin.Pride, -8f, 8f) } },
                 { "sunblessed", new[] { new Weight(Sin.Pride, -4f, 4f) } },
                 { "pacifist", new[] { new Weight(Sin.Wrath, -10f, 10f) } },
@@ -266,22 +271,25 @@ namespace HellBelow
                     verdict.Worst = (Sin)i;
                 }
             }
-            float left = strictness == Strictness.Merciless ? verdict.Bad : verdict.Total;
-            verdict.Damned = verdict.Bad > 0f && left >= Limit(strictness);
+            verdict.Damned = verdict.Bad > 0f && verdict.Deciding(strictness) >= Limit(strictness);
             return verdict;
         }
 
         /// <summary>Sins that nobody notices while they happen: hoarding, overeating, too many beds, a wasted life.</summary>
         private static void JudgeWayOfLife(Life life, Verdict verdict)
         {
-            if (life.Wealth >= 100)
+            // Taxes make every ruler rich, so for them it takes a real treasure.
+            if (life.Wealth >= (life.Ruler ? 1000 : 200))
             {
-                float points = Math.Min(16f, 4f + life.Wealth / 60f);
+                float points = life.Ruler ? Math.Min(8f, 2f + life.Wealth / 500f) : Math.Min(12f, 2f + life.Wealth / 75f);
                 Charge(verdict, new Charge(Deed.Murder, "@hoard", 1, points, Sin.Greed));
             }
-            if (life.Meals >= 8 && life.Meals > life.MealsNeeded * 1.5f)
+            // The game counts a meal for every animal a hunter kills. Berries and herbs fill less, so most people need more meals.
+            int meals = Math.Max(0, life.Meals - life.Kills);
+            float enough = life.Traits.Contains("gluttonous") || life.Traits.Contains("fat") ? 1.5f : 2.5f;
+            if (meals >= 8 && meals > life.MealsNeeded * enough)
             {
-                float points = Math.Min(12f, 4f + 2f * life.Meals / Math.Max(1f, life.MealsNeeded));
+                float points = Math.Min(12f, 4f + 2f * meals / Math.Max(1f, life.MealsNeeded));
                 Charge(verdict, new Charge(Deed.Murder, "@feast", 1, points, Sin.Gluttony));
             }
             if (life.Births >= 2 && life.Traits.Contains("lustful"))
@@ -293,7 +301,7 @@ namespace HellBelow
                 verdict.Good += Math.Min(6f, life.Births * 1.5f);
             }
             bool idle = life.Age >= 45 && life.Births == 0 && life.Kills == 0 && life.Level <= 2 && !life.Ruler
-                && life.Deeds[(int)Deed.WroteBook] == 0 && life.Deeds[(int)Deed.Gift] <= 1;
+                && life.Deeds[(int)Deed.WroteBook] == 0 && life.Deeds[(int)Deed.Gift] <= 10;
             if (idle)
             {
                 float points = Math.Min(16f, 8f + (life.Age - 45) * 0.2f);

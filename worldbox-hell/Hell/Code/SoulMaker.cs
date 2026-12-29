@@ -122,6 +122,11 @@ namespace HellBelow
                     parts.Add(charge.Trait);
                 }
             }
+            if (verdict.Bad <= 0f)
+            {
+                // The habits stay on the list for a pardon, but nobody was damned for them.
+                parts.Add(Soul.Pure);
+            }
             return string.Join(",", parts.ToArray());
         }
 

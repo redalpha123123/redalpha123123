@@ -71,6 +71,7 @@ namespace HellBelow
         private Panel _panel = Panel.None;
         private readonly List<Button> _buttons = new List<Button>();
         private readonly int[] _counts = new int[HellBook.CircleCount];
+        private int _forever;
         private List<Soul> _list = new List<Soul>();
         private int _listScroll;
         private int[] _shadeX = new int[0];
@@ -183,6 +184,7 @@ namespace HellBelow
                 _syncIn = 0.7f;
                 _figures.Sync(_book, now);
                 _book.CountAll(_counts);
+                _forever = _book.CountForever();
                 if (Selected != null && !_book.Souls.Contains(Selected))
                 {
                     Selected = null;
@@ -804,7 +806,7 @@ namespace HellBelow
             x = PixelFont.Write(Screen, Replace("hell_screen_souls", Big(_book.Count)), x, 3, White) + 8;
             if (Screen.W >= 420)
             {
-                x = PixelFont.Write(Screen, Replace("hell_screen_eternal", Big(_counts[HellBook.Pit])), x, 3, Soft) + 8;
+                x = PixelFont.Write(Screen, Replace("hell_screen_eternal", Big(_forever)), x, 3, Soft) + 8;
                 PixelFont.Write(Screen, Replace("hell_screen_released", Big(_book.Released)), x, 3, Soft);
             }
             int right = Screen.W - 5;
@@ -993,7 +995,7 @@ namespace HellBelow
             }
             if (_list.Count == 0)
             {
-                PixelFont.Write(Screen, Text("hell_screen_empty"), x + 7, 36, Soft);
+                Paragraph(Text("hell_screen_empty"), x + 7, 36, width - 14, Soft);
             }
         }
 
@@ -1043,7 +1045,7 @@ namespace HellBelow
             Screen.Fill(x + 7, y, inner, 1, Edge);
             y += 4;
             PixelFont.Write(Screen, Text("hell_card_sins"), x + 7, y, Fire);
-            string points = Math.Round(soul.Points).ToString();
+            string points = Math.Floor(soul.Points).ToString();
             PixelFont.Write(Screen, points, x + 7 + inner - PixelFont.Width(points), y, Fire);
             y += 11;
             int bottom = Screen.H - 62;
@@ -1162,11 +1164,16 @@ namespace HellBelow
         private List<Charge> _charges;
 
         /// <summary>The soul's sins, heaviest first, worked out again from what is stored.</summary>
-        private List<Charge> Charges(Soul soul)
+        internal List<Charge> Charges(Soul soul)
         {
             if (_chargesOf == soul && _charges != null)
             {
                 return _charges;
+            }
+            _chargesOf = soul;
+            if (Array.IndexOf(soul.TraitList(), Soul.Pure) >= 0)
+            {
+                return _charges = new List<Charge>();
             }
             var life = new Life { Age = 1, Level = 9 };
             Array.Copy(soul.Deeds, life.Deeds, soul.Deeds.Length);
@@ -1198,9 +1205,7 @@ namespace HellBelow
             }
             charges.AddRange(ways);
             charges.Sort((a, b) => b.Points.CompareTo(a.Points));
-            _chargesOf = soul;
-            _charges = charges;
-            return charges;
+            return _charges = charges;
         }
     }
 }

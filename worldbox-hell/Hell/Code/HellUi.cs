@@ -141,12 +141,12 @@ namespace HellBelow
             MusicBox.playSoundUI("event:/SFX/UI/Counter");
             Verdict verdict = Crimes.Weigh(actor);
             string name = actor.coloredName;
-            string points = UnitRows.Points(verdict.Bad);
-            if (verdict.Bad <= 0f || actor.isBaby())
+            string points = UnitRows.Points(verdict.Deciding(Settings.Strictness));
+            if (verdict.Bad <= 0f)
             {
                 Texts.Tip("hell_tip_weigh_clean", name);
             }
-            else if (!verdict.Damned)
+            else if (!verdict.Damned || actor.isBaby())
             {
                 Texts.Tip("hell_tip_weigh_safe", name, points);
             }

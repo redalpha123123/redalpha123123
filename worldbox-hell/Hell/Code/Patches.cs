@@ -19,7 +19,9 @@ namespace HellBelow
             Hook(harmony, AccessTools.Method(typeof(Actor), "newKillAction"), nameof(BeforeKill), null);
             Hook(harmony, AccessTools.Method(typeof(Actor), "stealActionFrom"), nameof(BeforeSteal), null);
             Hook(harmony, AccessTools.Method(typeof(Actor), "tryToStealItems"), null, nameof(AfterStealItems));
-            Hook(harmony, AccessTools.Method(typeof(Actor), "tryToAcceptGift"), null, nameof(AfterGift));
+            Hook(harmony, AccessTools.Method(typeof(Actor), "tryToAcceptGift"), null, nameof(AfterGiftTaken));
+            Hook(harmony, AccessTools.Method(typeof(BehFinishTalk), "makeGift"), nameof(BeforeGift), nameof(AfterGift));
+            Hook(harmony, AccessTools.Method(typeof(BabyMaker), "makeBaby"), null, nameof(AfterBaby));
             Hook(harmony, AccessTools.Method(typeof(Actor), "setBestFriend"), null, nameof(AfterFriend));
             Hook(harmony, AccessTools.Method(typeof(BookManager), "generateNewBook"), null, nameof(AfterBook));
             Hook(harmony, AccessTools.Method(typeof(ActionLibrary), "castCure"), null, nameof(AfterHeal));
@@ -130,12 +132,34 @@ namespace HellBelow
             }
         }
 
-        /// <summary>The one who gives is the argument.</summary>
-        private static void AfterGift(Actor pActorTarget, bool __result)
+        // A gift is some money, a thing, or both at once. It counts once.
+        private static bool _thingGiven;
+
+        private static void AfterGiftTaken(bool __result)
         {
-            if (__result)
+            _thingGiven |= __result;
+        }
+
+        private static void BeforeGift(Actor pTarget, out int __state)
+        {
+            _thingGiven = false;
+            __state = pTarget == null || pTarget.data == null ? int.MaxValue : pTarget.data.money;
+        }
+
+        private static void AfterGift(Actor pActor, Actor pTarget, int __state)
+        {
+            if (_thingGiven || pTarget != null && pTarget.data != null && pTarget.data.money > __state)
             {
-                Try("A gift could not be written down", () => Crimes.Note(pActorTarget, Deed.Gift));
+                Try("A gift could not be written down", () => Crimes.Note(pActor, Deed.Gift));
+            }
+            _thingGiven = false;
+        }
+
+        private static void AfterBaby(Actor pParent1, Actor __result)
+        {
+            if (pParent1 != null && __result != null)
+            {
+                Try("A young demon could not be marked", () => HellGate.Inherit(pParent1, __result));
             }
         }
 

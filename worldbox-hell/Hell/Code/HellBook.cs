@@ -61,8 +61,11 @@ namespace HellBelow
 
         public bool Eternal => SentenceYears < 0;
 
-        /// <summary>1 to 7 for the seven sins, 8 for the Pit at the very bottom.</summary>
-        public int Circle => Eternal ? HellBook.Pit : (int)Worst + 1;
+        /// <summary>In the list of traits of somebody who was dragged down without a sin to their name.</summary>
+        public const string Pure = "@pure";
+
+        /// <summary>1 to 7 for the seven sins, 8 for the Pit at the very bottom. Only the worst go there, even when everybody stays for ever.</summary>
+        public int Circle => Eternal && Points >= SinBook.EternalPoints ? HellBook.Pit : (int)Worst + 1;
 
         public float YearsServed(double now)
         {
@@ -142,6 +145,20 @@ namespace HellBelow
             }
         }
 
+        /// <summary>Everybody who never gets out, in whatever circle they are.</summary>
+        public int CountForever()
+        {
+            int count = Nameless[Pit];
+            foreach (Soul soul in Souls)
+            {
+                if (soul.Eternal)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
         public Soul Find(long id)
         {
             foreach (Soul soul in Souls)
@@ -202,7 +219,8 @@ namespace HellBelow
             for (int i = 0; i < MostSouls / 10; i++)
             {
                 gone.Add(byFame[i]);
-                Nameless[byFame[i].Circle]++;
+                // The nameless leave the seven circles little by little. Whoever has to stay for ever is counted in the Pit.
+                Nameless[byFame[i].Eternal ? Pit : byFame[i].Circle]++;
             }
             Souls.RemoveAll(gone.Contains);
         }

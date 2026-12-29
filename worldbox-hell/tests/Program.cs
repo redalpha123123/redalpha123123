@@ -93,10 +93,38 @@ internal static class Program
         Check(lazy.Damned && lazy.Worst == Sin.Sloth, "a wasted life leads to Sloth");
         idle.Births = 2;
         Check(!SinBook.Judge(idle, Strictness.Fair).Damned, "parents did not waste their life");
+        idle.Births = 0;
+        idle.Deeds[(int)Deed.Gift] = 5;
+        Check(SinBook.Judge(idle, Strictness.Fair).Charges.Exists(c => c.Trait == "@idle"), "a few gifts do not make up for a wasted life");
 
         Life miser = With();
         miser.Wealth = 600;
         Check(SinBook.Judge(miser, Strictness.Fair).Worst == Sin.Greed && SinBook.Judge(miser, Strictness.Fair).Damned, "misers go to Greed");
+        miser.Ruler = true;
+        Check(SinBook.Judge(miser, Strictness.Merciless).Bad == 0f, "the taxes of a small kingdom are no sin");
+        miser.Wealth = 5000;
+        Verdict hoarder = SinBook.Judge(miser, Strictness.Fair);
+        Check(hoarder.Bad > 0f && !hoarder.Damned, "a peaceful king is not damned for his treasure alone");
+        miser.Deeds[(int)Deed.TookCity] = 1;
+        Verdict conqueror = SinBook.Judge(miser, Strictness.Fair);
+        Check(conqueror.Damned && conqueror.Worst == Sin.Pride, "a rich conqueror goes to Pride");
+        Life poor = With();
+        poor.Wealth = 150;
+        Check(SinBook.Judge(poor, Strictness.Merciless).Bad == 0f, "a few savings are no sin");
+        Life placed = With((Deed.Murder, 1));
+        placed.Traits.Add("miracle_born");
+        Check(SinBook.Judge(placed, Strictness.Fair).Good == 0f, "people put down by the player get nothing for it");
+        Life hunter = With();
+        hunter.Meals = 12;
+        hunter.Kills = 9;
+        hunter.MealsNeeded = 3f;
+        Check(SinBook.Judge(hunter, Strictness.Merciless).Bad == 0f, "a hunter is no glutton");
+        Life berries = With();
+        berries.Meals = 11;
+        berries.MealsNeeded = 5.7f;
+        Check(SinBook.Judge(berries, Strictness.Merciless).Bad == 0f, "living on berries is no sin");
+        berries.Traits.Add("gluttonous");
+        Check(SinBook.Judge(berries, Strictness.Fair).Charges.Exists(c => c.Trait == "@feast"), "but gluttons are watched more closely");
         Life eater = With();
         eater.Meals = 60;
         eater.MealsNeeded = 10f;
@@ -120,6 +148,11 @@ internal static class Program
         Check(SinBook.Sentence(100f, 1f) == -1, "a hundred points are for ever");
         Check(SinBook.Sentence(10f, 0f) == -1, "the setting for ever works");
         Check(SinBook.Sentence(20f, 1f) == 100, "twenty points are a hundred years");
+        Verdict mixed = SinBook.Judge(saint, Strictness.Fair);
+        Check(mixed.Deciding(Strictness.Fair) == mixed.Total && mixed.Deciding(Strictness.Merciless) == mixed.Bad && mixed.Total < mixed.Bad, "the number that decides");
+        var small = new Soul { SentenceYears = -1, Points = 12f, Worst = Sin.Greed };
+        Check(small.Circle == 3 && small.Eternal, "with the setting for ever, small sinners stay in their own circle");
+        Check(new Soul { SentenceYears = -1, Points = 100f, Worst = Sin.Greed }.Circle == HellBook.Pit, "the worst go to the Pit");
         Check(SinBook.Sentence(0f, 1f) == 10, "nobody stays less than ten years");
         Check(SinBook.Sentence(99.9f, 3f) > SinBook.Sentence(50f, 3f), "more sins, more years");
     }
@@ -287,6 +320,14 @@ internal static class Program
         var counts = new int[HellBook.CircleCount];
         book.CountAll(counts);
         Check(counts.Sum() == 5000, "the circles add up");
+        Check(book.CountForever() == counts[HellBook.Pit], "with normal sentences only the Pit is for ever");
+        var ever = new HellBook();
+        for (int i = 0; i < HellBook.MostSouls + 1; i++)
+        {
+            ever.Add(new Soul { Id = i, SentenceYears = -1, Points = 12f, Worst = Sin.Sloth });
+        }
+        ever.Tick(60 * 100000);
+        Check(ever.CountForever() == ever.Count && ever.Count == HellBook.MostSouls + 1, "for ever stays for ever, also without a name");
         Console.WriteLine($"A full Hell takes {book.Encode().Length / 1024.0:0} KB. Circles: {string.Join(" ", counts)}");
         var watch = Stopwatch.StartNew();
         for (int i = 0; i < 100; i++)
@@ -426,6 +467,14 @@ internal static class Program
             empty.Render();
         }
         Check(true, "an empty Hell can be shown");
+        Dictionary<string, string> texts = Locale();
+        foreach (string key in new[] { "hell_screen_empty", "hell_screen_empty_2" })
+        {
+            Check(PixelFont.Width(texts[key]) <= 316, "the smallest screen has room for " + key + ": " + PixelFont.Width(texts[key]));
+        }
+        List<Charge> none = scene.Charges(new Soul { Traits = "greedy,lustful," + Soul.Pure });
+        List<Charge> some = scene.Charges(new Soul { Traits = "greedy,lustful,@hoard" });
+        Check(none.Count == 0 && some.Count == 3, "the card of an innocent soul lists no sins");
     }
 
     private static void Pictures(string folder)
@@ -502,6 +551,10 @@ internal static class Program
         }
         empty.Render();
         Save(empty.Screen, Path.Combine(folder, "empty.png"));
+        Click(empty, "Worst");
+        empty.Update(0.033f, 0);
+        empty.Render();
+        Save(empty.Screen, Path.Combine(folder, "empty_list.png"));
     }
 
     private static void Click(HellScene scene, string tab)
