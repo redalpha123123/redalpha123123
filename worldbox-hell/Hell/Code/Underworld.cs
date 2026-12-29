@@ -88,6 +88,7 @@ namespace HellBelow
                 MapArt.Clear();
                 HellGate.Forget();
                 Judgement.Forget();
+                Undying.Forget();
                 Crimes.Forget();
             }
             catch (Exception e)
@@ -161,6 +162,7 @@ namespace HellBelow
             }
             Judgement.Tick();
             HellGate.Tick();
+            Undying.Tick();
             _second += elapsed;
             if (_second < 1f)
             {

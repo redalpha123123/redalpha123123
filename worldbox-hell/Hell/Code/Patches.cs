@@ -1,6 +1,7 @@
 using System;
 using System.Reflection;
 using ai;
+using ai.behaviours;
 using HarmonyLib;
 using UnityEngine;
 
@@ -16,7 +17,25 @@ namespace HellBelow
             Hook(harmony, AccessTools.Method(typeof(MapBox), "clearWorld"), nameof(BeforeClearWorld), null);
             Hook(harmony, AccessTools.Method(typeof(SavedMap), "create"), nameof(BeforeSave), null);
             // life and death
-            Hook(harmony, AccessTools.Method(typeof(Actor), "die"), nameof(BeforeDie), null);
+            Hook(harmony, AccessTools.Method(typeof(Actor), "die"), nameof(BeforeDie), null, Priority.Last);
+            // whoever cannot die
+            Hook(harmony, AccessTools.Method(typeof(Actor), "getHit"), nameof(BeforeHit), nameof(AfterHit), Priority.Last);
+            Hook(harmony, AccessTools.Method(typeof(Actor), "checkDeath"), nameof(BeforeCheckDeath), null, Priority.Last);
+            Hook(harmony, AccessTools.Method(typeof(Actor), "checkNaturalDeath"), nameof(BeforeOldAge), null);
+            Hook(harmony, AccessTools.Method(typeof(Actor), "updateNutritionDecay"), nameof(BeforeHunger), null);
+            Hook(harmony, AccessTools.Method(typeof(Actor), "checkDeathOutsideMap"), nameof(BeforeEdge), null);
+            Hook(harmony, AccessTools.Method(typeof(ActionLibrary), "turnIntoDemon"), nameof(BeforeTurning), null);
+            Hook(harmony, AccessTools.Method(typeof(ActionLibrary), "turnIntoMetamorph"), nameof(BeforeTurning), null);
+            Hook(harmony, AccessTools.Method(typeof(BaseSimObject), "canAttackTarget"), null, nameof(AfterCanAttack));
+            Hook(harmony, AccessTools.Method(typeof(City), "updateConquest"), nameof(BeforeConquest), null);
+            Hook(harmony, AccessTools.Method(typeof(BehConsumeActorTarget), "execute"), null, nameof(AfterBite));
+            Hook(harmony, AccessTools.Method(typeof(BehConsumeActorsBloodTarget), "execute"), null, nameof(AfterBite));
+            Hook(harmony, AccessTools.Method(typeof(BehAttackActorHuntingTarget), "execute"), null, nameof(AfterBite));
+            Hook(harmony, AccessTools.Method(typeof(WorldBehaviourActions), "getRandomActorForReaper"), null, nameof(AfterReaperChoice));
+            Hook(harmony, AccessTools.Method(typeof(BabyHelper), "isMetaLimitsReached"), null, nameof(AfterBirthLimit));
+            Hook(harmony, AccessTools.Method(typeof(BabyHelper), "traitsInherit"), null, nameof(AfterInherit));
+            Hook(harmony, AccessTools.Method(typeof(Subspecies), "newSpecies"), null, nameof(AfterNewPeople));
+            // good and bad deeds
             Hook(harmony, AccessTools.Method(typeof(Actor), "newKillAction"), nameof(BeforeKill), null);
             Hook(harmony, AccessTools.Method(typeof(Actor), "stealActionFrom"), nameof(BeforeSteal), null);
             Hook(harmony, AccessTools.Method(typeof(Actor), "tryToStealItems"), null, nameof(AfterStealItems));
@@ -38,7 +57,7 @@ namespace HellBelow
             Hook(harmony, AccessTools.Method(typeof(PlayerControl), "isPointerOverUIObject"), nameof(BeforePointer), null);
         }
 
-        private static void Hook(Harmony harmony, MethodInfo target, string before, string after)
+        private static void Hook(Harmony harmony, MethodInfo target, string before, string after, int priority = Priority.Normal)
         {
             string name = target == null ? before ?? after : target.DeclaringType.Name + "." + target.Name;
             try
@@ -48,8 +67,8 @@ namespace HellBelow
                     throw new MissingMethodException(name);
                 }
                 harmony.Patch(target,
-                    before == null ? null : new HarmonyMethod(typeof(Patches), before),
-                    after == null ? null : new HarmonyMethod(typeof(Patches), after));
+                    before == null ? null : new HarmonyMethod(typeof(Patches), before) { priority = priority },
+                    after == null ? null : new HarmonyMethod(typeof(Patches), after) { priority = priority });
             }
             catch (Exception e)
             {
@@ -97,17 +116,134 @@ namespace HellBelow
 
         // ---- life and death ----
 
-        private static void BeforeDie(Actor __instance, AttackType pType, bool pCountDeath)
+        /// <summary>Runs after the same hook of other mods. When one of them saves somebody, nobody has died.</summary>
+        private static bool BeforeDie(Actor __instance, AttackType pType, bool pCountDeath, bool __runOriginal)
         {
+            if (!__runOriginal)
+            {
+                return false;
+            }
             try
             {
+                if (Undying.Refuses(__instance, pType))
+                {
+                    return false;
+                }
                 Reaper.Died(__instance, pType, pCountDeath);
             }
             catch (Exception e)
             {
                 HellMod.Problem("A soul could not be judged", e);
             }
+            return true;
         }
+
+        // ---- whoever cannot die ----
+
+        private static void BeforeHit(Actor __instance, ref float pDamage, bool pSkipIfShake)
+        {
+            if (Undying.Has(__instance))
+            {
+                Undying.Soften(__instance, ref pDamage, pSkipIfShake);
+            }
+        }
+
+        private static void AfterHit(Actor __instance, BaseSimObject pAttacker)
+        {
+            if (pAttacker != null && Undying.Has(__instance))
+            {
+                try
+                {
+                    Undying.Hit(__instance, pAttacker);
+                }
+                catch (Exception e)
+                {
+                    HellMod.Problem("Somebody could not fall down", e);
+                }
+            }
+        }
+
+        private static void BeforeCheckDeath(Actor __instance)
+        {
+            if (!__instance.hasHealth() && Undying.Has(__instance))
+            {
+                Undying.Mend(__instance);
+            }
+        }
+
+        private static bool BeforeOldAge(Actor __instance, ref bool __result)
+        {
+            if (!Undying.Has(__instance))
+            {
+                return true;
+            }
+            __result = false;
+            return false;
+        }
+
+        private static void BeforeHunger(Actor __instance, ref bool pDoStarvationDamage)
+        {
+            if (pDoStarvationDamage && Undying.Has(__instance))
+            {
+                pDoStarvationDamage = false;
+            }
+        }
+
+        private static bool BeforeEdge(Actor __instance)
+        {
+            return !Undying.BackFromTheEdge(__instance);
+        }
+
+        private static bool BeforeTurning(BaseSimObject pTarget)
+        {
+            return pTarget == null || !pTarget.isActor() || !Undying.Has(pTarget.a);
+        }
+
+        private static void AfterCanAttack(BaseSimObject __instance, BaseSimObject pTarget, ref bool __result)
+        {
+            if (__result && (Undying.IsDown(pTarget) || Undying.IsDown(__instance)))
+            {
+                __result = false;
+            }
+        }
+
+        private static bool BeforeConquest(Actor pActor)
+        {
+            return !Undying.IsDown(pActor);
+        }
+
+        private static void AfterBite(Actor pActor, ref BehResult __result)
+        {
+            Undying.Bitten(pActor, ref __result);
+        }
+
+        private static void AfterReaperChoice(ref Actor __result)
+        {
+            if (Undying.Has(__result))
+            {
+                __result = null;
+            }
+        }
+
+        private static void AfterBirthLimit(Actor pActor, ref bool __result)
+        {
+            if (!__result && Undying.TooMany(pActor))
+            {
+                __result = true;
+            }
+        }
+
+        private static void AfterInherit(Actor pActorTarget, Actor pParent1, Actor pParent2)
+        {
+            Try("A child could not inherit", () => Undying.Born(pActorTarget, pParent1, pParent2));
+        }
+
+        private static void AfterNewPeople(Subspecies __instance)
+        {
+            Try("A new people could not be checked", () => Undying.NewPeople(__instance));
+        }
+
+        // ---- good and bad deeds ----
 
         private static void BeforeKill(Actor __instance, Actor pDeadUnit, Kingdom pPrevKingdom, AttackType pAttackType)
         {

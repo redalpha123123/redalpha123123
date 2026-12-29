@@ -81,6 +81,10 @@ namespace HellBelow
             {
                 return false;
             }
+            if (Undying.Has(actor))
+            {
+                return false;
+            }
             actor.data.get(Transformed, out bool transformed);
             bool invincible = actor._has_status_invincible;
             // Otherwise a cursed person would turn into a skeleton instead of dying.

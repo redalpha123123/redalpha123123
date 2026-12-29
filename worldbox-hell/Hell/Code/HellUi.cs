@@ -17,6 +17,8 @@ namespace HellBelow
         private const string RaiseId = "heaven_raise";
         private const string DragId = "hell_drag";
         private const string ForgiveId = "hell_forgive";
+        private const string UndyingId = "hell_undying";
+        private const string UndyingPeopleId = "hell_undying_people";
 
         private static bool _built;
         private static PowersTab _tab;
@@ -31,6 +33,8 @@ namespace HellBelow
             Click(RaiseId, "hell/raise", true, Raise);
             Click(DragId, "hell/drag", true, Drag);
             Click(HellGate.PowerId, "hell/gate", false, HellGate.Clicked);
+            Click(UndyingId, "hell/undying", true, MakeUndying);
+            Click(UndyingPeopleId, "hell/undying_people", true, MakePeopleUndying);
             AssetManager.powers.add(new GodPower
             {
                 id = ForgiveId,
@@ -98,6 +102,9 @@ namespace HellBelow
             Power(ChooseId, "choose");
             Power(RaiseId, "raise");
             Line(2);
+            Power(UndyingId, "undying");
+            Power(UndyingPeopleId, "undying_people");
+            Line(3);
             Power(DragId, "drag");
             Power(HellGate.PowerId, "gate");
             Simple("hell_judgement", "judgement", Judgement.Pressed);
@@ -166,6 +173,11 @@ namespace HellBelow
             MusicBox.playSoundUI("event:/SFX/UI/Counter");
             Verdict verdict = Crimes.Weigh(actor);
             string name = actor.coloredName;
+            if (Undying.Has(actor))
+            {
+                Texts.Tip("hell_tip_weigh_undying", name);
+                return true;
+            }
             string sins = UnitRows.Points(verdict.Deciding(Settings.Strictness));
             if (verdict.Damned)
             {
@@ -213,17 +225,88 @@ namespace HellBelow
             }
             Crimes.Pick(actor, pick);
             Texts.Tip(pick ? "heaven_tip_chosen" : Crimes.Weigh(actor).Safe ? "heaven_tip_still_chosen" : "heaven_tip_not_chosen", actor.coloredName);
-            Vector2 place = actor.current_position;
             if (pick)
             {
-                _light = actor.current_tile;
-                _lightUntil = Time.unscaledTime + 0.8f;
-                MusicBox.playSound("event:/SFX/DROPS/DropBlessing", place.x, place.y, true);
+                Bless(actor);
             }
             else
             {
                 MusicBox.playSoundUI("event:/SFX/UI/NoPoint");
             }
+            return true;
+        }
+
+        private static void Bless(Actor actor)
+        {
+            Vector2 place = actor.current_position;
+            _light = actor.current_tile;
+            _lightUntil = Time.unscaledTime + 0.8f;
+            MusicBox.playSound("event:/SFX/DROPS/DropBlessing", place.x, place.y, true);
+        }
+
+        /// <summary>Gives one creature the trait Can't Die. A second click takes it back.</summary>
+        private static bool MakeUndying(WorldTile tile)
+        {
+            Actor actor = World.world.getActorNearCursor();
+            if (actor.isRekt())
+            {
+                Texts.Tip("hell_tip_no_creature");
+                return false;
+            }
+            if (!Undying.CanHave(actor))
+            {
+                Texts.Tip("hell_tip_not_undying");
+                return false;
+            }
+            bool give = !Undying.Has(actor);
+            if (!give && HotkeyLibrary.many_mod.isHolding())
+            {
+                return false;
+            }
+            if (give)
+            {
+                Undying.Give(actor);
+                Bless(actor);
+            }
+            else
+            {
+                Undying.Take(actor);
+                MusicBox.playSoundUI("event:/SFX/UI/NoPoint");
+            }
+            actor.startColorEffect(ActorColorEffect.White);
+            Texts.Tip(give ? "hell_tip_undying_on" : "hell_tip_undying_off", actor.coloredName);
+            return true;
+        }
+
+        /// <summary>The same for every creature of a kind, and for all who are born later.</summary>
+        private static bool MakePeopleUndying(WorldTile tile)
+        {
+            Actor actor = World.world.getActorNearCursor();
+            if (actor.isRekt())
+            {
+                Texts.Tip("hell_tip_no_creature");
+                return false;
+            }
+            if (!Undying.CanHave(actor) || !actor.hasSubspecies())
+            {
+                Texts.Tip("hell_tip_not_undying");
+                return false;
+            }
+            bool give = !Undying.HasWholeKind(actor.asset);
+            if (!give && HotkeyLibrary.many_mod.isHolding())
+            {
+                return false;
+            }
+            int count = Undying.SetWholeKind(actor.asset, give);
+            if (give)
+            {
+                Bless(actor);
+            }
+            else
+            {
+                MusicBox.playSoundUI("event:/SFX/UI/NoPoint");
+            }
+            Texts.Tip(give ? "hell_tip_people_on" : "hell_tip_people_off", actor.asset.getTranslatedName(), count.ToString());
             return true;
         }
 
@@ -239,7 +322,7 @@ namespace HellBelow
             string name = actor.coloredName;
             if (!Reaper.Take(actor, Reaper.Raised))
             {
-                Texts.Tip("heaven_tip_protected", name);
+                Texts.Tip(Undying.Has(actor) ? "hell_tip_undying" : "heaven_tip_protected", name);
                 return false;
             }
             Texts.Tip("heaven_tip_raised", name);
@@ -264,7 +347,7 @@ namespace HellBelow
             Vector2 place = actor.current_position;
             if (!Reaper.Take(actor, Reaper.Dragged))
             {
-                Texts.Tip("hell_tip_protected", name);
+                Texts.Tip(Undying.Has(actor) ? "hell_tip_undying" : "hell_tip_protected", name);
                 return false;
             }
             MusicBox.playSound("event:/SFX/OTHER/WilhelmScream", place.x, place.y, true);

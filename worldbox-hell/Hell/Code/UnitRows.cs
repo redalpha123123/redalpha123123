@@ -36,7 +36,7 @@ namespace HellBelow
                 string sins = verdict.Bad <= 0f ? Texts.Get("hell_no_sins") : Points(left);
                 window.showStatRow("hell_sin", sins, left < 1f ? Good : Bad, MetaType.None, -1L, false, "hell/sin", TooltipId,
                     () => new TooltipData { actor = actor });
-                string fate = Fate(verdict, out string color);
+                string fate = Fate(actor, verdict, out string color);
                 window.showStatRow("hell_fate", fate, color, MetaType.None, -1L, false, "hell/fate");
             }
             catch (Exception e)
@@ -57,8 +57,13 @@ namespace HellBelow
             return true;
         }
 
-        private static string Fate(Verdict verdict, out string color)
+        private static string Fate(Actor actor, Verdict verdict, out string color)
         {
+            if (Undying.Has(actor))
+            {
+                color = Good;
+                return Texts.Get("hell_fate_undying");
+            }
             if (verdict.Damned)
             {
                 color = Bad;

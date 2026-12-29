@@ -17,6 +17,7 @@ namespace HellBelow
         protected override void OnModLoad()
         {
             Texts.AddAssets();
+            Undying.AddAssets();
             HellUi.AddPowers();
             UnitRows.AddAssets();
             Patches.Apply(new Harmony("redalpha.hell"));

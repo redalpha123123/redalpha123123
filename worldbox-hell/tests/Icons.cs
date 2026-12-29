@@ -4,7 +4,7 @@ using HellBelow;
 /// <summary>Paints the icons of the mod. Written to PNG files by "dotnet run --project tests -- icons Hell".</summary>
 internal static class Icons
 {
-    public static readonly string[] Names = { "hell", "enter", "weigh", "drag", "forgive", "gate", "judgement", "options", "sin", "fate", "heaven", "choose", "raise" };
+    public static readonly string[] Names = { "hell", "enter", "weigh", "drag", "forgive", "gate", "judgement", "options", "sin", "fate", "heaven", "choose", "raise", "undying", "undying_people", "angel" };
 
     private static readonly uint Line = Pic.Rgb(28, 10, 14);
     private static readonly uint Red = Pic.Rgb(206, 44, 34);
@@ -37,6 +37,9 @@ internal static class Icons
             case "heaven": Heaven(pic); break;
             case "choose": Star(pic); break;
             case "raise": Rise(pic); break;
+            case "undying": Shield(pic); Heart(pic, 16, 15, 1f); break;
+            case "undying_people": People(pic); break;
+            case "angel": Angel(pic); break;
             default: throw new ArgumentException(name);
         }
         return Outline(pic);
@@ -270,6 +273,66 @@ internal static class Icons
         pic.Set(15, 10, Line);
         pic.Set(18, 10, Line);
         pic.Fill(13, 4, 7, 1, Gold);
+    }
+
+    /// <summary>A golden shield. With the heart on it: whoever has this cannot die.</summary>
+    private static void Shield(Pic pic)
+    {
+        pic.Poly(DarkGold, 16, 1, 29, 5, 28, 18, 23, 26, 16, 31, 9, 26, 4, 18, 3, 5);
+        pic.Poly(Gold, 16, 3, 27, 7, 26, 17, 21, 24, 16, 28, 11, 24, 6, 17, 5, 7);
+        pic.Poly(Yellow, 16, 3, 16, 28, 11, 24, 6, 17, 5, 7);
+    }
+
+    private static void Heart(Pic pic, int cx, int cy, float size)
+    {
+        foreach (bool dark in new[] { true, false })
+        {
+            uint c = dark ? DarkRed : Red;
+            float r = size * (dark ? 5f : 4f), wide = size * (dark ? 9f : 7.6f);
+            pic.Ellipse(cx - 4f * size, cy - 2f * size, r, r, c);
+            pic.Ellipse(cx + 4f * size, cy - 2f * size, r, r, c);
+            pic.Poly(c, cx - wide, cy, cx + wide, cy, cx, cy + size * (dark ? 10f : 8f));
+        }
+        pic.Ellipse(cx - 5f * size, cy - 3.5f * size, 1.4f * size, 1.2f * size, White);
+    }
+
+    private static void People(Pic pic)
+    {
+        uint skin = Pic.Rgb(244, 200, 164);
+        var clothes = new[] { Pic.Rgb(84, 132, 214), Pic.Rgb(96, 176, 90), Pic.Rgb(214, 98, 70) };
+        for (int i = 0; i < 3; i++)
+        {
+            // the one in the middle stands in front
+            int x = i == 0 ? 7 : i == 1 ? 25 : 16, y = i == 2 ? 22 : 20;
+            pic.Ellipse(x, y + 9, 6, 6, clothes[i]);
+            pic.Ellipse(x, y, 4.4f, 4.4f, Line);
+            pic.Ellipse(x, y, 3.6f, 3.6f, skin);
+            pic.Fill(x - 3, y - 3, 7, 2, i == 1 ? Bone : i == 0 ? Pic.Rgb(96, 60, 36) : Pic.Rgb(196, 134, 52));
+            pic.Set(x - 1, y, Line);
+            pic.Set(x + 1, y, Line);
+        }
+        Heart(pic, 16, 7, 0.72f);
+        pic.Fill(0, 31, 32, 1, 0u);
+    }
+
+    private static void Angel(Pic pic)
+    {
+        for (int side = -1; side <= 1; side += 2)
+        {
+            pic.Poly(Cloud, 16 + side * 5, 16, 16 + side * 15, 5, 16 + side * 15, 16, 16 + side * 12, 24, 16 + side * 5, 27);
+            pic.Poly(White, 16 + side * 5, 15, 16 + side * 14, 6, 16 + side * 13, 14, 16 + side * 10, 19, 16 + side * 5, 22);
+            pic.Line(16 + side * 6, 20, 16 + side * 13, 13, Cloud);
+        }
+        pic.Poly(White, 11, 20, 21, 20, 24, 31, 8, 31);
+        pic.Fill(13, 23, 7, 2, Gold);
+        pic.Fill(16, 25, 1, 6, Cloud);
+        pic.Ellipse(16, 14, 6.4f, 6.4f, Gold);
+        pic.Ellipse(16, 15.5f, 5f, 4.8f, Pic.Rgb(250, 214, 184));
+        pic.Fill(11, 9, 11, 3, Gold);
+        pic.Fill(14, 15, 1, 2, Line);
+        pic.Fill(18, 15, 1, 2, Line);
+        pic.Ellipse(16, 4, 7, 2.6f, Yellow);
+        pic.Ellipse(16, 4, 4.6f, 1.1f, 0u);
     }
 
     private static void Gear(Pic pic)

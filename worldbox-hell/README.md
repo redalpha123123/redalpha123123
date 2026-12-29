@@ -9,6 +9,7 @@ People are judged when they die. Sinners fall into one of the seven circles of H
 * **Heaven.** It takes the chosen (picked by the player, blessed, or with the trait Chosen One), everybody who dies as a child, and good people: never broke the law, and at least as much good as bad. Whoever is not bad enough for Hell and not good enough for Heaven simply rests in peace.
 * **Looking in.** Two moving pictures with every soul in them. Click one to see the name, the life and the cause of death. Bring a soul back to life, or set a sinner loose as a demon.
 * **Powers.** Weigh a Soul, Forgive Sins, Choose for Heaven, Raise to Heaven, Drag to Hell, Hell Gate (demons and escaped souls climb out for a year) and Judgement Day.
+* **Can't Die.** A trait for any creature, or for all of its kind and their children. Nothing kills it: no war, no hunger, no old age and no act of god. Whoever is beaten in a fight falls down for a moment and gets up again, so cities can still be conquered.
 * **Settings.** Humans only or all civilised peoples, how strict Hell is, effects, news, pausing, and gates that open by themselves.
 
 Both places are saved inside the world. A world saved with this mod still loads without it, and worlds from version 1.0.0 keep their souls.
@@ -20,6 +21,7 @@ Needs WorldBox 0.51.2 and NeoModLoader. Copy the folder `Hell` into the `Mods` f
 ## For developers
 
 * `Hell/Code/Sins.cs`, `HellBook.cs`: the rules and the book of souls (Heaven is a second book). `SoulScene.cs` is what the two screens share, `HellScene.cs` and `HeavenScene.cs` are the screens, painted in plain C# with `Pic.cs`. None of these files know the game, so they are tested outside of it.
+* `Undying.cs` is the trait Can't Die.
 * The other files connect them to the game. `Patches.cs` lists every place where the mod listens.
 * `dotnet run --project tests` runs the checks. `-- pictures <folder>` paints both screens into PNG files, `-- icons Hell` paints the icons.
 * `tools/build.sh <worldbox folder> <NeoModLoader.dll>` compiles the mod against the files of an installed game.
