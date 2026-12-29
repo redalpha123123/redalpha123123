@@ -23,7 +23,7 @@ namespace HellBelow
             {
                 id = "hell_news_good",
                 group = "disasters",
-                path_icon = "ui/Icons/hell/forgive",
+                path_icon = "ui/Icons/hell/heaven",
                 color = Toolbox.color_log_good,
                 locale_id = "hell_news_title",
                 text_replacer = Fill
@@ -53,6 +53,12 @@ namespace HellBelow
         public static string Circle(int circle)
         {
             return Get("hell_circle_" + circle);
+        }
+
+        /// <summary>A part of Heaven, by the grace that leads there.</summary>
+        public static string Part(int part)
+        {
+            return Get("heaven_part_" + part);
         }
 
         public static void Tip(string key, params object[] values)

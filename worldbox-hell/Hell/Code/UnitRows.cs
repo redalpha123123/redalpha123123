@@ -4,7 +4,7 @@ using System.Globalization;
 
 namespace HellBelow
 {
-    /// <summary>Two lines in the window of a person: how much they have sinned, and where that leads.</summary>
+    /// <summary>Two lines in the window of a person: how much they have sinned, and where they go after death.</summary>
     internal static class UnitRows
     {
         private const string TooltipId = "hell_sins";
@@ -27,7 +27,7 @@ namespace HellBelow
                 {
                     return;
                 }
-                if (Escaped(actor, window) || !Crimes.IsJudged(actor))
+                if (Escaped(actor, window) || !Crimes.IsJudged(actor) && !Crimes.IsPicked(actor))
                 {
                     return;
                 }
@@ -36,7 +36,7 @@ namespace HellBelow
                 string sins = verdict.Bad <= 0f ? Texts.Get("hell_no_sins") : Points(left);
                 window.showStatRow("hell_sin", sins, left < 1f ? Good : Bad, MetaType.None, -1L, false, "hell/sin", TooltipId,
                     () => new TooltipData { actor = actor });
-                string fate = Fate(actor, verdict, out string color);
+                string fate = Fate(verdict, out string color);
                 window.showStatRow("hell_fate", fate, color, MetaType.None, -1L, false, "hell/fate");
             }
             catch (Exception e)
@@ -57,28 +57,29 @@ namespace HellBelow
             return true;
         }
 
-        private static string Fate(Actor actor, Verdict verdict, out string color)
+        private static string Fate(Verdict verdict, out string color)
         {
-            if (verdict.Bad <= 0f || actor.isBaby())
+            if (verdict.Damned)
             {
-                // Children can be born with a bad habit, but Hell does not take them.
-                color = Good;
-                return Texts.Get(verdict.Bad <= 0f ? "hell_fate_none" : "hell_fate_safe");
+                color = Bad;
+                return Texts.Get("hell_fate_hell", Texts.Circle(CircleOf(verdict)));
             }
-            if (!verdict.Damned)
+            color = Good;
+            switch (verdict.Grace)
             {
-                bool near = verdict.Total >= SinBook.Limit(Settings.Strictness) * 0.6f;
-                color = near ? Warn : Good;
-                return Texts.Get(near ? "hell_fate_near" : "hell_fate_safe");
+                case Grace.Chosen: return Texts.Get("hell_fate_chosen");
+                case Grace.Innocent: return Texts.Get("hell_fate_child");
+                case Grace.Good: return Texts.Get("hell_fate_heaven");
             }
-            color = Bad;
-            int years = Years(verdict);
-            return years < 0 ? Texts.Get("hell_fate_forever") : Texts.Get("hell_fate_years", years);
+            color = Warn;
+            bool near = verdict.Deciding(Settings.Strictness) >= SinBook.Limit(Settings.Strictness) * 0.6f;
+            return Texts.Get(near ? "hell_fate_near" : "hell_fate_rest");
         }
 
-        public static int Years(Verdict verdict)
+        /// <summary>Where a damned person would land.</summary>
+        public static int CircleOf(Verdict verdict)
         {
-            return SinBook.Sentence(verdict.Deciding(Settings.Strictness), Settings.LengthFactor);
+            return new Soul { Points = verdict.Deciding(Settings.Strictness), Worst = verdict.Worst }.Circle;
         }
 
         /// <summary>Always rounded down, so that nobody seems to have reached the limit who has not.</summary>
@@ -111,7 +112,7 @@ namespace HellBelow
                 }
                 tooltip.addLineText(key, charge.Times > 1 ? "x" + charge.Times : Texts.Circle((int)charge.Sin + 1), Bad);
             }
-            if (verdict.Good > 0f)
+            if (verdict.Good >= 1f)
             {
                 tooltip.addLineText("hell_good_deeds", "-" + Points(verdict.Good), Good);
             }

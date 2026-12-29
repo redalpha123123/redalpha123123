@@ -4,12 +4,13 @@ using UnityEngine;
 
 namespace HellBelow
 {
-    /// <summary>Takes living people to Hell, and brings the dead back to the map.</summary>
+    /// <summary>Takes living people to Hell or Heaven, and brings the dead back to the map.</summary>
     internal static class Reaper
     {
         /// <summary>Causes of death that the game does not have.</summary>
         public const int Dragged = 100;
         public const int Judged = 101;
+        public const int Raised = 102;
 
         private const string Transformed = "transformation_done";
 
@@ -56,7 +57,7 @@ namespace HellBelow
                 }
             }
             bool forced = ReferenceEquals(actor, _taking);
-            if (!Crimes.IsPerson(actor) || !forced && (!Crimes.IsJudged(actor) || actor.isBaby()))
+            if (!Crimes.IsPerson(actor) || !forced && !Crimes.IsJudged(actor) && !Crimes.IsPicked(actor))
             {
                 return;
             }
@@ -72,7 +73,7 @@ namespace HellBelow
             }
         }
 
-        /// <summary>Kills a person the normal way and sends the soul to Hell. False when something protected them.</summary>
+        /// <summary>Kills a person the normal way and sends the soul to Hell, or to Heaven with the cause Raised. False when something protected them.</summary>
         public static bool Take(Actor actor, int cause)
         {
             if (actor.isRekt() || !actor.hasHealth() || !Crimes.IsPerson(actor))

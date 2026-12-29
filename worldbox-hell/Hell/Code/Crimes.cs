@@ -9,6 +9,7 @@ namespace HellBelow
     {
         private const string LastSin = "hell_last_sin";
         private const string Forgiven = "hell_forgiven";
+        private const string ForHeaven = "hell_chosen";
 
         private static readonly string[] Keys = BuildKeys();
         private static readonly HashSet<string> Watched = new HashSet<string>();
@@ -59,6 +60,27 @@ namespace HellBelow
             return IsPerson(actor) && (actor.asset.id == "human" || Settings.AllPeoples);
         }
 
+        // ---- picked for Heaven ----
+
+        /// <summary>The player has picked this one for Heaven.</summary>
+        public static bool IsPicked(Actor actor)
+        {
+            actor.data.get(ForHeaven, out int picked);
+            return picked != 0;
+        }
+
+        public static void Pick(Actor actor, bool picked)
+        {
+            if (picked)
+            {
+                actor.data.set(ForHeaven, 1);
+            }
+            else
+            {
+                actor.data.removeInt(ForHeaven);
+            }
+        }
+
         // ---- the list of deeds ----
 
         public static void Note(Actor actor, Deed deed)
@@ -79,7 +101,9 @@ namespace HellBelow
 
         public static void Forgive(Actor actor)
         {
+            bool picked = IsPicked(actor);
             Clean(actor.data);
+            Pick(actor, picked);
             // Bad habits do not count either, until the next bad deed.
             actor.data.set(Forgiven, 1);
         }
@@ -93,6 +117,7 @@ namespace HellBelow
             }
             data.removeInt(LastSin);
             data.removeInt(Forgiven);
+            data.removeInt(ForHeaven);
             data.removeString(HellGate.SoulKey);
         }
 
@@ -113,7 +138,9 @@ namespace HellBelow
                 Kills = data.kills,
                 Renown = data.renown,
                 Wealth = data.money + data.loot,
-                Ruler = actor.isKing() || actor.isCityLeader()
+                Ruler = actor.isKing() || actor.isCityLeader(),
+                Child = actor.isBaby(),
+                Picked = IsPicked(actor)
             };
             if (_robbed == data.id)
             {
@@ -126,15 +153,18 @@ namespace HellBelow
             data.get(LastSin, out int last, -1);
             life.YearsSinceSin = last < 0 ? 0f : (float)((Underworld.Now - last) / HellBook.SecondsPerYear);
             data.get(Forgiven, out int forgiven);
+            foreach (ActorTrait trait in actor.getTraits())
+            {
+                if (forgiven == 0 || !SinBook.IsVice(trait.id))
+                {
+                    life.Traits.Add(trait.id);
+                }
+            }
             if (forgiven != 0)
             {
                 life.Wealth = 0;
                 life.Level = 9;
                 return life;
-            }
-            foreach (ActorTrait trait in actor.getTraits())
-            {
-                life.Traits.Add(trait.id);
             }
             // A meal fills about sixty points. The body burns its rate four times a year, and every child costs fifty.
             int rate = actor.hasSubspecies() ? Math.Max(1, actor.subspecies.getMetabolicRate()) : 1;

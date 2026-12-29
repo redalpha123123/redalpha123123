@@ -18,6 +18,12 @@
     <Compile Include="../Hell/Code/HellCaves.cs" />
     <Compile Include="../Hell/Code/HellFigures.cs" />
     <Compile Include="../Hell/Code/HellScene.cs" />
+    <Compile Include="../Hell/Code/SoulCrowd.cs" />
+    <Compile Include="../Hell/Code/SoulScene.cs" />
+    <Compile Include="../Hell/Code/HeavenArt.cs" />
+    <Compile Include="../Hell/Code/HeavenLand.cs" />
+    <Compile Include="../Hell/Code/HeavenFigures.cs" />
+    <Compile Include="../Hell/Code/HeavenScene.cs" />
     <Compile Include="../Hell/Code/MapPics.cs" />
     <None Include="../Hell/Locales/en.json" CopyToOutputDirectory="Always" />
   </ItemGroup>

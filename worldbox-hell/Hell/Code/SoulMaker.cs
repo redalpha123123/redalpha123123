@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace HellBelow
 {
-    /// <summary>Turns a dying person into a soul in the book. Only copies: the game reuses its people after death.</summary>
+    /// <summary>Turns a dying person into a soul for one of the two books. Only copies: the game reuses its people after death.</summary>
     internal static class SoulMaker
     {
         private static readonly uint[] HairColors =
@@ -13,7 +13,7 @@ namespace HellBelow
             Pic.Rgb(150, 62, 30), Pic.Rgb(30, 28, 34), Pic.Rgb(96, 58, 40)
         };
 
-        public static Soul From(Actor actor, Life life, Verdict verdict, float points, int cause, double now)
+        public static Soul From(Actor actor, Life life, Verdict verdict, Grace grace, float points, int cause, double now)
         {
             ActorData data = actor.data;
             var soul = new Soul
@@ -31,7 +31,7 @@ namespace HellBelow
                 DiedAt = now,
                 Points = points,
                 Worst = verdict.Worst,
-                SentenceYears = SinBook.Sentence(points, Settings.LengthFactor),
+                Grace = grace,
                 Skin = Skin(actor),
                 Hair = Hair(data.id, life.Age),
                 Cloth = Pic.Rgb(138, 128, 118),
@@ -44,7 +44,7 @@ namespace HellBelow
             Array.Copy(life.Deeds, soul.Deeds, life.Deeds.Length);
             Belonging(actor, soul);
             soul.Killer = Killer(actor, (AttackType)cause, cause);
-            soul.Traits = TraitText(actor, verdict);
+            soul.Traits = TraitText(actor, life, verdict, grace);
             return soul;
         }
 
@@ -107,22 +107,29 @@ namespace HellBelow
             return Crimes.IsPerson(actor) || !string.IsNullOrEmpty(actor.data.name);
         }
 
-        /// <summary>All traits of the person, and the sins of a whole life that no trait stands for, marked with @.</summary>
-        private static string TraitText(Actor actor, Verdict verdict)
+        /// <summary>All traits of the person, and what no trait stands for, marked with @: the sins of a whole life, or its good sides.</summary>
+        private static string TraitText(Actor actor, Life life, Verdict verdict, Grace grace)
         {
             var parts = new List<string>();
             foreach (ActorTrait trait in actor.getTraits())
             {
                 parts.Add(trait.id);
             }
-            foreach (Charge charge in verdict.Charges)
+            foreach (Charge charge in grace == Grace.None ? verdict.Charges : verdict.Merits)
             {
                 if (charge.Trait != null && charge.Trait[0] == '@')
                 {
                     parts.Add(charge.Trait);
                 }
             }
-            if (verdict.Bad <= 0f)
+            if (grace != Grace.None)
+            {
+                if (life.Picked)
+                {
+                    parts.Add(Soul.Picked);
+                }
+            }
+            else if (verdict.Bad <= 0f)
             {
                 // The habits stay on the list for a pardon, but nobody was damned for them.
                 parts.Add(Soul.Pure);

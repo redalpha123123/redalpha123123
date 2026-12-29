@@ -4,69 +4,78 @@ using UnityEngine;
 
 namespace HellBelow
 {
-    /// <summary>Shows the mod's own small animations on the world map: souls dragged down and the gate.</summary>
+    /// <summary>Shows the mod's own small animations on the world map: souls dragged down or rising into the light, and the gate.</summary>
     internal static class MapArt
     {
         private sealed class Show
         {
             public GameObject Body;
             public SpriteRenderer Look;
+            public Sprite[] Pictures;
+            public float Seconds;
             public float Time;
-            public bool Quiet;
         }
 
         private const int MostShows = 24;
         private const float DragSeconds = 1.9f;
+        private const float RiseSeconds = 2.4f;
         private const float PersonScale = 0.1f;
         private const float GateScale = 0.11f;
 
         private static readonly List<Show> Live = new List<Show>();
         private static readonly Stack<Show> Spare = new Stack<Show>();
         private static Sprite[] _drag;
+        private static Sprite[] _rise;
         private static Sprite[] _gate;
         private static Sprite[] _gateRising;
         private static GameObject _gateBody;
         private static SpriteRenderer _gateLook;
         private static float _gateTime;
-        private static float _nextScream;
+        private static float _nextSound;
 
         /// <summary>The gate moves out of the ground from 0 to 1. Below 0 there is no gate.</summary>
         public static float GateRisen = -1f;
 
-        /// <summary>Opens the ground under a soul. Does nothing when nobody can see it.</summary>
-        public static void Drag(Vector2 place, Soul soul)
+        /// <summary>Opens the ground under a sinner, or the sky above somebody good. Does nothing when nobody can see it.</summary>
+        public static void Leave(Vector2 place, Soul soul)
         {
             if (Live.Count >= MostShows || !OnScreen(place))
             {
                 return;
             }
-            if (_drag == null)
-            {
-                _drag = new Sprite[MapPics.DragFrames];
-                for (int i = 0; i < _drag.Length; i++)
-                {
-                    _drag[i] = Make(MapPics.Drag(i), 6.5f);
-                }
-            }
-            Show show = Spare.Count > 0 ? Spare.Pop() : Create("Hell Drag");
+            bool up = soul.Grace != Grace.None;
+            Sprite[] pictures = up ? _rise ?? (_rise = MakeAll(MapPics.RiseFrames, MapPics.Rise, 4f)) : _drag ?? (_drag = MakeAll(MapPics.DragFrames, MapPics.Drag, 6.5f));
+            Show show = Spare.Count > 0 ? Spare.Pop() : Create("Hell Soul");
             if (show.Body == null)
             {
-                show = Create("Hell Drag");
+                show = Create("Hell Soul");
             }
-            float scale = PersonScale * (soul.Rank == Rank.King ? 1.5f : soul.Favorite || soul.Rank == Rank.Leader ? 1.25f : 1f);
+            float scale = PersonScale * (soul.Rank == Rank.King ? 1.5f : soul.Favorite || soul.Rank == Rank.Leader ? 1.25f
+                : soul.Grace == Grace.Innocent ? 0.75f : 1f);
             show.Body.transform.position = new Vector3(place.x, place.y, 0f);
             show.Body.transform.localScale = new Vector3(scale, scale, 1f);
-            show.Look.sprite = _drag[0];
+            show.Pictures = pictures;
+            show.Seconds = up ? RiseSeconds : DragSeconds;
+            show.Look.sprite = pictures[0];
             show.Look.enabled = true;
             show.Time = 0f;
-            show.Quiet = Time.unscaledTime < _nextScream;
             show.Body.SetActive(true);
             Live.Add(show);
-            if (!show.Quiet)
+            if (Time.unscaledTime >= _nextSound)
             {
-                _nextScream = Time.unscaledTime + 1.5f;
-                MusicBox.playSound("event:/SFX/DROPS/DropCurse", place.x, place.y, true);
+                _nextSound = Time.unscaledTime + 1.5f;
+                MusicBox.playSound(up ? "event:/SFX/DROPS/DropBlessing" : "event:/SFX/DROPS/DropCurse", place.x, place.y, true);
             }
+        }
+
+        private static Sprite[] MakeAll(int count, Func<int, Pic> paint, float foot)
+        {
+            var sprites = new Sprite[count];
+            for (int i = 0; i < count; i++)
+            {
+                sprites[i] = Make(paint(i), foot);
+            }
+            return sprites;
         }
 
         public static void PlaceGate(Vector2 place)
@@ -123,8 +132,8 @@ namespace HellBelow
                     continue;
                 }
                 show.Time += dt;
-                int frame = (int)(show.Time / DragSeconds * _drag.Length);
-                if (frame >= _drag.Length)
+                int frame = (int)(show.Time / show.Seconds * show.Pictures.Length);
+                if (frame >= show.Pictures.Length)
                 {
                     show.Body.SetActive(false);
                     Live.RemoveAt(i);
@@ -132,7 +141,7 @@ namespace HellBelow
                 }
                 else
                 {
-                    show.Look.sprite = _drag[frame];
+                    show.Look.sprite = show.Pictures[frame];
                 }
             }
             if (_gateBody == null)

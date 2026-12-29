@@ -7,12 +7,14 @@ using UnityEngine.UI;
 
 namespace HellBelow
 {
-    /// <summary>The Hell tab with its buttons, and the powers that need a click on the map.</summary>
+    /// <summary>The tab with its buttons, and the powers that need a click on the map.</summary>
     internal static class HellUi
     {
         private const string TabId = "hell_tab";
         private const string Icons = "ui/Icons/hell/";
         private const string WeighId = "hell_weigh";
+        private const string ChooseId = "heaven_choose";
+        private const string RaiseId = "heaven_raise";
         private const string DragId = "hell_drag";
         private const string ForgiveId = "hell_forgive";
 
@@ -23,6 +25,8 @@ namespace HellBelow
         public static void AddPowers()
         {
             Click(WeighId, "hell/weigh", true, Weigh);
+            Click(ChooseId, "hell/choose", true, Choose);
+            Click(RaiseId, "hell/raise", true, Raise);
             Click(DragId, "hell/drag", true, Drag);
             Click(HellGate.PowerId, "hell/gate", false, HellGate.Clicked);
             AssetManager.powers.add(new GodPower
@@ -83,14 +87,18 @@ namespace HellBelow
             {
                 _tab.parentObj = _tab.transform.parent.parent.gameObject;
             }
-            Simple("hell_enter", "enter", HellView.Open);
-            Power(WeighId, "weigh");
+            // The game fills every column from top to bottom.
+            Simple("hell_enter", "enter", HellView.OpenHell);
+            Simple("heaven_enter", "heaven", HellView.OpenHeaven);
             Line(1);
-            Power(DragId, "drag");
+            Power(WeighId, "weigh");
             Power(ForgiveId, "forgive");
+            Power(ChooseId, "choose");
+            Power(RaiseId, "raise");
+            Line(2);
+            Power(DragId, "drag");
             Power(HellGate.PowerId, "gate");
             Simple("hell_judgement", "judgement", Judgement.Pressed);
-            Line(2);
             Simple("hell_options", "options", () => ModConfigureWindow.ShowWindow(HellMod.Instance.GetConfig()));
             _tab._children = -1;
         }
@@ -133,7 +141,7 @@ namespace HellBelow
                 Texts.Tip("hell_tip_no_person");
                 return false;
             }
-            if (!Crimes.IsJudged(actor))
+            if (!Crimes.IsJudged(actor) && !Crimes.IsPicked(actor))
             {
                 Texts.Tip("hell_tip_not_judged");
                 return false;
@@ -141,27 +149,72 @@ namespace HellBelow
             MusicBox.playSoundUI("event:/SFX/UI/Counter");
             Verdict verdict = Crimes.Weigh(actor);
             string name = actor.coloredName;
-            string points = UnitRows.Points(verdict.Deciding(Settings.Strictness));
-            if (verdict.Bad <= 0f)
+            string sins = UnitRows.Points(verdict.Deciding(Settings.Strictness));
+            if (verdict.Damned)
             {
-                Texts.Tip("hell_tip_weigh_clean", name);
+                Texts.Tip("hell_tip_weigh_damned", name, sins, Texts.Circle(UnitRows.CircleOf(verdict)));
+                return true;
             }
-            else if (!verdict.Damned || actor.isBaby())
+            switch (verdict.Grace)
             {
-                Texts.Tip("hell_tip_weigh_safe", name, points);
+                case Grace.Chosen:
+                    Texts.Tip("heaven_tip_weigh_chosen", name);
+                    break;
+                case Grace.Innocent:
+                    Texts.Tip("heaven_tip_weigh_child", name);
+                    break;
+                case Grace.Good:
+                    Texts.Tip("heaven_tip_weigh_good", name);
+                    break;
+                default:
+                    Texts.Tip("hell_tip_weigh_rest", name, sins);
+                    break;
+            }
+            return true;
+        }
+
+        /// <summary>Picks a person for Heaven, whatever they do from now on. A second click takes it back.</summary>
+        private static bool Choose(WorldTile tile)
+        {
+            Underworld.Ensure();
+            Actor actor = PersonAt();
+            if (actor == null)
+            {
+                Texts.Tip("hell_tip_no_person");
+                return false;
+            }
+            bool pick = !Crimes.IsPicked(actor);
+            Crimes.Pick(actor, pick);
+            Texts.Tip(pick ? "heaven_tip_chosen" : "heaven_tip_not_chosen", actor.coloredName);
+            Vector2 place = actor.current_position;
+            if (pick)
+            {
+                World.world.fx_divine_light.playOn(actor.current_tile);
+                MusicBox.playSound("event:/SFX/DROPS/DropBlessing", place.x, place.y, true);
             }
             else
             {
-                int years = UnitRows.Years(verdict);
-                if (years < 0)
-                {
-                    Texts.Tip("hell_tip_weigh_forever", name, points);
-                }
-                else
-                {
-                    Texts.Tip("hell_tip_weigh_damned", name, points, years, Texts.Circle((int)verdict.Worst + 1));
-                }
+                MusicBox.playSoundUI("event:/SFX/UI/NoPoint");
             }
+            return true;
+        }
+
+        private static bool Raise(WorldTile tile)
+        {
+            Underworld.Ensure();
+            Actor actor = PersonAt();
+            if (actor == null)
+            {
+                Texts.Tip("hell_tip_no_person");
+                return false;
+            }
+            string name = actor.coloredName;
+            if (!Reaper.Take(actor, Reaper.Raised))
+            {
+                Texts.Tip("heaven_tip_protected", name);
+                return false;
+            }
+            Texts.Tip("heaven_tip_raised", name);
             return true;
         }
 

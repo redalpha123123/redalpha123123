@@ -317,6 +317,63 @@ namespace HellBelow
         }
     }
 
+    /// <summary>Soft noise from 0 to 255 that repeats every 256 pixels.</summary>
+    internal sealed class Grain
+    {
+        private readonly byte[] _noise = new byte[256 * 256];
+
+        public Grain(int seed)
+        {
+            var dice = new Dice(seed);
+            var raw = new float[256 * 256];
+            for (int octave = 0; octave < 4; octave++)
+            {
+                int cells = 8 << octave;
+                var grid = new float[cells * cells];
+                for (int i = 0; i < grid.Length; i++)
+                {
+                    grid[i] = dice.Float();
+                }
+                float size = 256f / cells, power = 1f / (1 << octave);
+                for (int y = 0; y < 256; y++)
+                {
+                    float gy = y / size;
+                    int y0 = (int)gy, y1 = (y0 + 1) % cells;
+                    float fy = Smooth(gy - y0);
+                    for (int x = 0; x < 256; x++)
+                    {
+                        float gx = x / size;
+                        int x0 = (int)gx, x1 = (x0 + 1) % cells;
+                        float fx = Smooth(gx - x0);
+                        float a = grid[y0 * cells + x0] * (1 - fx) + grid[y0 * cells + x1] * fx;
+                        float b = grid[y1 * cells + x0] * (1 - fx) + grid[y1 * cells + x1] * fx;
+                        raw[y * 256 + x] += (a * (1 - fy) + b * fy) * power;
+                    }
+                }
+            }
+            float min = float.MaxValue, max = float.MinValue;
+            foreach (float value in raw)
+            {
+                min = Math.Min(min, value);
+                max = Math.Max(max, value);
+            }
+            for (int i = 0; i < raw.Length; i++)
+            {
+                _noise[i] = (byte)((raw[i] - min) / (max - min) * 255f);
+            }
+        }
+
+        private static float Smooth(float t)
+        {
+            return t * t * (3f - 2f * t);
+        }
+
+        public int At(int x, int y)
+        {
+            return _noise[(y & 255) << 8 | (x & 255)];
+        }
+    }
+
     /// <summary>Small, fast random numbers that give the same picture for the same seed.</summary>
     internal struct Dice
     {

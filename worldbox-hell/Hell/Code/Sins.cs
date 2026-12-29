@@ -83,6 +83,13 @@ namespace HellBelow
         public bool Ruler;
         /// <summary>Years since the last bad deed. Old sins weigh less.</summary>
         public float YearsSinceSin;
+        /// <summary>Too young to sin. Children always go to Heaven.</summary>
+        public bool Child;
+        /// <summary>The player picked this one for Heaven.</summary>
+        public bool Picked;
+
+        /// <summary>Nothing the chosen do can keep them out of Heaven.</summary>
+        public bool Chosen => Picked || Traits.Contains("chosen_one");
     }
 
     /// <summary>One line on a soul's list of sins: a deed done some times, or a trait (Trait is set then).</summary>
@@ -108,10 +115,14 @@ namespace HellBelow
     {
         public readonly float[] Points = new float[SinBook.SinCount];
         public readonly List<Charge> Charges = new List<Charge>();
+        /// <summary>The good side of the list, with the points as positive numbers.</summary>
+        public readonly List<Charge> Merits = new List<Charge>();
         public float Bad;
         public float Good;
         public Sin Worst;
         public bool Damned;
+        /// <summary>Why this person goes to Heaven. None when they do not.</summary>
+        public Grace Grace;
 
         /// <summary>What is left after the good deeds are taken off.</summary>
         public float Total => Math.Max(0f, Bad - Good);
@@ -129,8 +140,8 @@ namespace HellBelow
         public const int SinCount = 7;
         public const int DeedCount = 21;
 
-        /// <summary>From here on there is no way out of Hell.</summary>
-        public const float EternalPoints = 100f;
+        /// <summary>From here on a soul falls all the way down into the Pit.</summary>
+        public const float PitPoints = 100f;
 
         private static readonly Weight[] Deeds = BuildDeeds();
         private static readonly Dictionary<string, Weight[]> Traits = BuildTraits();
@@ -206,6 +217,66 @@ namespace HellBelow
 
         public static IEnumerable<string> KnownTraits => Traits.Keys;
 
+        public static bool IsVice(string trait)
+        {
+            return Traits.TryGetValue(trait, out Weight[] weights) && !weights[0].Good;
+        }
+
+        /// <summary>What no law allows. War and conquest are sins, but a soldier or a king does not break the law with them.</summary>
+        public static bool IsCrime(Deed deed)
+        {
+            switch (deed)
+            {
+                case Deed.Murder:
+                case Deed.KinSlaying:
+                case Deed.ChildKilling:
+                case Deed.KilledStranger:
+                case Deed.Regicide:
+                case Deed.Theft:
+                case Deed.Rebellion:
+                case Deed.BrokeAlliance:
+                case Deed.DarkRite:
+                case Deed.AteFlesh:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        public static bool ObeyedTheLaw(Life life)
+        {
+            for (int i = 0; i < DeedCount; i++)
+            {
+                if (life.Deeds[i] > 0 && IsCrime((Deed)i))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>Heaven is for the chosen, for children, and for good people who never broke the law.</summary>
+        private static Grace GraceOf(Life life, Verdict verdict)
+        {
+            if (life.Chosen)
+            {
+                return Grace.Chosen;
+            }
+            if (life.Child)
+            {
+                return Grace.Innocent;
+            }
+            if (verdict.Damned)
+            {
+                return Grace.None;
+            }
+            if (life.Traits.Contains("blessed"))
+            {
+                return Grace.Chosen;
+            }
+            return verdict.Good >= verdict.Bad && ObeyedTheLaw(life) ? Grace.Good : Grace.None;
+        }
+
         /// <summary>How many points send a person to Hell.</summary>
         public static float Limit(Strictness strictness)
         {
@@ -234,7 +305,7 @@ namespace HellBelow
                 float points = Math.Min(weight.Most, Math.Abs(weight.Points) * times);
                 if (weight.Good)
                 {
-                    verdict.Good += points;
+                    Merit(verdict, new Charge((Deed)i, null, times, points, weight.Sin));
                 }
                 else
                 {
@@ -251,7 +322,7 @@ namespace HellBelow
                 {
                     if (weight.Good)
                     {
-                        verdict.Good -= weight.Points;
+                        Merit(verdict, new Charge(Deed.Murder, trait, 1, -weight.Points, weight.Sin));
                     }
                     else
                     {
@@ -261,6 +332,7 @@ namespace HellBelow
             }
             JudgeWayOfLife(life, verdict);
             verdict.Charges.Sort((a, b) => b.Points.CompareTo(a.Points));
+            verdict.Merits.Sort((a, b) => b.Points.CompareTo(a.Points));
             float most = -1f;
             for (int i = 0; i < SinCount; i++)
             {
@@ -271,7 +343,8 @@ namespace HellBelow
                     verdict.Worst = (Sin)i;
                 }
             }
-            verdict.Damned = verdict.Bad > 0f && verdict.Deciding(strictness) >= Limit(strictness);
+            verdict.Damned = !life.Chosen && !life.Child && verdict.Bad > 0f && verdict.Deciding(strictness) >= Limit(strictness);
+            verdict.Grace = GraceOf(life, verdict);
             return verdict;
         }
 
@@ -296,9 +369,9 @@ namespace HellBelow
             {
                 Charge(verdict, new Charge(Deed.Murder, "@affairs", 1, Math.Min(12f, life.Births * 1.5f), Sin.Lust));
             }
-            else
+            else if (life.Births > 0)
             {
-                verdict.Good += Math.Min(6f, life.Births * 1.5f);
+                Merit(verdict, new Charge(Deed.Murder, Soul.Family, 1, Math.Min(6f, life.Births * 1.5f), Sin.Lust));
             }
             bool idle = life.Age >= 45 && life.Births == 0 && life.Kills == 0 && life.Level <= 2 && !life.Ruler
                 && life.Deeds[(int)Deed.WroteBook] == 0 && life.Deeds[(int)Deed.Gift] <= 10;
@@ -309,21 +382,17 @@ namespace HellBelow
             }
         }
 
+        private static void Merit(Verdict verdict, Charge merit)
+        {
+            verdict.Merits.Add(merit);
+            verdict.Good += merit.Points;
+        }
+
         private static void Charge(Verdict verdict, Charge charge)
         {
             verdict.Charges.Add(charge);
             verdict.Points[(int)charge.Sin] += charge.Points;
             verdict.Bad += charge.Points;
-        }
-
-        /// <summary>Years in Hell for this many points. Less than zero means for ever.</summary>
-        public static int Sentence(float points, float factor)
-        {
-            if (points >= EternalPoints || factor <= 0f)
-            {
-                return -1;
-            }
-            return Math.Max(10, (int)Math.Round(points * 5f * factor / 5f) * 5);
         }
     }
 }

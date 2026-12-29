@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace HellBelow
 {
     /// <summary>
-    /// Puts the picture of the Hell screen over the game and hands it the mouse. It is no window of the game,
+    /// Puts the picture of the Hell or the Heaven screen over the game and hands it the mouse. It is no window of the game,
     /// because the world would stop while one is open.
     /// </summary>
     internal static class HellView
@@ -15,7 +15,10 @@ namespace HellBelow
         private const float PictureHeight = 270f;
         private const float FrameSeconds = 1f / 30f;
 
-        private static HellScene _scene;
+        private static HellScene _hell;
+        private static HeavenScene _heaven;
+        /// <summary>The one of the two that is on the screen, or was last.</summary>
+        private static SoulScene _scene;
         private static GameObject _root;
         private static Canvas _canvas;
         private static RawImage _image;
@@ -50,7 +53,17 @@ namespace HellBelow
                 || ScrollWindow.isWindowActive() || ControllableUnit.isControllingUnit();
         }
 
-        public static void Open()
+        public static void OpenHell()
+        {
+            Open(false);
+        }
+
+        public static void OpenHeaven()
+        {
+            Open(true);
+        }
+
+        private static void Open(bool heaven)
         {
             if (IsOpen)
             {
@@ -72,8 +85,7 @@ namespace HellBelow
             }
             Build();
             LetGoOfTheMap();
-            Resize();
-            _scene.Open(Underworld.Book, Underworld.Now);
+            Enter(heaven);
             _after = null;
             _closeAsked = false;
             _time = FrameSeconds;
@@ -85,6 +97,22 @@ namespace HellBelow
                 Config.paused = true;
                 _paused = true;
             }
+            MusicBox.playSoundUI("event:/SFX/UI/WindowWhoosh");
+        }
+
+        private static void Enter(bool heaven)
+        {
+            _scene = heaven ? (SoulScene)_heaven : _hell;
+            Resize();
+            _scene.Resize(_shownW, _shownH);
+            _scene.Open(heaven ? Underworld.Heaven : Underworld.Book, Underworld.Now);
+        }
+
+        /// <summary>From one screen straight to the other.</summary>
+        private static void Cross(bool heaven)
+        {
+            Enter(heaven);
+            _wheel = 0f;
             MusicBox.playSoundUI("event:/SFX/UI/WindowWhoosh");
         }
 
@@ -128,15 +156,16 @@ namespace HellBelow
             Tooltip.hideTooltipNow();
             if (World.world != null && World.world.player_control != null)
             {
-                // The click that closed Hell must not also hit the map.
+                // The click that closed the screen must not also hit the map.
                 World.world.player_control.controls_lock_timer = 0.3f;
             }
         }
 
-        /// <summary>The painted caves take a few megabytes. They are given back with the world.</summary>
+        /// <summary>The painted lands take a few megabytes. They are given back with the world.</summary>
         public static void Release()
         {
-            _scene?.Drop();
+            _hell?.Drop();
+            _heaven?.Drop();
             if (_texture != null)
             {
                 UnityEngine.Object.Destroy(_texture);
@@ -150,22 +179,24 @@ namespace HellBelow
 
         private static void Build()
         {
-            if (_scene == null)
+            if (_hell == null)
             {
-                _scene = new HellScene
+                _hell = new HellScene
                 {
                     Text = Texts.Get,
                     OnClose = () => _closeAsked = true,
-                    OnClick = () => MusicBox.playSoundUI("event:/SFX/UI/YesPoint"),
+                    OnClick = Click,
+                    OnOther = () => _after = () => Cross(true),
                     OnPardon = soul => _after = () => Comeback.Pardon(soul),
-                    OnFreeDemon = soul => _after = () => Comeback.SetLoose(soul),
-                    OnMoreYears = soul =>
-                    {
-                        if (!soul.Eternal)
-                        {
-                            soul.SentenceYears += 50;
-                        }
-                    }
+                    OnFreeDemon = soul => _after = () => Comeback.SetLoose(soul)
+                };
+                _heaven = new HeavenScene
+                {
+                    Text = Texts.Get,
+                    OnClose = () => _closeAsked = true,
+                    OnClick = Click,
+                    OnOther = () => _after = () => Cross(false),
+                    OnPardon = soul => _after = () => Comeback.BringBack(soul)
                 };
             }
             if (_root != null)
@@ -188,6 +219,11 @@ namespace HellBelow
             _image.raycastTarget = true;
             _image.color = Color.white;
             _root.SetActive(false);
+        }
+
+        private static void Click()
+        {
+            MusicBox.playSoundUI("event:/SFX/UI/YesPoint");
         }
 
         /// <summary>Above the buttons and windows of the game, below its tooltips if there is room.</summary>

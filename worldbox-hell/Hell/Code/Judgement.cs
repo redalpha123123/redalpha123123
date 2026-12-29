@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace HellBelow
 {
-    /// <summary>Judgement Day: everybody alive is weighed, a few at a time, and the guilty go down on the spot.</summary>
+    /// <summary>Judgement Day: everybody alive is weighed, a few at a time, and the guilty go down on the spot. Children and the chosen have nothing to fear.</summary>
     internal static class Judgement
     {
         private const float ConfirmSeconds = 5f;

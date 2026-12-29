@@ -2,10 +2,11 @@ using System;
 
 namespace HellBelow
 {
-    /// <summary>The small animations for the world map, painted once: a soul dragged under the ground, and the Hell gate.</summary>
+    /// <summary>The small animations for the world map, painted once: a soul dragged under the ground, one rising in a beam of light, and the Hell gate.</summary>
     internal static class MapPics
     {
         public const int DragFrames = 22;
+        public const int RiseFrames = 26;
         public const int GateFrames = 8;
         public const int GateOpening = 10;
 
@@ -78,6 +79,89 @@ namespace HellBelow
                 }
             }
             return pic;
+        }
+
+        /// <summary>One picture of light falling on a good soul, which gets wings and floats away in it.</summary>
+        public static Pic Rise(int frame)
+        {
+            const int w = 34, h = 74, ground = 69;
+            const float cx = w / 2f;
+            var pic = new Pic(w, h);
+            float t = frame / (float)(RiseFrames - 1);
+            float light = t < 0.16f ? t / 0.16f : t > 0.8f ? Math.Max(0f, (1f - t) / 0.2f) : 1f;
+            // the beam is see-through, and brighter in the middle
+            for (int y = 0; y <= ground; y++)
+            {
+                float half = (4f + 6f * y / ground) * light;
+                float fade = Math.Min(1f, y / 16f);
+                for (int x = (int)(cx - half); x <= (int)(cx + half); x++)
+                {
+                    float side = half < 0.5f ? 1f : Math.Abs(x + 0.5f - cx) / half;
+                    int strong = (int)(150f * fade * light * (1f - side * 0.75f));
+                    if (strong > 0)
+                    {
+                        pic.Set(x, y, Clear(Pic.Rgb(255, 238, 168), strong));
+                    }
+                }
+            }
+            // a pool of light on the ground
+            for (int y = -3; y <= 3; y++)
+            {
+                for (int x = -13; x <= 13; x++)
+                {
+                    float far = x * x / 169f + y * y / 9f;
+                    if (far < light)
+                    {
+                        pic.Set((int)cx + x, ground + y, Clear(Pic.Rgb(255, 244, 190), (int)(190f * light * (1f - far * 0.8f))));
+                    }
+                }
+            }
+            float up = t < 0.2f ? 0f : (t - 0.2f) / 0.72f;
+            if (t < 0.94f && t > 0.06f)
+            {
+                Stencil body = HellArt.Of(up > 0f ? Pose.ArmsUpB : Pose.Stand);
+                uint[] pale = HeavenArt.RobeColors(Pic.Rgb(250, 220, 190), Pic.Rgb(226, 178, 96), Pic.Rgb(255, 252, 240), Grace.Chosen);
+                int x = (int)Math.Round(cx - body.W / 2f + Math.Sin(up * 7f) * 1.4);
+                int y = (int)Math.Round(ground + 1f - body.H - up * up * 0.55f * ground - up * 10f);
+                if (up > 0.04f)
+                {
+                    Wing(pic, x + 1, y + 6, -1, frame);
+                    Wing(pic, x + body.W - 2, y + 6, 1, frame);
+                }
+                Cut(pic, body, pale, x, y, h);
+                if (y > 3)
+                {
+                    pic.Fill(x + body.W / 2 - 2, y - 2, 5, 1, Pic.Rgb(255, 216, 90));
+                }
+            }
+            for (int i = 0; i < 9; i++)
+            {
+                float climb = (i * 0.37f + t * 1.6f) % 1f;
+                int x = (int)(cx + Math.Sin(i * 2.6f + t * 5f) * (4f + i % 4 * 1.6f)), y = (int)(ground - climb * ground * 0.92f);
+                if (light > 0.3f)
+                {
+                    pic.Set(x, y, i % 2 == 0 ? Pic.Rgb(255, 255, 240) : Pic.Rgb(255, 214, 96));
+                }
+            }
+            return pic;
+        }
+
+        private static uint Clear(uint color, int strong)
+        {
+            return color & 0x00FFFFFFu | (uint)Math.Min(255, strong) << 24;
+        }
+
+        private static void Wing(Pic pic, int x, int y, int side, int frame)
+        {
+            bool raised = frame / 3 % 2 == 0;
+            uint white = Pic.Rgb(255, 255, 250), shade = Pic.Rgb(224, 226, 240);
+            for (int i = 0; i < 5; i++)
+            {
+                int top = raised ? y - i : y - 1 + i / 2;
+                int tall = i == 0 ? 2 : 5 - i / 2;
+                pic.Fill(x + side * i, top, 1, tall, white);
+                pic.Fill(x + side * i, top + tall, 1, 1, shade);
+            }
         }
 
         private static void Cut(Pic pic, Stencil body, uint[] colors, int x, int y, int floor)

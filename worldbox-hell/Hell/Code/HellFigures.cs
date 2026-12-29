@@ -3,45 +3,6 @@ using System.Collections.Generic;
 
 namespace HellBelow
 {
-    internal enum Act
-    {
-        Falling,
-        Landing,
-        Suffer,
-        Rising
-    }
-
-    /// <summary>One damned soul on the screen of Hell and what it is doing there.</summary>
-    internal sealed class Figure
-    {
-        /// <summary>Null for a soul whose name is forgotten.</summary>
-        public Soul Soul;
-        public int Circle;
-        public Act Act;
-        public float X;
-        public float Y;
-        public float VX;
-        public float VY;
-        public float Time;
-        public float Phase;
-        public float Speed;
-        public float Hurt;
-        public int Dir = 1;
-        public int Lane;
-        public float Home;
-        public uint[] Colors;
-        public Pose Pose;
-        public bool Flip;
-        /// <summary>0 to 256. The dead are a little see-through.</summary>
-        public int Solid = 226;
-        /// <summary>1 pushes a golden boulder, 2 carries a stone.</summary>
-        public int Load;
-        /// <summary>Whom this soul fights with in the circle of wrath, and on which side it stands.</summary>
-        public Figure Partner;
-        public int Side;
-        public bool Gone;
-    }
-
     /// <summary>A demon or a hound that keeps the souls busy.</summary>
     internal sealed class Warden
     {
@@ -56,39 +17,20 @@ namespace HellBelow
         public uint[] Colors;
     }
 
-    internal struct Spark
-    {
-        public float X;
-        public float Y;
-        public float VX;
-        public float VY;
-        public float Life;
-        public float Full;
-        public uint Color;
-        public byte Kind;
-    }
-
     /// <summary>Moves everybody in Hell. Only the circles near the camera are kept busy.</summary>
-    internal sealed class HellFigures
+    internal sealed class HellFigures : SoulCrowd
     {
-        private const int MostNamed = 110;
-        private const int MostNameless = 36;
         private const int Edge = 16;
 
-        public readonly List<Figure> All = new List<Figure>();
         public readonly List<Warden> Wardens = new List<Warden>();
-        public readonly Spark[] Sparks = new Spark[420];
         public static readonly float[] StormX = { 200f, 420f, 700f, 915f };
         private readonly HellCaves _caves;
-        private Dice _dice = new Dice(4242);
-        private int _nextSpark;
-        private bool _first = true;
 
         public float CerberusX = 300f;
         public int CerberusDir = 1;
         public float Clock;
 
-        public HellFigures(HellCaves caves)
+        public HellFigures(HellCaves caves) : base(HellCaves.Layers, 4242)
         {
             _caves = caves;
             for (int circle = 1; circle < HellBook.Pit; circle++)
@@ -121,98 +63,14 @@ namespace HellBelow
             });
         }
 
-        /// <summary>Makes the crowd on the screen match the book.</summary>
-        public void Sync(HellBook book, double now)
-        {
-            var wanted = new HashSet<Soul>();
-            var perCircle = new int[HellCaves.Layers];
-            foreach (Soul soul in book.Newest(60))
-            {
-                if (perCircle[soul.Circle] < 20 && wanted.Add(soul))
-                {
-                    perCircle[soul.Circle]++;
-                }
-            }
-            foreach (Soul soul in book.Worst(HellBook.MostSouls))
-            {
-                if (perCircle[soul.Circle] < MostNamed && wanted.Add(soul))
-                {
-                    perCircle[soul.Circle]++;
-                }
-            }
-            var nameless = new int[HellCaves.Layers];
-            for (int i = All.Count - 1; i >= 0; i--)
-            {
-                Figure figure = All[i];
-                if (figure.Gone)
-                {
-                    All.RemoveAt(i);
-                    continue;
-                }
-                if (figure.Act == Act.Rising)
-                {
-                    continue;
-                }
-                if (figure.Soul == null)
-                {
-                    nameless[figure.Circle]++;
-                    if (nameless[figure.Circle] > Math.Min(MostNameless, book.Nameless[figure.Circle]))
-                    {
-                        All.RemoveAt(i);
-                    }
-                    continue;
-                }
-                if (!wanted.Remove(figure.Soul))
-                {
-                    if (book.Souls.Contains(figure.Soul))
-                    {
-                        All.RemoveAt(i);
-                    }
-                    else
-                    {
-                        figure.Act = Act.Rising;
-                        figure.Time = 0f;
-                    }
-                    continue;
-                }
-                if (figure.Circle != figure.Soul.Circle)
-                {
-                    figure.Circle = figure.Soul.Circle;
-                    Settle(figure);
-                }
-                figure.Load = 0;
-            }
-            bool added = false;
-            foreach (Soul soul in wanted)
-            {
-                Add(soul, soul.Circle, !_first && now - soul.DiedAt < 90.0);
-                added = true;
-            }
-            for (int circle = 1; circle < HellCaves.Layers; circle++)
-            {
-                int missing = Math.Min(MostNameless, book.Nameless[circle]) - nameless[circle];
-                for (int i = 0; i < missing; i++)
-                {
-                    Add(null, circle, false);
-                    added = true;
-                }
-            }
-            if (added)
-            {
-                All.Sort((a, b) => a.Lane != b.Lane ? a.Lane.CompareTo(b.Lane) : a.Phase.CompareTo(b.Phase));
-            }
-            _first = false;
-            Pair();
-        }
-
         /// <summary>Gives every fighter in the circle of wrath somebody to fight with.</summary>
-        private void Pair()
+        protected override void Synced()
         {
             Figure waiting = null;
             foreach (Figure figure in All)
             {
                 figure.Partner = null;
-                if (figure.Circle != 7 || figure.Act != Act.Suffer || figure.Soul != null && figure.Soul.Demon)
+                if (figure.Circle != 7 || figure.Act != Act.Stay || figure.Soul != null && figure.Soul.Demon)
                 {
                     continue;
                 }
@@ -229,7 +87,7 @@ namespace HellBelow
             }
         }
 
-        private void Add(Soul soul, int circle, bool arriving)
+        protected override void Add(Soul soul, int circle, bool arriving)
         {
             Mood mood = HellCaves.Moods[circle];
             var figure = new Figure
@@ -252,7 +110,7 @@ namespace HellBelow
             Settle(figure);
             if (arriving)
             {
-                figure.Act = Act.Falling;
+                figure.Act = Act.Arrive;
                 figure.X = HellCaves.ShaftX + _dice.Range(-12f, 12f);
                 figure.Y = -20f - _dice.Range(0f, 260f);
                 figure.VY = 90f;
@@ -260,9 +118,9 @@ namespace HellBelow
             All.Add(figure);
         }
 
-        private void Settle(Figure f)
+        protected override void Settle(Figure f)
         {
-            f.Act = Act.Suffer;
+            f.Act = Act.Stay;
             f.Home = RandomX();
             f.X = f.Home;
             f.Dir = _dice.Chance(0.5f) ? 1 : -1;
@@ -293,7 +151,7 @@ namespace HellBelow
             for (int i = 0; i < All.Count; i++)
             {
                 Figure f = All[i];
-                if (f.Act != Act.Suffer || f.Circle >= first && f.Circle <= last)
+                if (f.Act != Act.Stay || f.Circle >= first && f.Circle <= last)
                 {
                     Move(f, dt);
                 }
@@ -315,7 +173,8 @@ namespace HellBelow
             {
                 CerberusDir = 1;
             }
-            MoveSparks(dt, first, last, viewTop, viewBottom, viewLeft, viewRight);
+            MoveSparks(dt);
+            Weather(dt, first, last, viewLeft, viewRight);
         }
 
         private void Walk(Figure f, float speed, float dt)
@@ -352,9 +211,9 @@ namespace HellBelow
             f.Hurt = Math.Max(0f, f.Hurt - dt);
             switch (f.Act)
             {
-                case Act.Falling: Fall(f, dt); return;
-                case Act.Landing: Land(f, dt); return;
-                case Act.Rising: Rise(f, dt); return;
+                case Act.Arrive: Fall(f, dt); return;
+                case Act.Land: Land(f, dt); return;
+                case Act.Leave: Rise(f, dt); return;
             }
             if (f.Soul != null && f.Soul.Demon && f.Circle != HellBook.Pit)
             {
@@ -414,7 +273,7 @@ namespace HellBelow
             float goal = f.Circle == HellBook.Pit ? HellCaves.LakeY - 24 : _caves.Floor(f.Circle, HellCaves.ShaftX) - 46;
             if (f.Y >= goal)
             {
-                f.Act = Act.Landing;
+                f.Act = Act.Land;
                 f.Dir = f.Home < HellCaves.ShaftX ? -1 : 1;
                 f.VX = f.Dir * _dice.Range(46f, 120f);
                 f.VY = -56f;
@@ -433,7 +292,7 @@ namespace HellBelow
             {
                 f.Y = ground;
                 f.Home = f.X;
-                f.Act = Act.Suffer;
+                f.Act = Act.Stay;
                 f.Hurt = 1.2f;
                 for (int i = 0; i < 12; i++)
                 {
@@ -506,7 +365,7 @@ namespace HellBelow
         {
             Figure other = f.Partner;
             int side = f.Side;
-            if (other == null || other.Act != Act.Suffer)
+            if (other == null || other.Act != Act.Stay)
             {
                 Walk(f, f.Speed * 1.5f, dt);
                 f.Pose = Beat(f.Time, 4f) ? Pose.WalkA : Pose.WalkB;
@@ -587,7 +446,7 @@ namespace HellBelow
             }
             foreach (Figure f in All)
             {
-                if (f.Circle == w.Circle && f.Act == Act.Suffer && (f.Soul == null || !f.Soul.Demon) && Math.Abs(f.X - (w.X + w.Dir * 14)) < 14f
+                if (f.Circle == w.Circle && f.Act == Act.Stay && (f.Soul == null || !f.Soul.Demon) && Math.Abs(f.X - (w.X + w.Dir * 14)) < 14f
                     && f.Circle != 1)
                 {
                     w.Strike = 0.5f;
@@ -603,31 +462,11 @@ namespace HellBelow
 
         // ---- sparks, snow, rain and ash ----
 
-        public void AddSpark(float x, float y, float vx, float vy, float life, uint color, byte kind)
+        private void Weather(float dt, int first, int last, float left, float right)
         {
-            Sparks[_nextSpark] = new Spark { X = x, Y = y, VX = vx, VY = vy, Life = life, Full = life, Color = color, Kind = kind };
-            _nextSpark = (_nextSpark + 1) % Sparks.Length;
-        }
-
-        private void MoveSparks(float dt, int first, int last, float top, float bottom, float left, float right)
-        {
-            for (int i = 0; i < Sparks.Length; i++)
-            {
-                if (Sparks[i].Life <= 0f)
-                {
-                    continue;
-                }
-                Sparks[i].Life -= dt;
-                Sparks[i].X += Sparks[i].VX * dt;
-                Sparks[i].Y += Sparks[i].VY * dt;
-                if (Sparks[i].Kind == 1)
-                {
-                    Sparks[i].VY += 150f * dt;
-                }
-            }
             for (int layer = first; layer <= last; layer++)
             {
-                float expected = Weather(layer) * dt * (right - left) / 480f;
+                float expected = Often(layer) * dt * (right - left) / 480f;
                 while (expected > 0f)
                 {
                     if (_dice.Chance(Math.Min(1f, expected)))
@@ -639,7 +478,7 @@ namespace HellBelow
             }
         }
 
-        private static float Weather(int layer)
+        private static float Often(int layer)
         {
             switch (layer)
             {

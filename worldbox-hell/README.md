@@ -1,16 +1,17 @@
-# Hell, a mod for WorldBox
+# Heaven and Hell, a mod for WorldBox
 
-People collect sins while they live. When they die they are judged, and sinners fall into one of the seven circles of Hell. The worst end up in the Pit and never leave.
+People are judged when they die. Sinners fall into one of the seven circles of Hell and stay there forever. The chosen, children and good people who obey the law go to Heaven.
 
 ## What it does
 
 * **Sins.** Murder, killing in war, theft, rebellion, starting wars, breaking alliances, taking cities, dark rituals, cannibalism and more are written down for every person. Bad habits (greedy, lustful, bloodlust and so on) and a wasted, greedy or gluttonous life count too. Gifts, peace, books, children and healing count against them. Old sins weigh less.
-* **Judgement.** Children are innocent. Everybody else is weighed at death. Too many points mean Hell, for years or forever.
-* **Hell.** A moving picture of seven caves and the Pit, with every soul in it. Click one to see the name, the sins, the cause of death and the time left. Pardon a soul to bring the person back to life, set it loose as a demon, or add 50 years.
-* **Powers.** Weigh a Soul, Drag to Hell, Forgive Sins, Hell Gate (demons and escaped souls climb out for a year) and Judgement Day.
-* **Settings.** Humans only or all civilised peoples, how strict Hell is, how long sinners stay, effects, news, pausing, and gates that open by themselves.
+* **Hell.** Too many points mean Hell, and nobody gets out by waiting. The worst fall into the Pit, where they turn into demons after 150 years.
+* **Heaven.** It takes the chosen (picked by the player, blessed, or born as a chosen one), everybody who dies as a child, and good people: never broke the law, and at least as much good as bad. Whoever is not bad enough for Hell and not good enough for Heaven simply rests in peace.
+* **Looking in.** Two moving pictures with every soul in them. Click one to see the name, the life and the cause of death. Bring a soul back to life, or set a sinner loose as a demon.
+* **Powers.** Weigh a Soul, Forgive Sins, Choose for Heaven, Raise to Heaven, Drag to Hell, Hell Gate (demons and escaped souls climb out for a year) and Judgement Day.
+* **Settings.** Humans only or all civilised peoples, how strict Hell is, effects, news, pausing, and gates that open by themselves.
 
-Hell is saved inside the world. A world saved with this mod still loads without it.
+Both places are saved inside the world. A world saved with this mod still loads without it, and worlds from version 1.0.0 keep their souls.
 
 ## Install
 
@@ -18,7 +19,7 @@ Needs WorldBox 0.51.2 and NeoModLoader. Copy the folder `Hell` into the `Mods` f
 
 ## For developers
 
-* `Hell/Code/Sins.cs`, `HellBook.cs`: the rules and the book of souls. `Pic.cs`, `HellScene.cs` and their friends: the Hell screen, painted in plain C#. None of these files know the game, so they are tested outside of it.
+* `Hell/Code/Sins.cs`, `HellBook.cs`: the rules and the book of souls (Heaven is a second book). `SoulScene.cs` is what the two screens share, `HellScene.cs` and `HeavenScene.cs` are the screens, painted in plain C# with `Pic.cs`. None of these files know the game, so they are tested outside of it.
 * The other files connect them to the game. `Patches.cs` lists every place where the mod listens.
-* `dotnet run --project tests` runs the checks. `-- pictures <folder>` paints the whole screen into PNG files, `-- icons Hell` paints the icons.
+* `dotnet run --project tests` runs the checks. `-- pictures <folder>` paints both screens into PNG files, `-- icons Hell` paints the icons.
 * `tools/build.sh <worldbox folder> <NeoModLoader.dll>` compiles the mod against the files of an installed game.

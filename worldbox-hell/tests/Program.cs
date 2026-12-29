@@ -8,9 +8,9 @@ using System.Text.Json;
 using HellBelow;
 
 /// <summary>
-/// Checks the rules of sin and the book of souls, and paints pictures of the Hell screen. Run it from anywhere:
+/// Checks the rules of sin and the books of souls, and paints pictures of Hell and Heaven. Run it from anywhere:
 ///   dotnet run --project tests                    all checks
-///   dotnet run --project tests -- pictures out    also paints every circle, list and card into the folder "out"
+///   dotnet run --project tests -- pictures out    also paints every place, list and card into the folder "out"
 ///   dotnet run --project tests -- icons Hell      also paints the icons of the mod
 /// </summary>
 internal static class Program
@@ -21,11 +21,13 @@ internal static class Program
     private static int Main(string[] args)
     {
         Rules();
+        Graces();
         Book();
         Damaged();
         Crowd();
         Texts();
         Typing();
+        Journeys();
         Screen();
         if (args.Length > 1 && args[0] == "pictures")
         {
@@ -145,16 +147,87 @@ internal static class Program
             Weight weight = SinBook.Of((Deed)i);
             Check(weight.Points != 0f && weight.Most > 0f, "deed " + (Deed)i + " has a weight");
         }
-        Check(SinBook.Sentence(100f, 1f) == -1, "a hundred points are for ever");
-        Check(SinBook.Sentence(10f, 0f) == -1, "the setting for ever works");
-        Check(SinBook.Sentence(20f, 1f) == 100, "twenty points are a hundred years");
         Verdict mixed = SinBook.Judge(saint, Strictness.Fair);
         Check(mixed.Deciding(Strictness.Fair) == mixed.Total && mixed.Deciding(Strictness.Merciless) == mixed.Bad && mixed.Total < mixed.Bad, "the number that decides");
-        var small = new Soul { SentenceYears = -1, Points = 12f, Worst = Sin.Greed };
-        Check(small.Circle == 3 && small.Eternal, "with the setting for ever, small sinners stay in their own circle");
-        Check(new Soul { SentenceYears = -1, Points = 100f, Worst = Sin.Greed }.Circle == HellBook.Pit, "the worst go to the Pit");
-        Check(SinBook.Sentence(0f, 1f) == 10, "nobody stays less than ten years");
-        Check(SinBook.Sentence(99.9f, 3f) > SinBook.Sentence(50f, 3f), "more sins, more years");
+        Check(new Soul { Points = 12f, Worst = Sin.Greed }.Circle == 3, "small sinners stay in the circle of their worst sin");
+        Check(new Soul { Points = 100f, Worst = Sin.Greed }.Circle == HellBook.Pit, "the worst go to the Pit");
+        Check(new Soul { Points = 500f, Grace = Grace.Good }.Circle == 2, "a good soul is never in the Pit");
+    }
+
+    /// <summary>Who goes to Heaven.</summary>
+    private static void Graces()
+    {
+        Grace Of(Life life, Strictness strictness = Strictness.Fair)
+        {
+            return SinBook.Judge(life, strictness).Grace;
+        }
+        Life WithTrait(string trait, params (Deed deed, int times)[] deeds)
+        {
+            Life life = With(deeds);
+            life.Traits.Add(trait);
+            return life;
+        }
+        Check(Of(With()) == Grace.Good, "a clean life leads to Heaven");
+        Check(Of(With((Deed.Theft, 1), (Deed.WroteBook, 3))) == Grace.None, "a thief broke the law, however good the rest was");
+        Check(!SinBook.Judge(With((Deed.Theft, 1)), Strictness.Fair).Damned, "but one theft is not enough for Hell either");
+        Check(Of(With((Deed.WarKill, 2))) == Grace.None && Of(With((Deed.WarKill, 2), (Deed.Friendship, 4))) == Grace.Good, "a soldier has to make up for the war");
+        Check(Of(With((Deed.Murder, 1))) == Grace.None, "a murderer does not go to Heaven");
+        Check(Of(WithTrait("greedy")) == Grace.None && Of(WithTrait("honest")) == Grace.Good, "a bad habit has to be made up for");
+        Life chosen = With((Deed.Murder, 9));
+        chosen.Picked = true;
+        Verdict safe = SinBook.Judge(chosen, Strictness.Merciless);
+        Check(safe.Grace == Grace.Chosen && !safe.Damned, "whoever the player picked goes to Heaven, whatever they did");
+        Check(Of(WithTrait("chosen_one", (Deed.Murder, 2)), Strictness.Merciless) == Grace.Chosen, "a chosen one goes to Heaven");
+        Check(Of(WithTrait("blessed")) == Grace.Chosen && Of(WithTrait("blessed", (Deed.Murder, 9))) == Grace.None, "a blessing helps, but not a mass murderer");
+        Life child = WithTrait("evil", (Deed.Murder, 1));
+        child.Child = true;
+        Verdict innocent = SinBook.Judge(child, Strictness.Merciless);
+        Check(innocent.Grace == Grace.Innocent && !innocent.Damned, "children always go to Heaven");
+        foreach (Strictness strictness in new[] { Strictness.Merciful, Strictness.Fair, Strictness.Strict, Strictness.Merciless })
+        {
+            var random = new Random(77);
+            bool never = true, adds = true;
+            for (int i = 0; i < 3000; i++)
+            {
+                var life = new Life { Age = random.Next(1, 90), Births = random.Next(5), Level = random.Next(1, 9), Wealth = random.Next(400), Picked = random.Next(20) == 0, Child = random.Next(9) == 0 };
+                life.Deeds[random.Next(SinBook.DeedCount)] = random.Next(4);
+                life.Deeds[random.Next(SinBook.DeedCount)] = random.Next(9);
+                life.Traits.Add(SinBook.KnownTraits.ElementAt(random.Next(SinBook.KnownTraits.Count())));
+                Verdict verdict = SinBook.Judge(life, strictness);
+                never &= !verdict.Damned || verdict.Grace == Grace.None;
+                adds &= Math.Abs(verdict.Merits.Sum(m => m.Points) - verdict.Good) < 0.01f && Math.Abs(verdict.Charges.Sum(c => c.Points) - verdict.Bad) < 0.01f;
+            }
+            Check(never, "nobody goes to both places: " + strictness);
+            Check(adds, "the lists add up: " + strictness);
+        }
+        Check(SinBook.IsVice("evil") && !SinBook.IsVice("honest") && !SinBook.IsVice("unknown"), "good and bad habits");
+    }
+
+    /// <summary>Heaven with some people in it.</summary>
+    private static HellBook Blessed(int souls, int seed, double now)
+    {
+        var random = new Random(seed);
+        var book = new HellBook(HellBook.MostBlessed);
+        foreach (Soul soul in Sample(souls, seed, now).Souls)
+        {
+            soul.Grace = (Grace)(random.Next(9) == 0 ? 3 : random.Next(3) == 0 ? 1 : 2);
+            soul.Deeds[(int)Deed.WroteBook] = random.Next(3);
+            soul.Deeds[(int)Deed.Friendship] = random.Next(5);
+            soul.Deeds[(int)Deed.Healed] = random.Next(4);
+            soul.Traits = soul.Grace == Grace.Innocent ? "honest" : "honest,peaceful,strong," + Soul.Family + (soul.Grace == Grace.Chosen ? "," + Soul.Picked : "");
+            for (int i = 0; i < SinBook.DeedCount; i++)
+            {
+                soul.Deeds[i] = SinBook.IsBad((Deed)i) ? 0 : soul.Deeds[i];
+            }
+            soul.Age = soul.Grace == Grace.Innocent ? random.Next(1, 12) : soul.Age;
+            soul.Rank = soul.Grace == Grace.Innocent ? Rank.Commoner : soul.Rank;
+            soul.Points = random.Next(0, 20);
+            soul.Demon = soul.Fugitive = false;
+            soul.Killer = "";
+            soul.Cause = 11;
+            book.Add(soul);
+        }
+        return book;
     }
 
     internal static HellBook Sample(int souls, int seed, double now)
@@ -208,7 +281,6 @@ internal static class Program
                 DiedAt = now - random.Next(0, 9000),
                 Points = verdict.Total,
                 Worst = verdict.Worst,
-                SentenceYears = SinBook.Sentence(verdict.Total, 1f),
                 Skin = Pic.Rgb(random.Next(120, 250), random.Next(90, 200), random.Next(70, 160)),
                 Hair = Pic.Rgb(random.Next(20, 220), random.Next(20, 160), random.Next(10, 90)),
                 Cloth = Pic.Rgb(random.Next(40, 230), random.Next(40, 230), random.Next(40, 230)),
@@ -229,24 +301,24 @@ internal static class Program
         HellBook book = Sample(300, 5, 20000);
         book.Souls[3].Name = "Strange\nname\u001fwith | ; , : \" signs";
         book.Judged = 5000;
-        book.Released = 12;
         book.Pardoned = 3;
         book.Nameless[4] = 77;
+        book.Souls[9].Grace = Grace.Chosen;
         string text = book.Encode();
         Console.WriteLine($"300 souls take {text.Length / 1024.0:0.0} KB in the save file.");
         HellBook back = HellBook.Decode(text);
         Check(back != null && back.Souls.Count == 300, "all souls come back from the save file");
-        Check(back.Judged == 5000 && back.Released == 12 && back.Pardoned == 3 && back.Damned == 300 && back.Nameless[4] == 77, "the numbers come back");
+        Check(back.Judged == 5000 && back.Pardoned == 3 && back.Arrived == 300 && back.Nameless[4] == 77, "the numbers come back");
         Check(back.Souls[3].Name == "Strange name with | ; , : \" signs", "strange names do not break the file");
         bool same = true;
         for (int i = 0; i < 300; i++)
         {
             Soul a = book.Souls[i], b = back.Souls[i];
             same &= a.Id == b.Id && a.Rank == b.Rank && a.Age == b.Age && a.Kingdom == b.Kingdom && a.City == b.City && a.Killer == b.Killer
-                && a.Cause == b.Cause && Math.Abs(a.DiedAt - b.DiedAt) < 0.02 && a.SentenceYears == b.SentenceYears && a.Worst == b.Worst
+                && a.Cause == b.Cause && Math.Abs(a.DiedAt - b.DiedAt) < 0.02 && a.Worst == b.Worst
                 && a.Skin == b.Skin && a.Hair == b.Hair && a.Cloth == b.Cloth && a.X == b.X && a.Y == b.Y && a.Demon == b.Demon
                 && a.Fugitive == b.Fugitive && a.Favorite == b.Favorite && a.Female == b.Female && a.Traits == b.Traits
-                && a.Deeds.SequenceEqual(b.Deeds) && a.KingdomId == b.KingdomId && a.Head == b.Head && a.Circle == b.Circle;
+                && a.Deeds.SequenceEqual(b.Deeds) && a.KingdomId == b.KingdomId && a.Head == b.Head && a.Circle == b.Circle && a.Grace == b.Grace;
         }
         Check(same, "every field of every soul comes back");
         Check(back.Encode() == HellBook.Decode(back.Encode()).Encode(), "saving twice gives the same file");
@@ -258,24 +330,42 @@ internal static class Program
         Check(worn != null && worn.Name == one.Name && worn.Deeds.SequenceEqual(one.Deeds) && worn.Traits == one.Traits, "a soul fits into a demon and comes out again");
         Check(HellBook.Unpack(null) == null && HellBook.Unpack("x") == null, "a demon without a soul is fine");
         var run = new HellBook();
-        var runaway = new Soul { Id = 5, SentenceYears = 40, DiedAt = 0 };
+        var runaway = new Soul { Id = 5, DiedAt = 0 };
         run.Add(runaway);
         run.Remove(runaway);
-        run.TakeBack(runaway, 60 * 100);
-        run.Tick(60 * 100);
-        Check(run.Souls.Count == 1 && run.Damned == 1 && runaway.Fugitive && runaway.YearsLeft(60 * 100) == 25, "running away costs 25 years");
+        run.TakeBack(runaway);
+        Check(run.Souls.Count == 1 && run.Arrived == 1 && runaway.Fugitive, "a runaway is not counted twice");
+
+        // A save file of version 1.0.0: souls had a sentence there, and no grace at the end.
+        string[] lines = Unpacked(text).Split('\n');
+        for (int i = 0; i < lines.Length; i++)
+        {
+            string[] fields = lines[i].Split('\u001f');
+            if (fields.Length > 33)
+            {
+                fields[12] = "120";
+                lines[i] = string.Join("\u001f", fields.Take(33));
+            }
+        }
+        string[] top = lines[0].Split('\u001f');
+        top[2] = "42";
+        top[5] = "18000.5";
+        lines[0] = string.Join("\u001f", top);
+        HellBook old = HellBook.Decode("=" + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(string.Join("\n", lines))));
+        Check(old != null && old.Souls.Count == 300 && old.Arrived == 300 && old.Nameless[4] == 77 && old.Souls.All(s => s.Grace == Grace.None), "worlds from version 1.0.0 can be read");
+        old?.Tick(1e9);
+        Check(old != null && old.Count == 377, "and their souls stay for ever too");
 
         var time = new HellBook();
-        var released = new List<Soul>();
-        time.OnReleased = released.Add;
-        time.Add(new Soul { Id = 1, SentenceYears = 10, DiedAt = 600 });
-        time.Add(new Soul { Id = 2, SentenceYears = -1, DiedAt = 600 });
-        time.Tick(600 + 9.9 * 60);
-        Check(released.Count == 0, "nobody leaves early");
-        time.Tick(600 + 10 * 60);
-        Check(released.Count == 1 && released[0].Id == 1 && time.Released == 1, "a sentence ends");
+        var changed = new List<Soul>();
+        time.OnDemon = changed.Add;
+        time.Add(new Soul { Id = 1, Points = 20f, DiedAt = 600 });
+        time.Add(new Soul { Id = 2, Points = 150f, DiedAt = 600 });
+        time.Tick(600 + 149.9 * 60);
+        Check(changed.Count == 0, "it takes 150 years to become a demon");
         time.Tick(600 + 100000 * 60.0);
-        Check(time.Souls.Count == 1 && time.Souls[0].Demon, "nobody leaves the Pit, but they change");
+        time.Tick(600 + 100001 * 60.0);
+        Check(time.Souls.Count == 2 && changed.Count == 1 && time.Souls[1].Demon && !time.Souls[0].Demon, "nobody ever leaves Hell, and only the Pit makes demons");
     }
 
     private static string Unpacked(string text)
@@ -320,14 +410,15 @@ internal static class Program
         var counts = new int[HellBook.CircleCount];
         book.CountAll(counts);
         Check(counts.Sum() == 5000, "the circles add up");
-        Check(book.CountForever() == counts[HellBook.Pit], "with normal sentences only the Pit is for ever");
-        var ever = new HellBook();
-        for (int i = 0; i < HellBook.MostSouls + 1; i++)
-        {
-            ever.Add(new Soul { Id = i, SentenceYears = -1, Points = 12f, Worst = Sin.Sloth });
-        }
-        ever.Tick(60 * 100000);
-        Check(ever.CountForever() == ever.Count && ever.Count == HellBook.MostSouls + 1, "for ever stays for ever, also without a name");
+        book.Tick(1e9);
+        Check(book.Count == 5000, "for ever stays for ever, also without a name");
+        HellBook heaven = Blessed(1100, 12, 50000);
+        Check(heaven.Souls.Count <= HellBook.MostBlessed && heaven.Count == 1100, "a full Heaven forgets names but no souls");
+        heaven.CountAll(counts);
+        Check(counts[0] == 0 && counts[1] + counts[2] + counts[3] == 1100, "everybody in Heaven is in one of its parts");
+        Check(HellBook.Decode(heaven.Encode(), HellBook.MostBlessed).Encode() == heaven.Encode(), "Heaven comes back from the save file");
+        Console.WriteLine($"A full Heaven takes {heaven.Encode().Length / 1024.0:0} KB.");
+        book.CountAll(counts);
         Console.WriteLine($"A full Hell takes {book.Encode().Length / 1024.0:0} KB. Circles: {string.Join(" ", counts)}");
         var watch = Stopwatch.StartNew();
         for (int i = 0; i < 100; i++)
@@ -335,9 +426,6 @@ internal static class Program
             book.Tick(50000 + i);
         }
         Console.WriteLine($"100 ticks of a full Hell: {watch.ElapsedMilliseconds} ms");
-        long before = book.Released;
-        book.Tick(50000 + 60 * 2000);
-        Check(book.Count < 5000 && book.Released > before, "the forgotten leave too");
         Check(book.Nameless.All(n => n >= 0), "no circle drops below zero");
     }
 
@@ -355,11 +443,7 @@ internal static class Program
         }
         foreach (string trait in SinBook.KnownTraits)
         {
-            var life = new Life { Traits = { trait } };
-            if (SinBook.Judge(life, Strictness.Fair).Bad > 0f)
-            {
-                Check(texts.ContainsKey("hell_trait_" + trait), "text for trait " + trait);
-            }
+            Check(texts.ContainsKey("hell_trait_" + trait), "text for trait " + trait);
         }
         for (int i = 0; i <= 19; i++)
         {
@@ -369,7 +453,7 @@ internal static class Program
         {
             Check(PixelFont.Width(pair.Value) > 0 && !PixelFont.Plain(pair.Value).Contains('?') || pair.Value.Contains('?'), "the font can write " + pair.Key);
         }
-        foreach (string key in texts.Keys.Where(k => k.StartsWith("hell_deed_") || k.StartsWith("hell_trait_") || k.StartsWith("hell_way_")))
+        foreach (string key in texts.Keys.Where(k => k.StartsWith("hell_deed_") || k.StartsWith("hell_trait_") || k.StartsWith("hell_way_") || k.StartsWith("heaven_card_")))
         {
             Check(PixelFont.Width(texts[key]) <= 176 - 14 - 8 - 12, "fits on the card: " + texts[key] + " " + PixelFont.Width(texts[key]));
         }
@@ -386,33 +470,112 @@ internal static class Program
 
     private static HellScene Make(HellBook book, int w, int h, double now)
     {
+        return Make(new HellScene(), book, w, h, now);
+    }
+
+    private static T Make<T>(T scene, HellBook book, int w, int h, double now) where T : SoulScene
+    {
         Dictionary<string, string> texts = Locale();
         var missing = new HashSet<string>();
-        var scene = new HellScene
+        scene.Text = key =>
         {
-            Text = key =>
+            if (texts.TryGetValue(key, out string text))
             {
-                if (texts.TryGetValue(key, out string text))
-                {
-                    return text;
-                }
-                if (missing.Add(key))
-                {
-                    Check(false, "missing text " + key);
-                }
-                return key;
+                return text;
             }
+            if (missing.Add(key))
+            {
+                Check(false, "missing text " + key);
+            }
+            return key;
         };
+        scene.OnOther = () => { };
         scene.Resize(w, h);
         scene.Open(book, now);
         return scene;
     }
 
+    /// <summary>Somebody who has just died arrives and settles, and somebody who comes back to life leaves.</summary>
+    private static void Journeys()
+    {
+        var caves = new HellCaves();
+        var hell = new HellFigures(caves);
+        Travel(hell, Sample(20, 3, 6000), new Soul { Id = 1, Points = 20f, Worst = Sin.Pride, DiedAt = 6000 }, HellCaves.Height, dt => hell.Update(dt, 0, HellCaves.Height, 0, HellCaves.Width), "Hell");
+        var land = new HeavenLand();
+        for (int grace = 1; grace <= 3; grace++)
+        {
+            var heaven = new HeavenFigures(land);
+            Travel(heaven, Blessed(20, 3, 6000), new Soul { Id = 1, Grace = (Grace)grace, DiedAt = 6000 }, HeavenLand.Height, dt => heaven.Update(dt, 0, HeavenLand.Height, 0, HeavenLand.Width), "Heaven " + (Grace)grace);
+        }
+    }
+
+    private static void Travel(SoulCrowd crowd, HellBook book, Soul soul, float height, Action<float> update, string where)
+    {
+        const double now = 6000;
+        crowd.Sync(book, now);
+        book.Add(soul);
+        crowd.Sync(book, now);
+        Figure figure = crowd.All.Find(f => f.Soul == soul);
+        Check(figure != null && figure.Act == Act.Arrive, "a new soul comes from outside: " + where);
+        bool inside = true;
+        for (int i = 0; i < 900; i++)
+        {
+            update(0.033f);
+            if (i % 20 == 0)
+            {
+                crowd.Sync(book, now);
+            }
+            if (i > 300)
+            {
+                inside &= crowd.All.TrueForAll(f => f.X > -20f && f.X < 1120f && f.Y > 0f && f.Y < height + 10f);
+            }
+        }
+        Check(figure.Act == Act.Stay && figure.Circle == soul.Circle, "it lands in its own place: " + where + " " + figure.Act + " " + figure.X + " " + figure.Y);
+        Check(inside && crowd.All.Count == book.Count, "everybody stays inside: " + where);
+        book.Remove(soul);
+        crowd.Sync(book, now);
+        Check(figure.Act == Act.Leave, "it leaves when it comes back to life: " + where);
+        for (int i = 0; i < 120; i++)
+        {
+            update(0.033f);
+        }
+        crowd.Sync(book, now);
+        Check(!crowd.All.Contains(figure), "and is gone then: " + where);
+    }
+
     private static void Screen()
     {
         const double now = 20000;
-        HellBook book = Sample(500, 21, now);
-        HellScene scene = Make(book, 480, 270, now);
+        HellScene hell = Make(Sample(500, 21, now), 480, 270, now);
+        Wild(hell, Sample(500, 21, now), now, "Hell");
+        Wild(Make(new HeavenScene(), Blessed(500, 22, now), 480, 270, now), Blessed(500, 22, now), now, "Heaven");
+        foreach (SoulScene empty in new SoulScene[] { Make(new HellBook(), 480, 270, 0), Make(new HeavenScene(), new HellBook(), 480, 270, 0) })
+        {
+            while (!empty.Ready)
+            {
+                empty.Prepare();
+            }
+            for (int i = 0; i < 50; i++)
+            {
+                empty.Update(0.03f, 0);
+                empty.Render();
+            }
+        }
+        Check(true, "an empty Hell and an empty Heaven can be shown");
+        Dictionary<string, string> texts = Locale();
+        foreach (string key in new[] { "hell_screen_empty", "hell_screen_empty_2", "heaven_screen_empty", "heaven_screen_empty_2" })
+        {
+            Check(PixelFont.Width(texts[key]) <= 316, "the smallest screen has room for " + key + ": " + PixelFont.Width(texts[key]));
+        }
+        List<Charge> none = hell.Charges(new Soul { Traits = "greedy,lustful," + Soul.Pure });
+        List<Charge> some = hell.Charges(new Soul { Traits = "greedy,lustful,@hoard" });
+        Check(none.Count == 0 && some.Count == 3, "the card of an innocent soul lists no sins");
+    }
+
+    /// <summary>Opens a screen and clicks around in it at random.</summary>
+    private static void Wild(SoulScene scene, HellBook book, double now, string name)
+    {
+        scene.Open(book, now);
         var watch = Stopwatch.StartNew();
         double longest = 0;
         int steps = 0;
@@ -429,7 +592,7 @@ internal static class Program
                 return;
             }
         }
-        Console.WriteLine($"Painting the land: {watch.ElapsedMilliseconds} ms in {steps} steps, the longest {longest:0} ms");
+        Console.WriteLine($"Painting {name}: {watch.ElapsedMilliseconds} ms in {steps} steps, the longest {longest:0} ms");
         var random = new Random(4);
         watch.Restart();
         for (int i = 0; i < 2000; i++)
@@ -454,27 +617,8 @@ internal static class Program
             }
             scene.Render();
         }
-        Console.WriteLine($"2000 wild frames with 500 souls: {watch.ElapsedMilliseconds / 2000.0:0.0} ms each");
-        Check(true, "the screen survives wild clicking");
-        HellScene empty = Make(new HellBook(), 480, 270, 0);
-        while (!empty.Ready)
-        {
-            empty.Prepare();
-        }
-        for (int i = 0; i < 50; i++)
-        {
-            empty.Update(0.03f, 0);
-            empty.Render();
-        }
-        Check(true, "an empty Hell can be shown");
-        Dictionary<string, string> texts = Locale();
-        foreach (string key in new[] { "hell_screen_empty", "hell_screen_empty_2" })
-        {
-            Check(PixelFont.Width(texts[key]) <= 316, "the smallest screen has room for " + key + ": " + PixelFont.Width(texts[key]));
-        }
-        List<Charge> none = scene.Charges(new Soul { Traits = "greedy,lustful," + Soul.Pure });
-        List<Charge> some = scene.Charges(new Soul { Traits = "greedy,lustful,@hoard" });
-        Check(none.Count == 0 && some.Count == 3, "the card of an innocent soul lists no sins");
+        Console.WriteLine($"2000 wild frames in {name} with 500 souls: {watch.ElapsedMilliseconds / 2000.0:0.0} ms each");
+        Check(true, name + " survives wild clicking");
     }
 
     private static void Pictures(string folder)
@@ -503,10 +647,10 @@ internal static class Program
             Run(150);
             Save(scene.Screen, Path.Combine(folder, "circle" + circle + ".png"));
         }
-        scene.Select(book.Worst(1)[0]);
+        scene.Select(book.Top(1)[0]);
         Run(100);
         Save(scene.Screen, Path.Combine(folder, "card_worst.png"));
-        Soul king = book.Souls.First(s => s.Rank == Rank.King && !s.Eternal);
+        Soul king = book.Souls.First(s => s.Rank == Rank.King && s.Circle != HellBook.Pit);
         scene.Select(king);
         Run(100);
         Save(scene.Screen, Path.Combine(folder, "card_king.png"));
@@ -522,7 +666,8 @@ internal static class Program
         scene.GoTo(8);
         Run(150);
         Save(scene.Screen, Path.Combine(folder, "wide8.png"));
-        var strip = new Pic(8 * 70, 4 * 78);
+        Sky(folder, now);
+        var strip = new Pic(8 * 70, 6 * 78);
         strip.Fill(0, 0, strip.W, strip.H, Pic.Rgb(92, 140, 62));
         for (int i = 0; i < MapPics.DragFrames; i++)
         {
@@ -535,9 +680,18 @@ internal static class Program
         }
         for (int i = 0; i < Icons.Names.Length; i++)
         {
-            strip.Draw(Icons.Paint(Icons.Names[i]), i * 40 + 4, 240);
+            strip.Draw(Icons.Paint(Icons.Names[i]), i * 34 + 4, 240);
         }
-        strip.Draw(Icons.Cover(), 470, 236);
+        strip.Draw(Icons.Cover(), 490, 236);
+        for (int i = 0; i < MapPics.RiseFrames; i++)
+        {
+            // the light is see-through
+            Pic rise = MapPics.Rise(i);
+            for (int k = 0; k < rise.P.Length; k++)
+            {
+                strip.Blend(i % 16 * 35 + k % rise.W, 312 + i / 16 * 78 + k / rise.W, rise.P[k], (int)(rise.P[k] >> 24) + 1);
+            }
+        }
         Save(strip, Path.Combine(folder, "map.png"), 3);
         HellScene empty = Make(new HellBook(), 480, 270, 0);
         empty.Render();
@@ -557,10 +711,58 @@ internal static class Program
         Save(empty.Screen, Path.Combine(folder, "empty_list.png"));
     }
 
-    private static void Click(HellScene scene, string tab)
+    private static void Sky(string folder, double now)
+    {
+        HellBook book = Blessed(420, 9, now);
+        HeavenScene scene = Make(new HeavenScene(), book, 480, 270, now);
+        scene.Render();
+        Save(scene.Screen, Path.Combine(folder, "heaven_loading.png"));
+        while (!scene.Ready)
+        {
+            scene.Prepare();
+        }
+        void Run(int frames, string name)
+        {
+            for (int i = 0; i < frames; i++)
+            {
+                scene.Update(0.033f, now);
+            }
+            scene.Render();
+            Save(scene.Screen, Path.Combine(folder, "heaven_" + name + ".png"));
+        }
+        for (int part = 0; part < 5; part++)
+        {
+            scene.GoTo(part);
+            Run(150, "part" + part);
+        }
+        foreach (Grace grace in new[] { Grace.Innocent, Grace.Good, Grace.Chosen })
+        {
+            scene.Select(book.Souls.First(s => s.Grace == grace && s.Name.Length > 6));
+            Run(100, "card" + (int)grace);
+        }
+        scene.Select(book.Souls.First(s => s.Rank == Rank.King));
+        Run(100, "card_king");
+        scene.Back();
+        Click(scene, "Best");
+        Run(30, "list");
+        scene.Back();
+        scene.GoTo(2);
+        Soul late = Blessed(1, 5, now).Souls[0];
+        late.DiedAt = now;
+        book.Add(late);
+        Run(80, "arriving");
+        scene.Resize(860, 360);
+        scene.GoTo(1);
+        Run(150, "wide1");
+        scene.GoTo(3);
+        Run(150, "wide3");
+    }
+
+    private static void Click(SoulScene scene, string tab)
     {
         // the tabs sit in the upper right corner
-        int x = scene.Screen.W - 5 - PixelFont.Width("X") - 8 - 5 - PixelFont.Width("Newest") - 8 - 5 - 8;
+        int x = scene.Screen.W - 5 - PixelFont.Width("X") - 8 - 5 - PixelFont.Width("Newest") - 8 - 5 - 8
+            - PixelFont.Width(scene is HellScene ? "Heaven" : "Hell") - 8 - 5;
         scene.Mouse(x, 6, false, 0f, 0.03f);
         scene.Render();
         scene.Mouse(x, 6, true, 0f, 0.03f);

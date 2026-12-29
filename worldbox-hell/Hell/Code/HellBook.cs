@@ -15,7 +15,20 @@ namespace HellBelow
         King = 3
     }
 
-    /// <summary>One damned person: who they were, what they did and how long they stay.</summary>
+    /// <summary>Why somebody is in Heaven. The number is stored in save files and is also the part of Heaven they live in.</summary>
+    internal enum Grace
+    {
+        /// <summary>Not in Heaven.</summary>
+        None = 0,
+        /// <summary>Died as a child.</summary>
+        Innocent = 1,
+        /// <summary>Did more good than bad and never broke the law.</summary>
+        Good = 2,
+        /// <summary>Blessed, a chosen one, or picked by the player.</summary>
+        Chosen = 3
+    }
+
+    /// <summary>One dead person in Hell or in Heaven: who they were and what they did.</summary>
     internal sealed class Soul
     {
         public long Id;
@@ -33,9 +46,9 @@ namespace HellBelow
         public int Cause;
         /// <summary>World time of death in seconds. A year has 60.</summary>
         public double DiedAt;
-        public int SentenceYears;
         public float Points;
         public Sin Worst;
+        public Grace Grace;
         public uint Skin = 0xFFBAD6F5;
         public uint Hair = 0xFF2A3A55;
         public uint Cloth = 0xFF8A8A8A;
@@ -59,26 +72,26 @@ namespace HellBelow
         public int Head = -1;
         public int Level = 1;
 
-        public bool Eternal => SentenceYears < 0;
-
         /// <summary>In the list of traits of somebody who was dragged down without a sin to their name.</summary>
         public const string Pure = "@pure";
 
-        /// <summary>1 to 7 for the seven sins, 8 for the Pit at the very bottom. Only the worst go there, even when everybody stays for ever.</summary>
-        public int Circle => Eternal && Points >= SinBook.EternalPoints ? HellBook.Pit : (int)Worst + 1;
+        /// <summary>In the list of traits of somebody in Heaven who had children, and of somebody the player picked.</summary>
+        public const string Family = "@family";
+        public const string Picked = "@picked";
 
-        public float YearsServed(double now)
+        /// <summary>
+        /// In Hell 1 to 7 for the seven sins, and 8 for the Pit at the very bottom where only the worst go.
+        /// In Heaven the part of Heaven they live in.
+        /// </summary>
+        public int Circle => Grace != Grace.None ? (int)Grace : Points >= SinBook.PitPoints ? HellBook.Pit : (int)Worst + 1;
+
+        public int YearsThere(double now)
         {
-            return (float)Math.Max(0.0, (now - DiedAt) / HellBook.SecondsPerYear);
+            return (int)Math.Max(0.0, (now - DiedAt) / HellBook.SecondsPerYear);
         }
 
-        public int YearsLeft(double now)
-        {
-            return Eternal ? -1 : Math.Max(0, (int)Math.Ceiling(SentenceYears - YearsServed(now)));
-        }
-
-        /// <summary>Who is worth remembering when Hell gets too full for every single name.</summary>
-        public float Fame => Points + (Favorite ? 1000f : 0f) + (int)Rank * 40f + (Demon ? 60f : 0f) + Math.Min(60, Kills);
+        /// <summary>Who is worth remembering when there are too many souls for every single name.</summary>
+        public float Fame => Points + (Favorite ? 1000f : 0f) + (int)Rank * 40f + (Demon ? 60f : 0f) + (Grace == Grace.Chosen ? 200f : 0f) + Math.Min(60, Kills);
 
         public string[] TraitList()
         {
@@ -86,29 +99,39 @@ namespace HellBelow
         }
     }
 
-    /// <summary>Everybody in Hell, with the numbers around them. Knows nothing about the game or the screen.</summary>
+    /// <summary>
+    /// Everybody in Hell, with the numbers around them. Heaven is a second book of the same kind.
+    /// Nobody ever leaves by waiting. Knows nothing about the game or the screen.
+    /// </summary>
     internal sealed class HellBook
     {
         public const double SecondsPerYear = 60.0;
         public const int Pit = 8;
         public const int CircleCount = 9;
         public const int MostSouls = 1200;
+        public const int MostBlessed = 600;
         public const int DemonYears = 150;
         private const char Field = '\u001f';
         private const char Line = '\n';
 
         public readonly List<Soul> Souls = new List<Soul>();
-        /// <summary>Souls whose names Hell has forgotten, by circle.</summary>
+        /// <summary>Souls whose names are forgotten, by circle.</summary>
         public readonly int[] Nameless = new int[CircleCount];
-        public long Damned;
-        public long Released;
+        /// <summary>How many came here in all the years.</summary>
+        public long Arrived;
         public long Pardoned;
         public long Judged;
-        private double _lastFade;
 
-        /// <summary>Raised for every soul that has served its time.</summary>
-        public Action<Soul> OnReleased;
+        /// <summary>Raised when somebody has burned in the Pit for so long that only a demon is left.</summary>
         public Action<Soul> OnDemon;
+
+        /// <summary>How many names the book keeps.</summary>
+        private readonly int _most;
+
+        public HellBook(int most = MostSouls)
+        {
+            _most = most;
+        }
 
         public int Count
         {
@@ -145,20 +168,6 @@ namespace HellBelow
             }
         }
 
-        /// <summary>Everybody who never gets out, in whatever circle they are.</summary>
-        public int CountForever()
-        {
-            int count = Nameless[Pit];
-            foreach (Soul soul in Souls)
-            {
-                if (soul.Eternal)
-                {
-                    count++;
-                }
-            }
-            return count;
-        }
-
         public Soul Find(long id)
         {
             foreach (Soul soul in Souls)
@@ -174,23 +183,19 @@ namespace HellBelow
         public void Add(Soul soul)
         {
             Souls.Add(soul);
-            Damned++;
-            if (Souls.Count > MostSouls)
+            Arrived++;
+            if (Souls.Count > _most)
             {
                 ForgetSome();
             }
         }
 
-        /// <summary>A runaway is back. Nobody counts twice, but running away costs another 25 years.</summary>
-        public void TakeBack(Soul soul, double now)
+        /// <summary>A runaway is back. Nobody counts twice.</summary>
+        public void TakeBack(Soul soul)
         {
-            if (!soul.Eternal)
-            {
-                soul.SentenceYears = Math.Max(soul.SentenceYears, (int)soul.YearsServed(now)) + 25;
-            }
             soul.Fugitive = true;
             Souls.Add(soul);
-            if (Souls.Count > MostSouls)
+            if (Souls.Count > _most)
             {
                 ForgetSome();
             }
@@ -210,17 +215,16 @@ namespace HellBelow
             return string.IsNullOrEmpty(text) ? null : Read(text.Split(Field));
         }
 
-        /// <summary>Drops the least known tenth of the names. They stay in Hell as nameless souls.</summary>
+        /// <summary>Drops the least known tenth of the names. They stay where they are as nameless souls.</summary>
         private void ForgetSome()
         {
             var byFame = new List<Soul>(Souls);
             byFame.Sort((a, b) => a.Fame.CompareTo(b.Fame));
             var gone = new HashSet<Soul>();
-            for (int i = 0; i < MostSouls / 10; i++)
+            for (int i = 0; i < _most / 10; i++)
             {
                 gone.Add(byFame[i]);
-                // The nameless leave the seven circles little by little. Whoever has to stay for ever is counted in the Pit.
-                Nameless[byFame[i].Eternal ? Pit : byFame[i].Circle]++;
+                Nameless[byFame[i].Circle]++;
             }
             Souls.RemoveAll(gone.Contains);
         }
@@ -230,62 +234,21 @@ namespace HellBelow
             return Souls.Remove(soul);
         }
 
-        /// <summary>Lets out who has served the sentence and turns the oldest souls into demons.</summary>
+        /// <summary>Turns the oldest souls in the Pit into demons.</summary>
         public void Tick(double now)
         {
-            for (int i = Souls.Count - 1; i >= 0; i--)
+            foreach (Soul soul in Souls)
             {
-                Soul soul = Souls[i];
-                if (soul.Eternal)
+                if (!soul.Demon && soul.Circle == Pit && soul.YearsThere(now) >= DemonYears)
                 {
-                    if (!soul.Demon && soul.YearsServed(now) >= DemonYears)
-                    {
-                        soul.Demon = true;
-                        OnDemon?.Invoke(soul);
-                    }
-                    continue;
-                }
-                if (soul.YearsServed(now) >= soul.SentenceYears)
-                {
-                    Souls.RemoveAt(i);
-                    Released++;
-                    OnReleased?.Invoke(soul);
-                }
-            }
-            // The nameless leave little by little: about one in twenty every ten years. Nobody leaves the Pit.
-            if (now < _lastFade)
-            {
-                _lastFade = now;
-            }
-            while (now - _lastFade >= 10 * SecondsPerYear)
-            {
-                _lastFade += 10 * SecondsPerYear;
-                for (int circle = 1; circle < Pit; circle++)
-                {
-                    int leaving = (Nameless[circle] + 19) / 20;
-                    Nameless[circle] -= leaving;
-                    Released += leaving;
-                }
-                if (IsQuiet())
-                {
-                    _lastFade = now;
+                    soul.Demon = true;
+                    OnDemon?.Invoke(soul);
                 }
             }
         }
 
-        private bool IsQuiet()
-        {
-            for (int circle = 1; circle < Pit; circle++)
-            {
-                if (Nameless[circle] > 0)
-                {
-                    return false;
-                }
-            }
-            return true;
-        }
-
-        public List<Soul> Worst(int count)
+        /// <summary>The worst sinners, or the best people in Heaven.</summary>
+        public List<Soul> Top(int count)
         {
             var sorted = new List<Soul>(Souls);
             sorted.Sort((a, b) => b.Fame.CompareTo(a.Fame));
@@ -312,8 +275,9 @@ namespace HellBelow
         public string Encode()
         {
             var text = new StringBuilder();
-            text.Append("1").Append(Field).Append(Damned).Append(Field).Append(Released).Append(Field).Append(Pardoned)
-                .Append(Field).Append(Judged).Append(Field).Append(Number(_lastFade));
+            // The two zeros stood for released souls and their clock when Hell still let people go.
+            text.Append("1").Append(Field).Append(Arrived).Append(Field).Append('0').Append(Field).Append(Pardoned)
+                .Append(Field).Append(Judged).Append(Field).Append('0');
             foreach (int nameless in Nameless)
             {
                 text.Append(Field).Append(nameless);
@@ -352,7 +316,7 @@ namespace HellBelow
         }
 
         /// <summary>Reads a stored Hell. A damaged soul is skipped, a damaged whole gives null.</summary>
-        public static HellBook Decode(string text)
+        public static HellBook Decode(string text, int most = MostSouls)
         {
             if (string.IsNullOrEmpty(text))
             {
@@ -375,7 +339,7 @@ namespace HellBelow
                 return null;
             }
             string[] lines = plain.Split(Line);
-            HellBook book = ReadHead(lines[0].Split(Field));
+            HellBook book = ReadHead(lines[0].Split(Field), most);
             if (book == null)
             {
                 return null;
@@ -401,7 +365,7 @@ namespace HellBelow
             }
         }
 
-        private static HellBook ReadHead(string[] head)
+        private static HellBook ReadHead(string[] head, int most)
         {
             if (head.Length < 6 || head[0] != "1")
             {
@@ -409,13 +373,11 @@ namespace HellBelow
             }
             try
             {
-                var book = new HellBook
+                var book = new HellBook(most)
                 {
-                    Damned = Long(head[1]),
-                    Released = Long(head[2]),
+                    Arrived = Long(head[1]),
                     Pardoned = Long(head[3]),
-                    Judged = Long(head[4]),
-                    _lastFade = Real(head[5])
+                    Judged = Long(head[4])
                 };
                 for (int i = 0; i < CircleCount && 6 + i < head.Length; i++)
                 {
@@ -448,9 +410,9 @@ namespace HellBelow
             object[] fields =
             {
                 s.Id, Clean(s.Name), Clean(s.AssetId), flags, (int)s.Rank, s.Age, s.Kills, Clean(s.Kingdom), Clean(s.City),
-                Clean(s.Killer), s.Cause, Number(s.DiedAt), s.SentenceYears, Number(s.Points), (int)s.Worst, s.Skin, s.Hair, s.Cloth,
+                Clean(s.Killer), s.Cause, Number(s.DiedAt), -1, Number(s.Points), (int)s.Worst, s.Skin, s.Hair, s.Cloth,
                 s.X, s.Y, s.KingdomId, s.CityId, s.SubspeciesId, s.CultureId, s.LanguageId, s.ReligionId, s.ClanId,
-                deeds, Clean(s.Traits), s.PhenotypeIndex, s.PhenotypeShade, s.Head, s.Level
+                deeds, Clean(s.Traits), s.PhenotypeIndex, s.PhenotypeShade, s.Head, s.Level, (int)s.Grace
             };
             for (int i = 0; i < fields.Length; i++)
             {
@@ -488,7 +450,6 @@ namespace HellBelow
                     Killer = f[9],
                     Cause = (int)Long(f[10]),
                     DiedAt = Real(f[11]),
-                    SentenceYears = (int)Long(f[12]),
                     Points = (float)Real(f[13]),
                     Worst = (Sin)Clamp(Long(f[14]), 0, SinBook.SinCount - 1),
                     Skin = (uint)Long(f[15]),
@@ -507,7 +468,9 @@ namespace HellBelow
                     PhenotypeIndex = (int)Long(f[29]),
                     PhenotypeShade = (int)Long(f[30]),
                     Head = (int)Long(f[31]),
-                    Level = (int)Long(f[32])
+                    Level = (int)Long(f[32]),
+                    // Older worlds do not have it.
+                    Grace = f.Length > 33 ? (Grace)Clamp(Long(f[33]), 0, 3) : Grace.None
                 };
                 foreach (string pair in f[27].Split(','))
                 {

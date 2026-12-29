@@ -1,9 +1,9 @@
 {
-  "name": "Hell",
+  "name": "Heaven and Hell",
   "GUID": "redalpha.hell",
   "author": "redalpha123123",
-  "version": "1.0.0",
-  "description": "People collect sins while they live: murder, theft, treason, greed. When they die they are judged, and sinners fall into one of the seven circles of Hell. Look into Hell, find every soul by name, pardon them or open a gate and let them out.",
+  "version": "1.1.0",
+  "description": "People are judged when they die. Sinners fall into one of the seven circles of Hell and stay there forever. The chosen, children and good people who obey the law go to Heaven. Look into both, find every soul by name, choose people for Heaven, bring them back or open a gate to Hell.",
   "RepoUrl": "https://github.com/redalpha123123/redalpha123123",
   "Dependencies": [],
   "OptionalDependencies": [],

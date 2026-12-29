@@ -1,12 +1,12 @@
 using System;
-using System.Globalization;
 
 namespace HellBelow
 {
-    /// <summary>Holds the Hell that belongs to the loaded world, stores it in the save file and moves its time on.</summary>
+    /// <summary>Holds the Hell and the Heaven of the loaded world, stores them in the save file and moves their time on.</summary>
     internal static class Underworld
     {
         private const string BookKey = "redalpha_hell";
+        private const string HeavenKey = "redalpha_heaven";
         private const string GateKey = "redalpha_hell_gate";
 
         private static MapStats _world;
@@ -14,6 +14,7 @@ namespace HellBelow
         private static double _nextNews;
 
         public static HellBook Book { get; private set; } = new HellBook();
+        public static HellBook Heaven { get; private set; } = new HellBook(HellBook.MostBlessed);
 
         public static bool WorldReady => Config.game_loaded && World.world != null && World.world.map_stats != null && !SmoothLoader.isLoading();
 
@@ -42,21 +43,12 @@ namespace HellBelow
                 {
                     return;
                 }
-                data.get(BookKey, out string text);
-                if (!string.IsNullOrEmpty(text))
+                HellBook hell = Load(data, BookKey, HellBook.MostSouls);
+                if (hell != null)
                 {
-                    HellBook book = HellBook.Decode(text);
-                    if (book != null)
-                    {
-                        Use(book);
-                    }
-                    else
-                    {
-                        // Made by a newer version or damaged. It stays in the save file under another name.
-                        data.set(BookKey + "_unread", text);
-                        HellMod.LogWarning("The Hell in this save file could not be read. This world starts with an empty one.");
-                    }
+                    Use(hell);
                 }
+                Heaven = Load(data, HeavenKey, HellBook.MostBlessed) ?? Heaven;
                 data.get(GateKey, out string gate);
                 HellGate.Load(gate);
             }
@@ -65,6 +57,23 @@ namespace HellBelow
                 // An error here must never reach the game: it would throw the player's world away.
                 HellMod.Problem("Hell could not be loaded with the world", e);
             }
+        }
+
+        private static HellBook Load(SaveCustomData data, string key, int most)
+        {
+            data.get(key, out string text);
+            if (string.IsNullOrEmpty(text))
+            {
+                return null;
+            }
+            HellBook book = HellBook.Decode(text, most);
+            if (book == null)
+            {
+                // Made by a newer version or damaged. It stays in the save file under another name.
+                data.set(key + "_unread", text);
+                HellMod.LogWarning("The souls in this save file could not be read (" + key + "). This world starts with none.");
+            }
+            return book;
         }
 
         public static void Forget()
@@ -86,6 +95,7 @@ namespace HellBelow
                 HellMod.Problem("Hell could not be cleared", e);
             }
             Use(new HellBook());
+            Heaven = new HellBook(HellBook.MostBlessed);
         }
 
         private static void Use(HellBook book)
@@ -97,17 +107,10 @@ namespace HellBelow
                     Texts.News("hell_news_demon", false, null, soul.Name);
                 }
             };
-            book.OnReleased = soul =>
-            {
-                if (Settings.News && (soul.Favorite || soul.Rank == Rank.King))
-                {
-                    Texts.News("hell_news_released", true, null, soul.Name);
-                }
-            };
             Book = book;
         }
 
-        /// <summary>Puts Hell into the world's own data, just before the game writes that to disk.</summary>
+        /// <summary>Puts Hell and Heaven into the world's own data, just before the game writes that to disk.</summary>
         public static void Save()
         {
             MapStats stats = World.world == null ? null : World.world.map_stats;
@@ -115,22 +118,14 @@ namespace HellBelow
             {
                 return;
             }
-            // Somebody who left Hell in this very moment is no longer in the book, so the game has to know them already.
+            // Somebody who came back in this very moment is no longer in the book, so the game has to know them already.
             World.world.units.checkContainer();
             if (stats.custom_data == null)
             {
                 stats.custom_data = new SaveCustomData();
             }
-            bool empty = Book.Count == 0 && Book.Judged == 0 && Book.Damned == 0;
-            string text = empty ? null : Book.Encode();
-            if (string.IsNullOrEmpty(text))
-            {
-                stats.custom_data.removeString(BookKey);
-            }
-            else
-            {
-                stats.custom_data.set(BookKey, text);
-            }
+            Store(stats.custom_data, BookKey, Book);
+            Store(stats.custom_data, HeavenKey, Heaven);
             string gate = HellGate.Store();
             if (gate == null)
             {
@@ -139,6 +134,19 @@ namespace HellBelow
             else
             {
                 stats.custom_data.set(GateKey, gate);
+            }
+        }
+
+        private static void Store(SaveCustomData data, string key, HellBook book)
+        {
+            string text = book.Arrived == 0 && book.Judged == 0 && book.Count == 0 ? null : book.Encode();
+            if (string.IsNullOrEmpty(text))
+            {
+                data.removeString(key);
+            }
+            else
+            {
+                data.set(key, text);
             }
         }
 
@@ -164,65 +172,83 @@ namespace HellBelow
 
         // ---- souls ----
 
-        /// <summary>A person has just died. Decides whether the soul goes to Hell and writes it into the book.</summary>
+        /// <summary>
+        /// A person has just died. Sinners go to Hell for ever. The chosen, children and good people who obeyed the law go
+        /// to Heaven. Everybody else simply rests, and null comes back.
+        /// </summary>
         /// <param name="cause">The game's cause of death, or one of the mod's own numbers.</param>
-        /// <param name="guiltyOrNot">Hell takes this one without asking.</param>
-        public static Soul Judge(Actor actor, int cause, bool guiltyOrNot)
+        /// <param name="forced">The player took this one, so nobody is asked what they deserve.</param>
+        public static Soul Judge(Actor actor, int cause, bool forced)
         {
             Ensure();
             Life life = Crimes.LifeOf(actor);
+            if (forced && cause == Reaper.Raised)
+            {
+                life.Picked = true;
+            }
             Verdict verdict = SinBook.Judge(life, Settings.Strictness);
             Book.Judged++;
-            if (!verdict.Damned && !guiltyOrNot)
+            bool down = verdict.Damned || forced && cause != Reaper.Raised;
+            if (!down && verdict.Grace == Grace.None)
             {
                 return null;
             }
-            float points = verdict.Deciding(Settings.Strictness);
-            Soul soul = SoulMaker.From(actor, life, verdict, points, cause, Now);
-            if (verdict.Bad <= 0f)
+            Soul soul = SoulMaker.From(actor, life, verdict, down ? Grace.None : verdict.Grace,
+                down ? verdict.Deciding(Settings.Strictness) : verdict.Good, cause, Now);
+            if (down)
             {
-                // Innocent people have no sin to sort them by, so they are spread over the circles.
-                soul.Worst = (Sin)(Math.Abs(soul.Id) % SinBook.SinCount);
+                if (verdict.Bad <= 0f)
+                {
+                    // Innocent people have no sin to sort them by, so they are spread over the circles.
+                    soul.Worst = (Sin)(Math.Abs(soul.Id) % SinBook.SinCount);
+                }
+                Book.Add(soul);
             }
-            Book.Add(soul);
-            Announce(soul, actor);
+            else
+            {
+                Heaven.Add(soul);
+            }
+            if (Settings.Effects)
+            {
+                MapArt.Leave(actor.current_position, soul);
+            }
+            if (Settings.News)
+            {
+                Announce(soul, actor, down);
+            }
             return soul;
         }
 
-        private static void Announce(Soul soul, Actor actor)
+        private static void Announce(Soul soul, Actor actor, bool down)
         {
-            if (Settings.Effects)
-            {
-                MapArt.Drag(actor.current_position, soul);
-            }
-            if (!Settings.News)
-            {
-                return;
-            }
             string key;
             if (soul.Favorite)
             {
-                key = "hell_news_favorite";
+                key = "favorite";
             }
             else if (Judgement.Running)
             {
                 return;
             }
-            else if (Book.Damned == 1)
+            else if ((down ? Book : Heaven).Arrived == 1)
             {
-                key = "hell_news_first";
+                key = "first";
             }
             else if (soul.Rank == Rank.King)
             {
-                key = soul.Female ? "hell_news_queen" : "hell_news_king";
+                key = soul.Female ? "queen" : "king";
             }
             else if (soul.Rank == Rank.Leader)
             {
-                key = "hell_news_leader";
+                key = "leader";
             }
-            else if (soul.Points >= 60f)
+            else if (down && soul.Points >= 60f)
             {
-                key = "hell_news_sinner";
+                key = "sinner";
+            }
+            else if (!down && soul.Grace == Grace.Chosen)
+            {
+                key = "chosen";
             }
             else
             {
@@ -234,29 +260,18 @@ namespace HellBelow
                 return;
             }
             _nextNews = real + 12.0;
-            Texts.News(key, false, actor.current_position, soul.Name, Sentence(soul));
-        }
-
-        /// <summary>"Wrath, 120 years" or "The Pit, forever".</summary>
-        public static string Sentence(Soul soul)
-        {
-            return Sentence(soul.Circle, soul.SentenceYears);
-        }
-
-        public static string Sentence(int circle, int years)
-        {
-            return Texts.Circle(circle) + ", "
-                + (years < 0 ? Texts.Get("hell_card_ever") : Texts.Get("hell_years", years.ToString(CultureInfo.InvariantCulture)));
+            Texts.News((down ? "hell_news_" : "heaven_news_") + key, !down, actor.current_position, soul.Name,
+                down ? Texts.Circle(soul.Circle) : string.Empty);
         }
 
         /// <summary>Somebody who got out of Hell died again or was pulled back.</summary>
         public static void Return(Soul soul, UnityEngine.Vector2 place)
         {
             Ensure();
-            Book.TakeBack(soul, Now);
+            Book.TakeBack(soul);
             if (Settings.Effects)
             {
-                MapArt.Drag(place, soul);
+                MapArt.Leave(place, soul);
             }
         }
     }

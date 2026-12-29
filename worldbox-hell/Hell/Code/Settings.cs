@@ -15,21 +15,6 @@ namespace HellBelow
         public static bool PauseWhileWatching => Switch("hell_pause", false);
         public static bool Breakouts => Switch("hell_breakout", false);
 
-        /// <summary>Stretches or shortens every sentence. Zero means that nobody ever gets out.</summary>
-        public static float LengthFactor
-        {
-            get
-            {
-                switch (Number("hell_length", 1, 0, 3))
-                {
-                    case 0: return 0.3f;
-                    case 2: return 3f;
-                    case 3: return 0f;
-                    default: return 1f;
-                }
-            }
-        }
-
         private static ModConfigItem Find(string id)
         {
             ModConfig config = HellMod.Instance == null ? null : HellMod.Instance.GetConfig();

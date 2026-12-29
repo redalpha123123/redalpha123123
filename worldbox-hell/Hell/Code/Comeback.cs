@@ -1,32 +1,50 @@
+using System;
 using UnityEngine;
 
 namespace HellBelow
 {
-    /// <summary>What the two big buttons on a soul's card do.</summary>
+    /// <summary>What the big buttons on a soul's card do.</summary>
     internal static class Comeback
     {
-        /// <summary>Gives the soul its life back.</summary>
+        /// <summary>Gives a soul from Hell its life back.</summary>
         public static void Pardon(Soul soul)
         {
-            HellBook book = Underworld.Book;
+            if (Return(Underworld.Book, soul, "hell_tip_pardoned", "hell_news_pardoned") != null)
+            {
+                Underworld.Book.Pardoned++;
+            }
+        }
+
+        /// <summary>The same for a soul from Heaven. Whoever was picked for Heaven stays picked.</summary>
+        public static void BringBack(Soul soul)
+        {
+            Actor actor = Return(Underworld.Heaven, soul, "heaven_tip_back", "heaven_news_back");
+            if (actor != null && Array.IndexOf(soul.TraitList(), Soul.Picked) >= 0)
+            {
+                Crimes.Pick(actor, true);
+            }
+        }
+
+        private static Actor Return(HellBook book, Soul soul, string tip, string news)
+        {
             if (!book.Souls.Contains(soul))
             {
-                return;
+                return null;
             }
             Actor actor = Reaper.Revive(soul);
             HellView.Close();
             if (actor == null)
             {
                 Texts.Tip("hell_tip_no_place", soul.Name);
-                return;
+                return null;
             }
             book.Remove(soul);
-            book.Pardoned++;
             Vector2 place = actor.current_position;
             MusicBox.playSound("event:/SFX/DROPS/DropBlessing", place.x, place.y);
-            Texts.Tip("hell_tip_pardoned", soul.Name);
-            Texts.News("hell_news_pardoned", true, place, soul.Name);
+            Texts.Tip(tip, soul.Name);
+            Texts.News(news, true, place, soul.Name);
             World.world.locatePosition(new Vector3(place.x, place.y, 0f));
+            return actor;
         }
 
         /// <summary>Sends the soul up as a demon with its old name. No gate pulls this one back.</summary>

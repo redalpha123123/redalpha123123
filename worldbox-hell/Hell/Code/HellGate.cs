@@ -156,7 +156,7 @@ namespace HellBelow
                 }
                 else if (Settings.Effects)
                 {
-                    MapArt.Drag(place, new Soul());
+                    MapArt.Leave(place, new Soul());
                 }
                 Reaper.Vanish(actor);
                 back++;
@@ -241,7 +241,7 @@ namespace HellBelow
             Soul soul = null;
             if (_souls < MostSouls && _guests % 3 == 1)
             {
-                foreach (Soul candidate in Underworld.Book.Worst(30))
+                foreach (Soul candidate in Underworld.Book.Top(30))
                 {
                     if (!candidate.Fugitive)
                     {
