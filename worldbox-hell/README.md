@@ -6,7 +6,7 @@ People are judged when they die. Sinners fall into one of the seven circles of H
 
 * **Sins.** Murder, killing in war, theft, rebellion, starting wars, breaking alliances, taking cities, dark rituals, cannibalism and more are written down for every person. Bad habits (greedy, lustful, bloodlust and so on) and a wasted, greedy or gluttonous life count too. Gifts, peace, books, children and healing count against them. Old sins weigh less.
 * **Hell.** Too many points mean Hell, and nobody gets out by waiting. The worst fall into the Pit, where they turn into demons after 150 years.
-* **Heaven.** It takes the chosen (picked by the player, blessed, or born as a chosen one), everybody who dies as a child, and good people: never broke the law, and at least as much good as bad. Whoever is not bad enough for Hell and not good enough for Heaven simply rests in peace.
+* **Heaven.** It takes the chosen (picked by the player, blessed, or with the trait Chosen One), everybody who dies as a child, and good people: never broke the law, and at least as much good as bad. Whoever is not bad enough for Hell and not good enough for Heaven simply rests in peace.
 * **Looking in.** Two moving pictures with every soul in them. Click one to see the name, the life and the cause of death. Bring a soul back to life, or set a sinner loose as a demon.
 * **Powers.** Weigh a Soul, Forgive Sins, Choose for Heaven, Raise to Heaven, Drag to Hell, Hell Gate (demons and escaped souls climb out for a year) and Judgement Day.
 * **Settings.** Humans only or all civilised peoples, how strict Hell is, effects, news, pausing, and gates that open by themselves.

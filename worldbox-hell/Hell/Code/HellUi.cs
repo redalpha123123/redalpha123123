@@ -21,6 +21,8 @@ namespace HellBelow
         private static bool _built;
         private static PowersTab _tab;
         private static float _nextClick;
+        private static WorldTile _light;
+        private static float _lightUntil;
 
         public static void AddPowers()
         {
@@ -103,6 +105,21 @@ namespace HellBelow
             _tab._children = -1;
         }
 
+        /// <summary>The game's divine light goes out again unless it is asked for in every frame.</summary>
+        public static void Frame()
+        {
+            if (_light == null)
+            {
+                return;
+            }
+            if (Time.unscaledTime > _lightUntil || !Underworld.WorldReady)
+            {
+                _light = null;
+                return;
+            }
+            World.world.fx_divine_light.playOn(_light);
+        }
+
         // ---- powers ----
 
         /// <summary>The person closest to the mouse. A cow next to them does not get in the way.</summary>
@@ -155,10 +172,15 @@ namespace HellBelow
                 Texts.Tip("hell_tip_weigh_damned", name, sins, Texts.Circle(UnitRows.CircleOf(verdict)));
                 return true;
             }
+            if (verdict.Safe)
+            {
+                Texts.Tip("heaven_tip_weigh_chosen", name);
+                return true;
+            }
             switch (verdict.Grace)
             {
                 case Grace.Chosen:
-                    Texts.Tip("heaven_tip_weigh_chosen", name);
+                    Texts.Tip("heaven_tip_weigh_blessed", name);
                     break;
                 case Grace.Innocent:
                     Texts.Tip("heaven_tip_weigh_child", name);
@@ -184,12 +206,18 @@ namespace HellBelow
                 return false;
             }
             bool pick = !Crimes.IsPicked(actor);
+            if (!pick && HotkeyLibrary.many_mod.isHolding())
+            {
+                // With Shift held the game clicks again and again, and that must not undo what it has just done.
+                return false;
+            }
             Crimes.Pick(actor, pick);
-            Texts.Tip(pick ? "heaven_tip_chosen" : "heaven_tip_not_chosen", actor.coloredName);
+            Texts.Tip(pick ? "heaven_tip_chosen" : Crimes.Weigh(actor).Safe ? "heaven_tip_still_chosen" : "heaven_tip_not_chosen", actor.coloredName);
             Vector2 place = actor.current_position;
             if (pick)
             {
-                World.world.fx_divine_light.playOn(actor.current_tile);
+                _light = actor.current_tile;
+                _lightUntil = Time.unscaledTime + 0.8f;
                 MusicBox.playSound("event:/SFX/DROPS/DropBlessing", place.x, place.y, true);
             }
             else

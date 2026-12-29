@@ -65,9 +65,13 @@ namespace HellBelow
                 return Texts.Get("hell_fate_hell", Texts.Circle(CircleOf(verdict)));
             }
             color = Good;
+            if (verdict.Safe)
+            {
+                return Texts.Get("hell_fate_chosen");
+            }
             switch (verdict.Grace)
             {
-                case Grace.Chosen: return Texts.Get("hell_fate_chosen");
+                case Grace.Chosen: return Texts.Get("hell_fate_blessed");
                 case Grace.Innocent: return Texts.Get("hell_fate_child");
                 case Grace.Good: return Texts.Get("hell_fate_heaven");
             }

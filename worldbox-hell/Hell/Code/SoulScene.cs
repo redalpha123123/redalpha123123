@@ -78,6 +78,8 @@ namespace HellBelow
         protected readonly int[] Counts = new int[HellBook.CircleCount];
 
         private float _syncIn;
+        /// <summary>The camera goes to this soul as soon as it is on the screen.</summary>
+        private Soul _goTo;
         private float _speedY;
         private float _speedX;
         private float _goalY = -1f;
@@ -203,12 +205,13 @@ namespace HellBelow
             if (_syncIn <= 0f)
             {
                 _syncIn = 0.7f;
-                Sync();
-                Book.CountAll(Counts);
                 if (Selected != null && !Book.Souls.Contains(Selected))
                 {
                     Selected = null;
                 }
+                Sync();
+                Book.CountAll(Counts);
+                Center();
                 if (_panel != Panel.None)
                 {
                     Fill();
@@ -251,19 +254,29 @@ namespace HellBelow
         public void Select(Soul soul)
         {
             Selected = soul;
-            if (soul == null || Crowd == null)
+            _goTo = soul;
+            _syncIn = 0f;
+            if (soul != null)
+            {
+                GoTo(soul.Circle);
+            }
+        }
+
+        private void Center()
+        {
+            if (_goTo == null)
             {
                 return;
             }
-            GoTo(soul.Circle);
             foreach (Figure figure in Crowd)
             {
-                if (figure.Soul == soul)
+                if (figure.Soul == _goTo)
                 {
                     CamX = figure.X - (Screen.W - CardWidth) / 2f;
                     break;
                 }
             }
+            _goTo = null;
         }
 
         // ---- mouse ----
@@ -383,7 +396,7 @@ namespace HellBelow
 
         private void Fill()
         {
-            _list = _panel == Panel.Best ? Book.Top(100) : Book.Newest(100);
+            _list = _panel == Panel.Best ? Book.Best(100) : Book.Newest(100);
         }
 
         /// <summary>Call this from Paint, once the camera is known and before the figures are drawn.</summary>

@@ -67,6 +67,8 @@ namespace HellBelow
         public bool Fugitive;
         public readonly int[] Deeds = new int[SinBook.DeedCount];
         public string Traits = string.Empty;
+        /// <summary>The book was too full for this name. The soul is still there, without it. Not stored.</summary>
+        public bool Forgotten;
         public int PhenotypeIndex;
         public int PhenotypeShade;
         public int Head = -1;
@@ -91,7 +93,7 @@ namespace HellBelow
         }
 
         /// <summary>Who is worth remembering when there are too many souls for every single name.</summary>
-        public float Fame => Points + (Favorite ? 1000f : 0f) + (int)Rank * 40f + (Demon ? 60f : 0f) + (Grace == Grace.Chosen ? 200f : 0f) + Math.Min(60, Kills);
+        public float Fame => Points + (Favorite ? 1000f : 0f) + (int)Rank * 40f + (Demon ? 60f : 0f) + (Grace == Grace.Chosen ? 200f : 0f) + (Grace == Grace.None ? Math.Min(60, Kills) : 0);
 
         public string[] TraitList()
         {
@@ -224,6 +226,7 @@ namespace HellBelow
             for (int i = 0; i < _most / 10; i++)
             {
                 gone.Add(byFame[i]);
+                byFame[i].Forgotten = true;
                 Nameless[byFame[i].Circle]++;
             }
             Souls.RemoveAll(gone.Contains);
@@ -247,22 +250,33 @@ namespace HellBelow
             }
         }
 
-        /// <summary>The worst sinners, or the best people in Heaven.</summary>
+        /// <summary>The souls that are most worth remembering.</summary>
         public List<Soul> Top(int count)
         {
-            var sorted = new List<Soul>(Souls);
-            sorted.Sort((a, b) => b.Fame.CompareTo(a.Fame));
-            if (sorted.Count > count)
-            {
-                sorted.RemoveRange(count, sorted.Count - count);
-            }
-            return sorted;
+            return First(count, (a, b) => b.Fame.CompareTo(a.Fame));
+        }
+
+        /// <summary>The worst sinners, or the best people in Heaven.</summary>
+        public List<Soul> Best(int count)
+        {
+            return First(count, (a, b) => a.Grace == Grace.Chosen != (b.Grace == Grace.Chosen) ? b.Grace.CompareTo(a.Grace) : b.Points.CompareTo(a.Points));
         }
 
         public List<Soul> Newest(int count)
         {
+            return First(count, (a, b) => b.DiedAt.CompareTo(a.DiedAt));
+        }
+
+        /// <summary>Equal souls always come in the same order, or the list would jump around.</summary>
+        private List<Soul> First(int count, Comparison<Soul> compare)
+        {
             var sorted = new List<Soul>(Souls);
-            sorted.Sort((a, b) => b.DiedAt.CompareTo(a.DiedAt));
+            sorted.Sort((a, b) =>
+            {
+                int order = compare(a, b);
+                order = order != 0 ? order : a.DiedAt.CompareTo(b.DiedAt);
+                return order != 0 ? order : a.Id.CompareTo(b.Id);
+            });
             if (sorted.Count > count)
             {
                 sorted.RemoveRange(count, sorted.Count - count);

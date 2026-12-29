@@ -123,6 +123,8 @@ namespace HellBelow
         public bool Damned;
         /// <summary>Why this person goes to Heaven. None when they do not.</summary>
         public Grace Grace;
+        /// <summary>One of the chosen. Nothing can keep them out of Heaven.</summary>
+        public bool Safe;
 
         /// <summary>What is left after the good deeds are taken off.</summary>
         public float Total => Math.Max(0f, Bad - Good);
@@ -258,13 +260,14 @@ namespace HellBelow
         /// <summary>Heaven is for the chosen, for children, and for good people who never broke the law.</summary>
         private static Grace GraceOf(Life life, Verdict verdict)
         {
+            if (life.Child)
+            {
+                // Chosen or not, children are with the other children.
+                return Grace.Innocent;
+            }
             if (life.Chosen)
             {
                 return Grace.Chosen;
-            }
-            if (life.Child)
-            {
-                return Grace.Innocent;
             }
             if (verdict.Damned)
             {
@@ -344,6 +347,7 @@ namespace HellBelow
                 }
             }
             verdict.Damned = !life.Chosen && !life.Child && verdict.Bad > 0f && verdict.Deciding(strictness) >= Limit(strictness);
+            verdict.Safe = life.Chosen;
             verdict.Grace = GraceOf(life, verdict);
             return verdict;
         }
@@ -377,7 +381,8 @@ namespace HellBelow
                 && life.Deeds[(int)Deed.WroteBook] == 0 && life.Deeds[(int)Deed.Gift] <= 10;
             if (idle)
             {
-                float points = Math.Min(16f, 8f + (life.Age - 45) * 0.2f);
+                // Not enough for Hell on its own: laziness breaks no law. Together with a bad habit it is.
+                float points = Math.Min(9f, 5f + (life.Age - 45) * 0.2f);
                 Charge(verdict, new Charge(Deed.Murder, "@idle", 1, points, Sin.Sloth));
             }
         }

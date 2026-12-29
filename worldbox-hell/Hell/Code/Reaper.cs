@@ -44,7 +44,8 @@ namespace HellBelow
             }
             // People who are infected or cursed turn into monsters in the moment they are killed.
             bool risen = type == AttackType.Metamorphosis && !actor.hasHealth();
-            if (!counts && !risen)
+            bool taken = type == AttackType.Metamorphosis && actor.hasHealth() && Crimes.LosesSoul(actor);
+            if (!counts && !risen && !taken)
             {
                 return;
             }

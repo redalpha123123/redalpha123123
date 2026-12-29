@@ -123,7 +123,7 @@ namespace HellBelow
 
         protected override void Sync()
         {
-            _figures.Sync(Book, Now);
+            _figures.Sync(Book, Now, Selected);
         }
 
         protected override void Animate(float dt)

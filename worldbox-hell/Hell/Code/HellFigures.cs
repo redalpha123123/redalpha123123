@@ -89,24 +89,15 @@ namespace HellBelow
 
         protected override void Add(Soul soul, int circle, bool arriving)
         {
-            Mood mood = HellCaves.Moods[circle];
             var figure = new Figure
             {
                 Soul = soul,
                 Circle = circle,
                 Phase = _dice.Range(0f, 6.28f),
                 Lane = _dice.Int(8),
-                Time = _dice.Range(0f, 10f),
-                Colors = soul == null
-                    ? HellArt.SoulColors(Pic.Rgb(150, 140, 140), Pic.Rgb(90, 84, 88), Pic.Rgb(110, 104, 108), mood.Tint, 90)
-                    : HellArt.SoulColors(soul.Skin, soul.Hair, soul.Cloth, mood.Tint, 62),
-                Solid = soul == null ? 150 : 232
+                Time = _dice.Range(0f, 10f)
             };
-            if (soul != null && soul.Demon)
-            {
-                figure.Colors = HellArt.DemonColors(Pic.Mix(Pic.Rgb(150, 26, 60), soul.Cloth, 70));
-                figure.Solid = 256;
-            }
+            Dress(figure);
             Settle(figure);
             if (arriving)
             {
@@ -116,6 +107,17 @@ namespace HellBelow
                 figure.VY = 90f;
             }
             All.Add(figure);
+        }
+
+        protected override void Dress(Figure f)
+        {
+            Soul soul = f.Soul;
+            uint tint = HellCaves.Moods[f.Circle].Tint;
+            f.Demon = soul != null && soul.Demon;
+            f.Solid = soul == null ? 150 : f.Demon ? 256 : 232;
+            f.Colors = soul == null ? HellArt.SoulColors(Pic.Rgb(150, 140, 140), Pic.Rgb(90, 84, 88), Pic.Rgb(110, 104, 108), tint, 90)
+                : f.Demon ? HellArt.DemonColors(Pic.Mix(Pic.Rgb(150, 26, 60), soul.Cloth, 70))
+                : HellArt.SoulColors(soul.Skin, soul.Hair, soul.Cloth, tint, 62);
         }
 
         protected override void Settle(Figure f)

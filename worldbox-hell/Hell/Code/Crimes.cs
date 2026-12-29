@@ -39,6 +39,7 @@ namespace HellBelow
         {
             _robbed = -1L;
             _thief = -1L;
+            _reborn = -1L;
         }
 
         // ---- who has a soul ----
@@ -79,6 +80,29 @@ namespace HellBelow
             {
                 actor.data.removeInt(ForHeaven);
             }
+        }
+
+        private static long _reborn = -1L;
+
+        /// <summary>The game gives somebody a new body, and takes the old one away right after this.</summary>
+        public static void NewBody(Actor old, Actor body)
+        {
+            if (old == null || body == null || old.data == null || body.data == null || !IsPicked(old))
+            {
+                return;
+            }
+            _reborn = -1L;
+            if (IsPerson(body))
+            {
+                Pick(body, true);
+                _reborn = old.data.id;
+            }
+        }
+
+        /// <summary>A picked person whose body turns into a monster, a demon for example. The soul goes to Heaven instead of getting lost.</summary>
+        public static bool LosesSoul(Actor actor)
+        {
+            return IsPerson(actor) && IsPicked(actor) && _reborn != actor.data.id;
         }
 
         // ---- the list of deeds ----

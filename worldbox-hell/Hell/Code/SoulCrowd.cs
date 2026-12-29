@@ -30,6 +30,8 @@ namespace HellBelow
         public int Lane;
         public float Home;
         public uint[] Colors;
+        /// <summary>Wears the look of a demon.</summary>
+        public bool Demon;
         public Pose Pose;
         public bool Flip;
         /// <summary>0 to 256. The dead are a little see-through.</summary>
@@ -79,17 +81,25 @@ namespace HellBelow
 
         /// <summary>Puts somebody new on the screen. Nobody for the soul means a soul without a name.</summary>
         protected abstract void Add(Soul soul, int circle, bool arriving);
+        /// <summary>Gives a soul its colours, also when it has become a demon or its name is forgotten.</summary>
+        protected abstract void Dress(Figure f);
         /// <summary>Gives a soul its place.</summary>
         protected abstract void Settle(Figure f);
         /// <summary>Called when everybody who belongs on the screen is there.</summary>
         protected abstract void Synced();
 
         /// <summary>Makes the crowd on the screen match the book.</summary>
-        public void Sync(HellBook book, double now)
+        /// <param name="selected">The soul whose card is open. It is always there. May be null.</param>
+        public void Sync(HellBook book, double now, Soul selected)
         {
             Now = now;
             var wanted = new HashSet<Soul>();
             var perCircle = new int[_layers];
+            if (selected != null && book.Souls.Contains(selected))
+            {
+                wanted.Add(selected);
+                perCircle[selected.Circle]++;
+            }
             foreach (Soul soul in book.Newest(60))
             {
                 if (perCircle[soul.Circle] < 20 && wanted.Add(soul))
@@ -97,7 +107,24 @@ namespace HellBelow
                     perCircle[soul.Circle]++;
                 }
             }
-            foreach (Soul soul in book.Top(HellBook.MostSouls))
+            // Whoever is there already stays, so that nobody blinks out when somebody new comes.
+            List<Soul> known = book.Top(HellBook.MostSouls);
+            var shown = new HashSet<Soul>();
+            foreach (Figure figure in All)
+            {
+                if (figure.Soul != null)
+                {
+                    shown.Add(figure.Soul);
+                }
+            }
+            foreach (Soul soul in known)
+            {
+                if (shown.Contains(soul) && perCircle[soul.Circle] < MostNamed && wanted.Add(soul))
+                {
+                    perCircle[soul.Circle]++;
+                }
+            }
+            foreach (Soul soul in known)
             {
                 if (perCircle[soul.Circle] < MostNamed && wanted.Add(soul))
                 {
@@ -116,6 +143,12 @@ namespace HellBelow
                 if (figure.Act == Act.Leave)
                 {
                     continue;
+                }
+                if (figure.Soul != null && figure.Soul.Forgotten)
+                {
+                    // Only the name is gone. Nobody has left.
+                    figure.Soul = null;
+                    Dress(figure);
                 }
                 if (figure.Soul == null)
                 {
@@ -143,6 +176,10 @@ namespace HellBelow
                 {
                     figure.Circle = figure.Soul.Circle;
                     Settle(figure);
+                }
+                if (figure.Soul.Demon != figure.Demon)
+                {
+                    Dress(figure);
                 }
                 figure.Load = 0;
             }

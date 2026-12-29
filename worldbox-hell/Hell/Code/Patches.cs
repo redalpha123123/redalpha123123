@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using ai;
 using HarmonyLib;
 using UnityEngine;
 
@@ -30,6 +31,7 @@ namespace HellBelow
             Hook(harmony, AccessTools.Method(typeof(Kingdom), "increaseHappinessFromDestroyingCity"), null, nameof(AfterCityRazed));
             Hook(harmony, AccessTools.Method(typeof(Building), "getHit"), nameof(BeforeBuildingHit), nameof(AfterBuildingHit));
             Hook(harmony, AccessTools.Method(typeof(BaseSystemData), "cloneCustomDataFrom"), null, nameof(AfterClone));
+            Hook(harmony, AccessTools.Method(typeof(ActorTool), "copyUnitToOtherUnit"), null, nameof(AfterNewBody));
             // windows and keys
             Hook(harmony, AccessTools.Method(typeof(UnitWindow), "showStatsRows"), null, nameof(AfterUnitRows));
             Hook(harmony, AccessTools.Method(typeof(HotkeyLibrary), "checkHotKeyActions"), nameof(BeforeHotkeys), null);
@@ -231,6 +233,11 @@ namespace HellBelow
         private static void AfterClone(BaseSystemData __instance)
         {
             Try("A copied person could not be cleaned", () => Crimes.Clean(__instance));
+        }
+
+        private static void AfterNewBody(Actor pParent, Actor pCloneTarget)
+        {
+            Try("A new body could not be marked", () => Crimes.NewBody(pParent, pCloneTarget));
         }
 
         // ---- windows and keys ----

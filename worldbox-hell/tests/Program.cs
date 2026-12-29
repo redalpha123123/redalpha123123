@@ -28,6 +28,7 @@ internal static class Program
         Texts();
         Typing();
         Journeys();
+        Full();
         Screen();
         if (args.Length > 1 && args[0] == "pictures")
         {
@@ -92,9 +93,13 @@ internal static class Program
         idle.Age = 60;
         idle.Level = 1;
         Verdict lazy = SinBook.Judge(idle, Strictness.Fair);
-        Check(lazy.Damned && lazy.Worst == Sin.Sloth, "a wasted life leads to Sloth");
+        Check(!lazy.Damned && lazy.Grace == Grace.None && lazy.Bad > 0f, "a wasted life alone breaks no law, but it is no way to Heaven either");
+        idle.Traits.Add("greedy");
+        lazy = SinBook.Judge(idle, Strictness.Fair);
+        Check(lazy.Damned && lazy.Worst == Sin.Sloth, "a wasted life with a bad habit leads to Sloth");
+        idle.Traits.Clear();
         idle.Births = 2;
-        Check(!SinBook.Judge(idle, Strictness.Fair).Damned, "parents did not waste their life");
+        Check(SinBook.Judge(idle, Strictness.Fair).Grace == Grace.Good, "parents did not waste their life");
         idle.Births = 0;
         idle.Deeds[(int)Deed.Gift] = 5;
         Check(SinBook.Judge(idle, Strictness.Fair).Charges.Exists(c => c.Trait == "@idle"), "a few gifts do not make up for a wasted life");
@@ -183,6 +188,9 @@ internal static class Program
         child.Child = true;
         Verdict innocent = SinBook.Judge(child, Strictness.Merciless);
         Check(innocent.Grace == Grace.Innocent && !innocent.Damned, "children always go to Heaven");
+        child.Picked = true;
+        Check(Of(child) == Grace.Innocent, "chosen children are with the other children");
+        Check(safe.Safe && !SinBook.Judge(WithTrait("blessed"), Strictness.Fair).Safe, "the blessed can still fall");
         foreach (Strictness strictness in new[] { Strictness.Merciful, Strictness.Fair, Strictness.Strict, Strictness.Merciless })
         {
             var random = new Random(77);
@@ -235,6 +243,8 @@ internal static class Program
         var random = new Random(seed);
         string[] first = { "Bork", "Ylva", "Tamsin", "Oleg", "Rurik", "Hilda", "Mirek", "Zora", "Ansel", "Brunhilde", "Ïrsa", "Kåre", "Доброслав", "Wu" };
         string[] last = { "", "", " the Cruel", " Ironhand", " of the Hill", " Blackwood" };
+        int[] skins = { 0xF6CFA8, 0xE8B48C, 0xD49A70, 0xB07850, 0x8A5A3C, 0xFADCC0 };
+        int[] hairs = { 0x2C1E18, 0x4A2E1C, 0x764824, 0xA87034, 0xD6AC5C, 0x963E1E, 0xBEBAB4 };
         string[] traits = { "greedy", "lustful", "bloodlust", "deceitful", "ambitious", "gluttonous", "evil", "pyromaniac", "savage" };
         var book = new HellBook();
         for (int i = 0; i < souls; i++)
@@ -281,8 +291,8 @@ internal static class Program
                 DiedAt = now - random.Next(0, 9000),
                 Points = verdict.Total,
                 Worst = verdict.Worst,
-                Skin = Pic.Rgb(random.Next(120, 250), random.Next(90, 200), random.Next(70, 160)),
-                Hair = Pic.Rgb(random.Next(20, 220), random.Next(20, 160), random.Next(10, 90)),
+                Skin = Pic.Hex(skins[random.Next(skins.Length)]),
+                Hair = Pic.Hex(hairs[random.Next(hairs.Length)]),
                 Cloth = Pic.Rgb(random.Next(40, 230), random.Next(40, 230), random.Next(40, 230)),
                 X = random.Next(200),
                 Y = random.Next(200),
@@ -512,9 +522,9 @@ internal static class Program
     private static void Travel(SoulCrowd crowd, HellBook book, Soul soul, float height, Action<float> update, string where)
     {
         const double now = 6000;
-        crowd.Sync(book, now);
+        crowd.Sync(book, now, null);
         book.Add(soul);
-        crowd.Sync(book, now);
+        crowd.Sync(book, now, null);
         Figure figure = crowd.All.Find(f => f.Soul == soul);
         Check(figure != null && figure.Act == Act.Arrive, "a new soul comes from outside: " + where);
         bool inside = true;
@@ -523,7 +533,7 @@ internal static class Program
             update(0.033f);
             if (i % 20 == 0)
             {
-                crowd.Sync(book, now);
+                crowd.Sync(book, now, null);
             }
             if (i > 300)
             {
@@ -533,14 +543,65 @@ internal static class Program
         Check(figure.Act == Act.Stay && figure.Circle == soul.Circle, "it lands in its own place: " + where + " " + figure.Act + " " + figure.X + " " + figure.Y);
         Check(inside && crowd.All.Count == book.Count, "everybody stays inside: " + where);
         book.Remove(soul);
-        crowd.Sync(book, now);
+        crowd.Sync(book, now, null);
         Check(figure.Act == Act.Leave, "it leaves when it comes back to life: " + where);
         for (int i = 0; i < 120; i++)
         {
             update(0.033f);
         }
-        crowd.Sync(book, now);
+        crowd.Sync(book, now, null);
         Check(!crowd.All.Contains(figure), "and is gone then: " + where);
+    }
+
+    /// <summary>What happens to the people on the screen when a place is full.</summary>
+    private static void Full()
+    {
+        var hell = new HellFigures(new HellCaves());
+        var book = new HellBook();
+        for (int i = 0; i < HellBook.MostSouls; i++)
+        {
+            book.Add(new Soul { Id = i, Points = 12f, Worst = (Sin)(i % 7), DiedAt = i });
+        }
+        hell.Sync(book, 9000, null);
+        for (int i = 0; i < 400; i++)
+        {
+            book.Add(new Soul { Id = 5000 + i, Points = 12f, Worst = (Sin)(i % 7), DiedAt = 9000 + i });
+            hell.Sync(book, 9000 + i, null);
+        }
+        Check(book.Count == 1600 && hell.All.TrueForAll(f => f.Act != Act.Leave), "nobody flies out of Hell because a name is forgotten");
+        Check(hell.All.Exists(f => f.Soul == null) && hell.All.TrueForAll(f => f.Soul == null || book.Souls.Contains(f.Soul)), "they stay without a name");
+
+        Soul bad = new Soul { Id = 9999, Points = 200f, DiedAt = 9400 };
+        book.Add(bad);
+        hell.Sync(book, 9400, null);
+        Figure pit = hell.All.Find(f => f.Soul == bad);
+        book.Tick(9400 + 151 * 60);
+        hell.Sync(book, 9400 + 151 * 60, null);
+        Check(bad.Demon && pit.Demon && pit.Colors['R'] != 0u, "a soul that turns into a demon can be seen");
+
+        var heaven = new HeavenFigures(new HeavenLand());
+        var blessed = new HellBook(HellBook.MostBlessed);
+        for (int i = 0; i < 300; i++)
+        {
+            blessed.Add(new Soul { Id = i, Grace = Grace.Innocent, DiedAt = i % 50 });
+        }
+        heaven.Sync(blessed, 1000, null);
+        int most = 0;
+        for (int i = 0; i < 60; i++)
+        {
+            var before = new HashSet<Soul>(heaven.All.Select(f => f.Soul));
+            blessed.Add(new Soul { Id = 1000 + i, Grace = Grace.Innocent, DiedAt = 1000 + i });
+            heaven.Sync(blessed, 1000 + i, null);
+            most = Math.Max(most, before.Count(s => !heaven.All.Exists(f => f.Soul == s)));
+        }
+        Check(most <= 1, "one new child does not chase the others away: " + most);
+        Soul hidden = blessed.Souls.First(s => !heaven.All.Exists(f => f.Soul == s));
+        heaven.Sync(blessed, 1060, hidden);
+        Check(heaven.All.Exists(f => f.Soul == hidden), "whoever is picked from a list is there");
+        blessed.Add(new Soul { Id = 7, Grace = Grace.Good, Points = 20f });
+        blessed.Add(new Soul { Id = 8, Grace = Grace.Good, Points = 5f, Kills = 60, Rank = Rank.Warrior });
+        blessed.Add(new Soul { Id = 9, Grace = Grace.Chosen, Points = 1f });
+        Check(string.Join(",", blessed.Best(3).Select(s => s.Id)) == "9,7,8", "the best people are the chosen and the good, not the fighters");
     }
 
     private static void Screen()

@@ -79,12 +79,9 @@ namespace HellBelow
                 Circle = circle,
                 Phase = _dice.Range(0f, 6.28f),
                 Lane = _dice.Int(8),
-                Time = _dice.Range(0f, 10f),
-                Colors = soul == null
-                    ? HeavenArt.RobeColors(Pic.Rgb(236, 220, 214), Pic.Rgb(200, 190, 196), Pic.Rgb(210, 216, 240), (Grace)circle)
-                    : HeavenArt.RobeColors(soul.Skin, soul.Hair, soul.Cloth, (Grace)circle),
-                Solid = soul == null ? 190 : 256
+                Time = _dice.Range(0f, 10f)
             };
+            Dress(figure);
             Settle(figure);
             if (arriving)
             {
@@ -94,6 +91,14 @@ namespace HellBelow
                 figure.VY = -70f;
             }
             All.Add(figure);
+        }
+
+        protected override void Dress(Figure f)
+        {
+            Soul soul = f.Soul;
+            f.Solid = soul == null ? 190 : 256;
+            f.Colors = soul == null ? HeavenArt.RobeColors(Pic.Rgb(236, 220, 214), Pic.Rgb(200, 190, 196), Pic.Rgb(210, 216, 240), (Grace)f.Circle)
+                : HeavenArt.RobeColors(soul.Skin, soul.Hair, soul.Cloth, (Grace)f.Circle);
         }
 
         protected override void Settle(Figure f)

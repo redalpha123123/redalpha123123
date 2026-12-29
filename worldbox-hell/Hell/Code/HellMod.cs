@@ -47,6 +47,7 @@ namespace HellBelow
             try
             {
                 MapArt.Frame(Time.deltaTime);
+                HellUi.Frame();
             }
             catch (Exception e)
             {

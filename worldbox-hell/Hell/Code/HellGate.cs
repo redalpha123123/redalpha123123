@@ -241,13 +241,15 @@ namespace HellBelow
             Soul soul = null;
             if (_souls < MostSouls && _guests % 3 == 1)
             {
-                foreach (Soul candidate in Underworld.Book.Top(30))
+                // Those who have never been out go first.
+                foreach (Soul candidate in Underworld.Book.Top(HellBook.MostSouls))
                 {
                     if (!candidate.Fugitive)
                     {
                         soul = candidate;
                         break;
                     }
+                    soul = soul ?? candidate;
                 }
             }
             if (soul == null && _guests - _souls >= MostDemons)
