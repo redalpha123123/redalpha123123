@@ -104,6 +104,10 @@ namespace HellBelow
             Line(2);
             Power(UndyingId, "undying");
             Power(UndyingPeopleId, "undying_people");
+            if (Angels.Ready)
+            {
+                Power(Angels.Id, "angel");
+            }
             Line(3);
             Power(DragId, "drag");
             Power(HellGate.PowerId, "gate");

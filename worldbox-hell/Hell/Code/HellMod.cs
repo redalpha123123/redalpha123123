@@ -18,6 +18,7 @@ namespace HellBelow
         {
             Texts.AddAssets();
             Undying.AddAssets();
+            AddAngels();
             HellUi.AddPowers();
             UnitRows.AddAssets();
             Patches.Apply(new Harmony("redalpha.hell"));
@@ -25,6 +26,22 @@ namespace HellBelow
             MapBox.on_world_loaded = (Action)Delegate.Combine(MapBox.on_world_loaded, new Action(Underworld.WorldLoaded));
             _ready = true;
             LogInfo("Hell is ready.");
+        }
+
+        /// <summary>
+        /// Comes early and on its own. A world with angels can only be opened while they are there, so nothing else that goes
+        /// wrong may keep them away.
+        /// </summary>
+        private static void AddAngels()
+        {
+            try
+            {
+                Angels.AddAssets();
+            }
+            catch (Exception e)
+            {
+                Problem("There are no angels", e);
+            }
         }
 
         private void Update()

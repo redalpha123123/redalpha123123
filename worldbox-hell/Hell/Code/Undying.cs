@@ -121,14 +121,20 @@ namespace HellBelow
         /// <summary>True when children of this kind of creature are born with the trait.</summary>
         public static bool HasWholeKind(ActorAsset kind)
         {
-            return HasWholeKind(kind, null);
+            return HasWholeKind(kind, null, out _);
         }
 
-        private static bool HasWholeKind(ActorAsset kind, Subspecies except)
+        private static bool HasWholeKind(ActorAsset kind, Subspecies except, out bool others)
         {
+            others = false;
             foreach (Subspecies people in World.world.subspecies)
             {
-                if (people != except && !people.isRekt() && people.getActorAsset() == kind && people.getActorBirthTraits().hasTrait(_trait))
+                if (people == except || people.isRekt() || people.getActorAsset() != kind)
+                {
+                    continue;
+                }
+                others = true;
+                if (people.getActorBirthTraits().hasTrait(_trait))
                 {
                     return true;
                 }
@@ -175,11 +181,15 @@ namespace HellBelow
             return count;
         }
 
-        /// <summary>A new branch of a people has appeared. It is like the others of its kind.</summary>
+        /// <summary>A new branch of a people has appeared. It is like the others of its kind, and the first angels cannot die.</summary>
         public static void NewPeople(Subspecies people)
         {
             ActorAsset kind = people.getActorAsset();
-            if (_trait != null && kind != null && HasWholeKind(kind, people))
+            if (_trait == null || kind == null)
+            {
+                return;
+            }
+            if (HasWholeKind(kind, people, out bool others) || !others && kind.id == Angels.Id)
             {
                 people.getActorBirthTraits().addTrait(_trait, true);
             }

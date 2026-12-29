@@ -30,6 +30,7 @@ internal static class Program
         Journeys();
         Full();
         Screen();
+        Wings();
         if (args.Length > 1 && args[0] == "pictures")
         {
             Pictures(args[1]);
@@ -682,6 +683,69 @@ internal static class Program
         Check(true, name + " survives wild clicking");
     }
 
+    /// <summary>Wings and halos are painted onto the figures of the game, so nothing of a figure may get lost.</summary>
+    private static void Wings()
+    {
+        // The game replaces these with the colours of the kingdom, of the skin and of lit windows.
+        var taken = new HashSet<uint>(new[]
+        {
+            0xFF00FF, 0xDE00DE, 0xA700A7, 0x7F007F, 0x580058, 0x00EFEF, 0x00DBDB, 0x00BCBC, 0x009E9E, 0x007777,
+            0xB8FF96, 0x00FF00, 0x00AF00, 0x4A831F, 0xFFD800
+        }.Select(Pic.Hex));
+        const int size = 10;
+        var figure = new uint[size * size];
+        for (int i = 0; i < figure.Length; i++)
+        {
+            figure[i] = i % 3 == 0 ? Pic.Rgb(i, 0, 0) : 0u;
+        }
+        int wide = size + 2 * AngelArt.Side;
+        int high = size + AngelArt.Top;
+        for (int kind = 0; kind < 4; kind++)
+        {
+            for (int frame = 0; frame < 4; frame++)
+            {
+                uint[] angel = AngelArt.Body(figure, size, size, frame, kind > 1, kind % 2 == 1);
+                string what = "angel, kind " + kind + ", frame " + frame;
+                Check(angel.Length == wide * high, what + ": the picture has the right size");
+                bool whole = true;
+                bool even = true;
+                int wing = 0;
+                for (int y = 0; y < high; y++)
+                {
+                    for (int x = 0; x < wide; x++)
+                    {
+                        uint c = angel[y * wide + x];
+                        bool inside = x >= AngelArt.Side && x < AngelArt.Side + size && y < size;
+                        uint old = inside ? figure[y * size + x - AngelArt.Side] : 0u;
+                        whole &= old == 0u || c == old;
+                        if (!inside)
+                        {
+                            wing += c != 0u ? 1 : 0;
+                            even &= c == angel[y * wide + wide - 1 - x];
+                        }
+                        Check(old != 0u || !taken.Contains(c), what + ": no colour that the game replaces");
+                    }
+                }
+                Check(whole, what + ": the figure stays in front of the wings");
+                Check(even, what + ": both wings are the same");
+                Check(wing > 6, what + ": the wings can be seen beside the figure");
+            }
+        }
+        for (int w = 2; w <= 6; w++)
+        {
+            var head = new uint[w * 4];
+            Array.Fill(head, Pic.Rgb(9, 9, 9));
+            uint[] holy = AngelArt.Head(head, w, 4);
+            int headWide = w + 2 * AngelArt.HeadSide;
+            int headHigh = 4 + AngelArt.HeadTop;
+            Check(holy.Length == headWide * headHigh, "a head has the right size");
+            Check(Enumerable.Range(0, headWide).All(x => holy[(headHigh - 1) * headWide + x] != 0u && !taken.Contains(holy[(headHigh - 1) * headWide + x])),
+                "the halo is there");
+            Check(Enumerable.Range(0, headWide).All(x => holy[(headHigh - 2) * headWide + x] == 0u), "the halo floats above the head");
+            Check(holy.Count(c => c == Pic.Rgb(9, 9, 9)) == w * 4, "the head stays as it was");
+        }
+    }
+
     private static void Pictures(string folder)
     {
         Directory.CreateDirectory(folder);
@@ -728,6 +792,7 @@ internal static class Program
         Run(150);
         Save(scene.Screen, Path.Combine(folder, "wide8.png"));
         Sky(folder, now);
+        Save(AngelPicture.Paint(), Path.Combine(folder, "angels.png"), 8);
         var strip = new Pic(8 * 70, 6 * 78);
         strip.Fill(0, 0, strip.W, strip.H, Pic.Rgb(92, 140, 62));
         for (int i = 0; i < MapPics.DragFrames; i++)

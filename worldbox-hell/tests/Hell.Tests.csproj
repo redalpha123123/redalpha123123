@@ -25,6 +25,7 @@
     <Compile Include="../Hell/Code/HeavenFigures.cs" />
     <Compile Include="../Hell/Code/HeavenScene.cs" />
     <Compile Include="../Hell/Code/MapPics.cs" />
+    <Compile Include="../Hell/Code/AngelArt.cs" />
     <None Include="../Hell/Locales/en.json" CopyToOutputDirectory="Always" />
   </ItemGroup>
 </Project>

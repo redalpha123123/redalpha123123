@@ -16,6 +16,8 @@
   "hell_undying_description": "Click any creature. Nothing can kill it any more: no war, no hunger, no old age and no act of god. Click again to take it back.",
   "hell_undying_people": "Nobody of Them Can Die",
   "hell_undying_people_description": "Click a human, and no human can die any more. It works for every kind of creature, and children are born with it. Click again to take it back.",
+  "heaven_angel": "Angel",
+  "heaven_angel_description": "A people with wings that hovers over the ground. Angels build cities and kingdoms and can go to war with humans, and they can't die. Click them with Nobody of Them Can Die to change that.",
   "trait_hell_cant_die": "Can't Die",
   "trait_hell_cant_die_info": "Nothing can kill this creature. When it is beaten in a fight, it falls down for a moment and gets up again.",
   "trait_hell_cant_die_info_2": "Take this trait off first if you want it gone.",
