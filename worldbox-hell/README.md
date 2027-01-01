@@ -8,7 +8,7 @@ People are judged when they die. Sinners fall into one of the seven circles of H
 * **Hell.** Too many points mean Hell, and nobody gets out by waiting. The worst fall into the Pit, where they turn into demons after 150 years.
 * **Heaven.** It takes the chosen (picked by the player, blessed, or with the trait Chosen One), everybody who dies as a child, and good people: never broke the law, and at least as much good as bad. Whoever is not bad enough for Hell and not good enough for Heaven simply rests in peace.
 * **Looking in.** Two moving pictures with every soul in them. Click one to see the name, the life and the cause of death. Bring a soul back to life, or set a sinner loose as a demon.
-* **Powers.** Weigh a Soul, Forgive Sins, Choose for Heaven, Raise to Heaven, Drag to Hell, Hell Gate (demons and escaped souls climb out for a year) and Judgement Day.
+* **Powers.** Weigh a Soul, Forgive Sins, Choose for Heaven, Raise to Heaven, Drag to Hell, Hell Gate (demons and escaped souls climb out until you use the power again, never too many at a time) and Judgement Day.
 * **Can't Die.** A trait for any creature, or for all of its kind and their children. Nothing kills it: no war, no hunger, no old age and no act of god. Whoever is beaten in a fight falls down for a moment and gets up again, so cities can still be conquered.
 * **Angels.** A people of its own, with wings and halos. Angels hover over the ground, found cities and kingdoms, have children and go to war like the others, and they are born with Can't Die.
 * **Settings.** Humans only or all civilised peoples, how strict Hell is, effects, news, pausing, and gates that open by themselves.

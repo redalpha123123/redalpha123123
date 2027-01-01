@@ -248,7 +248,7 @@ namespace HellBelow
 
         private static void AfterBirthLimit(Actor pActor, ref bool __result)
         {
-            if (!__result && Undying.TooMany(pActor))
+            if (!__result && (Undying.TooMany(pActor) || HellGate.TooMany(pActor)))
             {
                 __result = true;
             }
