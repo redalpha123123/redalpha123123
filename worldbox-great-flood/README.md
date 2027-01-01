@@ -20,7 +20,8 @@ world stays the way it was at the moment of saving, so let the water fall before
 2. **The waters rise.** The sea climbs tile by tile, from the beaches over the lowlands to the hills. Creatures run
    for high ground. Towns, forests and roads go under.
 3. **The still waters.** The rain stops. The Ark drifts on the open sea.
-4. **The waters fall.** The Ark steers for high ground and comes to rest there.
+4. **The waters fall.** The Ark steers for high ground with soil, on the land where it was built if it can, and comes
+   to rest there. If you would rather have it somewhere else, move it: it lands where you put it.
 5. **The rainbow.** The passengers walk out one after the other. Grass, then trees and minerals grow back.
 
 The land comes back exactly as it was, and so does lava: the sea covers it, and it glows again when the water
@@ -34,7 +35,7 @@ A normal flood takes about five minutes at normal game speed. A running flood is
 | --- | --- |
 | The Great Flood | Starts the whole story |
 | Let the Water Fall | Ends the flood early, or calls it off before the water rises |
-| Place the Ark | Puts the Ark where you want it |
+| Move the Ark | Puts the Ark where you click, also during the flood: it drops anchor there and lands there |
 | Find the Ark | Moves the view to the Ark and follows it |
 | Raise the Sea / Lower the Sea | Moves the sea level by hand, one step at a time |
 | Pull the Plug | The flood water runs off in about ten seconds |

@@ -37,7 +37,7 @@ namespace GreatFlood
                 unselect_when_window = true,
                 set_used_camera_drag_on_long_move = true,
                 tester_enabled = false,
-                click_action = (pTile, pPower) => PlaceArk(pTile)
+                click_action = (pTile, pPower) => FloodDirector.MoveArk(pTile)
             });
         }
 
@@ -66,25 +66,6 @@ namespace GreatFlood
             Line(2);
             Simple("great_flood_options", "options", () => ModConfigureWindow.ShowWindow(GreatFloodMod.Instance.GetConfig()));
             _tab._children = -1;
-        }
-
-        private static bool PlaceArk(WorldTile tile)
-        {
-            if (!FloodDirector.WorldReady || tile == null)
-            {
-                return false;
-            }
-            if (FloodDirector.Active && FloodDirector.Phase != FloodPhase.Omen && FloodDirector.Phase != FloodPhase.Manual)
-            {
-                Texts.Tip("great_flood_tip_ark_at_sea");
-                return false;
-            }
-            if ((!tile.Type.ground && !tile.Type.ocean) || tile.Type.lava)
-            {
-                Texts.Tip("great_flood_tip_ark_place");
-                return false;
-            }
-            return Ark.PlaceAt(tile, true) != null;
         }
 
         private static Sprite Icon(string name)

@@ -28,6 +28,7 @@ internal static class Program
             {
                 LandCheck.Run("save, height " + kind, world, width, height, kind, kind == 1, kind == 2, Check);
             }
+            LandCheck.Landing("save", world, width, height, Check);
             Console.WriteLine(_failed == 0 ? "All checks passed." : _failed + " checks failed.");
             return _failed == 0 ? 0 : 1;
         }
@@ -55,6 +56,7 @@ internal static class Program
             LandCheck.Run(kind + " with lava", land, 192, 192, FloodHeight.Everything, false, false, Check);
             LandCheck.Run(kind + " with lava, plug", land, 192, 192, FloodHeight.Peaks, true, false, Check);
             LandCheck.Run(kind + " with lava, saved", land, 192, 192, FloodHeight.Highlands, false, true, Check);
+            LandCheck.Landing(kind + " with lava", land, 192, 192, Check);
         }
         Console.WriteLine(_failed == 0 ? "All checks passed." : _failed + " checks failed.");
         return _failed == 0 ? 0 : 1;

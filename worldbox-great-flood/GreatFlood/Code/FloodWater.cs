@@ -153,6 +153,90 @@ namespace GreatFlood
             return ground != null && ground.lava;
         }
 
+        /// <summary>How many tiles of lava and mountain lie within five tiles of this one.</summary>
+        public int RoughAround(int tile)
+        {
+            const int range = 5;
+            int found = 0;
+            int x = tile % _record.Width;
+            int y = tile / _record.Width;
+            for (int j = Math.Max(0, y - range); j <= Math.Min(_record.Height - 1, y + range); j++)
+            {
+                for (int i = Math.Max(0, x - range); i <= Math.Min(_record.Width - 1, x + range); i++)
+                {
+                    int other = j * _record.Width + i;
+                    if (_model.BandOf(other) >= Band.Mountains || IsLavaBelow(other))
+                    {
+                        found++;
+                    }
+                }
+            }
+            return found;
+        }
+
+        /// <summary>Grass or another biome that grew on a tile before the flood, or null.</summary>
+        public TopTileType TopBefore(int tile)
+        {
+            return _record.Top[tile] != 0 ? AssetManager.top_tiles.get(_record.Names[_record.Top[tile]]) : null;
+        }
+
+        /// <summary>
+        /// High, open ground with soil that the water will reach, on a piece of land big enough to start again. The land
+        /// where the Ark was built comes first. Bare rock, and places beside lava or mountains, are only for need.
+        /// Works on dry land only, so before the water rises. Returns -1 when there is no such place.
+        /// </summary>
+        public int ChooseLanding(int start, float target, Func<WorldTile, int> landSize, Func<WorldTile, bool> sameLand)
+        {
+            int covered = _model.CountUpTo(target - 0.01f);
+            int first = _model.CountUpTo(0f);
+            float size = Math.Max(_record.Width, _record.Height);
+            int best = -1;
+            float bestScore = float.MinValue;
+            for (int i = 0; i < 4000 && covered > first; i++)
+            {
+                int index = _model.Order[Randy.randomInt(first, covered)];
+                WorldTile tile = _tiles[index];
+                int land = landSize(tile);
+                if (land <= 0 || !IsOpenGround(index))
+                {
+                    continue;
+                }
+                float dx = index % _record.Width - start % _record.Width;
+                float dy = index / _record.Width - start / _record.Width;
+                int band = _model.BandOf(index);
+                float score = FloodModel.LandingScore(_model.Elevation[index], band == Band.SoilLow || band == Band.SoilHigh, land,
+                    sameLand(tile), (float)Math.Sqrt(dx * dx + dy * dy) / size);
+                if (score > bestScore)
+                {
+                    score -= FloodModel.RoughPenalty(RoughAround(index));
+                }
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = index;
+                }
+            }
+            return best;
+        }
+
+        private bool IsOpenGround(int tile)
+        {
+            int x = tile % _record.Width;
+            int y = tile / _record.Width;
+            for (int j = Math.Max(0, y - 1); j <= Math.Min(_record.Height - 1, y + 1); j++)
+            {
+                for (int i = Math.Max(0, x - 1); i <= Math.Min(_record.Width - 1, x + 1); i++)
+                {
+                    TileTypeBase type = _tiles[j * _record.Width + i].Type;
+                    if (!type.ground || type.lava)
+                    {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
         /// <summary>Moves the shore line by at most this many tiles and returns how many it was.</summary>
         public int MoveShore(int budget)
         {
@@ -181,7 +265,7 @@ namespace GreatFlood
                 if (ground != null && ground.can_be_filled_with_ocean)
                 {
                     // Some maps have grass on top of a hole. It comes back at once, because it keeps the sea out.
-                    TopTileType top = _record.Top[i] != 0 ? AssetManager.top_tiles.get(_record.Names[_record.Top[i]]) : null;
+                    TopTileType top = TopBefore(i);
                     MapAction.terraformTile(tile, ground, top, _drown);
                 }
             }

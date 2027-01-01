@@ -123,8 +123,8 @@ internal static class TileLibrary
         Add("soil_low", 108);
         Add("soil_high", 128);
         Add("hills", 199);
-        Add("mountains", 210);
-        Add("summit", 230);
+        Add("mountains", 210).ground = false;
+        Add("summit", 230).ground = false;
         for (int i = 0; i < 4; i++)
         {
             TileType lava = Add("lava" + i, 0);

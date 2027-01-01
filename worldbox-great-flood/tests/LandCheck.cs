@@ -128,6 +128,100 @@ internal static class LandCheck
         check(wrong == 0, name + ": " + wrong + " tiles are not what they were, " + first);
     }
 
+    /// <summary>Lets the Ark choose its landing place from many starts, and checks that it comes home to soil.</summary>
+    public static void Landing(string name, string[] map, int width, int height, Action<bool, string> check)
+    {
+        System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(TileLibrary).TypeHandle);
+        MapBox.width = width;
+        MapBox.height = height;
+        World.world.tiles_list = map.Select((text, i) => MakeTile(text, i)).ToArray();
+        WorldTile[] tiles = World.world.tiles_list;
+        int[] land = FindLands(tiles, width, out List<int> sizes);
+        FloodWater water = FloodWater.Capture();
+        var smooth = new int[sizes.Count];
+        var starts = new Dictionary<int, List<int>>();
+        for (int i = 0; i < tiles.Length; i++)
+        {
+            int band = water.Model.BandOf(i);
+            if (land[i] >= 0 && sizes[land[i]] >= 300 && (band == Band.SoilLow || band == Band.SoilHigh))
+            {
+                smooth[land[i]] += water.RoughAround(i) == 0 ? 1 : 0;
+                if (!starts.TryGetValue(land[i], out List<int> list))
+                {
+                    starts[land[i]] = list = new List<int>();
+                }
+                list.Add(i);
+            }
+        }
+        int home = 0;
+        int tries = 0;
+        foreach (var pair in starts.Where(p => smooth[p.Key] >= 200))
+        {
+            for (int k = 0; k < 5; k++)
+            {
+                int start = pair.Value[Randy.randomInt(0, pair.Value.Count)];
+                int place = water.ChooseLanding(start, water.Model.TargetFor(FloodHeight.Everything),
+                    t => land[t.data.tile_id] < 0 ? 0 : sizes[land[t.data.tile_id]], t => land[t.data.tile_id] == land[start]);
+                tries++;
+                check(place >= 0, name + ": there is a landing place");
+                if (place < 0)
+                {
+                    continue;
+                }
+                int band = water.Model.BandOf(place);
+                check(band == Band.SoilLow || band == Band.SoilHigh, name + ": the Ark lands on soil, not on " + map[place]);
+                check(water.RoughAround(place) <= 2, name + ": no lava or mountains beside the Ark at " + place);
+                home += land[place] == land[start] ? 1 : 0;
+                if (k == 0)
+                {
+                    Console.WriteLine(name + ": from " + start % width + "," + start / width + " on land of " + sizes[land[start]] + " to "
+                        + place % width + "," + place / width + " on " + map[place] + (land[place] == land[start] ? ", home" : ", elsewhere"));
+                }
+            }
+        }
+        Console.WriteLine(name + ": " + home + " of " + tries + " landings on the land where the Ark was built");
+        check(tries > 0 && home >= tries * 0.9, name + ": the Ark comes home most of the time");
+    }
+
+    /// <summary>Numbers every connected piece of walkable land, like the game does with its islands.</summary>
+    private static int[] FindLands(WorldTile[] tiles, int width, out List<int> sizes)
+    {
+        var land = Enumerable.Repeat(-1, tiles.Length).ToArray();
+        sizes = new List<int>();
+        var open = new Queue<int>();
+        for (int i = 0; i < tiles.Length; i++)
+        {
+            if (land[i] >= 0 || !Walkable(tiles[i]))
+            {
+                continue;
+            }
+            int count = 0;
+            land[i] = sizes.Count;
+            open.Enqueue(i);
+            while (open.Count > 0)
+            {
+                int at = open.Dequeue();
+                count++;
+                int x = at % width;
+                foreach (int next in new[] { x > 0 ? at - 1 : -1, x < width - 1 ? at + 1 : -1, at - width, at + width })
+                {
+                    if (next >= 0 && next < tiles.Length && land[next] < 0 && Walkable(tiles[next]))
+                    {
+                        land[next] = sizes.Count;
+                        open.Enqueue(next);
+                    }
+                }
+            }
+            sizes.Add(count);
+        }
+        return land;
+    }
+
+    private static bool Walkable(WorldTile tile)
+    {
+        return tile.Type.ground && !tile.Type.lava;
+    }
+
     private static void Move(FloodWater water, float goal, float speed)
     {
         for (int i = 0; i < 200000 && (water.Model.Level != goal || !water.Model.Settled); i++)

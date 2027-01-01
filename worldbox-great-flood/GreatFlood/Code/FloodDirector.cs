@@ -40,6 +40,7 @@ namespace GreatFlood
         private static float _soundTimer;
         private static int _unitAt;
         private static int _landing = -1;
+        private static bool _anchored;
         private static int _livingBefore;
         private static string _ageBefore;
         private static float _ageProgress;
@@ -80,6 +81,9 @@ namespace GreatFlood
 
         /// <summary>From the storm until the Ark opens again nothing may harm it.</summary>
         public static bool ArkIsSafe => Active && Phase != FloodPhase.Manual;
+
+        /// <summary>True when the player chose where the Ark waits and lands. It does not drift then.</summary>
+        public static bool ArkAnchored => Active && _anchored;
 
         public static bool WorldReady => World.world != null && Config.game_loaded && !SmoothLoader.isLoading()
             && World.world.tiles_list != null && World.world.tiles_list.Length > 0;
@@ -158,6 +162,7 @@ namespace GreatFlood
             _livingBefore = CountLiving();
             _drainSpeed = 0f;
             _landing = -1;
+            _anchored = false;
             Vector3? place = null;
             if (Settings.UseArk)
             {
@@ -264,6 +269,7 @@ namespace GreatFlood
                 _target = 0f;
                 _drainSpeed = 0f;
                 _landing = -1;
+                _anchored = false;
                 Go(FloodPhase.Manual);
             }
             else if (Phase == FloodPhase.Receding)
@@ -287,6 +293,61 @@ namespace GreatFlood
             MusicBox.playSoundUI(direction > 0 ? "event:/SFX/NATURE/FillWaterTile" : "event:/SFX/DROPS/DropRain");
             Texts.Tip(direction > 0 ? "great_flood_tip_raise" : "great_flood_tip_lower",
                 Mathf.RoundToInt(_target / FloodModel.FullLevel * 100f));
+        }
+
+        /// <summary>
+        /// Puts the Ark where the player wants it, at any time. Once the sea has come, it drops anchor there with
+        /// everybody on board, and that is where it lands. Nobody can see the land below the water, so a tip tells it.
+        /// </summary>
+        public static bool MoveArk(WorldTile tile)
+        {
+            if (!WorldReady || tile == null)
+            {
+                return false;
+            }
+            int index = tile.data.tile_id;
+            // Dry land counts as it is now, because the player may have changed it since the flood began.
+            bool covered = Water != null && tile.main_type.ocean;
+            TileType ground = covered ? Water.GroundBefore(index) ?? tile.main_type : tile.main_type;
+            if (ground.lava || tile.Type.lava)
+            {
+                Texts.Tip("great_flood_tip_ark_lava");
+                return false;
+            }
+            if ((!ground.ground && !ground.ocean) || (!tile.Type.ground && !tile.Type.ocean))
+            {
+                Texts.Tip(tile.Type.ocean ? "great_flood_tip_ark_mountain" : "great_flood_tip_ark_place");
+                return false;
+            }
+            bool sailing = Active && Phase != FloodPhase.Omen;
+            // After a flood the next Ark may be built in a better place, so only a move without one is for good.
+            if (Ark.PlaceAt(tile, !sailing || Phase == FloodPhase.Manual) == null)
+            {
+                return false;
+            }
+            if (!sailing)
+            {
+                if (Phase == FloodPhase.Omen)
+                {
+                    _landing = ChooseLanding(tile);
+                }
+                return true;
+            }
+            _landing = index;
+            _anchored = true;
+            if (ground.ocean)
+            {
+                Texts.Tip("great_flood_tip_ark_anchor_sea");
+            }
+            else if (tile.Type.ocean)
+            {
+                Texts.Tip("great_flood_tip_ark_anchor", NameOfLand(index));
+            }
+            else
+            {
+                Texts.Tip("great_flood_tip_ark_moved", Ark.CountPassengers());
+            }
+            return true;
         }
 
         public static void FindArk()
@@ -531,7 +592,7 @@ namespace GreatFlood
             Go(FloodPhase.Receding);
             SwitchAge(CalmAge);
             StopRain();
-            Texts.News("great_flood_news_receding", true, null);
+            Texts.News(Ark.Actor == null ? "great_flood_news_receding" : "great_flood_news_receding_ark", true, null);
         }
 
         private static void Finish()
@@ -541,6 +602,7 @@ namespace GreatFlood
             Go(FloodPhase.None);
             Water = null;
             _landing = -1;
+            _anchored = false;
             _shoreLeft = 0;
         }
 
@@ -645,6 +707,10 @@ namespace GreatFlood
         {
             WorldTile[] tiles = World.world.tiles_list;
             WorldTile landing = _landing >= 0 && _landing < tiles.Length ? tiles[_landing] : null;
+            if (ArkAnchored)
+            {
+                return landing;
+            }
             if (Phase == FloodPhase.Prevail)
             {
                 // The landing place is high up and falls dry first, so the Ark has to be there before the water sinks.
@@ -694,7 +760,11 @@ namespace GreatFlood
                 {
                     continue;
                 }
-                float score = model.Elevation[index] - voyage * 0.004f;
+                float score = model.Elevation[index] * 0.5f + (band == Band.Hills ? 0f : 0.5f) - voyage * 0.004f;
+                if (score > bestScore)
+                {
+                    score -= FloodModel.RoughPenalty(Water.RoughAround(index));
+                }
                 if (score > bestScore)
                 {
                     bestScore = score;
@@ -704,43 +774,31 @@ namespace GreatFlood
             return best;
         }
 
-        /// <summary>The highest open ground the water will reach, on a piece of land big enough to start again.</summary>
+        /// <summary>Where the Ark shall land if the player does not move it, see FloodWater.ChooseLanding.</summary>
         private static int ChooseLanding(WorldTile ark)
         {
-            FloodModel model = Water.Model;
-            WorldTile[] tiles = World.world.tiles_list;
-            int covered = model.CountUpTo(_target - 0.01f);
-            int first = model.CountUpTo(0f);
-            int best = -1;
-            float bestScore = float.MinValue;
-            float size = Mathf.Max(MapBox.width, MapBox.height);
-            for (int i = 0; i < 4000 && covered > first; i++)
+            return Water.ChooseLanding(ark.data.tile_id, _target,
+                tile => tile.region == null || tile.region.island == null ? 0 : tile.region.island.getTileCount(),
+                tile => ark.region != null && tile.isSameIsland(ark));
+        }
+
+        /// <summary>What lies below the water, in the player's words: the name of the biome, or the kind of ground.</summary>
+        private static string NameOfLand(int index)
+        {
+            TopTileType top = Water.TopBefore(index);
+            if (top != null && top.biome_asset != null && !string.IsNullOrEmpty(top.biome_asset.localized_key)
+                && LocalizedTextManager.stringExists(top.biome_asset.getLocaleID()))
             {
-                int index = model.Order[Randy.randomInt(first, covered)];
-                WorldTile tile = tiles[index];
-                if (!tile.Type.ground || tile.Type.lava || tile.region == null || tile.region.island == null)
-                {
-                    continue;
-                }
-                int land = tile.region.island.getTileCount();
-                bool open = true;
-                foreach (WorldTile next in tile.neighboursAll)
-                {
-                    open &= next.Type.ground;
-                }
-                if (!open)
-                {
-                    continue;
-                }
-                float score = model.Elevation[index] * 1.6f + Mathf.Min(1f, land / 1500f)
-                    - Toolbox.DistTile(tile, ark) / size * 0.5f;
-                if (score > bestScore)
-                {
-                    bestScore = score;
-                    best = index;
-                }
+                return Texts.Get(top.biome_asset.getLocaleID());
             }
-            return best;
+            TileType ground = Water.GroundBefore(index);
+            if (ground != null && ground.can_be_filled_with_ocean)
+            {
+                return Texts.Get("great_flood_land_hole");
+            }
+            int band = Water.Model.BandOf(index);
+            return Texts.Get(band >= Band.Hills ? "great_flood_land_hills" : band == Band.Sand ? "great_flood_land_sand"
+                : "great_flood_land_soil");
         }
 
         // ---- The sky ----
@@ -821,6 +879,7 @@ namespace GreatFlood
             Water = null;
             _phaseTime = 0f;
             _landing = -1;
+            _anchored = false;
             _agesTaken = false;
             _errors = 0;
             _unitAt = 0;
@@ -850,7 +909,8 @@ namespace GreatFlood
             {
                 "1", ((int)Phase).ToString(), Text(_phaseTime), Text(_length), Text(_target), Text(_drainSpeed), Text(model.Level),
                 model.P1.ToString(), model.P2.ToString(), model.P3.ToString(), Ark.Id.ToString(), _landing.ToString(),
-                _livingBefore.ToString(), _agesTaken ? "1" : "0", _ageBefore ?? string.Empty, Ark.InvitedText()
+                _livingBefore.ToString(), _agesTaken ? "1" : "0", _ageBefore ?? string.Empty, Ark.InvitedText(),
+                _anchored ? "1" : "0"
             };
             stats.custom_data.set(StateKey, string.Join("|", parts));
             stats.custom_data.set(MapKey, Water.Encode());
@@ -915,6 +975,8 @@ namespace GreatFlood
             _ageBefore = parts[14];
             _ageProgress = Mathf.Min(World.world.map_stats.current_age_progress, 0.99f);
             Ark.SetInvited(parts[15]);
+            // Floods saved by version 1.0 do not have this part.
+            _anchored = parts.Length > 16 && parts[16] == "1" && _landing >= 0;
             GreatFloodMod.LogInfo("A running flood was loaded, phase " + Phase + ".");
         }
 

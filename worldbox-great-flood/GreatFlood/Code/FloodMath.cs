@@ -76,6 +76,22 @@ namespace GreatFlood
         /// <summary>Set while the sea is being emptied in a hurry: tiles then dry at once instead of getting shallower first.</summary>
         public bool Hurry { get; set; }
 
+        /// <summary>
+        /// How good a place is for the Ark to land. Soil to live on counts most, then the land it was built on, then the
+        /// size of the land and the height. The distance is a part of the map's longer side.
+        /// </summary>
+        public static float LandingScore(float elevation, bool soil, int landSize, bool sameLand, float distance)
+        {
+            return (soil ? 1.2f : 0f) + (sameLand && landSize >= 150 ? 0.8f : 0f) + Math.Min(1f, landSize / 1500f)
+                + elevation * 0.8f - distance * 0.5f;
+        }
+
+        /// <summary>What a place loses for the lava and mountain tiles close to it.</summary>
+        public static float RoughPenalty(int tiles)
+        {
+            return Math.Min(1f, tiles / 12f) * 1.5f;
+        }
+
         public FloodModel(int width, int height, byte[] bands, int seed)
         {
             if (bands.Length != width * height)

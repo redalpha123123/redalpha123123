@@ -623,7 +623,10 @@ namespace GreatFlood
         }
     }
 
-    /// <summary>The Ark drifts while the sea is high, and heads for its landing place once the water falls.</summary>
+    /// <summary>
+    /// The Ark drifts while the sea is high, and heads for its landing place once the water falls. Where the player has
+    /// put it, it stays at anchor.
+    /// </summary>
     internal sealed class BehArkFindWay : BehaviourActionActor
     {
         public override BehResult execute(Actor pActor)
@@ -648,6 +651,11 @@ namespace GreatFlood
                     pActor.beh_tile_target = landing;
                     return BehResult.Continue;
                 }
+            }
+            if (FloodDirector.ArkAnchored)
+            {
+                pActor.timer_action = 2f;
+                return BehResult.RestartTask;
             }
             WorldTile next = ActorTool.getRandomTileForBoat(pActor);
             if (next == null || !next.Type.ocean)
