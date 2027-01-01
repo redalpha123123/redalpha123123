@@ -17,6 +17,8 @@ namespace GreatFlood
             Hook(harmony, AccessTools.Method(typeof(Actor), "getHit"), nameof(BeforeHit), null);
             Hook(harmony, AccessTools.Method(typeof(WorldBehaviourActionErosion), "updateErosion"), nameof(BeforeErosion), null);
             Hook(harmony, AccessTools.Method(typeof(WorldBehaviourOcean), "updateOcean"), nameof(BeforeOcean), null);
+            Hook(harmony, AccessTools.Method(typeof(WorldBehaviourActionLava), "update"), nameof(BeforeLavaMoves), null);
+            Hook(harmony, AccessTools.Method(typeof(LavaHelper), "putOut"), nameof(BeforeLavaCools), null);
         }
 
         private static void Hook(Harmony harmony, MethodInfo target, string before, string after)
@@ -98,6 +100,18 @@ namespace GreatFlood
         private static bool BeforeOcean()
         {
             return !Tsunami.Running;
+        }
+
+        /// <summary>Lava must not run into the flood, or it would leave rock where there was other land.</summary>
+        private static bool BeforeLavaMoves()
+        {
+            return !FloodDirector.StopsLava;
+        }
+
+        /// <summary>The flood's own rain must not turn lava into rock before the water even gets there.</summary>
+        private static bool BeforeLavaCools()
+        {
+            return !FloodDirector.HoldsLava;
         }
 
         /// <summary>The coast must not crumble while the flood keeps moving it.</summary>

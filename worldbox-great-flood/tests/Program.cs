@@ -18,8 +18,19 @@ internal static class Program
         }
     }
 
-    private static int Main()
+    private static int Main(string[] args)
     {
+        if (args.Length > 0)
+        {
+            // dotnet run -c Release -- <map.wbox>: a flood over a real world, read from its save file.
+            string[] world = LandCheck.ReadSave(args[0], out int width, out int height);
+            for (int kind = 0; kind < 4; kind++)
+            {
+                LandCheck.Run("save, height " + kind, world, width, height, kind, kind == 1, kind == 2, Check);
+            }
+            Console.WriteLine(_failed == 0 ? "All checks passed." : _failed + " checks failed.");
+            return _failed == 0 ? 0 : 1;
+        }
         foreach (int size in new[] { 64, 192, 640 })
         {
             foreach (int seed in new[] { 1, 7 })
@@ -38,6 +49,13 @@ internal static class Program
         Course();
         Codec();
         Wave();
+        foreach (string kind in new[] { "islands", "pits", "nowater" })
+        {
+            string[] land = LandCheck.MakeMap(MakeMap(192, 3, kind), 192);
+            LandCheck.Run(kind + " with lava", land, 192, 192, FloodHeight.Everything, false, false, Check);
+            LandCheck.Run(kind + " with lava, plug", land, 192, 192, FloodHeight.Peaks, true, false, Check);
+            LandCheck.Run(kind + " with lava, saved", land, 192, 192, FloodHeight.Highlands, false, true, Check);
+        }
         Console.WriteLine(_failed == 0 ? "All checks passed." : _failed + " checks failed.");
         return _failed == 0 ? 0 : 1;
     }

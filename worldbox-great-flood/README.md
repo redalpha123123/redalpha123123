@@ -23,7 +23,8 @@ world stays the way it was at the moment of saving, so let the water fall before
 4. **The waters fall.** The Ark steers for high ground and comes to rest there.
 5. **The rainbow.** The passengers walk out one after the other. Grass, then trees and minerals grow back.
 
-The land comes back exactly as it was. Buildings and roads do not.
+The land comes back exactly as it was, and so does lava: the sea covers it, and it glows again when the water
+leaves. Buildings and roads do not come back, and a dry hole next to the sea fills up once the road over it is gone.
 
 A normal flood takes about five minutes at normal game speed. A running flood is stored in the save file.
 
@@ -43,7 +44,8 @@ A normal flood takes about five minutes at normal game speed. A running flood is
 ## For developers
 
 - `GreatFlood/` is the mod. NeoModLoader compiles the source when the game starts.
-- `tests/` checks the flood maths without the game: `cd tests && dotnet run -c Release`
+- `tests/` checks the flood maths without the game: `cd tests && dotnet run -c Release`. With the path of a
+  `map.wbox` behind `--` it floods that saved world in memory and compares the land before and after.
 - `tools/build.sh <worldbox folder> <NeoModLoader.dll>` compiles the mod against the game's own files.
 - `tools/make_art.py` draws all pictures.
 

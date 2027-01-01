@@ -9,5 +9,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../GreatFlood/Code/FloodMath.cs" />
+    <Compile Include="../GreatFlood/Code/FloodWater.cs" />
   </ItemGroup>
 </Project>

@@ -146,6 +146,13 @@ namespace GreatFlood
             return AssetManager.tiles.get(_record.Names[_record.Main[tile]]);
         }
 
+        /// <summary>True where lava will glow again once the water is gone. No place to land.</summary>
+        public bool IsLavaBelow(int tile)
+        {
+            TileType ground = GroundBefore(tile);
+            return ground != null && ground.lava;
+        }
+
         /// <summary>Moves the shore line by at most this many tiles and returns how many it was.</summary>
         public int MoveShore(int budget)
         {
@@ -173,7 +180,9 @@ namespace GreatFlood
                 TileType ground = GroundBefore(i);
                 if (ground != null && ground.can_be_filled_with_ocean)
                 {
-                    MapAction.terraformTile(tile, ground, null, _drown);
+                    // Some maps have grass on top of a hole. It comes back at once, because it keeps the sea out.
+                    TopTileType top = _record.Top[i] != 0 ? AssetManager.top_tiles.get(_record.Names[_record.Top[i]]) : null;
+                    MapAction.terraformTile(tile, ground, top, _drown);
                 }
             }
         }
@@ -318,14 +327,9 @@ namespace GreatFlood
         {
             TileType main = tile.main_type;
             string ground = main.id;
-            if (main.lava)
+            if (main.grey_goo)
             {
-                // Lava that has been under the sea is rock afterwards.
-                ground = "hills";
-            }
-            else if (main.grey_goo)
-            {
-                // And grey goo is simply washed away.
+                // Grey goo is simply washed away. Lava is kept like any other ground and glows again afterwards.
                 ground = "soil_low";
             }
             record.Main[index] = record.IndexOf(ground);

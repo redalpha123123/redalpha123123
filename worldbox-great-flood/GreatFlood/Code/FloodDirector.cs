@@ -51,6 +51,33 @@ namespace GreatFlood
 
         public static bool Active => Phase != FloodPhase.None;
 
+        /// <summary>
+        /// While the flood moves over the land, lava stays as it is and the storm does not put it out. What the water
+        /// covers comes back as the same lava when the water leaves.
+        /// </summary>
+        public static bool HoldsLava
+        {
+            get
+            {
+                switch (Phase)
+                {
+                    case FloodPhase.None:
+                    case FloodPhase.Renewal:
+                        return false;
+                    case FloodPhase.Manual:
+                        return Water != null && (!Water.Model.Settled || !Mathf.Approximately(Water.Model.Level, _target));
+                    default:
+                        return true;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Lava does not run as long as the land is not whole again: not into the new sea, and not over the shores that
+        /// hold it while they are still bare.
+        /// </summary>
+        public static bool StopsLava => Tsunami.Running || HoldsLava || (Active && Water != null && !Water.Gone);
+
         /// <summary>From the storm until the Ark opens again nothing may harm it.</summary>
         public static bool ArkIsSafe => Active && Phase != FloodPhase.Manual;
 
@@ -657,7 +684,7 @@ namespace GreatFlood
                 }
                 int index = tile.data.tile_id;
                 int band = model.BandOf(index);
-                if (band < Band.SoilLow || band > Band.Hills)
+                if (band < Band.SoilLow || band > Band.Hills || Water.IsLavaBelow(index))
                 {
                     continue;
                 }
